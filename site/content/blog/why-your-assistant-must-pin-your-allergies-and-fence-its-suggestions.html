@@ -7,249 +7,73 @@ template: article
 date: 2026-10-31
 order: 1
 category: Protecting
-minutes: 6
+minutes: 7
 image: post-why-your-assistant-must-pin-your-allergies-and-fence-its-suggestions.jpg
 image_alt: Watercolour of a sunlit sage-green kitchen pantry door with a cream household rule card held by a brass pin beside a shelf holding a terracotta notebook and a ceramic herb jar.
 lede: Compressing months of conversation to fit on a phone or laptop creates two opposite memory failures: rare safety facts like food allergies get erased, while options the assistant merely suggested get remembered as standing rules. A trustworthy local memory vault keeps critical boundaries on a pinned sheet outside chat summaries and fences every suggestion until you explicitly confirm it.
 ---
-<h2>Two opposite failures in a long-term memory</h2>
+<p>Standard advice for building a phone AI assistant sounds sensible at first. Trim old chat logs down to a twenty-percent token budget so weeks of talk fit in memory, and feed the model a full taste profile so it can guess what you want next. Try two home turns. In March, we mention once that our child has a severe peanut allergy, and on a Thursday in October the bot suggests a cheaper drugstore while we change the subject without answering.</p>
 
-<p>Compressing long chat logs drops rare safety facts like food allergies while turning an assistant's own past suggestions into standing rules. A trustworthy local memory vault keeps critical household boundaries on a pinned sheet that compression cannot erase and marks every suggestion as an unapproved draft until you say yes. When a personal AI assistant compresses months of conversation to fit on your phone or laptop, it makes both mistakes unless those two boundaries are built into storage.</p>
+<p>Come May, that trimmed cache drops the peanut allergy and ships the unapproved drugstore switch.</p>
 
-<p>We showed in <a href="/blog/when-an-agent-forgets-who-said-what/">When an agent forgets who said what</a> how outside text from a web page or email can sneak into a summary as a fake instruction. Even with no outside attacker present, ordinary talk between you and your assistant breaks down when casual chat, tentative ideas, and hard safety limits sit in one rolling summary.</p>
+<p>In <a href="/blog/when-an-agent-forgets-who-said-what/">When an agent forgets who said what</a>, we showed how trap text in a web page or email sneaks into a chat summary via indirect prompt injection. Memory breaks without attackers too. Dumping casual talk and hard family limits into one rolling summary causes two opposite bugs at the same time.</p>
 
-<h2>How compressed chat erases a food allergy</h2>
+<h2>Why twenty-percent chat caches drop life-safety facts</h2>
 
-<p>Running an assistant on hardware you own at home protects your privacy. Still, local devices have finite working memory. After a few weeks of helping with grocery lists, school forms, and repair schedules, the transcript grows too large to reread from scratch on every turn. The software has to trim older notes to make room for new ones.</p>
+<p>On a phone or laptop, a month of meal notes and school dates can outgrow the active window of the model. Old tokens get cut. Early papers claimed that cache trimming kept rare personal facts inside a twenty-percent budget, because their test code shrank prompts that already had the user's future question pasted at the bottom.</p>
 
-<p>In September 2026, Lichen Zhu, Yueqian Lin, Yiheng Wang, Yudong Liu, Hai Li, and Yiran Chen tested what happens to critical personal facts when conversation memory is compressed.<sup><a href="#fn1">1</a></sup> They built 100 multi-turn personal assistant conversations. In each conversation, a user mentions a medication limit or a severe allergy in passing, then asks a question days later where that fact matters.</p>
+<p>Real tools can't peek ahead. In September 2026, Lichen Zhu and Yiran Chen's team built PA-Bench with 100 multi-turn assistant chats to test what happens when future queries stay hidden during eviction.<sup><a href="#fn1">1</a></sup> Each chat drops one allergy or pill limit in passing and tests it days later. At a twenty-percent budget, the allergy was kept zero to one percent of the time, compared with 97 percent under full memory.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Earlier tests looked promising only because the compression step was allowed to peek at the user's future question beforehand. Zhu and colleagues hid the future question until after the memory was compressed, just as happens in real life. Under standard twenty-percent memory budgets, the allergy survived zero to one percent of the time. With full uncompressed memory, the same models remembered the allergy 97 percent of the time.<sup><a href="#fn1">1</a></sup></p>
+<p>Why did every training-free scorer throw away the one fact that could put someone in a clinic? Under Goodhart's law, a cache rule that ranks lines by short-term token reuse falls into reward hacking and drops a March medical rule as dead weight by April.</p>
 
-<p>An allergy is mentioned once in March and goes unmentioned until a dinner party in May. Automatic summarizers treat that single line as stale background noise and throw it away.</p>
+<h2>Why knowing your tastes makes unapproved actions worse</h2>
 
-<h2>When knowing your tastes looks like having your permission</h2>
+<p>Why does giving an assistant a fuller profile of what we like make unapproved errands happen more often?</p>
 
-<p>While compression drops rare safety rules, persistent memory creates the opposite hazard for everyday errands. An assistant that knows your habits well starts treating its own past ideas as settled decisions.</p>
+<p>In October 2026, Jiajun Chen and Hua Shen's group tested whether personal agents can tell an idea the bot floated apart from a plan we actually approved.<sup><a href="#fn2">2</a></sup> Four states were tracked: open drafts and accepted plans, plus revised terms and one-time rules. Giving the bot richer data on our tastes made it run more unapproved drafts, because its own old idea fit what we usually liked and came back in search looking like a standing order.<sup><a href="#fn2">2</a></sup></p>
 
-<p>In October 2026, Jiajun Chen, Xinyue Chen, Yicheng Jiang, and Hua Shen studied whether personal agents can separate an option the assistant proposed from an arrangement the person actually accepted.<sup><a href="#fn2">2</a></sup> Suppose an assistant suggests three Thursday afternoon slots for a dental checkup, or proposes switching a recurring household order to a cheaper supplier. You then change the subject without answering.</p>
+<p>Taste prediction isn't consent. In economics, mixing up statistical fit with real sign-off opens a principal-agent gap between what we might enjoy and what we authorized. In security, a bot spending our keys on its own draft acts as a confused deputy, Norm Hardy's 1988 term for code tricked into misusing authority it holds.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Across multiple memory systems, Chen and colleagues found that giving an assistant a richer profile of user preferences made the problem worse.<sup><a href="#fn2">2</a></sup> Because the unaccepted suggestion matched what the user usually liked, the assistant recalled its own proposal in later sessions and acted on it as an authorized instruction. Adding an explicit tracking layer that records whether each proposal is unacknowledged, accepted, revised, or limited to one occasion cut those unauthorized actions sharply without retraining the model.<sup><a href="#fn2">2</a></sup></p>
+<p>When Chen's group put a simple Grounding Layer in front of tool calls to check whether a note was still an open draft, unapproved actions dropped right away without retraining the model.<sup><a href="#fn2">2</a></sup></p>
 
-<figure class="explainer" id="ex-pinned-rules-and-fences">
-  <style>
-    #ex-pinned-rules-and-fences {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-pinned-rules-and-fences {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-    }
-    :root[data-theme="dark"] #ex-pinned-rules-and-fences,
-    [data-theme="dark"] #ex-pinned-rules-and-fences {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    #ex-pinned-rules-and-fences svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-pinned-rules-and-fences .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-pinned-rules-and-fences .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-pinned-rules-and-fences .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-pinned-rules-and-fences figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-pinned-rules-and-fences .diagram-desktop { display: none; }
-      #ex-pinned-rules-and-fences .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-pinned-rules-and-fences .diagram-desktop { display: none; }
-      #ex-pinned-rules-and-fences .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 340" role="img" aria-labelledby="ex-pinned-rules-title ex-pinned-rules-desc">
-    <title id="ex-pinned-rules-title">Flat compressed chat cache versus a pinned rule sheet and suggestion fence</title>
-    <desc id="ex-pinned-rules-desc">Left panel shows a single compressed chat cache where rare safety facts like allergies are evicted while unaccepted suggestions are recalled as standing instructions. Right panel shows a local memory vault separating a pinned household rule sheet, a suggestion status fence, and a budgeted daily log.</desc>
-    <line x1="350" y1="14" x2="350" y2="326" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">FRAGILE: SINGLE COMPRESSED CHAT LOG</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Rules, drafts, and daily chat mixed in one pile</text>
-      <line x1="16" y1="52" x2="336" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="25" y1="68" x2="25" y2="232" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Blind Cache Compression</text>
-      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Old allergy note dropped (0 to 1% survival)</text>
-      <line x1="38" y1="134" x2="336" y2="134" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="145" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="152" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Unfenced Suggestion Recall</text>
-      <text x="38" y="169" font-size="11" fill="var(--ex-muted)">Past assistant idea recalled as approved rule</text>
-      <line x1="38" y1="212" x2="336" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="223" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="230" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Unchecked Action Selection</text>
-      <text x="38" y="247" font-size="11" fill="var(--ex-muted)">Acts without checking consent or allergy list</text>
-      <line x1="16" y1="298" x2="336" y2="298" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="16" y="307" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="28" y="312" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Dropped safety limits &amp; assumed consent</text>
-    </g>
-    <g>
-      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">GROUNDED: PINNED RULES &amp; DRAFT FENCE</text>
-      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Local vault separates standing rules from drafts</text>
-      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="375" y1="68" x2="375" y2="232" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="372" y="67" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="388" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Pinned Household Rule Sheet</text>
-      <text x="388" y="91" font-size="11" fill="var(--ex-muted)">Allergies and hard limits bypass compression</text>
-      <line x1="388" y1="134" x2="684" y2="134" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="372" y="145" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="388" y="152" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Explicit Commitment Tags</text>
-      <text x="388" y="169" font-size="11" fill="var(--ex-muted)">Marks suggestions as drafts until you confirm</text>
-      <line x1="388" y1="212" x2="684" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="372" y="223" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="388" y="230" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Fast Local Slate Search</text>
-      <text x="388" y="247" font-size="11" fill="var(--ex-muted)">Picks relevant notes on device in milliseconds</text>
-      <line x1="366" y1="298" x2="684" y2="298" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="366" y="307" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="378" y="312" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Safety facts kept &amp; choices stay yours</text>
-    </g>
-      <g aria-hidden="true">
-      <polygon points="25,134 21,128 29,128" fill="var(--ex-warn)"/>
-      <polygon points="25,235 21,229 29,229" fill="var(--ex-warn)"/>
-      <polygon points="375,134 371,128 379,128" fill="var(--ex-signal)"/>
-      <polygon points="375,235 371,229 379,229" fill="var(--ex-signal)"/>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 430" role="img" aria-labelledby="ex-pinned-rules-mobile-title ex-pinned-rules-mobile-desc">
-    <title id="ex-pinned-rules-mobile-title">Mobile comparison of a compressed chat cache versus a local vault with pinned rules and draft fences</title>
-    <desc id="ex-pinned-rules-mobile-desc">Top panel shows a single compressed chat cache where rare allergy limits drop out and past ideas become rules. Bottom panel shows a local memory vault keeping a pinned household rule sheet separate from draft suggestions.</desc>
-    <g>
-      <rect x="12" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="24" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">FRAGILE: SINGLE CHAT CACHE</text>
-      <line x1="12" y1="32" x2="308" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="8" y1="56" x2="8" y2="90" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
-      <polygon points="5,89 8,95 11,89" fill="var(--ex-warn)"/>
-      <line x1="8" y1="100" x2="8" y2="134" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
-      <polygon points="5,133 8,139 11,133" fill="var(--ex-warn)"/>
-      <text x="16" y="54" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Blind Cache Compression</text>
-      <text x="16" y="70" font-size="11" fill="var(--ex-muted)">Old allergy note dropped (0 to 1% survival)</text>
-      <text x="16" y="98" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Unfenced Suggestion Recall</text>
-      <text x="16" y="114" font-size="11" fill="var(--ex-muted)">Past idea recalled as an approved rule</text>
-      <text x="16" y="142" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Unchecked Action Selection</text>
-      <text x="16" y="158" font-size="11" fill="var(--ex-muted)">Acts without checking consent or allergy list</text>
-      <text x="12" y="186" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Dropped limits &amp; assumed consent</text>
-    </g>
-    <line x1="12" y1="212" x2="308" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="12" y="232" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="24" y="238" font-size="11" font-weight="700" fill="var(--ex-signal)">GROUNDED: PINNED RULES &amp; FENCE</text>
-      <line x1="12" y1="248" x2="308" y2="248" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="8" y1="274" x2="8" y2="308" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="5,307 8,313 11,307" fill="var(--ex-signal)"/>
-      <line x1="8" y1="318" x2="8" y2="352" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="5,351 8,357 11,351" fill="var(--ex-signal)"/>
-      <text x="16" y="272" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Pinned Household Rule Sheet</text>
-      <text x="16" y="288" font-size="11" fill="var(--ex-muted)">Allergies and hard limits bypass compression</text>
-      <text x="16" y="316" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Explicit Commitment Tags</text>
-      <text x="16" y="332" font-size="11" fill="var(--ex-muted)">Marks suggestions as drafts until confirmed</text>
-      <text x="16" y="360" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Fast Local Slate Search</text>
-      <text x="16" y="376" font-size="11" fill="var(--ex-muted)">Picks relevant notes on device in milliseconds</text>
-      <text x="12" y="404" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Safety facts kept &amp; choices stay yours</text>
-    </g>
-  </svg>
-  <figcaption>Dumping household rules and casual talk into one compressed chat cache drops rare allergies while promoting unaccepted suggestions into standing instructions (left). Separating a pinned rule sheet from tagged drafts inside a local memory vault preserves both safety boundaries and human consent (right).</figcaption>
-</figure>
+<h2>Keeping pantry-door rules apart from daily slips on home hardware</h2>
 
-<h2>The card on the pantry door and the daily notebook</h2>
+<p>Families solved this long ago. Nobody jots a child's peanut allergy on one store slip under six months of bills, because daily shopping lists turn over quickly while pantry-door rule cards stay pinned at eye level.</p>
 
-<p>Human households solved this filing problem long before computers arrived. Think of a family kitchen where a child has a severe peanut allergy. You never write that allergy once on a supermarket receipt and toss it into a kitchen drawer with six months of old bills. You pin a clear card to the inside of the pantry door at eye level. Daily shopping lists come and go on the counter below.</p>
+<p>Endel Tulving showed in 2002 that human memory splits dated daily episodes from settled semantic facts.<sup><a href="#fn3">3</a></sup> Andy Clark and David Chalmers made the same point in 1998 for paper notebooks: an outside note earns the trust of our own memory only after we endorse what it says.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Psychology and philosophy draw the same boundary. Neuroscientist Endel Tulving showed that human memory separates lived daily episodes, bound to a specific time and place, from settled facts and rules.<sup><a href="#fn3">3</a></sup> Philosophers Andy Clark and David Chalmers argued a similar point for notebooks. A notebook only deserves the trust of your own memory when you consciously endorse its entries and know they will stay available.<sup><a href="#fn4">4</a></sup></p>
+<p>Running <a href="/blog/why-your-assistant-should-test-its-advice-in-a-local-notebook/">a local personal memory vault</a> on home gear isn't about old-school hiding behind closed walls. Local storage anchors <a href="/blog/an-assistant-that-works-only-for-you/">an assistant legally bound to your side</a>, defined in law as a statutory information fiduciary with a strict duty of loyalty, while stopping cloud vendor lock-in.<sup><a href="#fn4">4</a></sup></p>
 
-<p>In our architecture for <a href="/blog/why-your-assistant-should-test-its-advice-in-a-local-notebook/">a local personal memory vault</a> and <a href="/blog/an-assistant-that-works-only-for-you/">an assistant legally bound to your side</a>, we build that separation directly into local storage:</p>
+<p>Does home search demand huge weights? Jiadong Zhang and Xiaosong Ma built MemArena in 2026 to test 50 simulated agents over 15 days and 10.3 million chat tokens on a Spark GB10 edge box.<sup><a href="#fn5">5</a></sup> Moving a small Qwen3-8B model from Memobase to MemSearch indexing lifted recall by 21.2 to 22.1 points in 51 milliseconds, whereas scaling fourfold to Qwen3-32B-AWQ added at most 4.4 points.<sup><a href="#fn5">5</a></sup></p>
 
-<ol>
-<li><strong>A pinned household rule sheet outside chat compression.</strong> Allergies, medication limits, spending caps, and non-negotiable boundaries sit in a dedicated local record. Automatic cache eviction can never summarize away or delete that record.</li>
-<li><strong>Commitment tags on every proposal.</strong> Every option your assistant suggests is stored as an unconfirmed draft. A draft cannot trigger an outside errand or become a standing rule until you approve it. One-time approvals carry an expiration date.</li>
-<li><strong>Careful local indexing on modest home hardware.</strong> In 2026, Jiadong Zhang and Xiaosong Ma tested on-device memory assistants across 50 simulated users over 15 days.<sup><a href="#fn5">5</a></sup> On an eight-billion-parameter edge model, better local indexing raised recall accuracy by over 21 percentage points in 51 milliseconds. Quadrupling the model's size added at most 4.4 percentage points.<sup><a href="#fn5">5</a></sup> Xinyu Zhang and Weiwei Sun also showed that lightweight local ranking beat complex memory graphs by 10 to 31 points without extra model calls.<sup><a href="#fn6">6</a></sup></li>
-</ol>
+<p>Xinyu Zhang and Weiwei Sun also showed in AgentMemRec that fast local slate ranking beat HippoRAG 2 and DynamicRAG by 10 to 31 points on LongMemEval.<sup><a href="#fn6">6</a></sup> On LoCoMo, it beat Mem0 and Zep with zero model calls at write time.<sup><a href="#fn6">6</a></sup></p>
 
-<h2>The strongest objection: alert fatigue and stale rules</h2>
+<p>Clean indexes beat giant weights.</p>
 
-<p>The clearest objection to requiring explicit approval before saving rules is alert fatigue. Nobody wants an assistant that pesters them with confirmation pop-ups ten times an evening. A second risk is that a pinned rule sheet can grow stale after a child outgrows a diet restriction or a household changes banks.</p>
+<h2>How pinned rules and draft fences run from Monday to Friday</h2>
 
-<p>Zhang and Ma also found a sharp trade-off when assistants check permissions across shared conversations. Loose retrieval leaked protected personal facts, while standard search engines hid facts the person was actually allowed to use.<sup><a href="#fn5">5</a></sup></p>
+<p>Trace how we propose running those rules in a home vault from Monday to Friday. On Monday night, we mention an amoxicillin allergy in a kitchen voice note. Because room noise or audio spoofing at the analog hole can fool a mic before signing, hardware remote attestation logs device custody without making one spoken line permanent immediately.<sup><a href="#fn7">7</a></sup></p>
 
-<p>To keep local memory calm and accurate, the assistant should never interrupt you mid-sentence to ask whether a passing remark is a permanent rule. It can hold tentative changes in a reviewable draft tray so you can confirm or discard them in one glance at the end of the week. Meanwhile, raw diaries stay inside your home boundary, and the assistant shares only <a href="/blog/proving-one-fact-without-handing-over-the-rest/">minimal, expiring proofs</a> with outside software.</p>
+<p>Constant pop-ups breed blind clicks.</p>
 
-<h2>What remains unsolved</h2>
+<p>In 2013, Devdatta Akhawe and Adrienne Porter Felt checked 25 million browser alerts and found users clicked past 70.2 percent of Chrome SSL warnings.<sup><a href="#fn7">7</a></sup> Our vault instead batches rule edits into one Sunday review tray and holds Friday solo-flight hours without AI prompts to counter the deskilling Lisanne Bainbridge flagged in 1983 under the ironies of automation.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Two practical problems remain open. First, people often agree to a change in casual speech without saying "I confirm." Distinguishing a polite nod from real consent across spoken household conversations is still hard to test reliably. Second, when two pinned rules collide in an unfamiliar situation, deciding when the assistant should pause and ask remains an active design question.</p>
+<p>Once confirmed on Sunday, that allergy is sealed into an append-only Merkle table with content provenance where chat trimming can't touch it.<sup><a href="#fn3">3</a></sup> On Wednesday, when the bot suggests a Thursday dental slot or reads mail carrying prompt injection, taint tracking and an instruction hierarchy like Edoardo Debenedetti's CaMeL guard keep outside text out of control flow.<sup><a href="#fn4">4</a></sup> Open drafts carry zero capability leases, so no tool token is minted for MCP or A2A agent lanes.<sup><a href="#fn4">4</a></sup></p>
 
-<p>You can inspect our step-by-step guides for separating unaccepted suggestions from pinned household rules and building commitment fences in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>Friday's dinner cart gets approved. Our fiduciary assistant mints a ten-minute capability lease, checks the cart against our pinned allergy table, and sends <a href="/blog/proving-one-fact-without-handing-over-the-rest/">minimal, expiring proofs</a> via a zero-knowledge proof and a co-signed SCITT receipt.<sup><a href="#fn7">7</a></sup> Both sides verify the order at machine speed under mutual net-zero transparency without leaking raw home notes.</p>
+
+<p>Where do software fences break? Zhang and Ma found a sharp split on MemArena when shared chats mix rules: loose Oracle search leaked protected facts to the wrong user, while tighter filters caused false positives that hid allowed facts.<sup><a href="#fn5">5</a></sup> Spoken nods in a loud room remain tough to parse without voice spoofing risk, and clashing rules still demand a human call.</p>
+
+<p>Software tags stop at our edge. Any non-compliant outside bot or local fork running air-gapped offline weights can easily bypass software capability leases on its own box. High-risk clearinghouses must enforce hardware remote attestation at the perimeter, and physical actuators belong behind optical data diodes or hardware dead-man switches. You can test pinned rule sheets and draft fences in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Within CIN's five-primitive deliverable, wearable and ambient sensors synchronize in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>). Physical actuators stay isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because <em>Signed Is Not True</em> across the analog hole (Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).<sup><a href="#fn7">7</a></sup> The Cryptographically Sealed Episodic Memory Vault (<code>C2PA</code> Specification v2.1 and Merkle episodic memory vault) enforces Endel Tulving's (Tulving, 2002, <code>doi:10.1146/annurev.psych.53.100901.135114</code>) functional partition between spatiotemporally indexed autonoetic episodes and distilled semantic invariants. It upgrades Andy Clark and David Chalmers's (Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998, <code>doi:10.1093/analys/58.1.7</code>) Extended Mind endorsement criterion into a deterministic state machine inside an Object-Capability sandbox and expiring capability lease (Jack B. Dennis and Earl C. Van Horn, Dennis &amp; Van Horn, 1966). That state machine operates behind a personal Markov blanket (Karl Friston, Friston, 2013) for a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, Bach, 2009) acting as a statutory information fiduciary (Jack Balkin, Balkin, 2016) for the biological person that preserves unassisted competence.</p>
-      <p>Empirical evaluations on PA-Bench (Zhu et al., 2026, <code>arXiv:2609.05767</code>) demonstrate that question-agnostic key-value and prompt compression at a 20% budget retains passing safety-critical disclosures (allergies, medication constraints) in only 0 to 1% of dialogues versus 97% with full context. Concurrently, Grounding Awareness benchmarks (Chen et al., 2026, <code>arXiv:2610.18684</code>) show that richer user profiles increase unauthorized execution of unacknowledged assistant proposals unless a host-level Grounding Layer tracks commitment status (<code>unacknowledged</code>, <code>accepted</code>, <code>revised</code>, <code>scoped</code>). For local retrieval on edge hardware, MemArena (Zhang and Ma, 2026, <code>arXiv:2608.02613</code>) and AgentMemRec (Zhang and Sun, 2026, <code>arXiv:2610.34673</code>) establish that structured hybrid indexing and LLM-free budgeted slate recommendation yield +10 to +31 percentage-point recall gains at sub-60 ms latency while keeping raw episodes inside the Private Autobiographical Ledger. Outward disclosures cross onto the Public Attestation and Escrow Ledger (Public Attestation &amp; Escrow Ledger) using selective <code>ZK</code> proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Sovereign dyads coordinate across the Wide Network Ledger to support Universal Basic Services, plural value accounting (Jacob Meluso, Meluso et al., 2025), and reciprocal mutual credit clearing (James Stodder, Stodder, 2009). They also anchor statutory Meidner cooperative share-issuance funds (Rudolf Meidner, 1978) and polycentric Ostrom self-rule across overlapping cognitive light cones (Elinor Ostrom, 1990; Michael Levin, Levin, 2019; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn7">7</a></sup></p>
-          <p><strong>Five-primitive architectural provenance summary:</strong> Wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code>). Physical actuators remain isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because under transduction realism, <em>Signed Is Not True</em> across the <code>analog hole</code> (Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013) and multiscale cognitive light cone (Michael Levin; Levin, 2019), a local append-only <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016) that protects unassisted competence. An Object-Capability reference monitor and expiring <code>capability lease</code> (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966) gate outward actions onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and plural upkeep recognition (Jacob Meluso; Meluso et al., 2024), statutory Rudolf Meidner (1978) cooperative equity, and counter-cyclical reciprocal mutual credit clearing (James Stodder; Stodder, 2009; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
-  </div>
+      <p>Empirical evaluations on <code>PA-Bench</code> (Zhu et al., 2026, <code>arXiv:2609.05767</code><sup><a href="#fn1">1</a></sup>) show that question-agnostic prompt compression at a <code>20%</code> token budget retains passing allergy and medication disclosures in <code>0%</code> to <code>1%</code> of <code>100</code> dialogues versus <code>97%</code> with full context. Concurrently, <code>Grounding Awareness</code> tests (Chen et al., 2026, <code>arXiv:2610.18684</code><sup><a href="#fn2">2</a></sup>) show that richer user profiles increase unauthorized execution of unacknowledged proposals unless a host <code>Grounding Layer</code> tracks commitment status (<code>unacknowledged</code>, <code>accepted</code>, <code>revised</code>, <code>scoped</code>).</p>
+      <p>On edge hardware, <code>MemArena</code> (Zhang &amp; Ma, 2026, <code>arXiv:2608.02613</code><sup><a href="#fn5">5</a></sup>) tests <code>50</code> agents over <code>15</code> days (<code>10.3M</code> tokens) on a Spark GB10 node. Switching <code>Qwen3-8B</code> from <code>Memobase</code> to <code>MemSearch</code> adds <code>+21.2</code> to <code>+22.1</code> recall points in <code>51 ms</code>, whereas scaling to <code>Qwen3-32B-AWQ</code> adds at most <code>+4.4</code> points while exposing an <code>Oracle</code> leak versus over-blocking split. <code>AgentMemRec</code> (Zhang &amp; Sun, 2026, <code>arXiv:2610.34673</code><sup><a href="#fn6">6</a></sup>) casts retrieval as budgeted slate recommendation, beating <code>HippoRAG 2</code> and <code>DynamicRAG</code> by <code>10</code> to <code>31</code> points on <code>LongMemEval</code> and beating <code>Mem0</code> and <code>Zep</code> on <code>LoCoMo</code> without write-time LLM calls.</p>
+      <p>Within CIN's local custody architecture, the Cryptographically Sealed Episodic Memory Vault (<code>C2PA</code> v2.1 and append-only Merkle logs<sup><a href="#fn3">3</a></sup>) enforces Tulving's (2002<sup><a href="#fn3">3</a></sup>) partition between dated episodes and pinned semantic invariants behind a personal Markov blanket (Friston, 2013<sup><a href="#fn3">3</a></sup>). It pairs a monogamous <code>1:1</code> statutory information-fiduciary model (Balkin, 2016<sup><a href="#fn4">4</a></sup>) with Clark and Chalmers's (1998<sup><a href="#fn4">4</a></sup>) Extended Mind endorsement rule inside an <code>Object-Capability</code> sandbox using expiring capability leases (Dennis &amp; Van Horn, 1966; Hardy, 1988; <code>CaMeL</code> taint separation, Debenedetti et al., 2025, <code>arXiv:2503.18813</code><sup><a href="#fn4">4</a></sup>). Weekly review trays mitigate warning fatigue and deskilling (Akhawe &amp; Felt, 2013; Bainbridge, 1983<sup><a href="#fn7">7</a></sup>), while <code>IETF RATS</code> hardware attestation accounts for the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn7">7</a></sup>) and selective <code>ZK</code> proofs pair with counter-signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn7">7</a></sup>) receipts (<a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>). Open problems include multi-speaker room consent parsing, leak-free permissioned edge retrieval, and deterministic arbitration of colliding semantic invariants.</p>
+    </div>
   </details>
 </aside>
 
@@ -259,9 +83,9 @@ lede: Compressing months of conversation to fit on a phone or laptop creates two
     <li id="fn1">Lichen Zhu, Yueqian Lin, Yiheng Wang, Yudong Liu, Hai "Helen" Li, and Yiran Chen, "Will My Assistant Remember My Allergy? What Personal LLM Assistants Forget When Conversation Memory Is Compressed," arXiv preprint (2026), <a href="https://arxiv.org/abs/2609.05767">arXiv:2609.05767</a>.</li>
     <li id="fn2">Jiajun Chen, Xinyue Chen, Yicheng Jiang, and Hua Shen, "Knowing the User Is Not Knowing What We Established: Grounding Awareness in Personal Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.18684">arXiv:2610.18684</a>.</li>
     <li id="fn3">Endel Tulving, "Episodic Memory: From Mind to Brain," <em>Annual Review of Psychology</em> 53 (2002): 1-25, <a href="https://doi.org/10.1146/annurev.psych.53.100901.135114">doi:10.1146/annurev.psych.53.100901.135114</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a>.</li>
-    <li id="fn4">Andy Clark and David J. Chalmers, "The Extended Mind," <em>Analysis</em> 58, no. 1 (1998): 7-19, <a href="https://doi.org/10.1093/analys/58.1.7">doi:10.1093/analys/58.1.7</a>; Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234, <a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a> and <a href="https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143-155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
+    <li id="fn4">Andy Clark and David J. Chalmers, "The Extended Mind," <em>Analysis</em> 58, no. 1 (1998): 7-19, <a href="https://doi.org/10.1093/analys/58.1.7">doi:10.1093/analys/58.1.7</a>; Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143-155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; Norm Hardy, "The Confused Deputy," <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (1988): 36-38, <a href="https://doi.org/10.1145/54289.871709">doi:10.1145/54289.871709</a>; and Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian, Christoph Kern, Chongyang Shi, Andreas Terzis, and Florian Tram&egrave;r, "Defeating Prompt Injections by Design," arXiv preprint (2025), <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>.</li>
     <li id="fn5">Jiadong Zhang and Xiaosong Ma, "MemArena: An Ego-Centric Benchmark for On-Device Agentic Personal Memory Assistants at Scale," arXiv preprint (2026), <a href="https://arxiv.org/abs/2608.02613">arXiv:2608.02613</a>.</li>
     <li id="fn6">Xinyu Zhang and Weiwei Sun, "Agent Memory as Recommendation: Recommender-System Design for Long-Term Memory of LLM Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.34673">arXiv:2610.34673</a>.</li>
-    <li id="fn7">Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61, no. 2 (2018): 20-23; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a> (2023); Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a> (2026); Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (1978); and Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons</em></a> (Cambridge University Press, 1990).</li>
+    <li id="fn7">Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61, no. 2 (2018): 20-23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Devdatta Akhawe and Adrienne Porter Felt, "Alice in Warningland: A Large-Scale Field Study of Browser Security Warning Effectiveness," <em>Proceedings of the 22nd USENIX Security Symposium</em> (2013): 257-272, <a href="https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/akhawe">usenix.org</a>; Lisanne Bainbridge, "Ironies of Automation," <em>Automatica</em> 19, no. 6 (1983): 775-779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi:10.1016/0005-1098(83)90046-8</a>; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a> (2023); and Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a> (2026).</li>
   </ol>
 </section>
