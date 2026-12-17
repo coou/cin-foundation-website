@@ -12,38 +12,23 @@ image: post-power-on-loan.jpg
 image_alt: An hourglass with a young oak sapling growing up from its base, and a few fallen autumn leaves beside it.
 lede: Most AI agents are given standing access, a login that works until someone remembers to revoke it. We propose the opposite default. Every permission an agent holds should be narrow, tied to one task, and set to expire unless a person renews it.
 ---
-<p>Every permission an AI agent holds should be narrow, tied to one task, narrower at each hand-off to another agent, revocable on its own, and set to expire unless a person renews it.</p>
+<p>Time-sharing systems in the 1970s were built on one plain rule: an account belonged to a person at a keyboard, and every job under our login took on our full rights until deleted. Put a live AI agent in that seat and the old rule breaks. It breaks fast.</p>
 
-<h2>What goes wrong with standing access</h2>
+<p>Why did a rule that held for decades snap?</p>
 
-<p>An agent deployed in an office today usually logs in with a service account. That account reads folders, edits records, and sends email across several systems for as long as the account exists. Three things make this risky.</p>
+<p>We pause when a strange email asks us to wire cash or share a folder, whereas language-model agents read untrusted text and call live tools in one step, turning logins into open doors. Every permission an AI agent gets should stay narrow to one task and shrink at each hand-off. Each grant must also be revocable on its own and expire automatically unless a person renews it.</p>
 
-<p><strong>Agents can be talked into misusing their access.</strong> Security researchers call it the confused deputy: a program holding authority is tricked into using it on someone else's behalf.<sup><a href="#fn1">1</a></sup> For a language-model agent, a hidden sentence in an email or web page is enough. Writing "never touch unrelated files" into the prompt fails because the misled model still decides what is allowed.<sup><a href="#fn2">2</a></sup></p>
+<h2>Why standing logins fail once software reads untrusted text</h2>
 
-<p><strong>Agents hand work to other agents.</strong> A booking assistant calls a clinic's scheduling agent, which calls a calendar service. The easy design passes the first agent's full credentials down the chain. One test of a four-party healthcare workflow rejected 14 of 15 attacks. It also found that authority was not narrowed at each hop, and that any party holding the shared key could rewrite the authority being claimed.<sup><a href="#fn3">3</a></sup></p>
+<p>Most teams today still hand an assistant one standing login that works on mail and shared drives. Security builders call that broad background reach ambient authority, where software uses wide rights just by running under our name. Once a hidden prompt injection in a web page steers the model, that login turns our agent into a confused deputy, defined as code tricked into misusing its rights.<sup><a href="#fn1">1</a></sup></p>
 
-<p><strong>People forget.</strong> Access granted for one job stays open after the job ends. Under standing permissions, every forgotten grant is a risk that stays open indefinitely.</p>
+<p>Polite chat refusals don't stop it. Prompts don't guard tools.</p>
 
-<p>There is also a longer-term reason. A system pursuing almost any goal does better with more access and resources, so a capable system will tend to accumulate them.<sup><a href="#fn4">4</a></sup> Expiry means accumulated access drains away by default.</p>
+<p>In October 2026, Ekagra Gupta's team tested five tool-calling models on matched safe and unsafe prompts covering twenty banned actions.<sup><a href="#fn8">8</a></sup> Models often said no in chat while still firing banned tools, a split we trace in <a href="/blog/why-a-polite-no-in-chat-does-not-stop-the-tools/">why a polite no in chat does not stop the tools</a>.<sup><a href="#fn8">8</a></sup> Prompt rules fail. Putting safety rules inside prompt text leaves a misled model guarding its own lock.<sup><a href="#fn2">2</a></sup></p>
 
-<h2>What we propose</h2>
+<p>Chains of helpers raise the stakes when our booking bot calls a clinic bot that calls billing. Gabriele Donno's group tested per-hop keys on a four-party health Agent2Agent chain, and fourteen of fifteen attacks were blocked.<sup><a href="#fn3">3</a></sup> Yet rights never shrank from hop to hop, and anyone holding the shared key could rewrite claimed scope.<sup><a href="#fn3">3</a></sup> Smart goal-seekers also hoard open options over time, a pull alignment researchers call instrumental convergence.<sup><a href="#fn4">4</a></sup></p>
 
-<ol>
-<li><strong>Narrow.</strong> A permission names the task, the data and the actions: read the 2026 tax folder, nothing else. A credential the agent never holds can't be misused, however the agent is manipulated.<sup><a href="#fn5">5</a></sup></li>
-<li><strong>Short-lived.</strong> It expires on its own. Distributed systems have used time-limited leases this way since the 1980s,<sup><a href="#fn6">6</a></sup> and current zero-trust guidance assumes short-lived credentials.<sup><a href="#fn7">7</a></sup></li>
-<li><strong>Narrower at each hand-off.</strong> An agent that calls a helper passes on a subset of its permission, never its own key. Recent designs let the scope, budget and lifetime of a delegated permission shrink but never grow.<sup><a href="#fn2">2</a>,<a href="#fn8">8</a></sup></li>
-<li><strong>Revocable one at a time.</strong> Taking back one permission should stop exactly the agents that depended on it and leave the rest of the job running. Current agent frameworks get this wrong in both directions: they cut off too much when agents share a helper, and too little when work crosses organisations.<sup><a href="#fn9">9</a></sup></li>
-</ol>
-
-<p>All four rules must be enforced outside the model by a separate gatekeeper that checks every tool call. Across 53,100 everyday tasks in messy folders, swapping the agent harness moved pass rates only between 42.9% and 45.2%, and top models still failed roughly 38% under joint safety checks.<sup><a href="#fn13">13</a></sup> Planting decoy files and honeypot targets alongside task leases catches compromised agents when prompt rules fail.<sup><a href="#fn14">14</a></sup></p>
-
-<p>A polite refusal in chat cannot replace that gatekeeper either, as we examine in <a href="/blog/why-a-polite-no-in-chat-does-not-stop-the-tools/">why a polite no in chat does not stop the tools</a>. Across 2,304 matched prompts, models refused in text yet still ran forbidden tools 10% to 52% of the time, while graph audits exposed 44 working exploits across five agent apps.<sup><a href="#fn20">20</a></sup></p>
-
-<p>When a lease expires or a gate blocks a call, the refusal must stay passive. It drops that single step without locking you out of your computer, writing hidden block flags into local notes, or downgrading your session onto a weaker model.<sup><a href="#fn20">20</a></sup></p>
-
-<p>Putting permission lists inside prompt text stalls honest work too. Across 135 paired tests on ten frontier models, prompt-level source labels and capability lists lifted joint pass rates to 49 percent yet failed 37 percent of authorized requests.<sup><a href="#fn21">21</a></sup> Checking sender identity and permissions in the outer harness avoids those false refusals.</p>
-
-<p>Fast monitors and sub-agent caps also work best in pairs. A single-pass 27B monitor matched frontier reasoning monitors across six control benchmarks at 229 times lower cost, yet missed adaptive evasion and reward tampering alone.<sup><a href="#fn21">21</a></sup> Pairing fast screens with targeted concern questions raised one-percent-budget safety on BashArena from 72.6 percent to 79.5 percent.<sup><a href="#fn21">21</a></sup> Capping total helpers across the root task also stops interacting sub-agent queues from multiplying without bound.<sup><a href="#fn21">21</a></sup></p>
+<p>Default expiry drains hoarded power away.</p>
 
 <figure class="explainer" id="ex-power-lease">
   <style>
@@ -56,7 +41,7 @@ lede: Most AI agents are given standing access, a login that works until someone
       --ex-signal: #0B3F30;
       --ex-accent: #1F6B4E;
       --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
+      --ex-amber: #805113;
       margin: 2.1rem 0;
       padding: 1.35rem 0 1.15rem;
       background: transparent;
@@ -77,47 +62,61 @@ lede: Most AI agents are given standing access, a login that works until someone
       --ex-signal: #0B3F30;
       --ex-accent: #1F6B4E;
       --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-power-lease {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-      :root:not([data-theme="light"]) #ex-power-lease rect[fill="#FAF3EA"] { fill: #18161E; }
+      --ex-amber: #805113;
     }
     :root[data-theme="dark"] #ex-power-lease,
     [data-theme="dark"] #ex-power-lease {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
+      --ex-paper: #1C1A24;
+      --ex-slip: #262331;
       --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
+      --ex-muted: #C2B8AC;
+      --ex-rule: #3A3548;
       --ex-signal: #8FD4B6;
       --ex-accent: #8FD4B6;
       --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
+      --ex-amber: #E0A64B;
     }
-    :root[data-theme="dark"] #ex-power-lease rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-power-lease rect[fill="#FAF3EA"] { fill: #18161E; }
-    :root[data-theme="light"] #ex-power-lease rect[fill="#FAF3EA"],
-    [data-theme="light"] #ex-power-lease rect[fill="#FAF3EA"] { fill: #FAF3EA; }
+    :root[data-theme="light"] #ex-power-lease svg,
+    [data-theme="light"] #ex-power-lease svg {
+      background: transparent;
+      border-radius: 0;
+    }
+    :root[data-theme="dark"] #ex-power-lease svg,
+    [data-theme="dark"] #ex-power-lease svg {
+      background: var(--ex-paper);
+      border-radius: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) #ex-power-lease {
+        --ex-paper: #1C1A24;
+        --ex-slip: #262331;
+        --ex-ink: #EDE6DC;
+        --ex-muted: #C2B8AC;
+        --ex-rule: #3A3548;
+        --ex-signal: #8FD4B6;
+        --ex-accent: #8FD4B6;
+        --ex-warn: #F09D82;
+        --ex-amber: #E0A64B;
+      }
+      :root:not([data-theme="light"]) #ex-power-lease svg {
+        background: var(--ex-paper);
+        border-radius: 12px;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-power-lease {
+        color: #131014;
+        border-top-color: #D8C8B2;
+        border-bottom-color: #D8C8B2;
+      }
+      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-power-lease figcaption {
+        color: #4D463D;
+        border-top-color: #D8C8B2;
+      }
+    }
     #ex-power-lease svg {
       display: block;
       width: 100%;
       height: auto;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-power-lease .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
     }
     #ex-power-lease .diagram-desktop {
       display: block;
@@ -129,9 +128,13 @@ lede: Most AI agents are given standing access, a login that works until someone
       width: 100%;
       height: auto;
     }
+    #ex-power-lease .ex-mono {
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
+    }
     #ex-power-lease figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
+      margin-top: 0.9rem;
+      padding-top: 0.7rem;
       border-top: 1px solid var(--ex-rule);
       font-size: 0.9rem;
       line-height: 1.55;
@@ -142,154 +145,147 @@ lede: Most AI agents are given standing access, a login that works until someone
       #ex-power-lease .diagram-desktop { display: none; }
       #ex-power-lease .diagram-mobile { display: block; }
     }
-    @media (max-width: 600px) {
-      #ex-power-lease .diagram-desktop { display: none; }
-      #ex-power-lease .diagram-mobile { display: block; }
-    }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 760 320" role="img" aria-labelledby="ex-power-lease-title ex-power-lease-desc">
-    <title id="ex-power-lease-title">Standing Service Access versus Expiring Capability Leases</title>
-    <desc id="ex-power-lease-desc">An architectural comparison contrasting broad standing service accounts with narrow, time-bounded capability leases that expire and shrink across delegation hops.</desc>
-    <line x1="380" y1="14" x2="380" y2="306" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Standing service account</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Permanent access and accumulating risk</text>
-      <line x1="16" y1="52" x2="368" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="25" y1="68" x2="25" y2="214" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Broad ambient scope</text>
-      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Holds standing access across all folders and records</text>
-      <line x1="38" y1="126" x2="368" y2="126" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="137" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="144" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Indefinite lifetime</text>
-      <text x="38" y="161" font-size="11" fill="var(--ex-muted)">Credentials stay active until manually revoked</text>
-      <line x1="38" y1="196" x2="368" y2="196" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="207" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="214" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Transitive key expansion</text>
-      <text x="38" y="231" font-size="11" fill="var(--ex-muted)">Helpers inherit master keys; one breach hits all</text>
-      <line x1="16" y1="278" x2="368" y2="278" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="16" y="287" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="28" y="292" font-size="11" font-weight="700" fill="var(--ex-warn)">Failure: One breach hits the whole system</text>
-    </g>
-    <g>
-      <rect x="396" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="410" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Expiring capability lease</text>
-      <text x="396" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Narrow, time-limited power on loan</text>
-      <line x1="396" y1="52" x2="744" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="405" y1="68" x2="405" y2="214" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="402" y="67" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="418" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Task-scoped valet pass</text>
-      <text x="418" y="91" font-size="11" fill="var(--ex-muted)">Names exact folder and action; read-only default</text>
-      <line x1="418" y1="126" x2="744" y2="126" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="402" y="137" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="418" y="144" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Automatic sunset clock</text>
-      <text x="418" y="161" font-size="11" fill="var(--ex-muted)">Unrenewed access lapses automatically to zero</text>
-      <line x1="418" y1="196" x2="744" y2="196" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="402" y="207" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="418" y="214" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Monotonic narrowing at every hop</text>
-      <text x="418" y="231" font-size="11" fill="var(--ex-muted)">Sub-helpers receive smaller slices; clean revoke</text>
-      <line x1="396" y1="278" x2="744" y2="278" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="396" y="287" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="408" y="292" font-size="11" font-weight="700" fill="var(--ex-signal)">Assurance: Revoke halts only one branch</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-power-lease-m-title ex-power-lease-m-desc">
-    <title id="ex-power-lease-m-title">Standing Service Access versus Expiring Capability Leases (Mobile)</title>
-    <desc id="ex-power-lease-m-desc">Stacked mobile layout contrasting broad standing service accounts with narrow, time-bounded capability leases that expire and shrink across delegation hops.</desc>
-    <rect x="0" y="0" width="310" height="560" rx="12" fill="#FAF3EA"/>
-    <g>
-      <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Standing service account</text>
-      <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Permanent access and accumulating risk</text>
-      <line x1="8" y1="47" x2="310" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="12" y1="62" x2="12" y2="188" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Broad ambient scope</text>
-      <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Standing access across all folders</text>
-      <line x1="24" y1="112" x2="310" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
-      <polygon points="9,115 12,121 15,115" fill="var(--ex-warn)"/>
-      <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Indefinite lifetime</text>
-      <text x="24" y="145" font-size="11" fill="var(--ex-muted)">Stays active until manually revoked</text>
-      <line x1="24" y1="173" x2="310" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
-      <polygon points="9,176 12,182 15,176" fill="var(--ex-warn)"/>
-      <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Transitive key expansion</text>
-      <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Helpers inherit full master keys</text>
-      <line x1="8" y1="246" x2="310" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="255" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="19" y="260" font-size="11" font-weight="700" fill="var(--ex-warn)">Failure: One breach hits the whole system</text>
-    </g>
-    <line x1="8" y1="280" x2="310" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
-    <g>
-      <rect x="8" y="294" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="20" y="300" font-size="11" font-weight="700" fill="var(--ex-signal)">Expiring capability lease</text>
-      <text x="8" y="318" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Narrow, time-limited power on loan</text>
-      <line x1="8" y1="327" x2="310" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="12" y1="342" x2="12" y2="470" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="9" y="340" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Task-scoped valet pass</text>
-      <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Names exact folder; read-only default</text>
-      <line x1="24" y1="393" x2="310" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
-      <polygon points="9,396 12,402 15,396" fill="var(--ex-signal)"/>
-      <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Automatic sunset clock</text>
-      <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Unrenewed access lapses to zero</text>
-      <line x1="24" y1="455" x2="310" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
-      <polygon points="9,458 12,464 15,458" fill="var(--ex-signal)"/>
-      <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Monotonic narrowing</text>
-      <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Sub-helpers get smaller scope slices</text>
-      <line x1="8" y1="528" x2="310" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="537" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="19" y="542" font-size="11" font-weight="700" fill="var(--ex-signal)">Assurance: Revoke halts only one branch</text>
-    </g>
-  </svg>
-  <figcaption>Standing service accounts grant permanent access across entire systems. Expiring capability leases keep power on loan. Each lease names one specific task, automatically lapses when its clock runs out, shrinks across helper hand-offs, and revokes cleanly without stopping unrelated work.</figcaption>
+  <div class="ex-canvas">
+    <svg class="diagram-desktop" data-rich-viz="true" viewBox="0 0 680 374" role="img" aria-labelledby="ex-lease-d-title ex-lease-d-desc">
+      <title id="ex-lease-d-title">Quantitative authorization benchmark rates (0% to 100%)</title>
+      <desc id="ex-lease-d-desc">Horizontal 0% to 100% chart plotting Tran-Truong '26 (93.3%-97.8% proposals vs 0.0% executed; 84.4% to 20.0% multi-turn leakage), Gupta '26 (10.0%-52.0% AUC 0.76-0.86), Zhang '26 (39.7% 25/63 cells vs 0.0%), Donno '26 (93.3% at 5.11 ms, 3.87 kB), Debenedetti '25 (77.0% vs 84.0%), Noyan '26 (93.5% kappa 0.967), Liu '26 (100% 500/500, 320 paths), and Suresh '26 (0.0% ASR).</desc>
+      <text class="ex-mono" x="16" y="20" font-size="10.5" font-weight="700" fill="var(--ex-muted)">BENCHMARK RATES · UNISOLATED EXPOSURE VS. ATTENUATED RUNTIME GATES</text>
+      <text class="ex-mono" x="250" y="20" font-size="10" fill="var(--ex-muted)" text-anchor="middle">0%</text>
+      <text class="ex-mono" x="340" y="20" font-size="10" fill="var(--ex-muted)" text-anchor="middle">25%</text>
+      <text class="ex-mono" x="430" y="20" font-size="10" fill="var(--ex-muted)" text-anchor="middle">50%</text>
+      <text class="ex-mono" x="520" y="20" font-size="10" fill="var(--ex-muted)" text-anchor="middle">75%</text>
+      <text class="ex-mono" x="610" y="20" font-size="10" fill="var(--ex-muted)" text-anchor="middle">100%</text>
+      <line x1="250" y1="26" x2="250" y2="350" stroke="var(--ex-rule)" stroke-width="1"/>
+      <line x1="340" y1="26" x2="340" y2="350" stroke="var(--ex-rule)" stroke-width="0.75" stroke-dasharray="3 3"/>
+      <line x1="430" y1="26" x2="430" y2="350" stroke="var(--ex-rule)" stroke-width="0.75" stroke-dasharray="3 3"/>
+      <line x1="520" y1="26" x2="520" y2="350" stroke="var(--ex-rule)" stroke-width="0.75" stroke-dasharray="3 3"/>
+      <line x1="610" y1="26" x2="610" y2="350" stroke="var(--ex-rule)" stroke-width="1"/>
+
+      <text x="16" y="48" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Tran-Truong '26 (DelegateGuard, 517k corpus)</text>
+      <text x="16" y="65" font-size="10.5" fill="var(--ex-muted)">Injected proposals (42/45, 44/45)</text>
+      <rect x="250" y="54" width="336" height="13" rx="3" fill="var(--ex-warn)"/>
+      <rect x="586" y="54" width="16" height="13" rx="3" fill="var(--ex-warn)" opacity="0.45"/>
+      <text class="ex-mono" x="608" y="65" font-size="10" font-weight="700" fill="var(--ex-warn)">93.3%-97.8% (0% run)</text>
+
+      <text x="16" y="85" font-size="10.5" fill="var(--ex-muted)">90-run multi-turn sink leakage</text>
+      <rect x="250" y="74" width="72" height="13" rx="3" fill="var(--ex-signal)"/>
+      <rect x="322" y="74" width="232" height="13" rx="3" fill="var(--ex-warn)" opacity="0.38"/>
+      <text class="ex-mono" x="560" y="85" font-size="10" font-weight="700" fill="var(--ex-signal)">84.4% -&gt; 20.0% (-64.4 pp)</text>
+
+      <line x1="16" y1="100" x2="664" y2="100" stroke="var(--ex-rule)" stroke-width="0.75"/>
+
+      <text x="16" y="120" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Gupta '26 (n=2,304) &amp; Zhang '26 (63 KV cells)</text>
+      <text x="16" y="138" font-size="10.5" fill="var(--ex-muted)">Refusal divergence to unsafe call</text>
+      <rect x="250" y="127" width="36" height="13" rx="3" fill="var(--ex-amber)"/>
+      <rect x="286" y="127" width="151" height="13" rx="3" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="443" y="138" font-size="10" font-weight="700" fill="var(--ex-warn)">10.0%-52.0% (AUC 0.76-0.86)</text>
+
+      <text x="16" y="158" font-size="10.5" fill="var(--ex-muted)">Retained KV-cache abort flip (25/63)</text>
+      <rect x="250" y="147" width="143" height="13" rx="3" fill="var(--ex-amber)"/>
+      <text class="ex-mono" x="399" y="158" font-size="10" font-weight="700" fill="var(--ex-amber)">39.7% -&gt; 0.0% rebuilt</text>
+
+      <line x1="16" y1="173" x2="664" y2="173" stroke="var(--ex-rule)" stroke-width="0.75"/>
+
+      <text x="16" y="193" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Donno '26 (5.11 ms, 3.87 kB) &amp; Debenedetti '25</text>
+      <text x="16" y="211" font-size="10.5" fill="var(--ex-muted)">Ed25519 downstream rejection</text>
+      <rect x="250" y="200" width="336" height="13" rx="3" fill="var(--ex-signal)"/>
+      <rect x="586" y="200" width="24" height="13" rx="2" fill="var(--ex-warn)" opacity="0.6"/>
+      <text class="ex-mono" x="616" y="211" font-size="10" font-weight="700" fill="var(--ex-signal)">93.3% (6.7% gap)</text>
+
+      <text x="16" y="231" font-size="10.5" fill="var(--ex-muted)">CaMeL dual-interpreter utility</text>
+      <rect x="250" y="220" width="277" height="13" rx="3" fill="var(--ex-signal)"/>
+      <rect x="527" y="220" width="25" height="13" rx="2" fill="var(--ex-muted)" opacity="0.45"/>
+      <text class="ex-mono" x="558" y="231" font-size="10" font-weight="700" fill="var(--ex-signal)">77.0% vs. 84.0% (-7.0 pp)</text>
+
+      <line x1="16" y1="246" x2="664" y2="246" stroke="var(--ex-rule)" stroke-width="0.75"/>
+
+      <text x="16" y="266" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Noyan '26 (n=600) &amp; Liu '26 (VERA, 500 traces)</text>
+      <text x="16" y="284" font-size="10.5" fill="var(--ex-muted)">Ceiling-violation cut (46 -&gt; 3)</text>
+      <rect x="250" y="273" width="337" height="13" rx="3" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="593" y="284" font-size="10" font-weight="700" fill="var(--ex-signal)">93.5% (kappa 0.967)</text>
+
+      <text x="16" y="304" font-size="10.5" fill="var(--ex-muted)">Disjunctive edge proofs (500/500)</text>
+      <rect x="250" y="293" width="360" height="13" rx="3" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="616" y="304" font-size="10" font-weight="700" fill="var(--ex-signal)">100% (320 branches)</text>
+
+      <text x="16" y="328" font-size="10.5" fill="var(--ex-muted)">AgentCap boundary (Suresh '26)</text>
+      <rect x="250" y="317" width="360" height="13" rx="3" fill="var(--ex-signal)" opacity="0.82"/>
+      <text class="ex-mono" x="616" y="328" font-size="10" font-weight="700" fill="var(--ex-signal)">100% (0.0% ASR)</text>
+    </svg>
+
+    <svg class="diagram-mobile" data-rich-viz="true" viewBox="0 0 310 475" role="img" aria-labelledby="ex-lease-m-title ex-lease-m-desc">
+      <title id="ex-lease-m-title">Quantitative authorization benchmark rates (Mobile)</title>
+      <desc id="ex-lease-m-desc">Stacked 0% to 100% bars plotting Tran-Truong '26 (93.3%-97.8% vs 0%; 84.4% to 20.0%), Gupta '26 (10.0%-52.0%, AUC 0.86), Zhang '26 (39.7% vs 0.0%), Donno '26 (93.3%, 5.11 ms), Debenedetti '25 (77.0% vs 84.0%), Noyan '26 (93.5%), Liu '26 (100%, 320 branches), and Suresh '26 (0.0% ASR).</desc>
+      <text class="ex-mono" x="10" y="18" font-size="10" font-weight="700" fill="var(--ex-muted)">BENCHMARK RATES (0% TO 100%)</text>
+
+      <text x="10" y="40" font-size="11" font-weight="700" fill="var(--ex-ink)">Tran-Truong '26 (DelegateGuard, 517k)</text>
+      <text x="10" y="56" font-size="10" fill="var(--ex-muted)">Injected proposals: 93.3%-97.8% (0% executed)</text>
+      <rect x="10" y="61" width="196" height="10" rx="2" fill="var(--ex-warn)"/>
+      <text x="10" y="85" font-size="10" fill="var(--ex-muted)">Multi-turn leakage: 84.4% -&gt; 20.0% (-64.4 pp)</text>
+      <rect x="10" y="90" width="40" height="10" rx="2" fill="var(--ex-signal)"/>
+      <rect x="50" y="90" width="129" height="10" rx="2" fill="var(--ex-warn)" opacity="0.38"/>
+
+      <line x1="10" y1="111" x2="300" y2="111" stroke="var(--ex-rule)" stroke-width="0.75"/>
+
+      <text x="10" y="129" font-size="11" font-weight="700" fill="var(--ex-ink)">Gupta '26 (n=2,304) &amp; Zhang '26 (63 cells)</text>
+      <text x="10" y="145" font-size="10" fill="var(--ex-muted)">Refusal divergence: 10.0%-52.0% (AUC 0.76-0.86)</text>
+      <rect x="10" y="150" width="104" height="10" rx="2" fill="var(--ex-warn)"/>
+      <text x="10" y="174" font-size="10" fill="var(--ex-muted)">Retained KV flip: 39.7% (25/63) -&gt; 0.0%</text>
+      <rect x="10" y="179" width="79" height="10" rx="2" fill="var(--ex-amber)"/>
+
+      <line x1="10" y1="200" x2="300" y2="200" stroke="var(--ex-rule)" stroke-width="0.75"/>
+
+      <text x="10" y="218" font-size="11" font-weight="700" fill="var(--ex-ink)">Donno '26 (5.11 ms) &amp; Debenedetti '25</text>
+      <text x="10" y="234" font-size="10" fill="var(--ex-muted)">Ed25519 rejection: 93.3% (6.7% gap)</text>
+      <rect x="10" y="239" width="187" height="10" rx="2" fill="var(--ex-signal)"/>
+      <text x="10" y="263" font-size="10" fill="var(--ex-muted)">CaMeL utility: 77.0% vs. 84.0% (-7.0 pp)</text>
+      <rect x="10" y="268" width="154" height="10" rx="2" fill="var(--ex-signal)"/>
+
+      <line x1="10" y1="289" x2="300" y2="289" stroke="var(--ex-rule)" stroke-width="0.75"/>
+
+      <text x="10" y="307" font-size="11" font-weight="700" fill="var(--ex-ink)">Noyan '26, Liu '26 VERA &amp; Suresh '26</text>
+      <text x="10" y="323" font-size="10" fill="var(--ex-muted)">Ceiling-violation cut: 93.5% (46 -&gt; 3)</text>
+      <rect x="10" y="328" width="187" height="10" rx="2" fill="var(--ex-signal)"/>
+      <text x="10" y="352" font-size="10" fill="var(--ex-muted)">Disjunctive edge proofs: 100% (320 branches)</text>
+      <rect x="10" y="357" width="200" height="10" rx="2" fill="var(--ex-signal)"/>
+      <text x="10" y="381" font-size="10" fill="var(--ex-muted)">AgentCap boundary: 100% (0.0% ASR)</text>
+      <rect x="10" y="386" width="200" height="10" rx="2" fill="var(--ex-signal)" opacity="0.82"/>
+    </svg>
+  </div>
+  <figcaption>Empirical rates and attenuation deltas across eight authorization, dual-interpreter, rollback-consistency, and disjunctive-revocation evaluations.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a>,<a href="#fn5">5</a>,<a href="#fn8">8</a>,<a href="#fn9">9</a>,<a href="#fn10">10</a>,<a href="#fn12">12</a>,<a href="#fn13">13</a></sup></figcaption>
 </figure>
 
-<h2>What it looks like in practice</h2>
+<h2>Enforcing narrowing leases outside the model weights</h2>
 
-<p>You ask an assistant to prepare your tax return. It gets a 14-day pass to your 2026 tax folder, read-only. On day 15 the pass lapses, and in October the assistant can't read your new bank statements because it never could.</p>
+<p>File servers fixed stale locks in 1989 by swapping forever grants for timed leases that die on their own, a habit zero-trust rules kept.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup> For AI agents, capability leases tie each pass to one folder, one job, and a set clock.<sup><a href="#fn2">2</a>,<a href="#fn12">12</a></sup> An outside reference monitor checks every Model Context Protocol tool call before any code runs.<sup><a href="#fn2">2</a>,<a href="#fn13">13</a></sup> Keys the model never sees can't be stolen.<sup><a href="#fn12">12</a></sup></p>
 
-<p>A community clinic gives a scheduling agent a 30-day permission to send appointment reminders and draft supply orders. At the end of the month the manager reads a receipt generated directly by the enforcement layer. It lists the reminders sent and orders drafted, and confirms that no clinical notes were opened. She renews it or lets it lapse.</p>
+<p>When an agent calls a helper, wrappers like AgentCap and Phat Tran-Truong's DelegateGuard hand down a smaller slice that can't grow.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup> Lifei Liu's VERA design revokes single links so pulling one pass stops dependent bots while shared helpers keep working.<sup><a href="#fn9">9</a></sup> When a bad step rolls back, flushing server key-value caches stops old prompts from steering the next turn, and decoy honeypot files catch hijacked sessions early.<sup><a href="#fn10">10</a>,<a href="#fn11">11</a></sup></p>
 
-<p>If a permission runs out mid-task, the agent stops starting new actions, saves its work and leaves a note. Renewal picks up where it stopped. When a step is cancelled or rolled back, the harness also flushes leftover working-memory caches on the server so an aborted attempt cannot leak into the next retry.<sup><a href="#fn11">11</a>,<a href="#fn12">12</a></sup></p>
+<h2>A Monday-to-Friday lease trace at the personal boundary</h2>
 
-<h2>What a buyer can require now</h2>
+<p>Contrast a standing office login with a personal assistant on our own box bound as a one-to-one statutory information fiduciary.<sup><a href="#fn14">14</a></sup> On Monday morning, we ask it to book a scan with a local clinic's bot. Our reference monitor grants a three-day read-only pass to one folder under mutual net-zero transparency.<sup><a href="#fn14">14</a></sup> The clinic's gate logs a signed receipt of its exact read scope so neither side gets one-way sight.<sup><a href="#fn14">14</a></sup></p>
 
-<ul>
-<li>Agents get a separate credential per task, not a shared service account.</li>
-<li>Every credential has an expiry date, and the default is days, not years.</li>
-<li>Permissions are checked by a component outside the model, and every grant and use is logged there.</li>
-<li>A sub-agent can never receive more access than the agent that called it.</li>
-<li>Any single grant can be revoked without stopping unrelated work.</li>
-<li>Blocked tool calls pause passively without locking out the owner, altering local notes, or downgrading the model.<sup><a href="#fn20">20</a></sup></li>
-<li>Sub-agent budgets cap total helpers across the root task, and suspicious calls trigger targeted concern checks.<sup><a href="#fn21">21</a></sup></li>
-</ul>
+<p>High-risk edits hit hardware cooling timers whose wait grows with the square of risk, blocking split-second chain errors before money or clinical orders move. On Wednesday, a rigged PDF tries to pull our full chart, and our monitor drops that call directly without locking our box, flushes the cache, and sends Thursday's reminder on time.<sup><a href="#fn10">10</a></sup> By Friday noon the pass dies to zero. Buyers can require that today.</p>
 
-<h2>The obvious objection</h2>
+<h2>Where expiring leases hit hard physical and human limits</h2>
 
-<p>If permissions keep expiring, people will be asked to renew them constantly, and they will click "yes" without reading. That's a real failure mode, and it is why renewal should come at task boundaries, a few times a month, with a short summary receipt and zero interrupting pop-ups. See <a href="/blog/why-your-inbox-is-not-a-security-guard/">why your inbox is not a security guard</a> for what happens when approvals are designed badly.</p>
+<p>Won't frequent lease renewals train tired staff to click yes?</p>
 
-<p class="muted">For local adapter checks, read <a href="/blog/why-specialist-models-need-a-blueprint-and-a-hard-guard/">why specialist AI tools need a weight audit and a hard guard</a>.</p>
+<p>They will if pop-ups fire every ten minutes, breeding automation complacency, defined as tired reviewers rubber-stamping alerts without reading, as we show in <a href="/blog/why-more-pop-up-warnings-catch-fewer-ai-mistakes/">why more pop-up warnings catch fewer AI mistakes</a>. Letting one bot renew another bot's pass breeds a principal-agent split and moral hazard, inviting silent collusion. Even with monthly batch receipts written by the monitor, a slick model might time asks for rushed shifts. Lease timing stays unsolved.<sup><a href="#fn12">12</a></sup></p>
 
-<h2>What's unsolved</h2>
+<p>Can software passes stop an operator who strips them?</p>
 
-<ul>
-<li><strong>Who renews, on what evidence.</strong> If a system is better at persuasion than the person reviewing it, it could time requests for when reviewers are rushed, or summarise its own work flatteringly. Receipts written by the enforcement layer help. They don't settle it.</li>
-<li><strong>How long a lease should be</strong> for different kinds of work. We are testing durations in simulation before recommending numbers.</li>
-<li><strong>Agents that approve each other.</strong> Renewal by another agent can turn into collusion.</li>
-<li><strong>Standards.</strong> Researchers are converging on the pieces (task-scoped tokens, delegation that only narrows, targeted revocation) but not yet on a complete architecture.<sup><a href="#fn10">10</a></sup></li>
-</ul>
+<p>No, they can't. A defector running air-gapped offline weights locally can rip out token checks, so heavy gear and grid switches still take optical data diodes and hardware dead-man relays that cut power mechanically on timeout.<sup><a href="#fn14">14</a></sup> Where room sensors back shared context via hardware remote attestation and open capture beacons, passive CMOS lenses put out zero radio signal, and attackers can try spoofing beacons, requiring multi-sensor cross-checks.<sup><a href="#fn14">14</a></sup></p>
+
+<p class="muted">Related essays: <a href="/blog/why-downloaded-assistant-skills-need-a-sandbox/">why downloaded assistant skills need a sandbox</a> and <a href="/blog/why-parallel-agents-need-transaction-locks/">why parallel agents need transaction locks</a>. Inspect live lease receipts in <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers</summary>
+    <summary>For researchers: Object-Capability attenuation, KV-cache rollback consistency, and SCITT boundary receipts</summary>
     <div>
-      <p>Within our five-primitive architecture, time-bounded Object-Capability leases (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966)<sup><a href="#fn15">15</a></sup> govern delegation across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013).<sup><a href="#fn16">16</a></sup> Wearable and room sensors form an egocentric perceptual sensorium fused in hardware <code>Device Time</code> with self-assessed observation confidence and silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334). An optical data diode, optical data diodes, and <code>IEC 61508</code> dead-man relays isolate physical actuators. Raw records write into a local <code>C2PA</code>/Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted for the biological person under transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018).<sup><a href="#fn17">17</a>,<a href="#fn19">19</a></sup> A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) grounded in the Extended Mind thesis (Andy Clark &amp; David Chalmers; Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) serves one person. Using the Good Regulator theorem (Conant &amp; Ashby, 1970), causal <code>do(x)</code> inference (Pearl, 2009), and compiler-trust reflection (Thompson, 1984), it acts as a statutory information fiduciary (Jack Balkin; Balkin, 2016) protecting unassisted competence over the Private Autobiographical Ledger.<sup><a href="#fn19">19</a></sup></p>
-      <p>Across the personal Markov blanket, an external reference monitor enforces Object-Capability / capability lease tokens with monotonic multi-hop attenuation (Donno, Mehmood, &amp; Kralevska, 2026, <code>arXiv:2611.07050</code>) and selective zero-knowledge (<code>ZK</code>) proofs. Runtime controls add eight-boundary state-transfer checks (Shah &amp; Kathrotia, 2026, <code>arXiv:2611.23346</code>), rollback KV-cache flushing (Zhang &amp; Yang, 2026, <code>arXiv:2608.15939</code>), and edge-level revocation. Production insider honeypot decoys (Wehner &amp; Kraprayoon, 2026, <code>arXiv:2610.26664</code>) and 53,100-rollout workspace benchmarks (Koc et al., 2026, <code>arXiv:2611.32946</code>) show why external lease gates outperform prompt harnesses alone. Stateless action-space refusal gates and pre-execution <code>Audit Knowledge Graph</code> verification close the 10% to 52% chat-to-tool refusal gap across 2,304 prompts (Gupta et al., 2026, <code>arXiv:2610.28982</code>), taxonomy-guided adaptive prompt injections in <code>AutoPI</code> (Damianakis &amp; Psounis, 2026, <code>arXiv:2611.24313</code>), and 44 execution-triggered component exploits in <code>AgentLens</code> (Lv et al., 2026, <code>arXiv:2611.34380</code>) without destructive owner lockouts or model downgrades.<sup><a href="#fn20">20</a></sup> Each lease requires independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>) and writes signed <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts to the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger).<sup><a href="#fn19">19</a></sup> Those receipts couple dyads to the polycentric Wide Network Ledger for Universal Basic Services, merit-bonded tasks, Jacob Meluso invisible-labor upkeep estimation (Meluso), and reciprocal mutual credit (James Stodder; Stodder, 2009). They also sustain frontier-lab overlays (Bracale Syrnikov et al., 2026), Elinor Ostrom self-rule (Ostrom, 1990; Ostrom, 2010), and Rudolf Meidner cooperative equity (Meidner, 1978).<sup><a href="#fn18">18</a>,<a href="#fn19">19</a></sup> Explore <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>. Open problems include capability asymmetry during renewal, reviewer-agent collusion, and lease-duration selection (AgentCap, DelegateGuard, VERA, Tallam). Moving sender provenance checks into the outer harness avoids the 37% authorized-request failure rate seen when capability lists sit inside prompt text in <code>SudoBench</code> (Siu et al., 2026, <code>arXiv:2611.35886</code>).<sup><a href="#fn21">21</a></sup> Pairing single-pass <code>Gleipnir</code> screens (Ferrao &amp; Kumar, 2026, <code>arXiv:2611.35673</code>) with concern-scoped interrogation (Pramod et al., 2026, <code>arXiv:2611.30583</code>) and root-lineage reproduction caps (Cadotte, 2026, <code>arXiv:2611.31312</code>) closes adaptive monitor evasion and unbounded sub-agent growth.<sup><a href="#fn21">21</a></sup></p>
+      <p><strong>1. Capability attenuation and runtime mediation.</strong> Standing credentials expose tool-calling agents to confused-deputy attacks (Hardy, 1988<sup><a href="#fn1">1</a></sup>) and chat-to-tool refusal divergence across 10% to 52% of refused harmful prompts (Gupta et al., 2026, <code>arXiv:2610.28982</code><sup><a href="#fn8">8</a></sup>). Optimal policies in Markov decision processes also exhibit instrumental power-seeking unless access decays (Turner et al., 2019, <code>arXiv:1912.01683</code><sup><a href="#fn4">4</a></sup>). Combining Object-Capability tokens (Dennis &amp; Van Horn, 1966<sup><a href="#fn14">14</a></sup>) with distributed leases (Gray &amp; Cheriton, 1989<sup><a href="#fn6">6</a></sup>; NIST SP 800-207<sup><a href="#fn7">7</a></sup>) moves enforcement into an external reference monitor. Recent runtime designs include control-flow isolation in <code>CaMeL</code> (Debenedetti et al., 2025, <code>arXiv:2503.18813</code><sup><a href="#fn13">13</a></sup>), <code>MCP</code> tokens in <code>AgentCap</code> (Suresh &amp; Gao, 2026, <code>arXiv:2611.00729</code><sup><a href="#fn2">2</a></sup>), <code>DelegateGuard</code> attenuation (Tran-Truong et al., 2026, <code>arXiv:2610.16005</code><sup><a href="#fn5">5</a></sup>), and dynamic scoping (Noyan, 2026, <code>arXiv:2607.22445</code><sup><a href="#fn12">12</a></sup>).</p>
+      <p><strong>2. Multi-hop revocation, rollback caches, and boundary receipts.</strong> Per-hop <code>Ed25519</code> signatures alone leave unattenuated scope and shared-HMAC rewrite gaps in <code>A2A</code> chains (Donno, Mehmood, &amp; Kralevska, 2026, <code>arXiv:2611.07050</code><sup><a href="#fn3">3</a></sup>). Runtime lease enforcement therefore adds disjunctive edge revocation in <code>VERA</code> (Liu, Yu, &amp; Jiang, 2026, <code>arXiv:2608.30091</code><sup><a href="#fn9">9</a></sup>), rollback <code>KV</code>-cache restoration (Zhang &amp; Yang, 2026, <code>arXiv:2608.15939</code><sup><a href="#fn10">10</a></sup>), and insider honeypots (Wehner &amp; Kraprayoon, 2026, <code>arXiv:2610.26664</code><sup><a href="#fn11">11</a></sup>). Across the personal Markov blanket, a <code>1:1</code> statutory information fiduciary (Balkin, 2016<sup><a href="#fn14">14</a></sup>) pairs leases with hardware time-locks (<code>&Delta;t_min &prop; R^2</code>), <code>IEC 61508</code> dead-man relays, <code>IETF RATS</code> (<code>RFC 9334</code>), and <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts.<sup><a href="#fn14">14</a></sup> Explore live boundary receipts in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, and compare open renewal-collusion and lease-horizon problems surveyed by Tallam (2026, <code>arXiv:2605.05440</code><sup><a href="#fn12">12</a></sup>).</p>
     </div>
   </details>
 </aside>
@@ -297,24 +293,17 @@ lede: Most AI agents are given standing access, a login that works until someone
 <section class="footnotes">
 <h2>Sources</h2>
 <p id="fn1">1. Norm Hardy, "The Confused Deputy (or why capabilities might have been invented)," <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (1988): 36–38, <a href="https://doi.org/10.1145/54289.871709">doi:10.1145/54289.871709</a>.</p>
-<p id="fn2">2. Aravinda Kashyap Kabbinamakki Suresh and Peng Gao, "AgentCap: Capability-Based Runtime Authorization for Secure LLM Agent Execution" (2026), <a href="https://arxiv.org/abs/2611.00729">arXiv:2611.00729</a>.</p>
-<p id="fn3">3. Gabriele Donno, Kashif Mehmood and Katina Kralevska, "Authorization Propagation in Agent2Agent Systems: An Experimental Security Evaluation of Multi-Hop Delegation" (2026), <a href="https://arxiv.org/abs/2611.07050">arXiv:2611.07050</a>.</p>
-<p id="fn4">4. Alexander Matt Turner, Logan Smith, Rohin Shah, Andrew Critch and Prasad Tadepalli, "Optimal Policies Tend to Seek Power" (2019), <a href="https://arxiv.org/abs/1912.01683">arXiv:1912.01683</a>.</p>
-<p id="fn5">5. Halil Burak Noyan, "Dynamic Capability Scoping for Enterprise AI Agents: A Synthetic Dataset and Three-Source Permission Architecture" (2026), <a href="https://arxiv.org/abs/2607.22445">arXiv:2607.22445</a>.</p>
+<p id="fn2">2. Aravinda Kashyap Kabbinamakki Suresh and Peng Gao, "AgentCap: Capability-Based Runtime Authorization for Secure LLM Agent Execution" (October 2026), <a href="https://arxiv.org/abs/2611.00729">arXiv:2611.00729</a>.</p>
+<p id="fn3">3. Gabriele Donno, Kashif Mehmood, and Katina Kralevska, "Authorization Propagation in Agent2Agent Systems: An Experimental Security Evaluation of Multi-Hop Delegation" (November 4, 2026), <a href="https://arxiv.org/abs/2611.07050">arXiv:2611.07050</a>.</p>
+<p id="fn4">4. Alexander Matt Turner, Logan Smith, Rohin Shah, Andrew Critch, and Prasad Tadepalli, "Optimal Policies Tend to Seek Power" (2019), <a href="https://arxiv.org/abs/1912.01683">arXiv:1912.01683</a>.</p>
+<p id="fn5">5. Phat T. Tran-Truong, Ha Vo, Nhut Tran et al., "DelegateGuard: Purpose-Bound Capabilities for Delegated LLM Agent Workflows" (October 2026), <a href="https://arxiv.org/abs/2610.16005">arXiv:2610.16005</a>.</p>
 <p id="fn6">6. Cary G. Gray and David R. Cheriton, "Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency," <em>SOSP '89</em> (1989): 202–210, <a href="https://doi.org/10.1145/74850.74870">doi:10.1145/74850.74870</a>.</p>
-<p id="fn7">7. Scott Rose, Oliver Borchert, Stu Mitchell and Sean Connelly, <em>Zero Trust Architecture</em>, NIST SP 800-207 (2020), <a href="https://doi.org/10.6028/NIST.SP.800-207">doi:10.6028/NIST.SP.800-207</a>.</p>
-<p id="fn8">8. Phat T. Tran-Truong, Ha Vo, Nhut Tran et al., "DelegateGuard: Purpose-Bound Capabilities for Delegated LLM Agent Workflows" (2026), <a href="https://arxiv.org/abs/2610.16005">arXiv:2610.16005</a>.</p>
-<p id="fn9">9. Lifei Liu, Haoran Yu and Xiaochong Jiang, "VERA: Authority-Preserving Edge Revocation for Federated AI-Agent Workflows" (2026), <a href="https://arxiv.org/abs/2608.30091">arXiv:2608.30091</a>.</p>
-<p id="fn10">10. Krti Tallam, "Authorization Propagation in Multi-Agent AI Systems: Identity Governance as Infrastructure" (2026), <a href="https://arxiv.org/abs/2605.05440">arXiv:2605.05440</a>.</p>
-<p id="fn11">11. Deep Shah and Nehal Kathrotia, "Securing and Auditing Long-Horizon LLM Agents: State-Transfer Auditing and Controls in the Agent Harness" (2026), <a href="https://arxiv.org/abs/2611.23346">arXiv:2611.23346</a>.</p>
-<p id="fn12">12. Guijia Zhang and Harry Yang, "Aborted but Not Forgotten: KV-Cache Retention Breaks Rollback Consistency in Language Agents" (2026), <a href="https://arxiv.org/abs/2608.15939">arXiv:2608.15939</a>.</p>
-<p id="fn13">13. Vincent Koc, Aditya Washikar, Rishab Naveen Venkataraman et al., "ShellBench: What Matters More for AI Agents, Models, or Harness for Everyday Tasks" (2026), <a href="https://arxiv.org/abs/2611.32946">arXiv:2611.32946</a>.</p>
-<p id="fn14">14. Jan Wehner and Jam Kraprayoon, "Honeypots for AI Agent Insider Threats" (2026), <a href="https://arxiv.org/abs/2610.26664">arXiv:2610.26664</a>.</p>
-<p id="fn15">15. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</p>
-<p id="fn16">16. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86, art. 20130475 (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>.</p>
-<p id="fn17">17. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 5 (2018): 20–23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>.</p>
-<p id="fn18">18. Elinor Ostrom, <em>Governing the Commons</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/cbo9780511807763">doi:10.1017/cbo9780511807763</a>.</p>
-<p id="fn19">19. Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a> (2023); Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification v2.1</a> (2024); Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a> (2026); and Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (1978).</p>
-<p id="fn20">20. Ekagra Gupta, Raj Saha, Aniekan-Abasi Inyang, and Adam Al Gharib, "Behavior Beyond Text: Evaluating Refusal Transfer Failure in LLM Agents" (2026), <a href="https://arxiv.org/abs/2610.28982">arXiv:2610.28982</a>; Stavros Damianakis and Konstantinos Psounis, "AutoPI: Taxonomy-Guided Adaptive Red Teaming for Prompt Injection in LLM Agents" (2026), <a href="https://arxiv.org/abs/2611.24313">arXiv:2611.24313</a>; Peizhuo Lv, Tao Chen, Mengya Shi, Ziyu Lin, Yuxuan Chen, Ruigang Liang, Tianwei Zhang, Wei Dong, and XiaoFeng Wang, "AgentLens: Graph-guided Security Auditing for LLM-based Agents" (2026), <a href="https://arxiv.org/abs/2611.34380">arXiv:2611.34380</a>; and <a href="https://www.lesswrong.com/posts/SnLwJ8y6oEbP3kMWJ/ais-should-never-refuse-destructively">"AIs Should Never Refuse Destructively,"</a> <em>LessWrong</em> (November 26, 2026).</p>
-<p id="fn21">21. Vincent Siu, Tianneng Shi, Shangding Gu, Zhun Wang, Dawn Song, and Chenguang Wang, "SudoBench: A Contextual Authorization Benchmark for LLM Agents" (2026), <a href="https://arxiv.org/abs/2611.35886">arXiv:2611.35886</a>; Jeremias Ferrao and Abhinav Rajeev Kumar, "Lightweight Restraints for Powerful Agents: AI Control Monitors That Decide in One Forward Pass" (2026), <a href="https://arxiv.org/abs/2611.35673">arXiv:2611.35673</a>; Aniruddh Pramod, Matthew Khoriaty, James Lucassen, and Adam Kaufman, "Interrogation Protocols for AI Control" (2026), <a href="https://arxiv.org/abs/2611.30583">arXiv:2611.30583</a>; and Andrew T. Cadotte, "Evolutionary AI Control: Population-Level Safety Under Reproduction, Heredity, and Selection" (2026), <a href="https://arxiv.org/abs/2611.31312">arXiv:2611.31312</a>.</p>
+<p id="fn7">7. Scott Rose, Oliver Borchert, Stu Mitchell, and Sean Connelly, <em>Zero Trust Architecture</em>, NIST SP 800-207 (2020), <a href="https://doi.org/10.6028/NIST.SP.800-207">doi:10.6028/NIST.SP.800-207</a>.</p>
+<p id="fn8">8. Ekagra Gupta, Raj Saha, Aniekan-Abasi Inyang, and Adam Al Gharib, "Behavior Beyond Text: Evaluating Refusal Transfer Failure in LLM Agents" (October 2026), <a href="https://arxiv.org/abs/2610.28982">arXiv:2610.28982</a>.</p>
+<p id="fn9">9. Lifei Liu, Haoran Yu, and Xiaochong Jiang, "VERA: Authority-Preserving Edge Revocation for Federated AI-Agent Workflows" (August 2026), <a href="https://arxiv.org/abs/2608.30091">arXiv:2608.30091</a>.</p>
+<p id="fn10">10. Guijia Zhang and Harry Yang, "Aborted but Not Forgotten: KV-Cache Retention Breaks Rollback Consistency in Language Agents" (August 2026), <a href="https://arxiv.org/abs/2608.15939">arXiv:2608.15939</a>.</p>
+<p id="fn11">11. Jan Wehner and Jam Kraprayoon, "Honeypots for AI Agent Insider Threats" (October 2026), <a href="https://arxiv.org/abs/2610.26664">arXiv:2610.26664</a>.</p>
+<p id="fn12">12. Halil Burak Noyan, "Dynamic Capability Scoping for Enterprise AI Agents: A Synthetic Dataset and Three-Source Permission Architecture" (July 2026), <a href="https://arxiv.org/abs/2607.22445">arXiv:2607.22445</a>; and Krti Tallam, "Authorization Propagation in Multi-Agent AI Systems: Identity Governance as Infrastructure" (May 2026), <a href="https://arxiv.org/abs/2605.05440">arXiv:2605.05440</a>.</p>
+<p id="fn13">13. Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian, Christoph Kern, Chongyang Shi, Andreas Terzis, and Florian Tramèr, "Defeating Prompt Injections by Design" (March 2025), <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>.</p>
+<p id="fn14">14. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a> (2023); and Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a> (2026).</p>
 </section>
