@@ -1,325 +1,91 @@
 ---
 title: Postmarks for the real world
-description: When anyone can fake a photo or video in seconds, we need a simple way to know where real evidence came from without exposing the person who took it.
+description: When anyone can fake a photo or video in seconds, we need a way to verify where real evidence came from without exposing the person who recorded it.
 reader: Anyone who has wondered whether a photo or video is real, and journalists and officials who rely on evidence.
-takeaway: Recording where a piece of media came from, while protecting the people behind it, is practical, partly available today and worth demanding.
+takeaway: Recording where a piece of media came from, while protecting the people behind it, works when hardware proofs pair with anonymous witness shields and open capture notices.
 template: article
 date: 2026-11-05
 order: 5
 category: Seeing
-minutes: 9
+minutes: 8
 image: post-postmark.jpg
 image_alt: A brass hand stamp pressing a seal onto parchment beside a small landscape sketch, while faint copies of the sketch drift away like mist.
-lede: As AI makes realistic fake photos, voices and video cheap, people need a way to check where real media came from. Content credentials that record a file's origin and edits, while protecting the people who made it, are partly available today and worth demanding.
+lede: As AI makes fake photos, voices, and video cheap, people need a way to check where real media came from. Hardware provenance that logs a file's origin and edits, while shielding the witnesses who recorded it, already runs in early tools and needs open public checks.
 ---
-<p>Anyone can now generate a convincing image, voice clone or video in seconds. Fakes can mislead people long enough to sway a vote or ruin a reputation. The second danger is that real evidence loses its force: once any file might be fabricated, anyone caught on camera can claim it was AI-generated. Bobby Chesney and Danielle Citron call this the liar's dividend.<sup><a href="#fn1">1</a></sup></p>
+<p>In April 2026, Enis Golaszewski, Neal Krawetz, and Alan Sherman led the first formal security audit of the Coalition for Content Provenance and Authenticity (C2PA) standard.<sup><a href="#fn1">1</a></sup> Camera chips and editing apps use C2PA Content Credentials to sign a log showing when a photo or clip was shot and cropped.<sup><a href="#fn2">2</a></sup> What Golaszewski's team found should give us pause: current checkers miss dead keys, split on timestamps, and accept broken logs, so newsrooms and courts shouldn't trust those badges alone.<sup><a href="#fn1">1</a></sup></p>
 
-<h2>Anonymous pages slipped under the door</h2>
+<p>Civil-liberties engineers raise a second worry that cuts deeper. Suppose every phone and street camera stamps a chip ID onto every video it takes. That stamp quickly turns into a state tracking tag that burns whistleblowers, while still doing nothing when someone stages a fake scene right in front of the lens.</p>
 
-<p>To see why current digital files are easy to doubt, look at how photos, clips, and documents travel online. They arrive like anonymous typewritten pages slipped under your door at night.</p>
+<p>Why build media postmarks at all if signatures have holes?</p>
 
-<p>The page carries no envelope, no return address, and no postmark. You cannot tell whether a neighbour typed it five minutes ago, an overseas machine copied it ten thousand times, or someone altered it halfway through. If someone retypes a paragraph and slips the altered sheet under the next door, the copy looks identical to the original.</p>
+<p>Because leaving files unsigned doesn't keep witnesses safe; it gives powerful people an easy excuse. When AI models can spin up a voice clone or street video in seconds at near-zero marginal cost, cheap fakes flood our feeds. Bobby Chesney and Danielle Citron call the political payoff the liar's dividend: once any clip could be fake, an official caught on tape can brush off real proof as AI work.<sup><a href="#fn3">3</a></sup> Without origin proofs, doubt wins every time.</p>
 
-<p>For decades, the web treated frictionless copying as a feature. Stripping away a file's history made it smaller and faster to share. In a world of synthetic media, an unsealed file asks readers to take everything on faith.</p>
+<p>We know the wider failure from George Akerlof's 1970 study of used car lots.<sup><a href="#fn4">4</a></sup> When people aren't able to tell an honest record from a cheap fake, bad copies drag down trust in real reporting too, a market drop known as adverse selection.<sup><a href="#fn4">4</a></sup> Leaving every file blank lets the cheapest lie set the floor.</p>
 
-<h2>Everyday seals: postmarks, medicine rings, and provenance ledgers</h2>
+<h2>What a shutter signature proves, and where software wrappers break</h2>
 
-<figure class="explainer" id="ex-postmark-chain">
-  <style>
-    #ex-postmark-chain {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-postmark-chain,
-    [data-theme="light"] #ex-postmark-chain {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-    }
-    :root[data-theme="light"] #ex-postmark-chain svg,
-    [data-theme="light"] #ex-postmark-chain svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-postmark-chain {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #F0B87A;
-        border-color: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-postmark-chain figcaption {
-        color: #C2B8AC;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-postmark-chain {
-        --ex-paper: #FAF3EA;
-        --ex-slip: #F3E8D8;
-        --ex-ink: #131014;
-        --ex-muted: #4D463D;
-        --ex-rule: #D8C8B2;
-        --ex-signal: #0B3F30;
-        --ex-accent: #1F6B4E;
-        --ex-warn: #8C3B24;
-        --ex-amber: #805113;
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-postmark-chain figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    :root[data-theme="dark"] figure#ex-postmark-chain { color-scheme: dark; }
-    [data-theme="dark"] #ex-postmark-chain {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #F0B87A;
-      border-color: #322E3D;
-    }
-    #ex-postmark-chain svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-postmark-chain .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.04em;
-    }
-    #ex-postmark-chain .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-postmark-chain .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-postmark-chain figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-postmark-chain .diagram-desktop { display: none; }
-      #ex-postmark-chain .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-postmark-chain .diagram-desktop { display: none; }
-      #ex-postmark-chain .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" role="img" aria-labelledby="ex-postmark-chain-title ex-postmark-chain-desc">
-    <title id="ex-postmark-chain-title">Comparison of an unverified copy-pasted claim and a postmarked, hardware-signed observation chain</title>
-    <desc id="ex-postmark-chain-desc">Side-by-side diagram contrasting an unverified copy-pasted media file with stripped metadata and unknown origin on the left against a postmarked observation chain on the right, showing a hardware sensor seal, a signed edit ledger, and a witness privacy shield.</desc>
-    <line x1="340" y1="14" x2="340" y2="328" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="14" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="27" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Unverified copy-paste</text>
-      <text x="14" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Anonymous file with stripped lineage</text>
-      <line x1="14" y1="50" x2="328" y2="50" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="22" y1="64" x2="22" y2="228" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="19" y="62" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="34" y="69" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Origin (Anonymous page)</text>
-      <text x="34" y="85" font-size="11" fill="var(--ex-muted)">No sensor seal at capture</text>
-      <line x1="34" y1="132" x2="328" y2="132" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="19" y="142" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="34" y="149" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Transit &amp; edits</text>
-      <text x="34" y="165" font-size="11" fill="var(--ex-muted)">History stripped on upload</text>
-      <line x1="34" y1="212" x2="328" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="19" y="222" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="34" y="229" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Witness protection</text>
-      <text x="34" y="245" font-size="11" fill="var(--ex-muted)">Raw phone ID or zero proof</text>
-      <line x1="14" y1="303" x2="328" y2="303" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="14" y="311" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="25" y="316" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Fakes pass; real proof doubted</text>
-    </g>
-    <g>
-      <rect x="354" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="367" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Postmarked chain</text>
-      <text x="354" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Hardware seal, edit log &amp; witness shield</text>
-      <line x1="354" y1="50" x2="666" y2="50" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="362" y1="64" x2="362" y2="228" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="359" y="62" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="374" y="69" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Hardware postmark (Wax seal)</text>
-      <text x="374" y="85" font-size="11" fill="var(--ex-muted)">Physical sensor signed at shutter click</text>
-      <line x1="374" y1="132" x2="666" y2="132" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="359" y="142" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="374" y="149" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Curator's ledger (Bottle ring)</text>
-      <text x="374" y="165" font-size="11" fill="var(--ex-muted)">Crops logged; tampering breaks seal</text>
-      <line x1="374" y1="212" x2="666" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="359" y="222" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="374" y="229" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Selective witness shield</text>
-      <text x="374" y="245" font-size="11" fill="var(--ex-muted)">Proves real camera without exposing name</text>
-      <line x1="354" y1="303" x2="666" y2="303" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="354" y="311" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="365" y="316" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: One-click check &amp; safe witness</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 560" width="100%" role="img" aria-labelledby="ex-postmark-chain-m-title ex-postmark-chain-m-desc">
-    <title id="ex-postmark-chain-m-title">Comparison of an unverified copy-pasted claim and a postmarked observation chain on mobile</title>
-    <desc id="ex-postmark-chain-m-desc">Stacked mobile layout contrasting an unverified copy-pasted media file with stripped metadata against a postmarked observation chain with a hardware sensor seal, signed edit ledger, and witness privacy shield.</desc>
-    <rect x="0" y="0" width="330" height="560" fill="var(--ex-paper, #FAF3EA)" opacity="0.01"/>
-    <g>
-      <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Unverified copy-paste</text>
-      <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Anonymous file with stripped lineage</text>
-      <line x1="8" y1="47" x2="310" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="12" y1="66" x2="12" y2="117" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
-      <polygon points="9,116 12,122 15,116" fill="var(--ex-warn)"/>
-      <line x1="12" y1="127" x2="12" y2="178" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
-      <polygon points="9,177 12,183 15,177" fill="var(--ex-warn)"/>
-      <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Origin (Anonymous page)</text>
-      <text x="24" y="84" font-size="11" fill="var(--ex-muted)">No sensor seal; prompt or camera</text>
-      <line x1="24" y1="112" x2="310" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Transit &amp; edits</text>
-      <text x="24" y="145" font-size="11" fill="var(--ex-muted)">History stripped on upload</text>
-      <line x1="24" y1="173" x2="310" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Witness protection</text>
-      <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Raw phone ID or zero proof</text>
-      <line x1="8" y1="246" x2="310" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="255" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="19" y="260" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Fakes pass; real proof doubted</text>
-    </g>
-    <line x1="8" y1="280" x2="310" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
-    <g>
-      <rect x="8" y="294" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="20" y="300" font-size="11" font-weight="700" fill="var(--ex-signal)">Postmarked chain</text>
-      <text x="8" y="318" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Hardware seal, edit log &amp; witness shield</text>
-      <line x1="8" y1="327" x2="310" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="12" y1="346" x2="12" y2="398" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="9,397 12,403 15,397" fill="var(--ex-signal)"/>
-      <line x1="12" y1="408" x2="12" y2="460" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="9,459 12,465 15,459" fill="var(--ex-signal)"/>
-      <rect x="9" y="340" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Hardware postmark (Wax seal)</text>
-      <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Physical sensor signed at click</text>
-      <line x1="24" y1="393" x2="310" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Curator's ledger (Bottle ring)</text>
-      <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Edits logged; tampering breaks seal</text>
-      <line x1="24" y1="455" x2="310" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Selective witness shield</text>
-      <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Proves real camera without name</text>
-      <line x1="8" y1="528" x2="310" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="537" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="19" y="542" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: One-click check &amp; safe witness</text>
-    </g>
-  </svg>
-  <figcaption>An unverified file arrives like an anonymous page with no history (left), whereas a postmarked observation chain combines a hardware sensor seal, a curator's edit ledger, and a witness privacy shield (right).</figcaption>
-</figure>
+<p>Start with why app-level badges break so easily. If a phone app signs a photo in normal memory, a rooted phone or fake camera driver can feed a synthetic frame into the app and get a clean badge back. To close that gap, a locked camera chip must sign the raw light or sound reading on a hardware clock tick before any app sees it, a check called remote attestation.<sup><a href="#fn5">5</a></sup></p>
 
-<p>The physical world solved this problem long ago with three tools: a dated wax seal, a tamper-evident bottle ring, and a museum provenance ledger.</p>
+<p>Later edits don't have to snap that chain. Think of an art log in a museum where cleaning dark varnish in 1962 gets signed next to the old paint. When a reporter crops a photo or an AI tool writes a transcript, it adds a dated line to the file's content provenance log.<sup><a href="#fn2">2</a></sup> Anyone who opens the file is able to check both the first chip seal and each edit that came after.</p>
 
-<p>Think first about a wax seal and a dated postmark on an envelope. The postmark establishes a practical fact: the letter entered the mail at a specific branch on a specific morning, and the wax seal remains unbroken.</p>
+<p>Yet single-vendor badges still break in daily use.</p>
 
-<p>Consider also the tamper-evident foil ring on a medicine bottle. The ring provides a physical guarantee. If the ring stays intact when you twist the cap, nobody swapped the tablets between the pharmacy counter and your kitchen table. A snapped ring warns you to pause before swallowing.</p>
+<p>Big social sites strip origin logs when they shrink uploads, and older phones leave chip signing off. Even when a log makes it past upload, Golaszewski's audit showed why trusting one firm's green badge invites vendor lock-in and regulatory capture if a root key leaks.<sup><a href="#fn1">1</a></sup> Newsrooms and courts should run files past two or more open checkers and check live key-ban lists. They should also pin log hashes to co-signed public ledger receipts so no single firm owns the root of trust.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Finally, consider a museum curator's provenance ledger for an old painting. Over a century, a canvas often receives upkeep: a restorer cleans smoky varnish in 1962, or a conservator repairs a frayed edge in 1998. Every conservation step is signed and dated in the ledger, allowing visitors to inspect both the original brushwork and the history of care.</p>
+<h2>Proving a camera was real without burning the witness</h2>
 
-<p>Cryptographic provenance brings all three of those everyday habits to digital photos, audio recordings, videos, and public documents:</p>
-<ul>
-<li><strong>The wax seal at the shutter.</strong> When you press the shutter button, a secure chip inside the camera attaches a mathematical seal. It proves a physical sensor captured real light, distinguishing camera exposures from synthetic images generated by a model.</li>
-<li><strong>The curator's ledger for edits.</strong> When a photojournalist crops the edges or adjusts brightness, or when a transcription tool turns audio into text, each tool records a dated stamp in the ledger.</li>
-<li><strong>The pharmacy ring against secret tampering.</strong> If someone alters a face or splices an audio clip and strips the ledger, the mathematical seal breaks. Anyone viewing the file can inspect that chain in a single click.</li>
-</ul>
+<p>Now take the harder half of the skeptic's case. A plant whistleblower filming a toxic spill or a medic taping street violence can't use a camera key tied to a real name or phone ID. Blurring pixels won't save them either, because AI models match walk, room echo, and wall shape long after <a href="/blog/why-blurring-a-face-no-longer-hides-who-was-in-the-room/">blurring a face no longer hides who was in the room</a>.</p>
 
-<p>An open technical standard called Content Credentials, developed by the Coalition for Content Provenance and Authenticity (C2PA), already operates this way.<sup><a href="#fn2">2</a></sup> Camera makers, newsrooms, and editing tool developers are deploying it into hardware and software today.</p>
+<p>Blinding cameras only leaves state and company fleets with the sole clear tape.</p>
 
-<h2>From camera shutters to city halls and apartment buildings</h2>
+<p>Good math lets us split <em>what happened</em> from <em>who held the camera</em>. With group keys and a zero-knowledge proof, a device is able to show it belongs to a valid batch of real sensors without saying which phone out of millions took the shot.<sup><a href="#fn7">7</a></sup> It logs only a rough time window, much like showing an age card at a door to prove you're over twenty-one without giving up your street address.</p>
 
-<p>Postmarks matter beyond breaking-news photographs. They also apply whenever AI assistants summarize, translate, or process civic records for communities.</p>
+<p>Handheld phones aren't the main cameras in town anymore anyway. Delivery vans, lobby domes, and private car fleets already tape public blocks all day inside closed company vaults. We think city and delivery fleets should have to send out open capture beacons whenever they record. That way every person on the sidewalk, even someone carrying no phone at all, knows taping is live and can pull or challenge that shared record on equal terms.</p>
 
-<p>Suppose a city council publishes a three-hour zoning hearing video, and a resident uses an AI assistant to prepare a two-page summary. If the summary links each bullet point directly to official recording timestamps, neighbours can tap any claim and hear what was said. The assistant saves hours of listening while keeping every claim verifiable.</p>
+<p>How do you check or share local proof without handing your raw home life to an ad broker? We keep local captures under a user-owned agent bound by a legal fiduciary duty of loyalty, the rule Jack Balkin likens to a doctor's duty to work strictly for the patient.<sup><a href="#fn8">8</a></sup> When two agents swap proof, they enforce mutual net-zero transparency at machine speed using co-signed receipts, while civic radio scanners flag dark cameras as spying and cut them off from shared clearing rails.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Consider also a tenant association in an apartment building where winter heating fails overnight. When tenants record indoor temperatures and photos on postmarked sensors, management cannot dismiss the records as fabricated numbers. Each reading carries a dated seal tied to a physical thermometer inside the building.</p>
+<h2>One week with a cold boiler and a three-hour council tape</h2>
 
-<p>Why do many files online still lack these stamps? Two habits slow adoption. Older phones and cameras often leave hardware signing off by default, and social media platforms regularly strip provenance ledgers when compressing uploads. Ensuring platforms preserve provenance manifests on upload is one of the most effective policy fixes available.</p>
+<p>Look at how our stack holds up over one cold week in a forty-unit building. On Monday morning, the boiler dies in a freeze, so tenants log room temperatures and basement valve photos on signed sensors while hall nodes send out open capture beacons. By Wednesday, the landlord claims tenants typed fake numbers into a sheet and demands to know who leaked the valve shot.</p>
 
-<h2>Protecting the people behind the camera</h2>
+<p>Neither ploy works. The basement shot carries a group proof showing real capture inside the building between six and eight on Monday morning, and it never leaks which tenant's phone took it.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Designing a provenance system presents a serious human risk. The people whose evidence matters most often face the steepest personal consequences. Consider a whistleblower documenting an industrial chemical leak, a paramedic recording conditions in a crisis zone, or a bystander filming misconduct on a street corner.</p>
+<p>But a signature on the shutter only proves what happened after light hit silicon.</p>
 
-<p>Stapling a photographer's legal name, phone serial number, or home address to every file would endanger those witnesses. A provenance system that forces people to choose between proving authenticity and protecting personal safety fails those who need it most.</p>
+<p>Kevin Fu and Wenyuan Xu showed in 2018 that sound waves or radio pulses fired into the analog hole before the chip reads them can trick a sensor into signing false numbers.<sup><a href="#fn9">9</a></sup> Someone could also warm one wall sensor by hand or point a real lens at a fake scene planned on air-gapped offline weights. So on Thursday, the city housing inspector checks four distinct physical streams on synced clocks: tenant room sensors, gas meter draw, pipe rattle, and heat plumes.</p>
 
-<p>A trustworthy postmark system must separate <em>what happened</em> from <em>who held the camera</em>, especially now that <a href="/blog/why-blurring-a-face-no-longer-hides-who-was-in-the-room/">blurring a face no longer hides who was in the room</a>. It should verify that an authentic sensor recorded the scene without revealing which specific phone among thousands took the shot.</p>
+<p>Requiring four separate physical streams to agree (so one spoofed unit can't poison the check) builds what systems researchers call a Byzantine quorum.<sup><a href="#fn10">10</a></sup> We test those cross-checks in <a href="/blog/why-a-signed-sensor-can-still-be-fooled/">Why a signed sensor can still be fooled</a> and <a href="/blog/who-is-really-there/">Who is really there?</a>. By Thursday noon, the boiler log holds up in full, and the witness stays safe.</p>
 
-<p>Modern cryptography makes this separation practical. Using selective disclosure and zero-knowledge proofs, a file can demonstrate genuine hardware capture and a coarse time window while keeping witness identities private. It works like showing an identity card to confirm age without revealing home addresses or personal phone numbers.<sup><a href="#fn3">3</a></sup> Getting that balance right remains a central goal of our research.</p>
+<p>On Friday, the housing board posts a three-hour hearing tape. A tenant's local agent writes a two-page brief under a ten-minute capability lease that dies the moment the job ends.<sup><a href="#fn11">11</a></sup> Each line links straight back to signed time stamps in the city's raw tape, so any neighbor can tap a claim and hear what was actually said. We save three hours of listening without asking anyone to take a bot's word on faith.</p>
 
-<h2>An honest look at what a postmark can't do</h2>
+<h2>Passive lenses, root keys, and what newsrooms can demand now</h2>
 
-<p>Technical seals carry clear limits. Like a wax seal on paper, a digital postmark confirms where a file originated and how tools edited it. It does not determine whether the accompanying story is fair or complete.</p>
+<p>Two blind spots are still unsolved in our own work. Passive CMOS cameras that give off zero radio waves can tape a room silently without tripping beacon scanners, so catching hidden lenses still takes optical retroreflection sweeps and whistleblower tips. Hardware root keys also fail if one chip cartel runs the key list; shared key ceremonies split across public labs and open chip groups are still rare in consumer gear.</p>
 
-<p>Someone can point a postmarked camera at a staged scene. An editor can crop out vital context, or pair an authentic photograph from five years ago with a misleading headline.</p>
+<p>Even a clean math chain won't judge context for us.</p>
 
-<p>A digital seal also depends on the integrity of the physical device. If someone tampers with camera sensors or feeds synthesized signals into hardware before capture, the device signs faulty data. Detecting hardware spoofing requires cross-checking multiple independent signals, a question explored in <a href="/blog/why-a-signed-sensor-can-still-be-fooled/">Why a signed sensor can still be fooled</a>, <a href="/blog/who-is-really-there/">Who is really there?</a>, and <a href="/blog/who-is-actually-acting/">Who is actually acting?</a></p>
-
-<p>Postmarks do not replace human judgement, newsroom reporting, or independent verification. They eliminate effortless, automated forgery so human scrutiny can operate on verified foundations.</p>
+<p>An editor can still crop out the start of an argument or pair a five-year-old real photo with a false title, a limit we examine in <a href="/blog/who-is-actually-acting/">Who is actually acting?</a>. Still, newsrooms and city boards don't need new chips to stop stripping origin logs on upload or to post hearing tapes with open multi-checker hashes; see our <a href="/get-involved/everyone/">page for everyone</a>. Postmarks won't think for us, yet they clear out cheap bot fakes so people can argue over real facts.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Within our five-primitive sociotechnical architecture, wearable and ambient sensors synchronized in hardware <code>Device Time</code> authenticate peripheral silicon via <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> (<code>RFC 9334</code>). These sensors remain separated from motor actuation by optical data diodes and <code>IEC 61508</code> dead-man relays while obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018). Observations enter a local append-only <code>C2PA</code> v2.1 and Merkle cryptographic manifest graph served by a monogamous <code>1:1</code> personal cognitive model (Bach; Clark &amp; Chalmers, 1998) acting as a statutory <code>information fiduciary</code> (Balkin, 2016). Our provenance work bridges C2PA manifest graphs with zero-knowledge (<code>ZK</code>) selective disclosure (Goldwasser, Micali and Rackoff, 1989; W3C Verifiable Credentials v2.0), expiring Object-Capability leases (<code>capability lease</code>; Dennis &amp; Van Horn, 1966), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Hardware-attested sensor capture is bound to unlinkable anonymous credentials rather than static device serial numbers, separating the <strong>Private Autobiographical Ledger</strong> from the <strong>Public Attestation &amp; Escrow Ledger</strong> and <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts across the personal <code>Markov blanket</code> (Friston, 2013).</p>
-      <p>Consequently, a witness can prove that a media asset originated from a non-revoked physical capture device within a coarse spacetime bound, and that all downstream transformations carry Proof-Carrying lineage (Necula, 1997). That verification avoids leaking device-unique identifiers across the <strong>Wide Network Ledger</strong> for <code>Universal Basic Services</code>, reciprocal <code>mutual credit</code> clearing (Stodder, 2009), <code>Meidner</code> cooperative equity (1978), and polycentric <code>Ostrom</code> self-rule (1990, 2010; Meluso et al., 2025). Inspect live provenance schemas in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>, test physical transduction limits in the <a href="/labs/sensor-boundary/">Sensor &amp; Diary Wind Tunnel</a>, and browse action cards in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Our perceptual provenance stack synchronizes wearable, vehicle, and ambient sensors in hardware <code>Device Time</code> and authenticates peripheral silicon via <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code> (<code>DSP0274</code>), and <code>IETF RATS</code> (<code>RFC 9334</code>). Participating sensors emit open capture beacons while civic electronic-support receivers detect unannounced dark sensor fleets. To address the timestamp-drift, certificate-revocation, and single-validator shortfalls identified in formal analysis of <code>C2PA</code> specifications (Golaszewski et al., 2026, <code>arXiv:2604.24890</code>), incoming <code>C2PA</code> v2.1 and Merkle manifest graphs run across independent open-source validators under live revocation checks. All captures obey transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018).</p>
+      <p>Witness protection binds hardware-attested capture to unlinkable anonymous group credentials and zero-knowledge selective disclosure (Goldwasser, Micali, &amp; Rackoff, 1989; Camenisch &amp; Lysyanskaya, 2001; W3C Verifiable Credentials v2.0) rather than static device serial numbers. Across the personal <code>Markov blanket</code> (Friston, 2013), a principal-aligned local model bound by statutory fiduciary duty (Balkin, 2016) and expiring Object-Capability leases (Dennis &amp; Van Horn, 1966) holds internal records on the <strong>Private Autobiographical Ledger</strong>. External coordination negotiates machine-speed mutual net-zero transparency (<code>&Delta;I = 0</code>) via counter-signed <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts and <code>k &gt;= 3f + 1</code> heterogeneous Byzantine corroboration (Lamport, Shostak, &amp; Pease, 1982) on the <strong>Public Attestation &amp; Escrow Ledger</strong>. Open problems include threshold root-CA governance across open silicon foundries, milliwatt-budget continuous bus attestation, and passive zero-RF optical detection. Inspect live schemas in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor &amp; Diary Wind Tunnel</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
 
-<h2>What you can do today</h2>
-
-<p>If you publish media, check whether your cameras and software support Content Credentials. Enabling them gives your work a verifiable origin chain.<sup><a href="#fn2">2</a></sup> If you manage an online forum or news site, configure upload pipelines to preserve provenance manifests during image compression.</p>
-
-<p>If you read the news, observe which outlets disclose image origins, and pause before circulating clips that omit provenance records. If you work in local government, encourage agencies to attach open postmarks to hearing transcripts, public notices, and inspection records. Our <a href="/get-involved/everyone/">page for everyone</a> details additional practical steps.</p>
-
-<p>Digital media makes seeing distinct from believing. Postmarks do not solve that alone, and they should never serve as a prerequisite for private speech. Yet they protect a capability that communities rely upon: examining shared evidence together and agreeing on documented events.</p>
-
 <section class="footnotes">
-  <p id="fn1">1. Bobby Chesney and Danielle Keats Citron, "Deep Fakes: A Looming Challenge for Privacy, Democracy, and National Security," <em>California Law Review</em> 107, no. 6 (December 2019): 1753–1820 (discussing the "liar's dividend" at 1785–1786). <a href="https://doi.org/10.15779/Z38RV0D15J">doi.org/10.15779/Z38RV0D15J</a></p>
-  <p id="fn2">2. Coalition for Content Provenance and Authenticity (C2PA), <em>Content Credentials: C2PA Technical Specification</em>, v2.1. <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a></p>
-  <p id="fn3">3. Shafi Goldwasser, Silvio Micali and Charles Rackoff, "The Knowledge Complexity of Interactive Proof Systems," <em>SIAM Journal on Computing</em> 18, no. 1 (1989): 186–208, <a href="https://doi.org/10.1137/0218012">doi.org/10.1137/0218012</a>; World Wide Web Consortium (W3C), <em>Verifiable Credentials Data Model v2.0</em>, <a href="https://www.w3.org/TR/vc-data-model-2.0/">w3.org/TR/vc-data-model-2.0</a>.</p>
+  <p id="fn1">1. Enis Golaszewski, Neal Krawetz, Alan T. Sherman, et al., "Verifying Provenance of Digital Media: Why the C2PA Specifications Fall Short," arXiv preprint (April 2026), <a href="https://arxiv.org/abs/2604.24890">arXiv:2604.24890</a>.</p>
+  <p id="fn2">2. Coalition for Content Provenance and Authenticity (C2PA), <em>Content Credentials: C2PA Technical Specification</em>, Version 2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>.</p>
+  <p id="fn3">3. Bobby Chesney and Danielle Keats Citron, "Deep Fakes: A Looming Challenge for Privacy, Democracy, and National Security," <em>California Law Review</em> 107, no. 6 (December 2019): 1753-1820, <a href="https://doi.org/10.15779/Z38RV0D15J">doi:10.15779/Z38RV0D15J</a>.</p>
+  <p id="fn4">4. George A. Akerlof, "The Market for 'Lemons': Quality Uncertainty and the Market Mechanism," <em>The Quarterly Journal of Economics</em> 84, no. 3 (August 1970): 488-500, <a href="https://doi.org/10.2307/1879431">doi:10.2307/1879431</a>.</p>
+  <p id="fn5">5. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture," Internet Engineering Task Force, RFC 9334 (January 2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Distributed Management Task Force, <em>Security Protocol and Data Model (SPDM) Specification</em>, DSP0274 (2024), <a href="https://www.dmtf.org/standards/spdm">dmtf.org/standards/spdm</a>.</p>
+  <p id="fn6">6. Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains," Internet Engineering Task Force, RFC 9943 (June 2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</p>
+  <p id="fn7">7. Shafi Goldwasser, Silvio Micali, and Charles Rackoff, "The Knowledge Complexity of Interactive Proof Systems," <em>SIAM Journal on Computing</em> 18, no. 1 (1989): 186-208, <a href="https://doi.org/10.1137/0218012">doi:10.1137/0218012</a>; Jan Camenisch and Anna Lysyanskaya, "An Efficient System for Non-transferable Anonymous Credentials with Optional Anonymity Revocation," in <em>Advances in Cryptology: EUROCRYPT 2001</em> (2001): 93-118, <a href="https://doi.org/10.1007/3-540-44987-6_7">doi:10.1007/3-540-44987-6_7</a>; and World Wide Web Consortium (W3C), <em>Verifiable Credentials Data Model v2.0</em> (2025), <a href="https://www.w3.org/TR/vc-data-model-2.0/">w3.org/TR/vc-data-model-2.0</a>.</p>
+  <p id="fn8">8. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234, <a href="https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>.</p>
+  <p id="fn9">9. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (February 2018): 20-23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>.</p>
+  <p id="fn10">10. Leslie Lamport, Robert Shostak, and Marshall Pease, "The Byzantine Generals Problem," <em>ACM Transactions on Programming Languages and Systems</em> 4, no. 3 (July 1982): 382-401, <a href="https://doi.org/10.1145/357172.357176">doi:10.1145/357172.357176</a>.</p>
+  <p id="fn11">11. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (March 1966): 143-155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</p>
 </section>
