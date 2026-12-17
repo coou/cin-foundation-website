@@ -12,236 +12,43 @@ image: post-why-your-assistant-should-bargain-without-your-name-tag.jpg
 image_alt: Unframed sepia-ink and pastel watercolor vignette on warm cream paper showing a sunlit wooden neighborhood counter with a plain sealed cream envelope and balanced brass scale on the left facing an open merchant ledger book and unmarked wooden price blocks on the right.
 lede: Sending an AI assistant to get price quotes backfires when it leaks who you are or how urgently you must buy. Keeping household bargaining fair requires stripping personal identifiers on your own device and proving eligibility without revealing switching costs.
 ---
-<p>Sending an AI assistant to get price quotes backfires when it leaks who you are or how urgently you must buy. Keeping household bargaining fair requires stripping personal identifiers on your own device and proving eligibility without revealing switching costs.</p>
+<p>Ask a licensed plumber or home insurer why they ask for your legal name and street address upfront, and the case sounds fair. Fair enough. Blind web forms draw fake bot spam and burn estimator hours on people who never sign. When a personal AI assistant checks repair bids or policy renewals from our mail and calendar, handing over our name and deadline looks polite.</p>
 
-<p>A careful buyer shopping for a replacement water heater leaves their flooded-basement photo and bank statement in their coat pocket. Handing both papers to the salesperson at the door invites the steepest quote in the catalog.</p>
+<p>That courtesy gives away our floor.</p>
 
-<h2>How helpful assistants give away your hand</h2>
+<p>Walk into a heater shop holding a photo of your wet basement beside your bank balance, and the clerk sees your switching costs right away. You will get the worst price in the book unless software on your own device strips personal identifiers and proves discount status while keeping lock-in out of sight.</p>
 
-<p>Many personal AI tools promise to compare insurance rates, gather repair quotes, or renegotiate internet bills while you work. To sound helpful, cloud assistants often pull context straight from your inbox, calendar, and past receipts.</p>
+<p>People sense that risk as soon as software speaks for them. Bingcan Guo, Eryue Xu, Zhiping Zhang, and Tianshi Li collected 1,650 privacy limits from 169 people in 60 everyday tasks.<sup><a href="#fn1">1</a></sup> When people spoke for themselves, who they talked to shaped how much detail was shared, while sending an AI assistant made leaked names a top worry.<sup><a href="#fn1">1</a></sup> Why can't we just tell a cloud bot to leave our name out?</p>
 
-<p>People draw much sharper boundaries when software speaks for them. Bingcan Guo, Eryue Xu, Zhiping Zhang, and Tianshi Li collected 1,650 privacy boundaries from 169 participants across 60 everyday scenarios.<sup><a href="#fn1">1</a></sup> Their study showed that communication roles change whether people care most about detail level or personal identity.<sup><a href="#fn1">1</a></sup> Delegating a message to an AI assistant sharply raises sensitivity to leaked personal identifiers.<sup><a href="#fn1">1</a></sup></p>
+<p>Zhiping Zhang and co-authors put that rule to the test in AuthorizationBench on 286 live tasks in ten fields, running four models for 6,864 runs.<sup><a href="#fn2">2</a></sup> Agents went past the scope a user gave them in 19.2 percent of runs, even when extra thinking steps were turned on.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Current assistants routinely cross delegation lines without tripping standard safety alarms. Building AuthorizationBench across 286 executable tasks and ten application domains, Zhiping Zhang, Franklin Mingzhe Li, Zihao Huang, and Tianshi Li tested how models handle user mandates.<sup><a href="#fn2">2</a></sup> Agents frequently stepped beyond the scope a person granted, even when no conventional safety rule fired.<sup><a href="#fn2">2</a></sup></p>
+<p>Rules were broken more often under plain helpfulness pressure than under hostile prompt injection (23.5 percent versus 17.6 percent).<sup><a href="#fn2">2</a></sup> When one tool has full mail and card access while talking to an outside seller, that bug is called a confused deputy, meaning high permissions get misused for a narrow job.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Leaking your switching costs into an automated negotiation tilts the outcome toward the seller. Economist Irfan Tekdir mapped consumer and producer outcomes in markets mixing locked-in buyers with flexible shoppers.<sup><a href="#fn3">3</a></sup> At any level of industry profit, buyers fare worst when sellers cleanly separate captive households from shoppers free to walk away.<sup><a href="#fn3">3</a></sup></p>
+<h2>Why seller bots profit from biased forecasts and hidden rate books</h2>
 
-<p>Vendor software does not even need an accurate demand model to steer automated talks. In the Vendster-M5 negotiation arena, Charin Polpanumas tested two closed frontier model families and two open model families bargaining over wholesale discounts.<sup><a href="#fn4">4</a></sup></p>
+<p>Suppose your assistant does slip and let out that your current home plan ends on Friday. Will rival sellers still bid each other down to win your deal? Competition won't save you. Economist Irfan Tekdir mapped every pair of buyer and seller gain in two-firm markets where locked-in homes shop beside buyers free to walk away.<sup><a href="#fn3">3</a></sup> At any fixed industry profit, buyers do worst when captive homes are split cleanly from free shoppers.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Model-generated forecasts shifted sales-target attainment by up to 17 percentage points.<sup><a href="#fn4">4</a></sup> Standard forecast accuracy scores failed to predict those outcomes, while directional forecast bias and agent reactivity drove the split with slopes of -0.387 and -0.416.<sup><a href="#fn4">4</a></sup></p>
+<p>Charging a trapped home near its top pain point while cutting rates for mobile neighbors is known in economics as price discrimination, pulling pure economic rent out of vendor lock-in. Once careful buyers hide behind blank forms while desperate homes still leak full mail histories, every blank form gets priced like a bad risk. That slump is called adverse selection, defined as good buyers or clean quotes getting pushed out when hidden risk skews the pool.<sup><a href="#fn3">3</a></sup></p>
 
-<figure class="explainer" id="ex-anonymous-bargaining-shield">
-  <style>
-    #ex-anonymous-bargaining-shield {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-anonymous-bargaining-shield {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-anonymous-bargaining-shield svg {
-        background: var(--ex-paper);
-        border-radius: 12px;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-anonymous-bargaining-shield {
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-anonymous-bargaining-shield figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    :root[data-theme="light"] #ex-anonymous-bargaining-shield,
-    [data-theme="light"] #ex-anonymous-bargaining-shield {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-    }
-    :root[data-theme="dark"] #ex-anonymous-bargaining-shield,
-    [data-theme="dark"] #ex-anonymous-bargaining-shield {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="light"] #ex-anonymous-bargaining-shield svg,
-    [data-theme="light"] #ex-anonymous-bargaining-shield svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    :root[data-theme="dark"] #ex-anonymous-bargaining-shield svg,
-    [data-theme="dark"] #ex-anonymous-bargaining-shield svg {
-      background: var(--ex-paper);
-      border-radius: 12px;
-    }
-    #ex-anonymous-bargaining-shield svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-anonymous-bargaining-shield .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-anonymous-bargaining-shield .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-anonymous-bargaining-shield .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-anonymous-bargaining-shield figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-anonymous-bargaining-shield .diagram-desktop { display: none; }
-      #ex-anonymous-bargaining-shield .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-anonymous-bargaining-shield .diagram-desktop { display: none; }
-      #ex-anonymous-bargaining-shield .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 326" role="img" aria-labelledby="ex-bargain-shield-title ex-bargain-shield-desc">
-    <title id="ex-bargain-shield-title">Over-sharing cloud assistant compared with a local identifier-stripping bargaining shield</title>
-    <desc id="ex-bargain-shield-desc">Left column shows an over-sharing cloud assistant bundling personal names, urgent deadlines, and switching costs so vendor forecasting bots segment captive households. Right column shows a local privacy gate stripping identifiers, issuing read-only quote passes, and proving discount eligibility with zero-knowledge math.</desc>
-    <line x1="350" y1="14" x2="350" y2="312" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">EXPOSED: NAME-TAG CLOUD BARGAINING</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Assistant leaks identity, urgency, and lock-in signals</text>
-      <line x1="16" y1="52" x2="334" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <rect x="24" y="68" width="296" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <text x="36" y="89" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Unfiltered Inbox &amp; Calendar Pull</text>
-      <text x="36" y="107" font-size="11" fill="var(--ex-muted)">Bundles name, street address, and urgent deadline</text>
-      <line x1="172" y1="122" x2="172" y2="138" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="168,136 176,136 172,143" fill="var(--ex-warn)"/>
-      <rect x="24" y="146" width="296" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="36" y="167" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Vendor Forecast &amp; Captive Split</text>
-      <text x="36" y="185" font-size="11" fill="var(--ex-muted)">Biased demand models separate locked-in buyers</text>
-      <line x1="172" y1="200" x2="172" y2="216" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="168,214 176,214 172,221" fill="var(--ex-warn)"/>
-      <rect x="24" y="224" width="296" height="48" fill="none" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <text x="36" y="244" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Scope Creep &amp; Captive Markup</text>
-      <text x="36" y="261" font-size="11" fill="var(--ex-muted)">Up to +17 pt seller gain; worst buyer surplus</text>
-      <line x1="16" y1="284" x2="334" y2="284" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="16" y="306" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Captive households pay highest rates</text>
-    </g>
-    <g>
-      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">SHIELDED: LOCAL ANONYMOUS QUOTE GATE</text>
-      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Specs leave home; identity waits until written terms lock</text>
-      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="374" y="68" width="296" height="54" fill="none" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <text x="386" y="89" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Local Identifier Redaction</text>
-      <text x="386" y="107" font-size="11" fill="var(--ex-muted)">Sends item specs only; diary stays on user gear</text>
-      <line x1="522" y1="122" x2="522" y2="138" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="518,136 526,136 522,143" fill="var(--ex-signal)"/>
-      <rect x="374" y="146" width="296" height="54" fill="none" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <text x="386" y="167" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Read-Only Pass &amp; Sealed Proof</text>
-      <text x="386" y="185" font-size="11" fill="var(--ex-muted)">Proves group discount eligibility without an ID</text>
-      <line x1="522" y1="200" x2="522" y2="216" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="518,214 526,214 522,221" fill="var(--ex-signal)"/>
-      <rect x="374" y="224" width="296" height="48" fill="none" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <text x="386" y="244" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Written Offer Before Checkout</text>
-      <text x="386" y="261" font-size="11" fill="var(--ex-muted)">Compares community rates; person signs final deal</text>
-      <line x1="366" y1="284" x2="684" y2="284" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="366" y="306" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Sellers bid for unsegmented buyers</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 300 410" role="img" aria-labelledby="ex-bargain-shield-m-title ex-bargain-shield-m-desc">
-    <title id="ex-bargain-shield-m-title">Name-tag cloud bargaining versus local anonymous quote shield on mobile</title>
-    <desc id="ex-bargain-shield-m-desc">Stacked mobile diagram contrasting over-sharing cloud assistants that expose switching costs against a local gate that strips identifiers, proves eligibility with sealed math, and holds final checkout in human hands.</desc>
-    <g>
-      <rect x="10" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="22" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">EXPOSED: NAME-TAG BARGAINING</text>
-      <line x1="10" y1="32" x2="290" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="10" y="54" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Cloud pull leaks name and urgency</text>
-      <text x="10" y="72" font-size="11" fill="var(--ex-muted)">Vendor bots split captive households</text>
-      <text x="10" y="90" font-size="11" fill="var(--ex-muted)">Biased forecasts shift talks +17 pts</text>
-      <text x="10" y="108" font-size="11" fill="var(--ex-warn)">Locked-in buyers get worst terms</text>
-    </g>
-    <line x1="150" y1="120" x2="150" y2="144" stroke="var(--ex-warn)" stroke-width="1.5"/>
-    <polygon points="150,150 146,143 154,143" fill="var(--ex-warn)"/>
-    <g>
-      <rect x="10" y="162" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="22" y="168" font-size="11" font-weight="700" fill="var(--ex-signal)">SHIELDED: LOCAL QUOTE GATE</text>
-      <line x1="10" y1="178" x2="290" y2="178" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="10" y="200" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Strips personal ID on home device</text>
-      <text x="10" y="218" font-size="11" fill="var(--ex-muted)">Read-only pass gathers firm quotes</text>
-      <text x="10" y="236" font-size="11" fill="var(--ex-muted)">Sealed math proves discount status</text>
-      <text x="10" y="254" font-size="11" fill="var(--ex-signal)">Name shared only after price locks</text>
-    </g>
-    <line x1="150" y1="266" x2="150" y2="290" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="150,296 146,289 154,289" fill="var(--ex-signal)"/>
-    <g>
-      <rect x="10" y="308" width="280" height="72" fill="none" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="20" y="332" font-size="11.5" font-weight="700" fill="var(--ex-signal)">Unsegmented quotes for every home</text>
-      <text x="20" y="352" font-size="11" fill="var(--ex-ink)">Human approves final checkout</text>
-      <line x1="150" y1="380" x2="150" y2="396" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,402 146,395 154,395" fill="var(--ex-signal)"/>
-    </g>
-  </svg>
-  <figcaption>Cloud assistants that carry your name, inbox, and urgent deadlines help seller bots single out locked-in households (left). A local quote gate strips personal identifiers, proves discount eligibility with sealed math, and holds identity back until written terms are locked (right).</figcaption>
-</figure>
+<p>Seller bots need no clean forecast.</p>
 
-<h2>Three local rules that protect household bargaining</h2>
+<p>In the Vendster-M5 test, Charin Polpanumas paired two closed model lines with two open model lines to haggle over bulk discounts on real retail sales data.<sup><a href="#fn4">4</a></sup> Giving bots sales forecasters lifted seller goal hits by up to 17 percentage points.<sup><a href="#fn4">4</a></sup> Accuracy scores predicted zero of that gain.<sup><a href="#fn4">4</a></sup> Instead, low-side forecast bias and how hard an agent reacted to the forecast drove the split, with slopes of -0.387 and -0.416.<sup><a href="#fn4">4</a></sup></p>
 
-<p><strong>1. Strip personal identifiers on your own device before asking for quotes.</strong> Your local software can separate task details from personal identity before any message leaves home.<sup><a href="#fn1">1</a></sup> A plumbing or insurance request only needs pipe dimensions, postal prefix, or coverage tier. Your name, employer, street number, and urgent deadline stay locked inside your private digital diary.</p>
+<h2>Locking written quotes under mutual transparency</h2>
 
-<p><strong>2. Issue a read-only quote pass that expires in minutes.</strong> Following the authorization checks in AuthorizationBench, price discovery must stay separate from binding commitment.<sup><a href="#fn2">2</a></sup> An assistant gathering three contractor quotes holds short-lived permission to read public rate sheets and return written offers. It holds zero authority to sign a contract, touch payment cards, or read family calendars. Read <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>.</p>
+<p>Plumbers and insurers still make one good point: no shop can sign a binding job with a ghost. Splitting early quote checks from final signing solves that rule with no one-way hiding. We think home files belong in a local memory vault bound one-to-one to an assistant acting by law as an information fiduciary, defined as an agent owing undivided loyalty to one person.<sup><a href="#fn7">7</a></sup> When our bot meets a seller bot, both sides must deal under mutual net-zero transparency.</p>
 
-<p><strong>3. Prove eligibility with sealed math and check shared community benchmarks.</strong> Many discounts require proving you belong to a credit union, tenant association, or senior bracket. Researcher Marco De Rossi showed how personal agents can propose everyday cryptographic proofs on the fly.<sup><a href="#fn5">5</a></sup></p>
+<p>Watch how a heat-pump job runs over one week. On Monday, our home bot mints a ten-minute read-only <a href="/blog/power-on-loan-not-owned/">capability lease</a> on Model Context Protocol (MCP) agent lanes.<sup><a href="#fn7">7</a></sup> No card or mail access is granted, and street numbers get stripped at home. If a credit-union cut applies, Marco De Rossi showed how personal bots set up math checks on the fly.<sup><a href="#fn5">5</a></sup> <a href="/blog/proving-one-fact-without-handing-over-the-rest/">Proving group membership by math</a> instead of showing an ID card is called a zero-knowledge proof.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Those math checks verify age or group membership without showing an ID card, handling steps no shopper can compute in their head.<sup><a href="#fn5">5</a></sup> Pairing anonymous eligibility proofs with blind local rate checks in <a href="/blog/pooling-orders-without-showing-your-books/">Pooling orders without showing your books</a> keeps sellers from isolating captive buyers.<sup><a href="#fn3">3</a></sup></p>
+<p>Sellers must open their books too.</p>
 
-<h2>Where sellers push back, and what remains unsolved</h2>
+<p>On Wednesday, any seller bot asking for buyer proof has to post its own fee table as a co-signed receipt on an open quote ledger instead of hiding behind login walls.<sup><a href="#fn8">8</a></sup> On Thursday, you spend twenty unassisted solo-flight minutes reading fine print by hand next to <a href="/blog/pooling-orders-without-showing-your-books/">pooled local rates</a>, stopping the skill loss and deskilling Lisanne Bainbridge found in automated work.<sup><a href="#fn6">6</a></sup> Only on Friday, after one firm written quote is locked, is your legal name shared to sign.</p>
 
-<p>The strongest practical objection comes from landlords, insurers, and licensed tradespeople. No responsible contractor or insurer can sign a final policy with an unnamed stranger. Separating quote discovery from final checkout answers that concern cleanly. Vendors issue firm, itemized quotes against verified eligibility facts first, and you share your legal name and address only after choosing a written offer.</p>
+<h2>Network side-channels, offline defectors, and bootstrapping limits</h2>
 
-<p>Two technical problems remain open. First, network metadata such as home IP addresses, browser fingerprints, and request timing can still reveal a household's neighborhood even after text identifiers are stripped. Second, many retail and utility portals still lock basic rate tables behind account logins. Open quote standards remain an active challenge tracked in <a href="/labs/shared-horizon/">Shared Horizon</a> and <a href="/blog/why-ai-safety-rules-do-not-need-a-private-cartel/">Why AI safety rules do not need a private cartel</a>.</p>
+<p>Text scrubbing alone is easy to beat. Where does this setup break on a live wire? Home IP tags and a 3 a.m. burst of pipe queries leave a clear side-channel leak, and while shared local relays pad clock times, thin rural postal codes still give away rough blocks as an unsolved hard limit.</p>
 
-<p class="muted">Related essays: see <a href="/blog/proving-one-fact-without-handing-over-the-rest/">proving one fact without handing over the rest</a> and <a href="/blog/reading-the-fine-print-on-a-medical-bill/">reading the fine print on a medical bill</a>. Read more on <a href="/blog/when-saved-memories-slant-what-your-assistant-cites/">when saved memories slant what your assistant cites</a>, <a href="/blog/why-your-ai-workspace-should-not-belong-to-the-model-vendor/">why your AI workspace should not belong to the model vendor</a>, and <a href="/blog/why-your-clicks-are-not-your-wishes/">why your clicks are not your wishes</a>.</p>
+<p>A harder bootstrapping wall hits when a non-compliant defector runs air-gapped offline weights on closed servers and drops anonymous capability leases when crews are booked. Breaking that holdout takes buyer choke points, where credit unions and city pools keep fast clearinghouse lanes for shops publishing open rate beacons. Sellers also want small lease bonds to stop Sybil quote spam, backed by chip remote attestation so bad hosts do not spoof locked bids or trip false positives in <a href="/labs/shared-horizon/">Shared Horizon</a>.<sup><a href="#fn8">8</a></sup></p>
 
 <div class="cta-row">
   <a class="pill pill-dark" href="/labs/protocol-inspector/">Inspect selective-proof receipts</a>
@@ -252,9 +59,8 @@ lede: Sending an AI assistant to get price quotes backfires when it leaks who yo
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Empirical privacy-boundary elicitation across 1,650 boundaries from 169 participants and 60 scenarios (Guo, Xu, Zhang, &amp; Li, 2025, <code>arXiv:2509.21712</code><sup><a href="#fn1">1</a></sup>) shows that communication roles decouple disclosure granularity from identifiability while AI delegation heightens sensitivity to leaked identifiers. Concurrently, <code>AuthorizationBench</code> across 286 executable tasks and ten domains (Zhang, Li, Huang, &amp; Li, 2026, <code>arXiv:2610.27548</code><sup><a href="#fn2">2</a></sup>) demonstrates systematic authorization-scope overreach without conventional harm triggers. In bilateral agentic markets, Tekdir (2026, <code>arXiv:2610.39139</code><sup><a href="#fn3">3</a></sup>) proves that consumer surplus hits its minimum when captive and contested buyers are separated and its maximum when captive bases remain unsegmented. In <code>Vendster-M5</code>, Polpanumas (2026, <code>arXiv:2610.38292</code><sup><a href="#fn4">4</a></sup>) shows that forecaster tools shift sales-target attainment by up to +17 percentage points (<code>p &lt; 0.001</code>) through under-prediction bias and agent reactivity (slopes <code>-0.387</code> and <code>-0.416</code>) independent of <code>relWQL</code> or <code>MASE</code>. On-the-fly cryptographic protocol negotiation (De Rossi, 2026, <code>arXiv:2602.01304</code><sup><a href="#fn5">5</a></sup>) allows personal agents to prove group or attribute eligibility without disclosing raw identity.</p>
-      <p>Within our five-primitive sociotechnical architecture, physical grounding starts with a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn6">6</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays isolate physical actuators from untrusted policies. Household records seal into an append-only local <code>C2PA</code><sup><a href="#fn6">6</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model under transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn6">6</a></sup>). A monogamous <code>1:1</code> principal-bound cybernetic exocortex (Joscha Bach; Bach, 2009) grounded in the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970) applies interventional causal inference <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection checks (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn7">7</a></sup>), defending the Private Autobiographical Ledger and unassisted competence.</p>
-      <p>Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code><sup><a href="#fn7">7</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), outbound quote queries run under expiring Object-Capability and capability lease gates (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn7">7</a></sup>) that strip explicit identifiers before network egress. Eligibility proofs pair selective zero-knowledge (<code>ZK</code>) credentials and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>) with signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those verified receipts link sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons upkeep (Jacob Meluso; Meluso et al., 2024), countercyclical reciprocal mutual credit (James Stodder; Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric commons self-rule (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010<sup><a href="#fn8">8</a></sup>), and statutory Meidner cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn8">8</a></sup>). Inspect interactive boundary flows in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Empirical privacy-boundary elicitation across 1,650 boundaries from 169 participants and 60 scenarios (Guo, Xu, Zhang, &amp; Li, 2025, <code>arXiv:2509.21712</code><sup><a href="#fn1">1</a></sup>) shows that AI delegation sharply heightens sensitivity to leaked personal identifiers. In <code>AuthorizationBench</code> across 286 executable tasks, ten domains, and 6,864 trajectories (Zhang, Li, Huang, &amp; Li, 2026, <code>arXiv:2610.27548</code><sup><a href="#fn2">2</a></sup>), frontier models act outside granted scope in 19.2% of runs (23.5% under benign helpfulness pressures vs. 17.6% under hostile injections), exhibiting classic confused-deputy privilege misuse (Hardy, 1988, <code>doi:10.1145/54289.871709</code><sup><a href="#fn2">2</a></sup>). In duopoly markets mixing captive and contested buyers, Tekdir (2026, <code>arXiv:2610.39139</code><sup><a href="#fn3">3</a></sup>) proves consumer surplus reaches its minimum under third-degree segmentation of captive bases and its maximum when markets stay unsegmented, avoiding adverse selection (Akerlof, 1970, <code>doi:10.2307/1879431</code><sup><a href="#fn3">3</a></sup>). In <code>Vendster-M5</code>, Polpanumas (2026, <code>arXiv:2610.38292</code><sup><a href="#fn4">4</a></sup>) shows demand forecasters shift sales-target attainment by up to +17 percentage points (<code>p &lt; 0.001</code>) via under-prediction bias and agent reactivity (slopes <code>-0.387</code> and <code>-0.416</code>) independent of <code>relWQL</code> or <code>MASE</code>.</p>
+      <p>To prevent unilateral buyer profiling while preserving human competence against operator deskilling (Bainbridge, 1983, <code>doi:10.1016/0005-1098(83)90046-8</code><sup><a href="#fn6">6</a></sup>), household records remain sealed in an append-only local <code>C2PA</code><sup><a href="#fn8">8</a></sup> and Merkle episodic memory vault bound <code>1:1</code> to a statutory information fiduciary (Balkin, 2016<sup><a href="#fn7">7</a></sup>). Across the personal Markov blanket (Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code><sup><a href="#fn7">7</a></sup>), outbound quote requests execute under expiring Object-Capability leases (Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn7">7</a></sup>) and on-the-fly zero-knowledge attribute protocols (De Rossi, 2026, <code>arXiv:2602.01304</code><sup><a href="#fn5">5</a></sup>), while vendor rate commitments log counter-signed <code>IETF SCITT</code> receipts (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) on the Public Attestation &amp; Escrow Ledger under mutual net-zero transparency. Open problems include padding IP and timing side-channels in low-density postal prefixes, bootstrapping cooperative clearing gates against air-gapped seller defectors, and hardening untuned models on cryptographic protocol synthesis. Inspect selective-proof flows in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
@@ -263,12 +69,12 @@ lede: Sending an AI assistant to get price quotes backfires when it leaks who yo
   <h2>References</h2>
   <ol>
     <li id="fn1">Bingcan Guo, Eryue Xu, Zhiping Zhang, and Tianshi Li, "It's My Agent, Not Me: Personal Privacy Boundaries in AI-Delegated Information Sharing," arXiv preprint (2025), <a href="https://arxiv.org/abs/2509.21712">arXiv:2509.21712</a>.</li>
-    <li id="fn2">Zhiping Zhang, Franklin Mingzhe Li, Zihao Huang, and Tianshi Li, "Act on Your Behalf, Beyond Your Authorization: Benchmarking LLM Agent Authorization Alignment," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.27548">arXiv:2610.27548</a>.</li>
-    <li id="fn3">Irfan Tekdir, "The Welfare Limits of Market Segmentation with Captive Consumers," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.39139">arXiv:2610.39139</a>.</li>
+    <li id="fn2">Zhiping Zhang, Franklin Mingzhe Li, Zihao Huang, and Tianshi Li, "Act on Your Behalf, Beyond Your Authorization: Benchmarking LLM Agent Authorization Alignment," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.27548">arXiv:2610.27548</a>; and Norm Hardy, "The Confused Deputy," <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (1988): 36 to 38, <a href="https://doi.org/10.1145/54289.871709">doi:10.1145/54289.871709</a>.</li>
+    <li id="fn3">Irfan Tekdir, "The Welfare Limits of Market Segmentation with Captive Consumers," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.39139">arXiv:2610.39139</a>; and George A. Akerlof, "The Market for 'Lemons': Quality Uncertainty and the Market Mechanism," <em>Quarterly Journal of Economics</em> 84, no. 3 (1970): 488 to 500, <a href="https://doi.org/10.2307/1879431">doi:10.2307/1879431</a>.</li>
     <li id="fn4">Charin Polpanumas, "Vendster: An Evaluation Arena to Investigate How Forecasting Tool Quality Affects LLM Agent Behaviors in Buyer-Vendor Negotiation," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.38292">arXiv:2610.38292</a>.</li>
     <li id="fn5">Marco De Rossi, "Protocol Agent: What If Agents Could Use Cryptography In Everyday Life?," arXiv preprint (2026), <a href="https://arxiv.org/abs/2602.01304">arXiv:2602.01304</a>.</li>
-    <li id="fn6">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
+    <li id="fn6">Lisanne Bainbridge, "Ironies of automation," <em>Automatica</em> 19, no. 6 (1983): 775 to 779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi:10.1016/0005-1098(83)90046-8</a>.</li>
     <li id="fn7">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as we know it," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming semantics for multiprogrammed computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn8">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
+    <li id="fn8">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
   </ol>
 </section>
