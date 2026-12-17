@@ -7,409 +7,86 @@ template: article
 date: 2026-11-06
 order: 1
 category: Seeing
-minutes: 9
+minutes: 7
 image: post-who-is-acting.jpg
 image_alt: A delicate mechanical hand with a blank paper tag tied to its wrist, posting a sealed letter into a postbox.
 lede: Your assistant booked the flight, emailed the landlord and paid the bill. It's a small miracle. It's also a question we haven't really answered yet. Afterwards, could you tell exactly what it did?
 ---
-<p>When software acts for us, we need a simple, checkable record of who it acted for, what it was allowed to do and what it did. Until recently, if someone acted on your behalf, it was another person, such as a travel agent, a bookkeeper, a clinic receptionist, or a neighbour.</p>
-
-<p>When a booking went wrong or a bill looked strange, you could ask them what happened. They would check their notes, remember the phone call, and give you a straight answer.</p>
-
-<p>Software is now stepping into that role. AI assistants read our email, fill in forms, compare prices and, increasingly, act: they send, buy, book, reschedule, and negotiate. And they are getting better at it quickly. One careful measurement found that the length of task AI agents can complete on their own has been doubling roughly every seven months.<sup><a href="#fn1">1</a></sup></p>
-
-<p>That shift is genuinely exciting. Imagine never again losing an afternoon on hold with a utility company, or spending your Sunday evening untangling a reimbursement form. Yet it raises a simple, practical question: when an assistant acts in your name, how do you know what it actually did?</p>
-
-<h2>An unmarked van on your porch</h2>
-
-<p>Most software today wasn't built to answer that question. When an AI assistant clicks through a website, it usually looks either like you typing at superhuman speed or like an anonymous script knocking from an unknown address.</p>
-
-<p>Picture coming home to find a heavy wooden crate sitting on your front porch, blocking the door, while an unmarked white van with no licence plates speeds away down the street. There is no delivery slip taped to the lid. You don't know which company sent the van, who authorised the drop-off, whether your card was charged, or who to call to haul the crate back.</p>
-
-<p>That is what an unsigned agent action looks like on the internet today. When an automated assistant makes a request without a clear identity or a bounded permission slip, everyone is left guessing. The service on the receiving end cannot tell whether your assistant had your blessing to change a contract or simply guessed wrong. And you have no independent receipt showing what was promised on your behalf.</p>
-
-<h2>Three small questions: the letter, the valet key, and the receipt</h2>
-
-<figure class="explainer" id="ex-action-receipt">
-  <style>
-    #ex-action-receipt {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #B85C38;
-      --ex-amber: #805113;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-action-receipt,
-    [data-theme="light"] #ex-action-receipt {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #B85C38;
-      --ex-amber: #805113;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-action-receipt {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #7AD9B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-      :root:not([data-theme="light"]) #ex-action-receipt rect[fill="#FAF3EA"] { fill: #18161E; }
-    }
-    :root[data-theme="dark"] #ex-action-receipt,
-    [data-theme="dark"] #ex-action-receipt {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #7AD9B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    :root[data-theme="dark"] #ex-action-receipt rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-action-receipt rect[fill="#FAF3EA"] { fill: #18161E; }
-    :root[data-theme="light"] #ex-action-receipt rect[fill="#FAF3EA"],
-    [data-theme="light"] #ex-action-receipt rect[fill="#FAF3EA"] { fill: #FAF3EA; }
-    #ex-action-receipt .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-action-receipt .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-action-receipt svg {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-action-receipt .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.04em;
-    }
-    #ex-action-receipt #ex-revoke-btn,
-    #ex-action-receipt #ex-revoke-btn-m,
-    #ex-action-receipt .ex-revoke-btn {
-      cursor: pointer;
-      transition: opacity 180ms ease;
-    }
-    #ex-action-receipt #ex-revoke-btn:hover rect,
-    #ex-action-receipt #ex-revoke-btn:focus-visible rect,
-    #ex-action-receipt #ex-revoke-btn-m:hover rect,
-    #ex-action-receipt #ex-revoke-btn-m:focus-visible rect,
-    #ex-action-receipt .ex-revoke-btn:hover rect,
-    #ex-action-receipt .ex-revoke-btn:focus-visible rect {
-      fill: var(--ex-signal);
-    }
-    #ex-action-receipt figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-action-receipt .diagram-desktop { display: none; }
-      #ex-action-receipt .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-action-receipt .diagram-desktop { display: none; }
-      #ex-action-receipt .diagram-mobile { display: block; }
-    }
-  </style>
-
-  <!-- Desktop SVG (viewBox 0 0 680 340) -->
-  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" role="img" aria-labelledby="ex-action-receipt-title ex-action-receipt-desc">
-    <title id="ex-action-receipt-title">Comparison of an unsigned AI request and a signed action envelope with a checkable receipt</title>
-    <desc id="ex-action-receipt-desc">Side-by-side comparison showing an opaque unsigned request from an unknown AI with unbounded access and no stop switch on the left, versus a signed action envelope for M. Tremblay with a scoped task lease, a 15-minute expiry, a tamper-evident action receipt, and an interactive revoke button on the right.</desc>
-
-    <!-- Left Card: Unsigned Mystery Request -->
-    <g>
-      <rect x="12" y="12" width="318" height="316" rx="16" fill="var(--ex-slip)" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <rect x="28" y="26" width="154" height="24" rx="12" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="105" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Unsigned request</text>
-      <rect x="234" y="26" width="80" height="24" rx="12" fill="none" stroke="var(--ex-warn)" stroke-width="1"/>
-      <text x="274" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-ink)">Opaque act</text>
-      <line x1="28" y1="62" x2="314" y2="62" stroke="var(--ex-rule)" stroke-width="1"/>
-
-      <!-- Left Row 1 -->
-      <rect x="28" y="72" width="286" height="44" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="var(--ex-muted)">1. Who is acting? (Principal)</text>
-      <text x="40" y="106" font-size="12" font-weight="600" fill="var(--ex-ink)">Unknown ("an AI")</text>
-      <line x1="171" y1="116" x2="171" y2="122" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <polygon points="168,118 171,122 174,118" fill="var(--ex-warn)"/>
-
-      <!-- Left Row 2 -->
-      <rect x="28" y="122" width="286" height="44" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="var(--ex-muted)">2. What is allowed? (Task lease)</text>
-      <text x="40" y="156" font-size="12" fill="var(--ex-ink)">Unbounded access</text>
-      <line x1="171" y1="166" x2="171" y2="172" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <polygon points="168,168 171,172 174,168" fill="var(--ex-warn)"/>
-
-      <!-- Left Row 3 -->
-      <rect x="28" y="172" width="286" height="44" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="var(--ex-muted)">Time limit</text>
-      <text x="40" y="206" font-size="12" fill="var(--ex-ink)">None (runs until noticed)</text>
-
-      <!-- Left Row 4 -->
-      <rect x="28" y="222" width="286" height="44" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="var(--ex-muted)">3. What did it do? (Receipt)</text>
-      <text x="40" y="256" font-size="12" font-weight="600" fill="var(--ex-ink)">Control: No single switch to stop</text>
-
-      <!-- Left Footer Status -->
-      <rect x="28" y="278" width="286" height="34" rx="17" fill="none" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Status: No checkable receipt</text>
-    </g>
-
-    <!-- Right Card: Accountable Action Envelope & Receipt -->
-    <g>
-      <rect x="350" y="12" width="318" height="316" rx="16" fill="none" stroke="var(--ex-signal)" stroke-width="1.75"/>
-      <rect x="366" y="26" width="182" height="24" rx="12" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="457" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Signed action envelope</text>
-      <rect x="558" y="26" width="94" height="24" rx="12" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text x="605" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-signal)">Checkable</text>
-      <line x1="366" y1="62" x2="652" y2="62" stroke="var(--ex-rule)" stroke-width="1"/>
-
-      <!-- Right Row 1 -->
-      <rect x="366" y="72" width="286" height="44" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="var(--ex-accent)">1. Who is acting? (Principal)</text>
-      <text x="378" y="106" font-size="12" font-weight="600" fill="var(--ex-ink)">M. Tremblay (verified person)</text>
-      <line x1="509" y1="116" x2="509" y2="122" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <polygon points="506,118 509,122 512,118" fill="var(--ex-signal)"/>
-
-      <!-- Right Row 2 -->
-      <rect x="366" y="122" width="286" height="44" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="var(--ex-accent)">2. What is allowed? (Task lease)</text>
-      <text x="378" y="156" font-size="12" fill="var(--ex-ink)">Book train ticket · Utility &amp; travel only</text>
-      <line x1="509" y1="166" x2="509" y2="172" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <polygon points="506,168 509,172 512,168" fill="var(--ex-signal)"/>
-
-      <!-- Right Row 3 -->
-      <rect x="366" y="172" width="286" height="44" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="var(--ex-accent)">Time limit</text>
-      <text x="378" y="206" font-size="12" fill="var(--ex-ink)">Expires in 15 min (14:30 UTC)</text>
-
-      <!-- Right Row 4 -->
-      <rect x="366" y="222" width="286" height="44" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="var(--ex-accent)">3. What did it do? (Receipt)</text>
-      <text x="378" y="256" font-size="12" font-weight="600" fill="var(--ex-signal)">Step logged · Tamper-evident postmark</text>
-
-      <!-- Right Footer Status Badge & Interactive Revoke Pill -->
-      <rect x="366" y="278" width="184" height="34" rx="17" fill="var(--ex-signal)"/>
-      <text id="ex-receipt-status" class="ex-receipt-status" x="458" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ex-paper)">Status: Active lease</text>
-
-      <g id="ex-revoke-btn" class="ex-revoke-btn" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-receipt-status" aria-label="Revoke task lease">
-        <rect x="558" y="278" width="94" height="34" rx="17" fill="var(--ex-warn)" stroke="var(--ex-signal)" stroke-width="1.5"/>
-        <text x="605" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ex-paper)">Revoke</text>
-      </g>
-    </g>
-  </svg>
-
-  <!-- Mobile SVG (viewBox 0 0 330 650) -->
-  <svg class="diagram-mobile" viewBox="0 0 330 650" width="100%" role="img" aria-labelledby="ex-action-receipt-m-title ex-action-receipt-m-desc">
-    <title id="ex-action-receipt-m-title">Comparison of an unsigned AI request and a signed action envelope with a checkable receipt</title>
-    <desc id="ex-action-receipt-m-desc">Stacked mobile comparison showing an opaque unsigned request from an unknown AI with unbounded access on top, versus a signed action envelope for M. Tremblay with a scoped task lease, a 15-minute expiry, a tamper-evident action receipt, and an interactive revoke button below.</desc>
-
-    <!-- Top Card: Unsigned Mystery Request -->
-    <g>
-      <rect x="10" y="10" width="298" height="298" rx="12" fill="var(--ex-slip)" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <rect x="18" y="22" width="150" height="22" rx="11" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="93" y="37" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Unsigned request</text>
-      <rect x="206" y="22" width="86" height="22" rx="11" fill="none" stroke="var(--ex-warn)" stroke-width="1"/>
-      <text x="249" y="37" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-ink)">Opaque act</text>
-      <line x1="18" y1="52" x2="296" y2="52" stroke="var(--ex-rule)" stroke-width="1"/>
-
-      <!-- Top Row 1 -->
-      <rect x="18" y="60" width="282" height="40" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="74" font-size="11" font-weight="600" fill="var(--ex-muted)">1. Who is acting? (Principal)</text>
-      <text x="28" y="90" font-size="11.5" font-weight="600" fill="var(--ex-ink)">Unknown ("an AI")</text>
-      <line x1="159" y1="100" x2="159" y2="108" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <polygon points="156,104 159,108 162,104" fill="var(--ex-warn)"/>
-
-      <!-- Top Row 2 -->
-      <rect x="18" y="108" width="282" height="40" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="122" font-size="11" font-weight="600" fill="var(--ex-muted)">2. What is allowed? (Task lease)</text>
-      <text x="28" y="138" font-size="11.5" fill="var(--ex-ink)">Unbounded access</text>
-      <line x1="159" y1="148" x2="159" y2="156" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <polygon points="156,152 159,156 162,152" fill="var(--ex-warn)"/>
-
-      <!-- Top Row 3 -->
-      <rect x="18" y="156" width="282" height="40" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="170" font-size="11" font-weight="600" fill="var(--ex-muted)">Time limit</text>
-      <text x="28" y="186" font-size="11.5" fill="var(--ex-ink)">None (runs until noticed)</text>
-
-      <!-- Top Row 4 -->
-      <rect x="18" y="204" width="282" height="40" rx="8" fill="none" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="218" font-size="11" font-weight="600" fill="var(--ex-muted)">3. What did it do? (Receipt)</text>
-      <text x="28" y="234" font-size="11" font-weight="600" fill="var(--ex-ink)">Control: No single switch to stop</text>
-
-      <!-- Top Footer Status -->
-      <rect x="18" y="254" width="282" height="32" rx="16" fill="none" stroke="var(--ex-warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="159" y="274" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-ink)">Status: No checkable receipt</text>
-    </g>
-
-    <!-- Bottom Card: Accountable Action Envelope & Receipt -->
-    <g>
-      <rect x="10" y="324" width="298" height="316" rx="12" fill="#FAF3EA" stroke="var(--ex-signal)" stroke-width="1.75"/>
-      <rect x="18" y="336" width="170" height="22" rx="11" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="103" y="351" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Signed action envelope</text>
-      <rect x="198" y="336" width="94" height="22" rx="11" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text x="245" y="351" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-signal)">Checkable</text>
-      <line x1="18" y1="366" x2="296" y2="366" stroke="var(--ex-rule)" stroke-width="1"/>
-
-      <!-- Bottom Row 1 -->
-      <rect x="18" y="374" width="282" height="40" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="388" font-size="11" font-weight="600" fill="var(--ex-accent)">1. Who is acting? (Principal)</text>
-      <text x="28" y="404" font-size="11.5" font-weight="600" fill="var(--ex-ink)">M. Tremblay (verified person)</text>
-      <line x1="159" y1="414" x2="159" y2="422" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <polygon points="156,418 159,422 162,418" fill="var(--ex-signal)"/>
-
-      <!-- Bottom Row 2 -->
-      <rect x="18" y="422" width="282" height="40" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="436" font-size="11" font-weight="600" fill="var(--ex-accent)">2. What is allowed? (Task lease)</text>
-      <text x="28" y="452" font-size="11.5" fill="var(--ex-ink)">Book train ticket · Scoped travel</text>
-      <line x1="159" y1="462" x2="159" y2="470" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <polygon points="156,466 159,470 162,466" fill="var(--ex-signal)"/>
-
-      <!-- Bottom Row 3 -->
-      <rect x="18" y="470" width="282" height="40" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="484" font-size="11" font-weight="600" fill="var(--ex-accent)">Time limit</text>
-      <text x="28" y="500" font-size="11.5" fill="var(--ex-ink)">Expires in 15 min (14:30 UTC)</text>
-
-      <!-- Bottom Row 4 -->
-      <rect x="18" y="518" width="282" height="40" rx="8" fill="var(--ex-slip)" stroke="var(--ex-accent)" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="532" font-size="11" font-weight="600" fill="var(--ex-accent)">3. What did it do? (Receipt)</text>
-      <text x="28" y="548" font-size="11" font-weight="600" fill="var(--ex-signal)">Step logged · Tamper-evident receipt</text>
-
-      <!-- Bottom Footer Status Badge & Interactive Revoke Pill -->
-      <rect x="18" y="568" width="180" height="34" rx="17" fill="var(--ex-signal)"/>
-      <text id="ex-receipt-status-m" class="ex-receipt-status" x="108" y="589" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ex-paper)">Status: Active lease</text>
-
-      <g id="ex-revoke-btn-m" class="ex-revoke-btn" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-receipt-status-m" aria-label="Revoke task lease">
-        <rect x="206" y="568" width="86" height="34" rx="17" fill="var(--ex-warn)" stroke="var(--ex-signal)" stroke-width="1.5"/>
-        <text x="249" y="589" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ex-paper)">Revoke</text>
-      </g>
-    </g>
-  </svg>
-  <figcaption>An unsigned request leaves services guessing who is acting. A signed action envelope names the responsible person, sets a bounded lease, and leaves an auditable receipt.</figcaption>
-</figure>
-
-<p>We think every action an agent takes should travel inside a signed action envelope that answers three small questions.</p>
-
-<p><strong>1. Who is it acting for? (The notarized letter.)</strong> Never merely "an AI". A real person, household, clinic, or organisation must stand behind the software.<sup><a href="#fn7">7</a></sup> Think of it like a notarized power-of-attorney letter for a single errand: it names the person represented and carries a signature nobody can forge.</p>
-
-<p><strong>2. What is it allowed to do? (The hotel valet key.)</strong> When you hand a valet your car at a hotel, you don't hand over the master key to your house. You hand over a valet key that parks the car for twenty minutes, cannot open the trunk, and stops working afterwards.</p>
-
-<p>A task lease works the same way, travelling with the action and expiring automatically.<sup><a href="#fn6">6</a></sup> We explore why scoped keys beat master passwords in <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>.</p>
-
-<p><strong>3. What did it actually do? (The itemized receipt.)</strong> Every step leaves a plain, dated record listing what was requested, what was agreed, and which rule allowed it. That itemized receipt is signed by both sides and stored where neither the software nor its maker can alter it afterwards.</p>
-
-<p>None of this is exotic. We already expect these safeguards in everyday life. A licence plate shows who stands behind a vehicle, a valet key limits how far it can be driven, and an itemized receipt shows what was bought. Together, they let us sort out mistakes without asking anyone to trust a stranger blindly.</p>
-
-<h2>Three everyday moments where receipts change the story</h2>
-
-<p>To see why this matters in daily life, walk through three situations where software assistants are already stepping in.</p>
-
-<p><strong>A travel rebooking gone wrong.</strong> Suppose an ice storm cancels your evening train home, and your assistant tries to rebook you on the next departure. The rail system offers a flexible standard ticket and a non-refundable first-class upgrade.</p>
-
-<p>Without an action receipt, waking up to a steep charge traps you in a circular argument. The rail company says you clicked confirm; your assistant says the form was unclear.</p>
-
-<p>With a signed action envelope, the trail is unambiguous. Your task lease states plainly that the assistant had permission only to rebook a standard seat under a set limit within thirty minutes of the cancellation. If the rail system charged you for first class anyway, the signed receipt proves the rail system ignored the lease boundary. If your assistant exceeded its instructions, its own receipt shows the error immediately.</p>
-
-<p><strong>A clinic scheduling assistant.</strong> Now picture a community health clinic using an assistant to schedule follow-up blood work with patients' personal assistants. You want the two assistants to find an appointment window that fits both your work schedule and the nurse's shift. What you never want is for the clinic's scheduling bot, or your own calendar tool, to rummage through your private medical chart notes or share your workplace appointments.</p>
-
-<p>A valet-key task lease keeps that boundary tight. Your assistant carries permission only to confirm a thirty-minute morning window, and the clinic's assistant carries permission only to reserve a lab chair. Both sides get a signed receipt confirming the appointment time, and neither side ever touches a single line of private medical history.</p>
-
-<p><strong>A small business supplier order.</strong> Finally, imagine you run a neighbourhood bakery and use an inventory assistant to reorder flour and butter from two regional mills each week. One morning, a faulty spreadsheet or a supplier's pricing glitch causes the mill's automated agent to quote triple the normal wholesale price for fifty sacks of flour.</p>
-
-<p>If your assistant had your master bank login, that order could empty your operating account before the ovens warmed up. Because the assistant carries a bounded task lease, the order halts at the gate the moment the quote crosses your wholesale ceiling.</p>
-
-<p>Better still, you have a single revoke switch on your phone, like the one in the diagram above, that cancels the active lease in a tap.</p>
-
-<p>When an assistant makes a mistake or another agent oversteps, having a verifiable receipt lets you prove what happened and reverse the change. You avoid arguing with a chatbot over unrecorded actions.</p>
-
-<h2>Why this matters more as agents talk to each other</h2>
-
-<p>Today, most agents still act on websites built for human eyes. Soon, far more of them will deal directly with other agents on dedicated machine channels, a shift we describe in <a href="/blog/the-internet-needs-a-second-road/">Why the internet needs a second road</a>.</p>
-
-<p>Your assistant will negotiate with a store's assistant, check stock with a warehouse assistant, and confirm terms with a credit union's assistant. That chain takes seconds, and no human being watches it live.</p>
-
-<p>When every party in the room is software, the receipt is the only witness. If that record is missing, or if the largest platform in the room can edit the log afterwards, then truth becomes whatever the strongest system claims happened. We shouldn't drift into that world by accident.</p>
-
-<h2>What's already happening, and what isn't</h2>
-
-<p>The good news is that technical foundations for this are already taking shape. Internet standards groups are drafting rules for how software workloads prove who they represent and exchange narrowly scoped permission tokens that replace master passwords.<sup><a href="#fn2">2</a>, <a href="#fn3">3</a></sup> Several software makers are also adding activity logs and confirmation prompts to their assistants.</p>
-
-<p>Researchers have started building the pieces. Asiri Dalugoda's Human Delegation Provenance proposal records each handoff between agents as a signed step that anyone can check offline, with no central registry.<sup><a href="#fn4">4</a></sup> Another team tied each claim an assistant shows you to the exact actions that produced it. In their tests, this caught 1,275 of 1,280 attempts to swap in a different action.<sup><a href="#fn5">5</a></sup></p>
-
-<p>Two further studies show why action receipts must also cover internal handoffs and server caches inside an assistant's software harness. Deep Shah and Nehal Kathrotia showed that auditing all eight internal state transfers across summaries, saved memory, and tool boundaries catches 98.3% of multi-step violations with zero false alarms.<sup><a href="#fn10">10</a></sup></p>
-
-<p>Guijia Zhang and Harry Yang showed that when an assistant rolls back a failed action, flushing leftover server working memory keeps the aborted step from leaking into the next attempt.<sup><a href="#fn11">11</a></sup></p>
-
-<p>What is still missing is a shared civic rule: every agent action should leave a signed, portable receipt that you hold yourself. Right now, most activity logs sit locked inside the servers of the company running the assistant.</p>
-
-<p>Putting a tamper-evident copy of that receipt in your hands is the piece we are building, because fair dispute resolution depends on it. To see practical action cards that demand verified execution receipts, explore <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
-
-<p>We also want to be honest about the hardest unsolved problems. A receipt proves what was written down and signed, never that every covert side-channel was logged or that a room sensor saw the truth before signing.<sup><a href="#fn8">8</a></sup></p>
-
-<p>Two colluding agents could still keep a second set of books off the record. Public claims therefore need checks across genuinely independent witnesses, an open problem we explore in <a href="/blog/open-problems-we-would-love-help-with/">Open problems we would love help with</a>.<sup><a href="#fn9">9</a></sup></p>
-
-<h2>Where this leaves you</h2>
-
-<p>You don't need to be a software engineer to ask the right questions. Before you let an AI assistant book, buy, or message in your name, ask three things.</p>
-
-<p><em>Can I limit what it is allowed to do? Can I revoke its permission in one click? And do I get a receipt I can check that nobody can alter later?</em> If the answer is no, you deserve to know that upfront.</p>
-
-<p>Helpful AI could give us back hours of our week to spend with the people and work we actually care about. Keeping a licence plate, a valet key, and an itemized receipt on every automated errand is simply how we make sure our assistants stay accountable to us.</p>
+<p>Old web rules were built on one silent bet: a live login cookie meant a real person was sitting at a desk. Every bank site, clinic chart, and shop form took an open session as live human will. Autonomous AI agents broke that bet.</p>
+
+<p>Tests run by METR in March 2025 found that the length of jobs AI tools can finish on their own has been doubling every seven months.<sup><a href="#fn1">1</a></sup> Chat tools now act on our accounts, yet most sites still lack a simple, checkable record of who the software acted for, what it was allowed to do, and what it did.</p>
+
+<p>A login cookie checks a browser, never an errand.</p>
+
+<p>When we hand an AI agent a master password or a long-lived cookie, we set up a trap the moment that agent reads outside mail or web pages. Say a bill hides white-on-white prompt text telling our bot to send files out or pay an invoice with our open login.</p>
+
+<p>In 1988, Norm Hardy named that bug a confused deputy, defined as a program tricked by one side into misusing power it holds from someone else.<sup><a href="#fn2">2</a></sup> Fast prompt injection turns everyday agents into confused deputies in seconds. The shop or bank at the far end can't tell our real wish from a hijacked call.</p>
+
+<h2>Why master logins blur user and deputy</h2>
+
+<p>Web groups and app makers have begun fixing parts of this gap. Teams at the Internet Engineering Task Force are writing workload ID rules and token-swap specs so servers can trade broad keys for tighter passes, while HTTP request signatures sign each web call.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup> Major AI firms have added pop-up checks and server logs inside their own apps too.</p>
+
+<p>Those steps check which server sent a call, yet they still fail once one agent hands sub-tasks down a chain of other bots. On November 4, 2026, Gabriele Donno, Kashif Mehmood, and Katina Kralevska tested multi-hop agent handoffs in a four-party health claim flow where each hop signed its request in five milliseconds.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Their setup stopped 14 of 15 attack cases, yet two big holes stayed open. Late hops couldn't check whether a sub-bot narrowed its task scope in plain meaning. Worse, a second run showed that any middle hop holding a shared check key could rewrite the user grant it claimed to carry.</p>
+
+<p>Fixing that chain takes clear principal-agent rules, known in economics as keeping a hired helper bound to the person behind an act when we can't watch each step live. Code holds zero legal personhood. No firm or town agency should ever dodge blame by saying an AI acted on its own.</p>
+
+<p>Who stands behind a bot request, and how tightly can we cap its reach before one byte leaves our phone?</p>
+
+<p>Every bot job needs a named person, home, clinic, or co-op behind it. On our side, that means a personal agent bound by law as an information fiduciary, defined as a tool with a strict duty of loyalty to one user instead of an ad broker.<sup><a href="#fn6">6</a></sup></p>
+
+<p>We don't hand that bot a master key. Our agent mints a short capability lease: like a twenty-minute hotel valet key that parks the car and can't open the trunk, this pass sets a hard cap on scope and spend.<sup><a href="#fn6">6</a></sup> It dies on time or when we tap stop, a rule we unpack in <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>.</p>
+
+<h2>One clinic and pharmacy run from Monday to Friday</h2>
+
+<p>Today most bots still click web forms built for human eyes, though agent traffic is moving onto separate machine lanes we map out in <a href="/blog/the-internet-needs-a-second-road/">Why the internet needs a second road</a>. When every side in the room is code, walk from Monday to Friday to see what keeps everyone honest.</p>
+
+<p>On Monday morning, our personal agent books blood work and a drug refill between a local clinic's intake bot and a co-op pharmacy's stock bot. Old one-way secrecy forced a bad trade: either we laid bare our whole chart, or the clinic locked all logs on its servers where we couldn't check mistakes. With a fifteen-minute capability lease, our agent grants power only to book one morning lab seat and price one refill under a set cap.</p>
+
+<p>That afternoon, the clinic bot passes lab-chair booking to a test sub-bot. Asiri Dalugoda's Human Delegation Provenance scheme logs each hop as an append-only signed link tied to our session, so any service can check the chain offline with our public key.<sup><a href="#fn7">7</a></sup> At the tool gate, Google DeepMind's CaMeL design uses taint tracking to split trusted user rules from untrusted outside text, solving 77 percent of AgentDojo tasks with provable safety from prompt injection.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Wiping a bad line of chat doesn't clear model state.</p>
+
+<p>Say on Wednesday morning the drug supplier's price bot bugs out and quotes triple the set cap, so our agent drops that branch and asks a second co-op shop. Most agent stacks bet that cutting an aborted step out of the chat text gives a clean slate.</p>
+
+<p>In August 2026, Guijia Zhang and Harry Yang tested seven open-weight model lines up to 36 billion parameters.<sup><a href="#fn8">8</a></sup> Stale key-value cache memory flipped guarded next moves in 25 of 63 test cells with zero attack words left in the prompt. Resetting that cache back to the last good save shut all 63 leaks, so any real undo step has to flush working cache state beside the chat log.</p>
+
+<p>On Thursday, once the lab slot and refill clear, our agent must prove that the short note on our screen matches the tool calls it ran. Miaobo Hu and co-authors built claim-bound receipts locking the shown claim, its source span, and the exact tool-call list into one seal.<sup><a href="#fn9">9</a></sup> In 1,280 swap attacks, that joint receipt caught 1,275 fakes, while dropping any single link cut catches under 6.3 percent.</p>
+
+<p>By Friday morning, both the clinic host and our fiduciary agent co-sign an append-only receipt and save copies we hold ourselves on a shared escrow ledger.<sup><a href="#fn10">10</a></sup> When one big cloud host owns the sole log, sharp information asymmetry breeds moral hazard and vendor lock-in the day a bill goes wrong. Two-way signed receipts lock in mutual net-zero transparency at machine speed, giving both sides equal proof of what was asked, which rule let it run, and what cleared.</p>
+
+<h2>What signatures alone still can't prove</h2>
+
+<p>What breaks when an operator skips the gate or two bots cut a side deal?</p>
+
+<p>Software capability leases and stop switches bind bots that send tool calls to honest gates. A rogue shop or defector running air-gapped offline weights with stolen raw keys can skip token expiry unless target rails demand hardware remote attestation and run clearinghouse exclusion against unattested bots. Where code moves clinic pumps or shop floor arms, wire paths also need one-way optical data diodes and hard dead-man switches that drop power the split second a lease pulse stops.</p>
+
+<p>A signature proves file custody, never room truth.</p>
+
+<p>As Kevin Fu and Wenyuan Xu showed, digital seals lock bytes after a chip reads them, leaving cameras and scanners open to physical spoofing at the analog hole before a file exists.<sup><a href="#fn10">10</a></sup> Disputed drop-offs or street checks need costly verification by a Byzantine quorum of at least four separate witness types so one tricked sensor can't write false history.<sup><a href="#fn10">10</a></sup></p>
+
+<p>Harder still, two colluding bots can co-sign a clean public slip while hiding a kickback on an unlogged side-channel. We test that unsolved check gap with action cards in <a href="/labs/shared-horizon/">Shared Horizon</a> and track it openly in <a href="/blog/open-problems-we-would-love-help-with/">Open problems we would love help with</a>.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers</summary>
+    <summary>For researchers and protocol engineers</summary>
     <div>
-      <p>Within CIN's five-primitive functional deliverable, our signed action envelope combines Object-Capability delegation and expiring capability lease bounds (Dennis &amp; Van Horn, 1966<sup><a href="#fn6">6</a></sup>) with multi-hop delegation attenuation (Donno, Mehmood, &amp; Kralevska, 2026, <code>arXiv:2611.07050</code>), OAuth 2.0 Token Exchange (RFC 8693<sup><a href="#fn2">2</a></sup>), WIMSE workload identity credentials, selective zero-knowledge (<code>ZK</code>) proofs, and Proof-Carrying authorization manifests (Necula, 1997<sup><a href="#fn6">6</a></sup>).</p>
-      <p>Each task lease is a time-bounded capability token crossing a personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn7">7</a></sup>) and multiscale cognitive light cone (Michael Levin, 2019) that separates the Private Autobiographical Ledger and its local append-only <code>C2PA</code>/Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted for the biological person from the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger).</p>
-      <p>Actions execute on behalf of a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach; Bach; Extended Mind, Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), acting as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn7">7</a></sup>) protecting unassisted competence. Every handoff pairs Human Delegation Provenance (Dalugoda, 2026<sup><a href="#fn4">4</a></sup>), HTTP Message Signatures (RFC 9421<sup><a href="#fn3">3</a></sup>), and claim-anchored execution contracts (Hu et al., 2026<sup><a href="#fn5">5</a></sup>) catching 1,275 of 1,280 substitution attacks with eight-boundary harness state-transfer auditing (Shah &amp; Kathrotia, 2026, <code>arXiv:2611.23346</code><sup><a href="#fn10">10</a></sup>) and rollback KV-cache flushing (Zhang &amp; Yang, 2026, <code>arXiv:2608.15939</code><sup><a href="#fn11">11</a></sup>).</p>
-      <p>A multimodal egocentric and ambient perceptual sensorium of monotonic hardware <code>Device Time</code> sensors reporting self-assessed observation confidence attested via silicon peripheral roots (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn8">8</a></sup>), an optical data diode and optical data diodes, and <code>IEC 61508</code> dead-man interlocks pairs with transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn8">8</a></sup>). Independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>, Lamport, Shostak, &amp; Pease, 1982<sup><a href="#fn9">9</a></sup>) and <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts anchor polycentric Wide Network Ledger governance (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for Universal Basic Services, merit-bonded tasks and Jacob Meluso invisible-labor upkeep estimation, counter-cyclical reciprocal mutual credit (James Stodder; Stodder, 2009), and statutory Rudolf Meidner cooperative equity (Meidner, 1978). Inspect interactive walkthroughs in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Multi-hop agent accountability extends Object-Capability delegation (Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn6">6</a></sup>) and confused-deputy isolation (Hardy, 1988, <code>doi:10.1145/54289.871709</code><sup><a href="#fn2">2</a></sup>) to autonomous chains (METR, Kwa et al., 2025, <code>arXiv:2503.14499</code><sup><a href="#fn1">1</a></sup>). At the wire layer, OAuth 2.0 Token Exchange (<code>RFC 8693</code><sup><a href="#fn3">3</a></sup>), IETF WIMSE credentials, and HTTP Message Signatures (<code>RFC 9421</code><sup><a href="#fn4">4</a></sup>) pair with offline Ed25519 Human Delegation Provenance chains (Dalugoda, 2026, <code>arXiv:2604.04522</code><sup><a href="#fn7">7</a></sup>) and multi-hop Agent2Agent verification (Donno, Mehmood, &amp; Kralevska, 2026, <code>arXiv:2611.07050</code><sup><a href="#fn5">5</a></sup>, measuring 5.11 ms latency over 15 adversarial conditions while exposing semantic-attenuation and shared-HMAC intermediary hazards).</p>
+      <p>Inside the runtime, CaMeL capability taint tracking isolates untrusted data flows (Debenedetti et al., 2025, <code>arXiv:2503.18813</code><sup><a href="#fn2">2</a></sup>), transaction-local KV-cache restoration prevents post-abort state leakage (Zhang &amp; Yang, 2026, <code>arXiv:2608.15939</code><sup><a href="#fn8">8</a></sup>), and claim-anchored execution contracts catch 1,275 of 1,280 cross-object substitutions (Hu et al., 2026, <code>arXiv:2610.00327</code><sup><a href="#fn9">9</a></sup>). Across the personal Markov blanket, a <code>1:1</code> statutory information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) separates the Private Autobiographical Ledger from counter-signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn10">10</a></sup>) receipts on the Public Attestation &amp; Escrow Ledger to enforce mutual net-zero transparency ($\Delta I = 0$). Open problems include analog-hole transduction spoofing (*Signed Is Not True*; Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn10">10</a></sup>) requiring independent Byzantine quorums ($k \ge 3f + 1$; Lamport, Shostak, &amp; Pease, 1982, <code>doi:10.1145/357172.357176</code><sup><a href="#fn10">10</a></sup>) and covert off-ledger agent collusion; inspect traces in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <p id="fn1">1. Thomas Kwa, Ben West et al. (METR), <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">Measuring AI Ability to Complete Long Tasks</a> (19 March 2025); technical report: <a href="https://arxiv.org/abs/2503.14499">arXiv:2503.14499</a>.</p>
-  <p id="fn2">2. IETF <a href="https://datatracker.ietf.org/wg/wimse/about/">Workload Identity in Multi-System Environments (WIMSE) Working Group charter</a>; Brian Campbell, Chuck Mortimore, Michael B. Jones and Yaron Y. Goland, <a href="https://www.rfc-editor.org/rfc/rfc8693">RFC 8693: OAuth 2.0 Token Exchange</a> (January 2020).</p>
-  <p id="fn3">3. Annabelle Backman, Justin Richer and Manu Sporny, <a href="https://www.rfc-editor.org/rfc/rfc9421">RFC 9421: HTTP Message Signatures</a>, Internet Engineering Task Force (February 2024).</p>
-  <p id="fn4">4. Asiri Dalugoda, "HDP: A Lightweight Cryptographic Protocol for Human Delegation Provenance in Agentic AI Systems" (2026), <a href="https://arxiv.org/abs/2604.04522">arXiv:2604.04522</a>.</p>
-  <p id="fn5">5. Miaobo Hu, Shuhao Hu, Xiaobo Guo, Xin Wang, Bokun Wang, Yina Sa and Daren Zha, "Actions with Receipts: Jointly Binding Claims, Evidence, and Execution for Replayable Tool-Agent Auditing" (2026), <a href="https://arxiv.org/abs/2610.00327">arXiv:2610.00327</a>.</p>
-  <p id="fn6">6. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em>, Vol. 9, No. 3 (1966), pp. 143–155; and George C. Necula, "<a href="https://doi.org/10.1145/263699.263712">Proof-Carrying Code</a>," in <em>Proceedings of the 24th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages</em> (1997), pp. 106–119.</p>
-  <p id="fn7">7. Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em>, Vol. 49, No. 4 (2016), pp. 1183–1234; and Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em>, Vol. 10, No. 86 (2013).</p>
-  <p id="fn8">8. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em>, Vol. 61, No. 2 (2018), pp. 20–23; and Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334"><em>Remote ATtestation procedureS (RATS) Architecture</em></a>, IETF RFC 9334 (2023).</p>
-  <p id="fn9">9. Leslie Lamport, Robert Shostak, and Marshall Pease, "<a href="https://doi.org/10.1145/357172.357176">The Byzantine Generals Problem</a>," <em>ACM Transactions on Programming Languages and Systems</em>, Vol. 4, No. 3 (1982), pp. 382–401.</p>
-  <p id="fn10">10. Deep Shah and Nehal Kathrotia, "Securing and Auditing Long-Horizon LLM Agents: State-Transfer Auditing and Controls in the Agent Harness" (2026), <a href="https://arxiv.org/abs/2611.23346">arXiv:2611.23346</a>.</p>
-  <p id="fn11">11. Guijia Zhang and Harry Yang, "Aborted but Not Forgotten: KV-Cache Retention Breaks Rollback Consistency in Language Agents" (2026), <a href="https://arxiv.org/abs/2608.15939">arXiv:2608.15939</a>. See also Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)," <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943</a> (2026); Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, <em>Governing the Commons</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</p>
+  <p id="fn1">1. Thomas Kwa, Ben West, Joel Becker et al. (METR), "<a href="https://arxiv.org/abs/2503.14499">Measuring AI Ability to Complete Long Software Tasks</a>," arXiv preprint arXiv:2503.14499 (March 2025); see also METR, <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">Measuring AI Ability to Complete Long Tasks</a> (19 March 2025).</p>
+  <p id="fn2">2. Norm Hardy, "<a href="https://doi.org/10.1145/54289.871709">The Confused Deputy</a>," <em>ACM SIGOPS Operating Systems Review</em> 22(4):36-38 (1988); and Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian, Christoph Kern, Chongyang Shi, Andreas Terzis, and Florian Tram&egrave;r, "<a href="https://arxiv.org/abs/2503.18813">Defeating Prompt Injections by Design</a>," arXiv preprint arXiv:2503.18813 (2025).</p>
+  <p id="fn3">3. IETF <a href="https://datatracker.ietf.org/wg/wimse/about/">Workload Identity in Multi-System Environments (WIMSE) Working Group charter</a>; and Brian Campbell, Chuck Mortimore, Michael B. Jones, and Yaron Y. Goland, "<a href="https://www.rfc-editor.org/rfc/rfc8693">OAuth 2.0 Token Exchange</a>," IETF RFC 8693 (January 2020).</p>
+  <p id="fn4">4. Annabelle Backman, Justin Richer, and Manu Sporny, "<a href="https://www.rfc-editor.org/rfc/rfc9421">HTTP Message Signatures</a>," IETF RFC 9421 (February 2024).</p>
+  <p id="fn5">5. Gabriele Donno, Kashif Mehmood, and Katina Kralevska, "<a href="https://arxiv.org/abs/2611.07050">Authorization Propagation in Agent2Agent Systems: An Experimental Security Evaluation of Multi-Hop Delegation</a>," arXiv preprint arXiv:2611.07050 (4 November 2026).</p>
+  <p id="fn6">6. Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49(4):1183-1234 (2016); and Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9(3):143-155 (1966).</p>
+  <p id="fn7">7. Asiri Dalugoda, "<a href="https://arxiv.org/abs/2604.04522">HDP: A Lightweight Cryptographic Protocol for Human Delegation Provenance in Agentic AI Systems</a>," arXiv preprint arXiv:2604.04522 (April 2026).</p>
+  <p id="fn8">8. Guijia Zhang and Harry Yang, "<a href="https://arxiv.org/abs/2608.15939">Aborted but Not Forgotten: KV-Cache Retention Breaks Rollback Consistency in Language Agents</a>," arXiv preprint arXiv:2608.15939 (August 2026).</p>
+  <p id="fn9">9. Miaobo Hu, Shuhao Hu, Xiaobo Guo, Xin Wang, Bokun Wang, Yina Sa, and Daren Zha, "<a href="https://arxiv.org/abs/2610.00327">Actions with Receipts: Jointly Binding Claims, Evidence, and Execution for Replayable Tool-Agent Auditing</a>," arXiv preprint arXiv:2610.00327 (September 2026).</p>
+  <p id="fn10">10. Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "<a href="https://www.rfc-editor.org/rfc/rfc9943">An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a>," IETF RFC 9943 (2026); Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61(2):20-23 (2018); and Leslie Lamport, Robert Shostak, and Marshall Pease, "<a href="https://doi.org/10.1145/357172.357176">The Byzantine Generals Problem</a>," <em>ACM Transactions on Programming Languages and Systems</em> 4(3):382-401 (1982).</p>
 </section>
