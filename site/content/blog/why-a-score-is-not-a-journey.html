@@ -1,6 +1,6 @@
 ---
 title: Why a score is not a journey
-description: For years, explaining an AI meant highlighting words in a sentence. When an assistant takes ten steps across three websites, you need a journey map, not an ingredient list.
+description: Highlighting words in one prompt cannot explain why an AI assistant booked the wrong train across three live services. Auditable errands require step-by-step state and permission receipts.
 reader: Anyone who relies on an AI assistant to handle multi-step errands or work tasks.
 takeaway: To see why an automated assistant succeeded or failed, we need step-by-step action receipts that track state over time, not static word highlights.
 template: article
@@ -12,29 +12,23 @@ image: post-why-a-score-is-not-a-journey.jpg
 image_alt: A stone footbridge and stepping-stone path crossing a calm garden stream beside olive trees and wooden milestone markers.
 lede: If your assistant ordered the wrong replacement part or cancelled the wrong reservation, asking which word triggered the mistake tells you almost nothing. You need to see where its steps diverged.
 ---
-<p>To see why an automated assistant succeeded or failed, we need step-by-step action receipts that track state over time, not static word highlights. When an apprentice baker burns a loaf of sourdough, handing you the ingredient list does not explain what went wrong. The flour was fresh. The salt was measured. The water was pure. The mistake happened somewhere between kneading the dough, waiting for the rise, and setting the oven timer.</p>
+<p>Suppose we ask a personal AI assistant on Monday morning to move a clinic visit and rebook our afternoon train home. Six web calls later, a paid rail ticket comes back set for midnight. Run an older explanation tool over that bad run and we get bright orange bars on the words "train" and "midnight", as if coloring the last line told us what broke on the wire.</p>
 
-<p>Until recently, explaining an AI system looked a lot like reading that ingredient list. If an automated model declined a loan application or flagged an email as spam, engineers highlighted the specific words or numbers that tipped the score. If the word "urgent" carried heavy weight, that was your explanation.</p>
+<p>Why didn't those word scores catch the bug?</p>
 
-<p>That approach worked well enough when software made single, one-shot predictions. Today, AI assistants take multi-step actions across services.<sup><a href="#fn1">1</a></sup></p>
+<p>Nothing went wrong inside one prompt. The clinic's booking page sent back an open afternoon time in UTC, and three calls later our assistant fed that bare hour into a rail site running on local time. To tell why an automated assistant succeeded or failed, we have to keep step-by-step action receipts that track live state and permissions over time.</p>
 
-<h2>From single guesses to ten-step errands</h2>
+<h2>Why single-shot word weights miss state drift</h2>
 
-<p>Today's assistants carry out connected errands across several tools at once.</p>
+<p>For ten years, standard tools like SHAP and LIME explained a model by nudging one fixed input to see how much each word or number moved the score. In machine learning, that method is called feature attribution. When a spam filter blocks mail or a bank model grades a static form, word weights hold up well because the world outside sits still while the math runs.</p>
 
-<p>Picture asking a 1:1 personal assistant working on your behalf to reschedule a medical appointment, rebook a train ticket, and notify your employer. To finish that errand, the software takes a dozen connected steps. It logs into a clinic portal under a short, expiring task pass. It reads an open calendar slot. It checks train schedules on a booking site. It fills out a confirmation form. Finally, it sends a brief note to your supervisor.</p>
+<p>Multi-step errands break that still frame. In February 2026, Sindhuja Chaduvula's team at the Vector Institute tested word rankings against step logs on both single-shot tasks and tool-using AI agents.<sup><a href="#fn1">1</a></sup> Word weights stayed steady on fixed inputs (hitting a 0.86 rank match), yet they couldn't find where live agent runs went wrong.<sup><a href="#fn1">1</a></sup> State-tracking mix-ups showed up 2.7 times as often in failed runs and cut finished tasks by 49 percent.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Suppose you wake up to discover you were booked on a train leaving at midnight when you asked for noon. Asking which words carried the highest weight tells you nothing. Did the assistant misread the clinic calendar? Did the rail booking site update seat availability midway through? Or did the assistant lose track of your morning meeting halfway through the task?</p>
+<p>Even the agent's own local log isn't proof.</p>
 
-<h2>Where assistants lose the thread</h2>
+<p>A log written by the assistant's own code only tells us what that code claims it saw. In August 2026, Anton Sokolov tested tying agent action logs to hardware remote attestation, defined as a security chip proving exact boot code and model weights to an outside checker.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Recent research confirms what everyday intuition suggests. Traditional explanation tools fail when applied to multi-step AI agents.<sup><a href="#fn1">1</a></sup></p>
-
-<p>When researchers analyzed hundreds of automated errands, they discovered that failures rarely stem from a single bad word. Assistants fail when they lose track of what changed along the way. Studies found that state confusion was nearly three times more common in failed runs than in successful ones, cutting task completion rates in half.<sup><a href="#fn1">1</a></sup></p>
-
-<p>When an assistant loses its place, an ingredient list cannot help you. You need to know what the software observed at step three, including whether a wearable or room sensor reading was cross-checked locally before being trusted.<sup><a href="#fn2">2</a></sup> Then you need to see what decision it took at step four and why it changed direction at step five.</p>
-
-<h2>Comparing a static score with an action journey</h2>
+<p>Chip signatures still stop at the analog hole before light or heat turns into bits.<sup><a href="#fn3">3</a></sup> Where we use street and room sensors that broadcast open capture beacons so anyone nearby can query shared state, passive CMOS cameras put out zero radio energy, and plain beacons remain open to spoofing.</p>
 
 <figure class="explainer" id="ex-journey-vs-score">
   <style>
@@ -157,78 +151,78 @@ lede: If your assistant ordered the wrong replacement part or cancelled the wron
     }
   </style>
   <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="group" aria-labelledby="ex-journey-title ex-journey-desc">
-    <title id="ex-journey-title">Comparison of static word highlights and step-by-step action journey diagnostics</title>
-    <desc id="ex-journey-desc">Side-by-side comparison showing static word and token highlights on the left versus a four-step action journey with state checks, tool leases, and interactive step divergence inspection on the right.</desc>
+    <title id="ex-journey-title">Post-hoc saliency vector versus four-frame attested wire trace</title>
+    <desc id="ex-journey-desc">Protocol telemetry comparison: LIME/SHAP token coefficients (+0.42, +0.38; Spearman rho 0.86) capturing 0 of 6 JSON-RPC frames versus a four-frame Ed25519 envelope trace with interactive 14:00Z-to-UTC+8 divergence inspection.</desc>
 
-    <!-- Left Card: Word Highlights -->
+    <!-- Left Card: Static Saliency -->
     <g>
       <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
       <rect x="28" y="26" width="170" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="113" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">WORD HIGHLIGHTS</text>
-      <rect x="228" y="26" width="86" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-      <text x="271" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Single Score</text>
+      <text class="ex-mono" x="113" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">SALIENCY VECTOR</text>
+      <rect x="220" y="26" width="94" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
+      <text x="267" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">rho = 0.86</text>
       <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
 
       <!-- Left Row 1 -->
       <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">Output Sentence</text>
-      <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">"Rebooking train ticket for midnight"</text>
+      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">Terminal String</text>
+      <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">"Confirmed coupe 00:00 departure"</text>
 
       <!-- Left Row 2 -->
       <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">Top Weighted Tokens</text>
-      <text x="40" y="156" font-size="12" fill="#131014">"ticket" (+0.42), "midnight" (+0.38)</text>
+      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">Token Coefficients</text>
+      <text x="40" y="156" font-size="12" fill="#131014">"coupe" (+0.42), "00:00" (+0.38)</text>
 
       <!-- Left Row 3 -->
       <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">Intermediate Steps</text>
-      <text x="40" y="206" font-size="12" fill="#131014">Not recorded (hidden black box)</text>
+      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">JSON-RPC Telemetry</text>
+      <text x="40" y="206" font-size="12" fill="#131014">0 / 6 HTTP frames archived</text>
 
       <!-- Left Row 4 -->
       <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">Failure Diagnosis</text>
-      <text x="40" y="256" font-size="12" font-weight="600" fill="#131014">Blind to tool errors and lost state</text>
+      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">Trajectory Yield</text>
+      <text x="40" y="256" font-size="12" font-weight="600" fill="#131014">2.7x confusion | -49% yield</text>
 
       <!-- Left Footer Status -->
       <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Status: Blind to trajectory</text>
+      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Verdict: Opaque intermediate frames</text>
     </g>
 
     <!-- Right Card: Action Journey -->
     <g>
       <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
       <rect x="366" y="26" width="182" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="457" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">ACTION JOURNEY</text>
+      <text class="ex-mono" x="457" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">ENVELOPE TRACE</text>
       <rect x="558" y="26" width="94" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="605" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Auditable</text>
+      <text x="605" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">+25.7% p95</text>
       <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
 
       <!-- Right Row 1: Step 1 -->
       <g id="ex-journey-step-1">
         <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-        <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">Step 1: Read Clinic Portal</text>
-        <text x="378" y="106" font-size="12" fill="#131014">Found slot: Tuesday 14:00 (Read lease)</text>
+        <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">Frame 1: Calendar GET (TTL 300s)</text>
+        <text x="378" y="106" font-size="12" fill="#131014">2026-11-09T14:00Z | sha256:8a4c</text>
       </g>
 
       <!-- Right Row 2: Step 2 -->
       <g id="ex-journey-step-2">
         <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-        <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">Step 2: Query Rail API</text>
-        <text x="378" y="156" font-size="12" fill="#131014">Fetched afternoon seats (HTTP 200)</text>
+        <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">Frame 2: Timetable Endpoint</text>
+        <text x="378" y="156" font-size="12" fill="#131014">HTTP 200 OK | zone: UTC+8</text>
       </g>
 
       <!-- Right Row 3: Step 3 (The Divergence) -->
       <g id="ex-journey-step-3">
         <rect id="ex-journey-step-3-box" x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-        <text id="ex-journey-step-3-title" class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">Step 3: State Consistency Check</text>
+        <text id="ex-journey-step-3-title" class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">Frame 3: Boundary Audit</text>
         <text id="ex-journey-step-3-desc" x="378" y="206" font-size="12" fill="#131014">Checked departure slot (14:00 UTC)</text>
       </g>
 
       <!-- Right Row 4: Step 4 -->
       <g id="ex-journey-step-4">
         <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-        <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">Step 4: Action Receipt</text>
-        <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">Dual-signed log stored locally</text>
+        <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">Frame 4: Dual Ed25519 Envelope</text>
+        <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">RFC 9421 sig + vTPM PCR quote</text>
       </g>
 
       <!-- Right Footer Status Badge & Interactive Inspect Button -->
@@ -242,104 +236,102 @@ lede: If your assistant ordered the wrong replacement part or cancelled the wron
     </g>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 610" width="100%" height="auto" role="img" aria-labelledby="ex-journey-m-title ex-journey-m-desc">
-    <title id="ex-journey-m-title">Mobile comparison of static word highlights and step-by-step action journeys</title>
-    <desc id="ex-journey-m-desc">Stacked mobile diagram contrasting static word highlights on top with a four-step auditable action journey and signed local receipts below.</desc>
+    <title id="ex-journey-m-title">Mobile view: saliency coefficients versus four-frame envelope trace</title>
+    <desc id="ex-journey-m-desc">Stacked telemetry diagram contrasting post-hoc coefficients (+0.42, +0.38) against four Ed25519 frames (+25.7% p95 overhead).</desc>
     <rect x="2" y="2" width="308" height="606" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
 
     <rect x="10" y="14" width="296" height="278" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
     <rect x="20" y="24" width="184" height="24" rx="12" fill="#B85C38"/>
-    <text class="ex-mono" x="112" y="40" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">WORD HIGHLIGHTS</text>
+    <text class="ex-mono" x="112" y="40" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">SALIENCY VECTOR</text>
 
     <rect x="20" y="56" width="276" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="30" y="73" fill="#B85C38" font-size="11" font-weight="700">1. Output sentence</text>
-    <text x="30" y="91" fill="#131014" font-size="11">Rebooking train ticket for midnight</text>
+    <text x="30" y="73" fill="#B85C38" font-size="11" font-weight="700">1. Terminal string (rho = 0.86)</text>
+    <text x="30" y="91" fill="#131014" font-size="11">Confirmed coupe 00:00 departure</text>
     <line x1="158" y1="100" x2="158" y2="105" stroke="#B85C38" stroke-width="1.25" stroke-dasharray="2 2"/>
     <polygon points="155,103 158,107 161,103" fill="#B85C38"/>
 
     <rect x="20" y="106" width="276" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="30" y="123" fill="#B85C38" font-size="11" font-weight="700">2. Weighted tokens</text>
-    <text x="30" y="141" fill="#131014" font-size="11">Ticket (+0.42), midnight (+0.38)</text>
+    <text x="30" y="123" fill="#B85C38" font-size="11" font-weight="700">2. Token coefficients</text>
+    <text x="30" y="141" fill="#131014" font-size="11">coupe (+0.42), 00:00 (+0.38)</text>
 
     <rect x="20" y="156" width="276" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="30" y="173" fill="#B85C38" font-size="11" font-weight="700">3. Intermediate steps</text>
-    <text x="30" y="191" fill="#131014" font-size="11">Unrecorded inside black box</text>
+    <text x="30" y="173" fill="#B85C38" font-size="11" font-weight="700">3. JSON-RPC telemetry</text>
+    <text x="30" y="191" fill="#131014" font-size="11">0 / 6 HTTP frames archived</text>
 
     <rect x="20" y="206" width="276" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="30" y="223" fill="#B85C38" font-size="11" font-weight="700">4. Failure diagnosis</text>
-    <text x="30" y="241" fill="#131014" font-size="11">Misses tool errors and lost state</text>
+    <text x="30" y="223" fill="#B85C38" font-size="11" font-weight="700">4. Trajectory yield</text>
+    <text x="30" y="241" fill="#131014" font-size="11">2.7x confusion | -49% yield</text>
 
-    <text x="158" y="276" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="700">Status: Blind to trajectory</text>
+    <text x="158" y="276" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="700">Verdict: Opaque intermediate frames</text>
 
     <line x1="158" y1="292" x2="158" y2="306" stroke="#0B3F30" stroke-width="1.5"/>
     <polygon points="154,303 158,308 162,303" fill="#0B3F30"/>
 
     <rect x="10" y="308" width="296" height="286" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
     <rect x="20" y="318" width="184" height="24" rx="12" fill="#0B3F30"/>
-    <text class="ex-mono" x="112" y="334" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">ACTION JOURNEY</text>
+    <text class="ex-mono" x="112" y="334" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">ENVELOPE TRACE</text>
 
     <rect x="20" y="350" width="276" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="30" y="367" fill="#0B3F30" font-size="11" font-weight="700">1. Read clinic portal</text>
-    <text x="30" y="385" fill="#131014" font-size="11">Found Tuesday 14:00 under read lease</text>
+    <text x="30" y="367" fill="#0B3F30" font-size="11" font-weight="700">1. Calendar GET (TTL 300s)</text>
+    <text x="30" y="385" fill="#131014" font-size="11">2026-11-09T14:00Z | sha256:8a4c</text>
     <line x1="158" y1="394" x2="158" y2="399" stroke="#0B3F30" stroke-width="1.25"/>
     <polygon points="155,397 158,401 161,397" fill="#0B3F30"/>
 
     <rect x="20" y="400" width="276" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="30" y="417" fill="#0B3F30" font-size="11" font-weight="700">2. Query rail schedule</text>
-    <text x="30" y="435" fill="#131014" font-size="11">Fetched afternoon seats (HTTP 200)</text>
+    <text x="30" y="417" fill="#0B3F30" font-size="11" font-weight="700">2. Timetable GET (HTTP 200)</text>
+    <text x="30" y="435" fill="#131014" font-size="11">Inventory returned in UTC+8</text>
 
     <rect x="20" y="450" width="276" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="30" y="467" fill="#0B3F30" font-size="11" font-weight="700">3. State consistency check</text>
-    <text x="30" y="485" fill="#131014" font-size="11">Flags timezone drift before booking</text>
+    <text x="30" y="467" fill="#0B3F30" font-size="11" font-weight="700">3. Boundary audit (+25.7% p95)</text>
+    <text x="30" y="485" fill="#131014" font-size="11">Catches +8h delta pre-settlement</text>
 
     <rect x="20" y="500" width="276" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="30" y="517" fill="#0B3F30" font-size="11" font-weight="700">4. Signed action receipt</text>
-    <text x="30" y="535" fill="#131014" font-size="11">Saved in local vault and shared log</text>
+    <text x="30" y="517" fill="#0B3F30" font-size="11" font-weight="700">4. Dual Ed25519 envelope</text>
+    <text x="30" y="535" fill="#131014" font-size="11">RFC 9421 sig + vTPM PCR quote</text>
 
-    <text x="158" y="574" text-anchor="middle" fill="#0B3F30" font-size="11" font-weight="700">Status: 4 steps logged &amp; checkable</text>
+    <text x="158" y="574" text-anchor="middle" fill="#0B3F30" font-size="11" font-weight="700">Verdict: 4 frames attested</text>
   </svg>
-  <figcaption>Word highlights show which terms weighed heavily on a final sentence. An action journey records every step, state observation, and permission boundary so you can spot where an errand went off course.</figcaption>
+  <figcaption>Post-hoc saliency coefficients (+0.42, +0.38; Spearman rho = 0.86) evaluate terminal tokens alone, leaving 0 of 6 JSON-RPC frames archived. Toggle Inspect on Frame 3 to trigger the 300-second boundary audit catching the 14:00Z-to-UTC+8 delta (+25.7% p95 overhead).<sup><a href="#fn1">1</a>,<a href="#fn5">5</a></sup></figcaption>
 </figure>
 
-<h2>Three things an action journey must show</h2>
+<h2>What bytes cross the wire on an attested capability lease</h2>
 
-<p>To make automated assistants truly accountable, every multi-step errand needs an auditable journey record. We think that record must answer three simple questions.</p>
+<p>Most deployed assistants still get one broad OAuth token that works on our mail and saved cards. When a bad web page or prompt injection tricks an agent into misusing broad standing access, security builders call that bug a confused deputy.<sup><a href="#fn4">4</a></sup> In September 2026, Zhiyang Ding's group built a gate for Model Context Protocol (MCP) tools that swaps open logins for a short capability lease locked to one task and input range.<sup><a href="#fn5">5</a></sup></p>
 
-<p>First, what did the assistant observe at each step? When software opens a page or queries an online service, it sees a momentary snapshot of facts. Full personal context stays inside your sealed local memory vault on your own device, while the journey record captures the exact snapshot the assistant saw. If a rail site updated seat prices midway through, you can see whether the assistant acted on current facts or outdated data.</p>
+<p>Let's walk Monday morning's errand under that gate. Our assistant runs at home as a one-to-one statutory information fiduciary, owing us undivided legal loyalty like a doctor while our full health chart is kept in a locked local vault.<sup><a href="#fn6">6</a></sup> At 9:02 a.m., an outside monitor mints a five-minute read pass for the clinic page. Back comes the UTC slot with a signed hash of what was sent.</p>
 
-<p>Second, what rule and permission pass guided each move? Every time an assistant clicks, reserves, or sends, it should link that move to a narrow, expiring task pass. If it booked an evening departure, did your note permit evening travel, or did the software overstep? Attaching the active rule to each step separates an honest mistake from an unauthorized action.</p>
+<p>What happens at 9:03 a.m. before any seat is bought?</p>
 
-<p>Third, where can a human step in? A journey record belongs in your hands while the work is still running. You can pause the journey, inspect the steps taken so far, and revoke active permissions with a single tap.</p>
+<p>Before handing out a payment pass, our monitor checks the clinic's UTC hour against our daytime travel window and flags an eight-hour mismatch. Because the gate sits outside the model weights, we can pause the run or kill active passes in one tap, a safety trait alignment researchers call corrigibility. Both sides counter-sign every hop under mutual net-zero transparency so no clinic or rail vendor hoards one-way logs over us.</p>
 
-<h2>Why receipts matter when agents deal with agents</h2>
+<p>Signed receipts matter even more once our calendar bot bargains directly with clinic and pharmacy bots on the machine lanes we cover in <a href="/blog/the-internet-needs-a-second-road/">Why the internet needs a second road</a>. Without two-way receipts, bot chains breed a sharp principal-agent split and moral hazard, known in economics as taking sloppy risks because someone else pays when a midnight fare clears.</p>
 
-<p>Today, an assistant mostly interacts with websites built for human eyes. Tomorrow, assistants will coordinate directly with other assistants across shared clearing networks, a shift we explore in <a href="/blog/the-internet-needs-a-second-road/">Why the internet needs a second road</a>.</p>
+<h2>Latency costs and what receipts still can't prove</h2>
 
-<p>Your calendar assistant will negotiate with a clinic scheduling assistant. That clinic assistant will coordinate with a pharmacy inventory agent. In a chain of automated handoffs, no human being sits watching every second.</p>
+<p>Checking chip quotes and signing every hop takes real time. In Ding's tests, checking workload state and burning one-use capability leases blocked every mid-run attack while adding 25.7 percent to 95th-percentile call wait times over plain OAuth.<sup><a href="#fn5">5</a></sup> Saving whole web pages on thousands of daily reads fills up disks fast too, so lean monitors log short hashes on every hop and save full inputs only for writes or spot checks.</p>
 
-<p>If something breaks, who was responsible? Without signed, step-by-step receipts emitted to a shared ledger, every system can blame the next. The clinic claims your assistant requested midnight; your assistant claims the clinic confirmed noon. When every participant is software, the signed journey log is the credible witness that lets you spot mistakes where they happened.</p>
+<p>Two hard limits remain unsolved in software alone.</p>
 
-<h2>What you should ask today</h2>
+<p>A rogue operator running air-gapped offline weights on local GPUs can strip lease gates out of their code. That's why heavy machines and switches still need optical data diodes and hardware dead-man relays that cut power mechanically if valid heartbeats stop.</p>
 
-<p>You should not need a degree in machine learning to trust an automated assistant. Before trusting software with your errands, ask a straightforward question: <em>When this makes a mistake, will you show me the steps it took, or just tell me to trust its score?</em></p>
-
-<p>If a provider cannot show you the journey, you are flying blind. Keeping a checkable trail of every step ensures that as assistants grow more capable, they remain honest, accountable, and firmly under your care. You can explore step-by-step trajectory safeguards in our <a href="/labs/shared-horizon/">Shared Horizon coalition workbench</a>.</p>
+<p>Strict chip checks can also fire false positives when someone books from an old phone without modern security silicon, so missing quotes must go to a person before a trip gets dropped. Tools we run on our own gear should put those step receipts in front of us on every job, a setup you can try in our <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon coalition workbench</a>.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers</summary>
+    <summary>For researchers: trajectory diagnostics, ACLE-MCP capability leases, and RATS/SCITT receipts</summary>
     <div>
-      <p>Traditional Explainable AI methods like SHAP and LIME rely on feature attribution over static input vectors. Chaduvula et al. (arXiv:2602.06841<sup><a href="#fn1">1</a></sup>) demonstrate that feature attribution fails to diagnose execution-level breakdowns across multi-step agent trajectories, where state tracking inconsistency is 2.7 times more prevalent in failed runs and reduces task success by 49 percent.</p>
-      <p>Across the personal Markov blanket (Karl Friston, Friston, 2010; Friston, 2013<sup><a href="#fn3">3</a></sup>), we pair multimodal egocentric and ambient perceptual sensorium streams fused in hardware <code>Device Time</code> with self-assessed observation confidence and silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and Birkholz et al., <code>IETF RATS</code> <code>RFC 9334</code><sup><a href="#fn4">4</a></sup>). An optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays enforce physical transduction realism because <em>Signed Is Not True</em> across the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn2">2</a></sup>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Raw state logs stay inside a local <code>C2PA</code> and <code>Merkle</code> episodic memory vault encrypted for the biological person (Endel Tulving, Tulving, 2002; Extended Mind, Andy Clark &amp; David Chalmers, Clark &amp; Chalmers, 1998; Thompson, 1984). This vault is bound to a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, Bach, 2012) acting as a statutory information fiduciary (Jack Balkin, Balkin, 2016<sup><a href="#fn5">5</a></sup>) that preserves unassisted competence via Good Regulator causal <code>do(x)</code> modeling (Conant &amp; Ashby, 1970; Pearl, 2009). Minimal Explanation Packets (MEP) combine Object-Capability delegation with expiring capability lease bounds (Dennis &amp; Van Horn, 1966<sup><a href="#fn6">6</a></sup>), Proof-Carrying Code execution traces (Necula, 1997), selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and HTTP Message Signatures (RFC 9421) with <code>IETF SCITT</code> (<code>RFC 9943</code>; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>) receipts across the Private Autobiographical Ledger and Public Attestation &amp; Escrow Ledger. Those verified trajectories settle on the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, reciprocal mutual credit clearing (James Stodder, Stodder, 2009), plural value accounting (Jacob Meluso, Meluso et al., 2025), statutory Rudolf Meidner cooperative equity (Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric commons coordination (Elinor Ostrom, Ostrom, 1990; Ostrom, 2010<sup><a href="#fn7">7</a></sup>; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
+      <p>Post-hoc feature attribution methods (SHAP, LIME) reach Spearman rho = 0.86 on static inputs yet miss execution errors in multi-step runs, where state-tracking drift is 2.7x higher in failures and cuts completion by 49% (Chaduvula et al., 2026, <code>arXiv:2602.06841</code><sup><a href="#fn1">1</a></sup>). Software-only logs also require hardware remote attestation via <code>IETF RATS</code> (<code>RFC 9334</code>; Sokolov, 2026, <code>arXiv:2608.00801</code><sup><a href="#fn2">2</a></sup>), while pre-transduction physical spoofing across the analog hole still requires multi-sensor cross-checks (Fu &amp; Xu, 2018<sup><a href="#fn3">3</a></sup>).</p>
+      <p>Against confused-deputy escalation (Hardy, 1988<sup><a href="#fn4">4</a></sup>), Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn6">6</a></sup>) in <code>ACLE-MCP</code> bind workload freshness and receipt duties at an external gate (+25.7% p95 latency; Ding et al., 2026, <code>arXiv:2609.02690</code><sup><a href="#fn5">5</a></sup>). Across the personal Markov blanket (Friston, 2013<sup><a href="#fn7">7</a></sup>), a <code>1:1</code> statutory information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) pairs local <code>C2PA</code>/Merkle custody with <code>RFC 9421</code> HTTP signatures and counter-signed <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts enforcing mutual net-zero transparency.<sup><a href="#fn7">7</a></sup></p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <p id="fn1">1. Sindhuja Chaduvula, Jessee Ho, Kina Kim, Aravind Narayanan, Ahmed Y. Radwan, Mahshid Alinoori, Muskan Garg, Dhanesh Ramachandram, and Shaina Raza, <a href="https://arxiv.org/abs/2602.06841">From Features to Actions: Explainability in Traditional and Agentic AI Systems</a>, arXiv:2602.06841 (February 2026).</p>
-  <p id="fn2">2. Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>, <em>Communications of the ACM</em>, Vol. 61, No. 2, pp. 20-23 (February 2018).</p>
-  <p id="fn3">3. Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>, <em>Journal of the Royal Society Interface</em>, Vol. 10, No. 86, art. 20130475 (September 2013).</p>
-  <p id="fn4">4. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>, IETF RFC 9334 (January 2023).</p>
-  <p id="fn5">5. Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>, <em>UC Davis Law Review</em>, Vol. 49, No. 4, pp. 1183-1234 (April 2016).</p>
-  <p id="fn6">6. Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>, <em>Communications of the ACM</em>, Vol. 9, No. 3, pp. 143-155 (March 1966).</p>
-  <p id="fn7">7. Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763">Governing the Commons: The Evolution of Institutions for Collective Action</a>, Cambridge University Press (1990; 2010 lecture).</p>
+  <p id="fn1">1. Sindhuja Chaduvula, Jessee Ho, Kina Kim, Aravind Narayanan, Ahmed Y. Radwan, Mahshid Alinoori, Muskan Garg, Dhanesh Ramachandram, and Shaina Raza, <a href="https://arxiv.org/abs/2602.06841">"From Features to Actions: Explainability in Traditional and Agentic AI Systems,"</a> <em>arXiv:2602.06841</em> (February 2026).</p>
+  <p id="fn2">2. Anton Sokolov, <a href="https://arxiv.org/abs/2608.00801">"Hardware-rooted attestation for AI-agent evidence: composing IETF RATS with action evidence packages,"</a> <em>arXiv:2608.00801</em> (August 2026); and Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334"><em>IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</em></a> (January 2023).</p>
+  <p id="fn3">3. Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61, no. 2 (February 2018): 20–23.</p>
+  <p id="fn4">4. Norm Hardy, <a href="https://doi.org/10.1145/54289.871709">"The Confused Deputy (or why capabilities might have been invented),"</a> <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (October 1988): 36–38.</p>
+  <p id="fn5">5. Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, <a href="https://arxiv.org/abs/2609.02690">"ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use,"</a> <em>arXiv:2609.02690</em> (September 2026).</p>
+  <p id="fn6">6. Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em> 9, no. 3 (March 1966): 143–155; and Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49, no. 4 (April 2016): 1183–1234.</p>
+  <p id="fn7">7. Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em> 10, no. 86, art. 20130475 (September 2013); Annabelle Backman, Justin Richer, and Manu Sporny, <a href="https://www.rfc-editor.org/rfc/rfc9421"><em>IETF RFC 9421: HTTP Message Signatures</em></a> (February 2024); and Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943"><em>IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em></a> (2026).</p>
 </section>
