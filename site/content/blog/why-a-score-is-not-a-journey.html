@@ -1,8 +1,8 @@
 ---
-title: Why a score is not a journey
-description: Highlighting words in one prompt cannot explain why an AI assistant booked the wrong train across three live services. Auditable errands require step-by-step state and permission receipts.
+title: Single-prompt word scores miss multi-step agent drift
+description: Highlighting tokens inside a single prompt cannot explain why a tool-using AI assistant booked the wrong train across multiple web services. Diagnosing multi-step agent failures requires step-by-step execution traces and scoped action checks.
 reader: Anyone who relies on an AI assistant to handle multi-step errands or work tasks.
-takeaway: To see why an automated assistant succeeded or failed, we need step-by-step action receipts that track state over time, not static word highlights.
+takeaway: Static word-importance scores cannot explain multi-step AI assistant failures, because diagnosing state drift across live web tools requires step-by-step execution traces and scoped permission checks.
 template: article
 date: 2026-11-06
 order: 1
@@ -10,25 +10,23 @@ category: Seeing
 minutes: 8
 image: post-why-a-score-is-not-a-journey.jpg
 image_alt: A stone footbridge and stepping-stone path crossing a calm garden stream beside olive trees and wooden milestone markers.
-lede: If your assistant ordered the wrong replacement part or cancelled the wrong reservation, asking which word triggered the mistake tells you almost nothing. You need to see where its steps diverged.
+lede: When an AI assistant books the wrong train or cancels the wrong appointment across several web tools, static word-importance scores explain almost nothing. Diagnosing state drift across live steps requires step-by-step execution traces and scoped permission checks.
 ---
-<p>Suppose we ask a personal AI assistant on Monday morning to move a clinic visit and rebook our afternoon train home. Six web calls later, a paid rail ticket comes back set for midnight. Run an older explanation tool over that bad run and we get bright orange bars on the words "train" and "midnight", as if coloring the last line told us what broke on the wire.</p>
+<p>Ask a personal AI assistant to reschedule an afternoon clinic visit and rebook an evening train home. Six web requests later, a paid rail ticket arrives set for midnight. Run a classic token-explanation tool over the failed episode, and bright orange bars light up the words "train" and "midnight" in the final reply.</p>
 
-<p>Why didn't those word scores catch the bug?</p>
+<p>Coloring the final reply hides what broke on the wire.</p>
 
-<p>Nothing went wrong inside one prompt. The clinic's booking page sent back an open afternoon time in UTC, and three calls later our assistant fed that bare hour into a rail site running on local time. To tell why an automated assistant succeeded or failed, we have to keep step-by-step action receipts that track live state and permissions over time.</p>
+<p>Nothing malfunctioned inside one isolated prompt. The clinic's scheduling API returned an open afternoon slot formatted in UTC, and three tool calls later the assistant passed that bare hour into a regional rail site running on local time. Diagnosing why an automated assistant succeeded or failed requires step-by-step execution traces that record intermediate state and permissions across the whole run.</p>
 
-<h2>Why single-shot word weights miss state drift</h2>
+<h2>Static feature attribution versus mid-run state drift</h2>
 
-<p>For ten years, standard tools like SHAP and LIME explained a model by nudging one fixed input to see how much each word or number moved the score. In machine learning, that method is called feature attribution. When a spam filter blocks mail or a bank model grades a static form, word weights hold up well because the world outside sits still while the math runs.</p>
+<p>For a decade, post-hoc explainability tools such as SHAP and LIME interpreted models by perturbing one fixed input to measure how each token shifted the output score. In machine learning, that technique is called feature attribution. When a spam filter grades an email or a credit scorecard evaluates a static form, token weights work reasonably well because external state sits still while the model computes.</p>
 
-<p>Multi-step errands break that still frame. In February 2026, Sindhuja Chaduvula's team at the Vector Institute tested word rankings against step logs on both single-shot tasks and tool-using AI agents.<sup><a href="#fn1">1</a></sup> Word weights stayed steady on fixed inputs (hitting a 0.86 rank match), yet they couldn't find where live agent runs went wrong.<sup><a href="#fn1">1</a></sup> State-tracking mix-ups showed up 2.7 times as often in failed runs and cut finished tasks by 49 percent.<sup><a href="#fn1">1</a></sup></p>
+<p>Multi-step tool use breaks that static frame. In February 2026, Sindhuja Chaduvula's team at the Vector Institute benchmarked token attribution rankings against full trajectory logs across both single-shot classifiers and tool-using AI agents.<sup><a href="#fn1">1</a></sup> Token attribution stayed consistent on static inputs, reaching a 0.86 Spearman rank correlation, yet failed to locate where live agent episodes went off course.<sup><a href="#fn1">1</a></sup> Mid-run state-tracking errors appeared 2.7 times as often in failed runs and reduced task completion by 49 percent.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Even the agent's own local log isn't proof.</p>
+<p>Even a plain text log written by the agent's own wrapper has weak evidentiary value.</p>
 
-<p>A log written by the assistant's own code only tells us what that code claims it saw. In August 2026, Anton Sokolov tested tying agent action logs to hardware remote attestation, defined as a security chip proving exact boot code and model weights to an outside checker.<sup><a href="#fn2">2</a></sup></p>
-
-<p>Chip signatures still stop at the analog hole before light or heat turns into bits.<sup><a href="#fn3">3</a></sup> Where we use street and room sensors that broadcast open capture beacons so anyone nearby can query shared state, passive CMOS cameras put out zero radio energy, and plain beacons remain open to spoofing.</p>
+<p>Self-reported logs record only what the orchestration script claims it observed after the fact. In August 2026, Anton Sokolov bound step-level agent action packages to IETF RATS hardware remote attestation, letting a security chip prove exact runtime binaries and envelope hashes to an outside verifier.<sup><a href="#fn2">2</a></sup></p>
 
 <figure class="explainer" id="ex-journey-vs-score">
   <style>
@@ -294,34 +292,32 @@ lede: If your assistant ordered the wrong replacement part or cancelled the wron
   <figcaption>Post-hoc saliency coefficients (+0.42, +0.38; Spearman rho = 0.86) evaluate terminal tokens alone, leaving 0 of 6 JSON-RPC frames archived. Toggle Inspect on Frame 3 to trigger the 300-second boundary audit catching the 14:00Z-to-UTC+8 delta (+25.7% p95 overhead).<sup><a href="#fn1">1</a>,<a href="#fn5">5</a></sup></figcaption>
 </figure>
 
-<h2>What bytes cross the wire on an attested capability lease</h2>
+<h2>Checking intermediate frames with scoped execution leases</h2>
 
-<p>Most deployed assistants still get one broad OAuth token that works on our mail and saved cards. When a bad web page or prompt injection tricks an agent into misusing broad standing access, security builders call that bug a confused deputy.<sup><a href="#fn4">4</a></sup> In September 2026, Zhiyang Ding's group built a gate for Model Context Protocol (MCP) tools that swaps open logins for a short capability lease locked to one task and input range.<sup><a href="#fn5">5</a></sup></p>
+<p>Most commercial assistants still carry one broad OAuth token valid across calendars, mail, and saved payment cards. When prompt injection or a malformed API response steers an assistant into misusing broad standing authority, computer security researchers call that failure a confused deputy.<sup><a href="#fn3">3</a></sup> In September 2026, Zhiyang Ding's group built ACLE-MCP for Model Context Protocol tools, swapping standing tokens for short capability leases scoped to one operation and value window.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
 
-<p>Let's walk Monday morning's errand under that gate. Our assistant runs at home as a one-to-one statutory information fiduciary, owing us undivided legal loyalty like a doctor while our full health chart is kept in a locked local vault.<sup><a href="#fn6">6</a></sup> At 9:02 a.m., an outside monitor mints a five-minute read pass for the clinic page. Back comes the UTC slot with a signed hash of what was sent.</p>
+<p>Trace the same clinic-and-rail errand through that four-frame envelope. On Frame 1, an external monitor mints a five-minute read lease for the clinic calendar endpoint and logs a SHA-256 hash of the returned 14:00Z payload.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup> On Frame 2, the timetable query returns rail inventory stamped in UTC+8.</p>
 
-<p>What happens at 9:03 a.m. before any seat is bought?</p>
+<p>Frame 3 catches the drift before money moves.</p>
 
-<p>Before handing out a payment pass, our monitor checks the clinic's UTC hour against our daytime travel window and flags an eight-hour mismatch. Because the gate sits outside the model weights, we can pause the run or kill active passes in one tap, a safety trait alignment researchers call corrigibility. Both sides counter-sign every hop under mutual net-zero transparency so no clinic or rail vendor hoards one-way logs over us.</p>
+<p>Before issuing a payment lease, the boundary check compares the clinic's 14:00 UTC timestamp against the traveler's daytime local window and flags the eight-hour offset. Keeping that check outside the model weights preserves corrigibility, letting the user pause the errand or revoke active leases in a single action.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Signed receipts matter even more once our calendar bot bargains directly with clinic and pharmacy bots on the machine lanes we cover in <a href="/blog/the-internet-needs-a-second-road/">Why the internet needs a second road</a>. Without two-way receipts, bot chains breed a sharp principal-agent split and moral hazard, known in economics as taking sloppy risks because someone else pays when a midnight fare clears.</p>
+<p>Signed step envelopes become even more important when personal scheduling tools negotiate directly with clinic and transit services across the machine protocols examined in <a href="/blog/the-internet-needs-a-second-road/">our note on agent network traffic</a>. Without verifiable intermediate frames, multi-service automation creates a sharp principal-agent split and moral hazard whenever one service's silent schema quirk charges a non-refundable midnight fare to the traveler.</p>
 
-<h2>Latency costs and what receipts still can't prove</h2>
+<h2>Latency overhead and the limits of execution traces</h2>
 
-<p>Checking chip quotes and signing every hop takes real time. In Ding's tests, checking workload state and burning one-use capability leases blocked every mid-run attack while adding 25.7 percent to 95th-percentile call wait times over plain OAuth.<sup><a href="#fn5">5</a></sup> Saving whole web pages on thousands of daily reads fills up disks fast too, so lean monitors log short hashes on every hop and save full inputs only for writes or spot checks.</p>
+<p>Attesting hardware quotes and burning single-use leases on every hop carries real engineering cost. In Ding's evaluation, checking workload freshness and enforcing ACLE-MCP capability leases blocked mid-run replay and escalation attacks while adding 25.7 percent to 95th-percentile call latency over standard OAuth.<sup><a href="#fn5">5</a></sup> Archiving full HTTP responses across thousands of daily reads exhausts storage quickly as well, forcing monitors to record compact hashes on reads and retain full payloads primarily for state-changing writes.</p>
 
-<p>Two hard limits remain unsolved in software alone.</p>
+<p>Hardware attestation also leaves two methodological gaps open. Sokolov's RATS evidence packages prove which runtime binary emitted a request, yet they cannot detect when an external web API changes its timezone semantics unannounced.<sup><a href="#fn2">2</a></sup> Strict vTPM checks also fire false positives on older phones lacking modern security silicon.<sup><a href="#fn2">2</a></sup></p>
 
-<p>A rogue operator running air-gapped offline weights on local GPUs can strip lease gates out of their code. That's why heavy machines and switches still need optical data diodes and hardware dead-man relays that cut power mechanically if valid heartbeats stop.</p>
-
-<p>Strict chip checks can also fire false positives when someone books from an old phone without modern security silicon, so missing quotes must go to a person before a trip gets dropped. Tools we run on our own gear should put those step receipts in front of us on every job, a setup you can try in our <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon coalition workbench</a>.</p>
+<p>Even complete trajectory logs hit a human attention ceiling once an errand grows from four frames to sixty nested tool calls.<sup><a href="#fn1">1</a></sup> That bottleneck poses an open problem for human agency in multi-step automation: compressing signed chains of state transitions into legible summaries a person can audit before a bad booking settles. You can inspect live step envelopes in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and explore multi-party traces in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers: trajectory diagnostics, ACLE-MCP capability leases, and RATS/SCITT receipts</summary>
+    <summary>For researchers: trajectory diagnostics, ACLE-MCP capability leases, and RATS action evidence</summary>
     <div>
-      <p>Post-hoc feature attribution methods (SHAP, LIME) reach Spearman rho = 0.86 on static inputs yet miss execution errors in multi-step runs, where state-tracking drift is 2.7x higher in failures and cuts completion by 49% (Chaduvula et al., 2026, <code>arXiv:2602.06841</code><sup><a href="#fn1">1</a></sup>). Software-only logs also require hardware remote attestation via <code>IETF RATS</code> (<code>RFC 9334</code>; Sokolov, 2026, <code>arXiv:2608.00801</code><sup><a href="#fn2">2</a></sup>), while pre-transduction physical spoofing across the analog hole still requires multi-sensor cross-checks (Fu &amp; Xu, 2018<sup><a href="#fn3">3</a></sup>).</p>
-      <p>Against confused-deputy escalation (Hardy, 1988<sup><a href="#fn4">4</a></sup>), Object-Capability leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn6">6</a></sup>) in <code>ACLE-MCP</code> bind workload freshness and receipt duties at an external gate (+25.7% p95 latency; Ding et al., 2026, <code>arXiv:2609.02690</code><sup><a href="#fn5">5</a></sup>). Across the personal Markov blanket (Friston, 2013<sup><a href="#fn7">7</a></sup>), a <code>1:1</code> statutory information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) pairs local <code>C2PA</code>/Merkle custody with <code>RFC 9421</code> HTTP signatures and counter-signed <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts enforcing mutual net-zero transparency.<sup><a href="#fn7">7</a></sup></p>
+      <p>Post-hoc feature attribution methods (SHAP, LIME) reach Spearman rho = 0.86 on static single-shot inputs yet fail to localize execution errors in multi-step tool runs, where state-tracking drift occurs 2.7x more often in failed episodes and reduces task completion by 49% (Chaduvula et al., 2026, <code>arXiv:2602.06841</code><sup><a href="#fn1">1</a></sup>). Unattested runtime logs can be strengthened by composing <code>IETF RATS</code> remote attestation (<code>RFC 9334</code>) with step-level action evidence packages (Sokolov, 2026, <code>arXiv:2608.00801</code><sup><a href="#fn2">2</a></sup>).</p>
+      <p>To bound confused-deputy privilege misuse across multi-service hops (Hardy, 1988<sup><a href="#fn3">3</a></sup>), attenuated capability semantics (Dennis &amp; Van Horn, 1966<sup><a href="#fn4">4</a></sup>) and <code>RFC 9421</code> HTTP message signatures<sup><a href="#fn4">4</a></sup> pair with single-use execution leases in <code>ACLE-MCP</code> at <code>+25.7%</code> p95 latency overhead (Ding et al., 2026, <code>arXiv:2609.02690</code><sup><a href="#fn5">5</a></sup>). Open research challenges include third-party API semantic drift outside hardware attestation envelopes, fallback paths for consumer hardware lacking vTPM roots, and human-legible compression of long multi-agent execution traces.</p>
     </div>
   </details>
 </aside>
@@ -329,9 +325,7 @@ lede: If your assistant ordered the wrong replacement part or cancelled the wron
 <section class="footnotes">
   <p id="fn1">1. Sindhuja Chaduvula, Jessee Ho, Kina Kim, Aravind Narayanan, Ahmed Y. Radwan, Mahshid Alinoori, Muskan Garg, Dhanesh Ramachandram, and Shaina Raza, <a href="https://arxiv.org/abs/2602.06841">"From Features to Actions: Explainability in Traditional and Agentic AI Systems,"</a> <em>arXiv:2602.06841</em> (February 2026).</p>
   <p id="fn2">2. Anton Sokolov, <a href="https://arxiv.org/abs/2608.00801">"Hardware-rooted attestation for AI-agent evidence: composing IETF RATS with action evidence packages,"</a> <em>arXiv:2608.00801</em> (August 2026); and Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334"><em>IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</em></a> (January 2023).</p>
-  <p id="fn3">3. Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61, no. 2 (February 2018): 20–23.</p>
-  <p id="fn4">4. Norm Hardy, <a href="https://doi.org/10.1145/54289.871709">"The Confused Deputy (or why capabilities might have been invented),"</a> <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (October 1988): 36–38.</p>
+  <p id="fn3">3. Norm Hardy, <a href="https://doi.org/10.1145/54289.871709">"The Confused Deputy (or why capabilities might have been invented),"</a> <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (October 1988): 36-38.</p>
+  <p id="fn4">4. Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em> 9, no. 3 (March 1966): 143-155; and Annabelle Backman, Justin Richer, and Manu Sporny, <a href="https://www.rfc-editor.org/rfc/rfc9421"><em>IETF RFC 9421: HTTP Message Signatures</em></a> (February 2024).</p>
   <p id="fn5">5. Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, <a href="https://arxiv.org/abs/2609.02690">"ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use,"</a> <em>arXiv:2609.02690</em> (September 2026).</p>
-  <p id="fn6">6. Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em> 9, no. 3 (March 1966): 143–155; and Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49, no. 4 (April 2016): 1183–1234.</p>
-  <p id="fn7">7. Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em> 10, no. 86, art. 20130475 (September 2013); Annabelle Backman, Justin Richer, and Manu Sporny, <a href="https://www.rfc-editor.org/rfc/rfc9421"><em>IETF RFC 9421: HTTP Message Signatures</em></a> (February 2024); and Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943"><em>IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em></a> (2026).</p>
 </section>
