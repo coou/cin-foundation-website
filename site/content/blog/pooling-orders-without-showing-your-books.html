@@ -7,354 +7,72 @@ template: article
 date: 2026-11-06
 order: 1
 category: Cooperation
-minutes: 9
+minutes: 7
 image: post-pooling-orders.jpg
 image_alt: Several distinct shop storefronts connected by subtle dotted copper threads to a central covered wholesale depot.
 lede: Small businesses pay more for supplies than chains because they order less. Cryptographic order matching lets neighbouring businesses combine their orders to reach wholesale volumes without showing each other their sales figures, and their AI assistants can run the pooling for them.
 ---
-<p>Independent pharmacies, bakeries, clinics and hardware stores order by the carton while chains order by the trainload and get wholesale discounts. Pooling orders would close much of the gap, but local buying groups often stall because no owner wants a nearby competitor to see their order sizes.</p>
+<p>Buy thirty boxes of exam gloves for a small clinic and our unit bill runs 25 to 40 percent higher than what a hospital chain pays. Software agents can now combine staple orders across neighboring shops without moving local ledgers off each clinic's own machine, turning bulk price tiers that once stayed hidden into shared public facts. For years, reaching that wholesale rate meant giving a broker our books.</p>
 
-<p>Modern cryptography removes that trade-off: a pool can learn the combined total without anyone seeing an individual order.<sup><a href="#fn1">1</a></sup></p>
+<p>In US health care, Group Purchasing Organizations were set up to pool demand from small clinics and hospitals so buyers could reach bulk catalog tiers. A 2010 Government Accountability Office report found that federal Anti-Kickback safe-harbor rules let those brokers take seller-paid fees up to three percent of the sale price, or more when put in writing.<sup><a href="#fn1">1</a></sup> Most big buying pools are funded directly by the sellers they bargain with. That flips loyalty.</p>
 
-<h2>Three bakeries, one train car of flour, and a locked ballot box</h2>
+<p>Why does that fee structure hurt small clinics?</p>
 
-<p>To see how neighbours can pool buying power privately, imagine three independent bakeries in the same town. Each morning, all three bake bread and pastries for local families. Each bakery buys standard bread flour in fifty-pound sacks from a middleman at a high retail markup.</p>
+<p>When a broker takes rebates from big sellers while asking for our line-by-line bills, savings leak out in what economists call a principal-agent split and steady rent dissipation. Multi-year sole-source lists add stiff vendor lock-in on stock we could buy for less next door. Why don't three clinics on the same block skip the broker and merge a glove order by mail?</p>
 
-<p>The regional grain mill down the railway line offers a steep wholesale discount on a full railcar of two hundred sacks. None of the three bakeries has the storage room or cash to buy two hundred sacks alone. Together, though, they easily use two hundred sacks a month.</p>
+<p>No shop hands a rival its full ledger.</p>
 
-<p>Why don't the three bakers simply trade order sheets over coffee? Because their order sheets reveal competitive secrets. One baker uses a rare rye blend for her sourdough; sharing her full invoice would give away her recipe. Another baker just booked twelve summer weddings; a sudden jump in butter and sugar orders would reveal his summer sales.</p>
+<p>Even when we trust our neighbors, matching item codes and splitting freight bills between shops brings high Coasean transaction costs.<sup><a href="#fn2">2</a></sup> Raw bills show patient counts and custom drug prices that a chain down the road could use to undercut us next month. Small clinics stay on their own. They keep paying the retail rate.</p>
 
-<p>Now imagine the three bakers use a locked ballot box at the local credit union. Each baker writes only the shared staple, standard bread flour, and the number of sacks they want on a note. They seal the note inside an unmarked envelope and drop it through the slot.</p>
+<h2>Why a two-shop pool leaks our volume</h2>
 
-<p>The ballot box follows a strict rule. It never opens an individual envelope or reveals what one bakery wrote. Instead, it silently weighs the stack inside. Once at least three shops join and the combined total reaches two hundred sacks, a green light clicks on and prints one combined order for the mill.<sup><a href="#fn1">1</a></sup></p>
+<p>Say two clinics try to hide their books with a basic tool that prints only a sum. Clinic A puts in 40 boxes of gloves, and Clinic B puts in 50 boxes. Back comes one joint order for 90 boxes. Clinic A takes away its own 40 on paper and sees Clinic B's exact 50-box burn rate.</p>
 
-<p>Anything the bakeries do not share in common, like the secret rye blend, never registers at all. Every baker keeps their secret recipes, customer lists, and sales volume private, while all three split the train car of flour at the wholesale price.</p>
+<p>Small pools fail under probing too. If a seller's bulk price starts at 100 boxes and the tool shows early sums, a rival can send one fake box weekly to spot who needs stock.</p>
 
-<h2>How blind order matching works on your computer</h2>
+<p>Below the floor, the sum must stay zero.</p>
 
-<figure class="explainer" id="ex-buyer-pool">
-  <style>
-    #ex-buyer-pool {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-accent: #0B3F30;
-      --ex-signal: #B85C38;
-      margin: 1.8em 0 2em;
-      padding: 18px 0 14px;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-buyer-pool {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-buyer-pool rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-buyer-pool rect[fill="#F3E8D8"] {
-        fill: #221F2A;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-buyer-pool text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-buyer-pool text[fill="#5E564B"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-buyer-pool text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-buyer-pool text[fill="#1F6B4E"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-buyer-pool text[fill="#8C3B24"],
-      :root:not([data-theme="light"]) #ex-buyer-pool text[fill="#B85C38"] {
-        fill: #F09D82;
-      }
-    }
-    [data-theme="dark"] #ex-buyer-pool {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-accent: #8FD4B6;
-      --ex-signal: #F09D82;
-    }
-    [data-theme="dark"] #ex-buyer-pool rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-buyer-pool rect[fill="#F3E8D8"] {
-      fill: #221F2A;
-      stroke: #322E3D;
-    }
-    [data-theme="dark"] #ex-buyer-pool text[fill="#131014"],
-    [data-theme="dark"] #ex-buyer-pool text[fill="#5E564B"] {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-buyer-pool text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-buyer-pool text[fill="#1F6B4E"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-buyer-pool text[fill="#8C3B24"],
-    [data-theme="dark"] #ex-buyer-pool text[fill="#B85C38"] {
-      fill: #F09D82;
-    }
-    #ex-buyer-pool svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-buyer-pool .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-buyer-pool #ex-pool-toggle {
-      cursor: pointer;
-      transition: opacity 180ms ease;
-    }
-    #ex-buyer-pool #ex-pool-toggle:hover rect,
-    #ex-buyer-pool #ex-pool-toggle:focus-visible rect {
-      fill: #0B3F30;
-    }
-    #ex-buyer-pool .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-buyer-pool .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-buyer-pool figcaption {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: var(--ex-muted);
-      text-align: center;
-    }
-    @media (max-width: 640px) {
-      #ex-buyer-pool .diagram-desktop { display: none; }
-      #ex-buyer-pool .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-buyer-pool .diagram-desktop { display: none; }
-      #ex-buyer-pool .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" role="img" aria-labelledby="ex-buyer-pool-title ex-buyer-pool-desc">
-    <title id="ex-buyer-pool-title">Comparison of isolated retail ordering versus private collective purchasing</title>
-    <desc id="ex-buyer-pool-desc">Side-by-side comparison showing isolated small businesses paying high unit rates on the left, versus a private combined order pool where local agents calculate joint bulk volume without exposing individual inventory levels on the right.</desc>
+<p>Old trade secrecy treated hiding every price tag as a win, yet one-way secrecy mostly hid seller price discrimination and back-room rebates from public view. What our clinics really want is home control over our own patient files, paired with mutual net-zero transparency between agents on the stock we buy together. Neither shop gets a one-way view over the other, while bulk price tiers become clear to all of us in the pool.</p>
 
-    <!-- Left Card: Isolated Small Orders -->
-    <g>
-      <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="28" y="26" width="170" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="113" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">ISOLATED BUYING</text>
-      <rect x="234" y="26" width="80" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-      <text x="274" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Retail tier</text>
-      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+<p>In code, finding shared items without showing unshared rows is called private set intersection, set out by Michael Freedman, Kobbi Nissim, and Benny Pinkas in 2004.<sup><a href="#fn3">3</a></sup> In December 2025, Le Yang, Weijing You, and co-authors built threshold multi-party pools that stay silent unless enough buyers ask for the same item code.<sup><a href="#fn3">3</a></sup> With five buyers, a three-shop floor, and 16,384-item lists, their secret-sharing run was 15,056 times faster than older baselines.<sup><a href="#fn3">3</a></sup> Their hardened mode held up when four of five peers tried to peek, running 505 times faster.<sup><a href="#fn3">3</a></sup></p>
 
-      <!-- Left Row 1 -->
-      <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">Oak Street Clinic</text>
-      <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">40 boxes · Small order fee applies</text>
+<h2>One credit-union glove run from Monday to Friday</h2>
 
-      <!-- Left Row 2 -->
-      <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">Elm Street Pharmacy</text>
-      <text x="40" y="156" font-size="12" fill="#131014">30 boxes · Below bulk tier minimum</text>
+<p>Follow one week at three clinics on our street: Oak Street Clinic wants 40 boxes of exam gloves, Elm Pharmacy wants 30, and Riverside Care wants 50. Each clinic keeps its inventory on its own computer behind a one-to-one purchasing agent legally bound as an information fiduciary, defined as a representative with an undivided duty of loyalty to one principal.<sup><a href="#fn4">4</a></sup> Our local credit union operates the open-source match relay and never sees raw books.</p>
 
-      <!-- Left Row 3 -->
-      <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">Riverside Care</text>
-      <text x="40" y="206" font-size="12" fill="#131014">50 boxes · Standard catalog rate</text>
+<p>On Monday morning, each clinic's local server mints a ten-minute capability lease on Model Context Protocol lanes so its agent sends out only secret shares for five staple codes.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup> If a bad seller catalog hides white-on-white prompt injection text, our bot can't be turned into a confused deputy that leaks drug files.<sup><a href="#fn5">5</a></sup> In Zhiyang Ding's September 2026 test, one-call capability leases stopped every post-login hijack and added 25.7 percent to 95th-percentile wait times.<sup><a href="#fn5">5</a></sup></p>
 
-      <!-- Left Row 4 -->
-      <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">Coordination barrier</text>
-      <text x="40" y="256" font-size="12" fill="#131014">Sharing books risks commercial secrets</text>
+<p>What if five seller bots take our 120-box bid at once?</p>
 
-      <!-- Left Footer Status -->
-      <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Result: 25% to 40% higher unit costs</text>
-    </g>
+<p>If five threads sign live deals in the same second, we buy 600 boxes of gloves by mistake. In October 2026, Xiaolin Xu and Donghao Zhu studied hard-deadline agent buying and proved that the gain from adding one more parallel bidder drops off fast once double-order risk kicks in.<sup><a href="#fn6">6</a></sup> Under common price curves, running a small batch of quote threads under one price cap beats paying more per box to rush a deal.<sup><a href="#fn6">6</a></sup></p>
 
-    <!-- Right Card: Private Combined Order Pool -->
-    <g>
-      <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <rect x="366" y="26" width="182" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="457" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">BLIND ORDER POOL</text>
-      <rect x="558" y="26" width="94" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="605" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Wholesale</text>
-      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+<p>Jia Wang's March 2026 ProcureGym test over seven rounds of national drug buying (325 drugs and 2,267 firms) showed why hard caps matter when sellers run smart bots too.<sup><a href="#fn6">6</a></sup> Seller bots trained with reinforcement learning beat simple rule bots and language models unless buyer pools set strict max bid caps tied to firm box counts.<sup><a href="#fn6">6</a></sup> So on Wednesday our relay asks five sellers at once for non-binding quotes, then locks one winner under a three-minute hold.</p>
 
-      <!-- Right Row 1 -->
-      <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">Combined demand pool</text>
-      <text id="ex-pool-volume" x="378" y="106" font-size="12" font-weight="600" fill="#131014">120 boxes total · Meets wholesale tier</text>
+<p>No spare quote can turn into a second bill.</p>
 
-      <!-- Right Row 2 -->
-      <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">Participant privacy</text>
-      <text id="ex-pool-privacy" x="378" y="156" font-size="12" fill="#131014">Individual order sizes stay strictly private</text>
+<p>On Thursday, boxes land at each clinic's own door, and both seller and relay co-sign delivery receipts that prove the bulk rate without showing patient counts.<sup><a href="#fn6">6</a></sup> When cash lags behind health-plan payouts, a polycentric credit-union clearinghouse can clear local freight and staple bills with zero-interest mutual credit and multilateral netting.<sup><a href="#fn7">7</a></sup> Zero speculative tokens touch the books.</p>
 
-      <!-- Right Row 3 -->
-      <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">Supplier view</text>
-      <text id="ex-pool-supplier" x="378" y="206" font-size="12" fill="#131014">Distributor sees only single bulk order</text>
+<p>Elinor Ostrom showed how self-run commons beat top-down boards, and James Stodder's 2009 study of Switzerland's WIR ring found mutual-credit clearing steadies small shops when bank loans dry up.<sup><a href="#fn7">7</a></sup> On Friday morning, each clinic lead spends fifteen unassisted minutes checking unit prices by hand. That habit blocks the deskilling Lisanne Bainbridge warned of when staff leave routine checks to code.<sup><a href="#fn7">7</a></sup></p>
 
-      <!-- Right Row 4 -->
-      <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">Delivery &amp; settlement</text>
-      <text x="378" y="256" font-size="12" fill="#0B3F30">Direct local dispatch · Separate invoices</text>
+<h2>Antitrust safe harbors and where blind pools still break</h2>
 
-      <!-- Right Footer Status Badge & Interactive Inspect Pill -->
-      <rect x="366" y="278" width="184" height="34" rx="17" fill="#0B3F30"/>
-      <text id="ex-pool-status" x="458" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Status: Tier unlocked</text>
+<p>Under Statement 7 of the 1996 Department of Justice and Federal Trade Commission health-care rules, joint buying sits inside a clear safety zone when two caps hold.<sup><a href="#fn8">8</a></sup> Pooled buys must stay below 35 percent of the wholesale market, and shared items must stay under 20 percent of each shop's total revenue.<sup><a href="#fn8">8</a></sup> Past those lines, countervailing buyer power can tip into illegal monopsony or a price-fixing cartel. Scale caps matter.</p>
 
-      <g id="ex-pool-toggle" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-pool-status" aria-label="Inspect: Toggle blind pool inspection">
-        <rect x="558" y="278" width="94" height="34" rx="17" fill="#1F6B4E" stroke="#0B3F30" stroke-width="1.5"/>
-        <text x="605" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Inspect</text>
-      </g>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 615" role="img" aria-labelledby="ex-pool-m-title ex-pool-m-desc">
-    <title id="ex-pool-m-title">Comparison of isolated retail ordering versus private collective purchasing on mobile</title>
-    <desc id="ex-pool-m-desc">Stacked mobile layout contrasting isolated retail buying with private combined order pooling where clinics calculate joint bulk volume without exposing books.</desc>
+<p>Because our match relay takes only bulk item codes and box counts, patient fees and staff pay can't cross the wire. Where does blind order pooling still break in the wild?</p>
 
-    <!-- Top Card: Isolated Small Orders -->
-    <rect x="10" y="10" width="310" height="285" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-    <rect x="20" y="22" width="168" height="22" rx="11" fill="#B85C38"/>
-    <text class="ex-mono" x="104" y="37" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">ISOLATED BUYING</text>
-    <rect x="196" y="22" width="114" height="22" rx="11" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-    <text x="253" y="37" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Retail tier</text>
-    <line x1="20" y1="52" x2="310" y2="52" stroke="#E1D3C0" stroke-width="1"/>
+<p>A three-shop floor fails if one big chain opens two fake fronts: two Sybil nodes inside a three-party pool need just one real clinic to match a code before working out its order. Credit-union hosts must check real shop licenses and raise the floor as pools grow. Big brokers also push back by tying must-have drugs to basic gloves to spark defectors and adverse selection.</p>
 
-    <rect x="20" y="60" width="290" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="75" font-size="11" font-weight="600" fill="#5E564B">Oak Street Clinic</text>
-    <text x="30" y="92" font-size="11" font-weight="600" fill="#131014">40 boxes; small order fee applies</text>
-    <line x1="165" y1="102" x2="165" y2="108" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,103 169,103 165,108" fill="#B85C38"/>
+<p>Software capability leases won't stop a rogue seller running air-gapped offline weights from reading quote timing side-channels unless our clearinghouse demands hardware remote attestation and runs clearinghouse exclusion at its choke points. Even with zero bytes leaked online, one truck driver dropping 40 boxes at Oak Street and 30 at Elm Pharmacy sees dock splits unless we ship to a shared cross-dock. We test those unsolved failure modes openly in <a href="/blog/proving-one-fact-without-handing-over-the-rest/">selective proof checks</a>, <a href="/blog/how-groups-govern-a-shared-resource/">commons rules</a>, <a href="/blog/why-pricing-bots-learn-not-to-compete/">pricing-bot audits</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
-    <rect x="20" y="108" width="290" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="123" font-size="11" font-weight="600" fill="#5E564B">Elm Street Pharmacy</text>
-    <text x="30" y="140" font-size="11" fill="#131014">30 boxes; below bulk tier minimum</text>
-    <line x1="165" y1="150" x2="165" y2="156" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,151 169,151 165,156" fill="#B85C38"/>
-
-    <rect x="20" y="156" width="290" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="171" font-size="11" font-weight="600" fill="#5E564B">Riverside Care</text>
-    <text x="30" y="188" font-size="11" fill="#131014">50 boxes; standard catalog rate</text>
-    <line x1="165" y1="198" x2="165" y2="204" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,199 169,199 165,204" fill="#B85C38"/>
-
-    <rect x="20" y="204" width="290" height="42" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="219" font-size="11" font-weight="600" fill="#5E564B">Coordination barrier</text>
-    <text x="30" y="236" font-size="11" font-weight="600" fill="#131014">Sharing books risks trade secrets</text>
-
-    <rect x="20" y="254" width="290" height="28" rx="14" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2" stroke-dasharray="3 3"/>
-    <text x="165" y="272" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Result: 25% to 40% higher unit costs</text>
-
-    <!-- Bottom Card: Blind Order Pool -->
-    <rect x="10" y="315" width="310" height="285" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-    <rect x="20" y="327" width="168" height="22" rx="11" fill="#0B3F30"/>
-    <text class="ex-mono" x="104" y="342" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">BLIND ORDER POOL</text>
-    <rect x="196" y="327" width="114" height="22" rx="11" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="253" y="342" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Wholesale</text>
-    <line x1="20" y1="357" x2="310" y2="357" stroke="#E1D3C0" stroke-width="1"/>
-
-    <rect x="20" y="365" width="290" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="380" font-size="11" font-weight="600" fill="#1F6B4E">Combined demand pool</text>
-    <text x="30" y="397" font-size="11" font-weight="600" fill="#131014">120 boxes total; wholesale tier</text>
-    <line x1="165" y1="407" x2="165" y2="413" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,408 169,408 165,413" fill="#1F6B4E"/>
-
-    <rect x="20" y="413" width="290" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="428" font-size="11" font-weight="600" fill="#1F6B4E">Participant privacy</text>
-    <text x="30" y="445" font-size="11" fill="#131014">Single order sizes stay private</text>
-    <line x1="165" y1="455" x2="165" y2="461" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,456 169,456 165,461" fill="#1F6B4E"/>
-
-    <rect x="20" y="461" width="290" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="476" font-size="11" font-weight="600" fill="#1F6B4E">Supplier view</text>
-    <text x="30" y="493" font-size="11" fill="#131014">Distributor sees one bulk order</text>
-    <line x1="165" y1="503" x2="165" y2="509" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,504 169,504 165,509" fill="#1F6B4E"/>
-
-    <rect x="20" y="509" width="290" height="42" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="524" font-size="11" font-weight="600" fill="#1F6B4E">Delivery &amp; settlement</text>
-    <text x="30" y="541" font-size="11" fill="#0B3F30">Local delivery; separate invoices</text>
-
-    <rect x="20" y="559" width="290" height="28" rx="14" fill="#0B3F30"/>
-    <text x="165" y="577" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Status: Wholesale tier unlocked</text>
-  </svg>
-  <figcaption>Separate small orders pay high retail markups; a private combined pool tallies aggregate volume across local shops without revealing any single shop's sales numbers or inventory.</figcaption>
-</figure>
-
-<p>In software, that locked ballot box is built using a privacy technique called blind set matching.<sup><a href="#fn1">1</a></sup> No one has to email spreadsheets to a commercial middleman; each clinic or shop keeps its inventory records strictly on its own office computer.</p>
-
-<p>Let us trace how the three healthcare clinics in the diagram above (Oak Street Clinic, Elm Street Pharmacy, and Riverside Care) use this tool one morning. All three need to restock standard examination gloves. The regional medical distributor requires a minimum order of one hundred boxes to unlock the wholesale hospital rate.</p>
-
-<p>Oak Street Clinic needs forty boxes, Elm Street Pharmacy needs thirty boxes, and Riverside Care needs fifty boxes. Buying alone, each clinic falls short of the one-hundred-box threshold and gets hit with retail catalog pricing plus small-order handling fees.</p>
-
-<p>When they use a local purchasing assistant, each clinic's computer turns its item catalog number and desired quantity into a scrambled mathematical envelope.<sup><a href="#fn1">1</a></sup> The three assistants compare those scrambled envelopes across a peer-to-peer connection. Without any clinic seeing the others' numbers, the math verifies that all three want the same gloves and need one hundred and twenty boxes in total.<sup><a href="#fn1">1</a></sup></p>
-
-<p>What if only two clinics had joined that week, or what if their combined total had only reached seventy boxes? Then the ballot box stays completely silent.<sup><a href="#fn1">1</a></sup> Nobody learns who submitted an envelope or how many boxes they wanted. That threshold rule prevents a curious competitor from submitting fake tiny orders just to probe what the shop down the street is buying.</p>
-
-<p>Once the one-hundred-box threshold is met, the combined order triggers automatically. The regional distributor receives a single verified bulk order for one hundred and twenty boxes, unlocking the wholesale discount tier. Each clinic receives its own shipment at its own loading dock and pays its own invoice directly, while customer lists, recipes, and sales books never leave its own local memory vault.</p>
-
-<h2>Why traditional group purchasing organizations fall short</h2>
-
-<p>Some readers may wonder: don't traditional Group Purchasing Organizations, or GPOs, already pool orders for smaller clinics and shops? They do, but traditional middlemen come with three heavy strings attached.</p>
-
-<p>First, traditional brokers require members to hand over detailed purchasing histories and invoice ledgers to a central corporate database. Second, many commercial purchasing groups collect administrative rebates and vendor fees that eat up a large slice of the wholesale discount. Third, traditional brokers usually lock members into rigid, multi-year exclusive catalogs.</p>
-
-<p>A blind peer-to-peer order pool flips all three dynamics. No central corporate database collects your sales history, and no middleman skims a fee off every box. Participation is completely voluntary item by item: you can pool orders for paper towels while keeping specialty suppliers separate.</p>
-
-<h2>Preventing double orders when assistants negotiate at once</h2>
-
-<p>Once a group of local shops unlocks a combined bulk order, their software assistants can ask several wholesale distributors to bid for the business. That raises a practical coordination problem that every purchasing manager recognizes.</p>
-
-<p>Suppose the buyer pool needs one hundred and twenty boxes of gloves, and the software contacts five regional wholesalers at once for quotes. What happens if three different wholesalers say yes at the exact same second? If every assistant locked in a binding contract immediately, the clinics would accidentally buy three hundred and sixty boxes, three times what they actually need.</p>
-
-<p>Recent advances in automated procurement solve this over-commitment hazard cleanly.<sup><a href="#fn2">2</a></sup> Avoiding binding purchase orders across five vendors simultaneously, the pool's assistant separates price discovery from final commitment.<sup><a href="#fn2">2</a></sup></p>
-
-<p>First, the software queries all five wholesalers in parallel for non-binding price quotes and delivery dates.<sup><a href="#fn2">2</a></sup> Next, it ranks the offers and locks in a binding agreement with one supplier at a time using a short expiration timer.<sup><a href="#fn2">2</a></sup> Once the top supplier confirms, the remaining inquiries close gracefully, preventing accidental double-ordering.</p>
-
-<h2>Staying squarely inside competition guardrails</h2>
-
-<p>Whenever independent businesses coordinate, responsible owners ask an important legal question: how do we make sure our buying pool complies with antitrust and competition laws?</p>
-
-<p>Public competition authorities draw a clear, common-sense line between harmful seller cartels and helpful small-business buyer pools.<sup><a href="#fn3">3</a></sup> When competing stores get together to fix the retail prices they charge the public, that harms families and violates the law. When small clinics or independent shops team up to buy wholesale inputs (like bandages, shipping cartons, or flour) that lowers costs and helps them compete against giant conglomerates.<sup><a href="#fn3">3</a></sup></p>
-
-<p>In fact, long-standing Department of Justice and Federal Trade Commission guidelines establish explicit antitrust safety zones for joint purchasing arrangements among healthcare providers and small businesses.<sup><a href="#fn3">3</a></sup> Those public rules emphasize two key safeguards. The combined group should account for a modest share of the overall wholesale market.<sup><a href="#fn3">3</a></sup> And participants must never use the buying pool to share downstream retail prices, wage data, or marketing plans.<sup><a href="#fn3">3</a></sup></p>
-
-<p>Blind cryptographic matching enforces those legal guardrails by design. Because the software only matches wholesale item codes and quantities inside sealed mathematical envelopes, participating shops literally cannot see each other's retail prices, customer lists, or operating margins. Technical privacy and legal compliance reinforce each other at every step.</p>
-
-<h2>How a neighbourhood can start a pool next month</h2>
-
-<p>Local businesses do not need to overhaul their accounting software or hire cryptographers to buy smarter together. A practical pilot starts small and builds trust step by step:</p>
-
-<ul>
-<li><strong>Start with five universal staples.</strong> Pick everyday supplies that every shop on the street buys monthly and nobody competes over: printer paper, shipping cartons, takeout containers, nitrile gloves, or sidewalk salt.</li>
-<li><strong>Partner with a trusted local anchor.</strong> Local credit unions, chambers of commerce, pharmacy associations, and rural hospital cooperatives make natural hosts. They can provide the open-source matching tool without holding private books.</li>
-<li><strong>Set clear delivery and payment rules up front.</strong> Agree that the wholesaler will bill each business for its own share directly. Or hold each shop's payment in a credit-union escrow account when the threshold light turns green.</li>
-</ul>
-
-<p>Healthy communities depend on independent shops, family farms, and clinics that answer to local residents. When small operators pool purchasing power without giving up privacy, they keep more of their hard-earned margin on main street.</p>
-
-<p>Related reading: <a href="/blog/proving-one-fact-without-handing-over-the-rest/">Proving one fact without handing over the rest</a>, <a href="/blog/how-groups-govern-a-shared-resource/">How groups govern a shared resource</a>, <a href="/blog/why-pricing-bots-learn-not-to-compete/">Why pricing bots learn not to compete</a>, and our <a href="/labs/shared-horizon/">Shared Horizon cooperative playbook</a>.</p>
-
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Within our five-primitive sociotechnical architecture, inventory sensors and invoices attested in hardware <code>Device Time</code> via silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code>) feed a local, append-only <code>C2PA</code> v2.1 / <code>Merkle</code> episodic memory vault obeying transduction realism (<em>Signed Is Not True</em> across the <code>analog hole</code>; Fu &amp; Xu, 2018). Unidirectional <code>optical data diodes</code> and <code>IEC 61508</code> dead-man relays isolate physical actuators while each shop's monogamous <code>1:1</code> principal-bound cybernetic personal cognitive model (Bach; Clark &amp; Chalmers) acts as a statutory <code>information fiduciary</code> (Balkin, 2016). In formal terms, the blind purchasing pool implements Over-Threshold Multi-Party Private Set Intersection (OT-MP-PSI; Freedman, Nissim, and Pinkas, 2004; Yang and You, 2025), partitioning the <code>Private Autobiographical Ledger</code> from the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger; selective <code>ZK</code> disclosure proofs, expiring <code>capability lease</code> grants, and independent-class $k \ge 3f + 1$ <code>Byzantine</code> corroboration) across the personal <code>Markov blanket</code> boundary (Friston, 2013). Each node encodes its restock SKU identifiers and quantities into secret-shared polynomial evaluations. Homomorphic aggregation reveals the intersection SKU and aggregate volume if and only if participant count and aggregate volume exceed the wholesale threshold, leaking zero information about non-intersecting inventory.</p><p>Downstream supplier contracting uses the Concurrency-Aware Negotiation Optimizer (Xu and Zhu, 2026) and multi-agent volume-based procurement dynamics (Wang et al., 2026) to decouple parallel quote solicitation from sequential commitment locking. Verified receipts post via <code>IETF SCITT</code> (<code>RFC 9943</code>) on the <code>Wide Network Ledger</code> inside polycentric cooperative commons (Ostrom, 1990; Meluso) alongside <code>Universal Basic Services</code>, counter-cyclical <code>mutual credit</code> clearing (Stodder), and cooperative equity formation (Meidner, 1978). Zero-leakage aggregation directly satisfies the information-firewall criteria of U.S. Department of Justice and Federal Trade Commission Antitrust Enforcement Policy Statement 7; inspect live wire receipts in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, test sensor spoofing boundaries in <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and audit coalition safeguards in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Cooperative procurement pools implement Traceable Over-Threshold Multi-Party Private Set Intersection (Freedman, Nissim, &amp; Pinkas, 2004, <code>doi:10.1007/978-3-540-24676-3_1</code><sup><a href="#fn3">3</a></sup>; Yang, You, He, Ji, &amp; Lin, 2025, <code>arXiv:2512.24652</code><sup><a href="#fn3">3</a></sup>, benchmarking <code>ET-OT-MP-PSI</code> Shamir secret sharing + OPPRF at 15,056x speedup against $t - 2$ semi-honest peers and <code>ST-OT-MP-PSI</code> with oblivious linear evaluation at 505x speedup against $n - 1$ semi-honest peers for $n = 5, t = 3, |S| = 2^{14}$). Across the personal <code>Markov blanket</code> (Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code><sup><a href="#fn4">4</a></sup>), each clinic's monogamous <code>1:1</code> statutory <code>information fiduciary</code> (Balkin, 2016<sup><a href="#fn4">4</a></sup>) partitions the <code>Private Autobiographical Ledger</code> from counter-signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn6">6</a></sup>) receipts and invocation-scoped <code>Object-Capability</code> leases (Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn4">4</a></sup>; Hardy, 1988, <code>doi:10.1145/54289.871709</code><sup><a href="#fn5">5</a></sup>; Ding et al., 2026, <code>arXiv:2609.02690</code><sup><a href="#fn5">5</a></sup>, +25.7% pooled p95 latency) on the <code>Public Attestation &amp; Escrow Ledger</code> to enforce mutual net-zero transparency ($\Delta I = 0$).</p><p>Downstream vendor solicitation pairs the Concurrency-Aware Negotiation Optimizer (<code>CANO</code>; Xu &amp; Zhu, 2026, <code>arXiv:2610.06017</code><sup><a href="#fn6">6</a></sup>) with multi-agent volume-based procurement Markov games (<code>ProcureGym</code>, 7 NVBP rounds across 325 drugs and 2,267 firms; Wang et al., 2026, <code>arXiv:2603.23880</code><sup><a href="#fn6">6</a></sup>), compressing Coasean coordination costs (Coase, 1937, <code>doi:10.1111/j.1468-0335.1937.tb00002.x</code><sup><a href="#fn2">2</a></sup>) vs. vendor-funded GPO rebates (42 C.F.R. &sect; 1001.952(j); GAO-10-738<sup><a href="#fn1">1</a></sup>). Settlement and oversight link polycentric commons governance and counter-cyclical <code>mutual credit</code> on the <code>Wide Network Ledger</code> (Ostrom, 1990, <code>doi:10.1017/CBO9780511807763</code><sup><a href="#fn7">7</a></sup>; Stodder, 2009, <code>doi:10.1016/j.jebo.2009.06.002</code><sup><a href="#fn7">7</a></sup>; Bainbridge, 1983, <code>doi:10.1016/0005-1098(83)90046-8</code><sup><a href="#fn7">7</a></sup>) inside DOJ/FTC Health Care Antitrust Statement 7 safe harbors (&lt;35% market share, &lt;20% participant revenue<sup><a href="#fn8">8</a></sup>); inspect wire traces in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a> and coalition playbooks in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p></div></details></aside>
 
 <section class="footnotes">
-<p id="fn1">1. Michael J. Freedman, Kobbi Nissim and Benny Pinkas, "Efficient Private Matching and Set Intersection," <em>Advances in Cryptology: EUROCRYPT 2004</em>, Lecture Notes in Computer Science, vol. 3027 (Springer, 2004), <a href="https://doi.org/10.1007/978-3-540-24676-3_1">doi:10.1007/978-3-540-24676-3_1</a>; Le Yang and Weijing You, "Practical Traceable Over-Threshold Multi-Party Private Set Intersection" (2025), <a href="https://arxiv.org/abs/2512.24652">arXiv:2512.24652</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a>; and Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a>.</p>
-<p id="fn2">2. Xiaolin Xu and Donghao Zhu, "Parallelism or Concession? Concurrency-Aware Procurement Negotiation for Agentic Commerce" (2026), <a href="https://arxiv.org/abs/2610.06017">arXiv:2610.06017</a>; Jia Wang et al., "ProcureGym: A Multi-Agent Markov Game Framework for Modeling National Volume-based Drug Procurement" (2026), <a href="https://arxiv.org/abs/2603.23880">arXiv:2603.23880</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; and IETF <a href="https://www.rfc-editor.org/rfc/rfc9943">RFC 9943: Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</a> (2026).</p>
-<p id="fn3">3. U.S. Department of Justice and Federal Trade Commission, "Statements of Antitrust Enforcement Policy in Health Care," Statement 7: Provider Participation in Joint Purchasing Arrangements (1996), <a href="https://www.ftc.gov/enforcement/competition-guidance/health-care-guidance/statements-antitrust-enforcement-policy-health-care">ftc.gov/enforcement/competition-guidance/health-care-guidance/statements-antitrust-enforcement-policy-health-care</a>.</p>
+<p id="fn1">1. U.S. Government Accountability Office, <em>Group Purchasing Organizations: Services Provided to Customers and Initiatives Regarding Their Business Practices</em>, GAO-10-738 (August 2010), <a href="https://www.gao.gov/products/gao-10-738">gao.gov/products/gao-10-738</a>; see also federal Anti-Kickback Statute GPO safe harbor, 42 C.F.R. &sect; 1001.952(j).</p>
+<p id="fn2">2. R. H. Coase, "The Nature of the Firm," <em>Economica</em> 4, no. 16 (November 1937): 386-405, <a href="https://doi.org/10.1111/j.1468-0335.1937.tb00002.x">doi:10.1111/j.1468-0335.1937.tb00002.x</a>.</p>
+<p id="fn3">3. Michael J. Freedman, Kobbi Nissim, and Benny Pinkas, "Efficient Private Matching and Set Intersection," <em>Advances in Cryptology: EUROCRYPT 2004</em>, Lecture Notes in Computer Science, vol. 3027 (Springer, 2004), <a href="https://doi.org/10.1007/978-3-540-24676-3_1">doi:10.1007/978-3-540-24676-3_1</a>; and Le Yang, Weijing You, Huiyang He, Kailiang Ji, and Jingqiang Lin, "Practical Traceable Over-Threshold Multi-Party Private Set Intersection" (December 2025), <a href="https://arxiv.org/abs/2512.24652">arXiv:2512.24652</a>.</p>
+<p id="fn4">4. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234, <a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a>; Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (March 1966): 143-155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; and Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>.</p>
+<p id="fn5">5. Norm Hardy, "The Confused Deputy," <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (October 1988): 36-38, <a href="https://doi.org/10.1145/54289.871709">doi:10.1145/54289.871709</a>; and Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (September 2026), <a href="https://arxiv.org/abs/2609.02690">arXiv:2609.02690</a>.</p>
+<p id="fn6">6. Xiaolin Xu and Donghao Zhu, "Parallelism or Concession? Concurrency-Aware Procurement Negotiation for Agentic Commerce" (October 2026), <a href="https://arxiv.org/abs/2610.06017">arXiv:2610.06017</a>; Jia Wang, Qian Xu, Xuanwen Ding, Zhuangqi Li, Chao He, Bao Liu, and Zhongyu Wei, "ProcureGym: A Multi-Agent Markov Game Framework for Modeling National Volume-based Drug Procurement" (March 2026), <a href="https://arxiv.org/abs/2603.23880">arXiv:2603.23880</a>; and IETF <a href="https://www.rfc-editor.org/rfc/rfc9943">RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a> (2026).</p>
+<p id="fn7">7. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; James Stodder, "Complementary Credit Networks and Macroeconomic Stability: Switzerland's Wirtschaftsring," <em>Journal of Economic Behavior &amp; Organization</em> 72, no. 1 (October 2009): 79-95, <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi:10.1016/j.jebo.2009.06.002</a>; and Lisanne Bainbridge, "Ironies of Automation," <em>Automatica</em> 19, no. 6 (November 1983): 775-779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi:10.1016/0005-1098(83)90046-8</a>.</p>
+<p id="fn8">8. U.S. Department of Justice and Federal Trade Commission, "Statements of Antitrust Enforcement Policy in Health Care," Statement 7: Provider Participation in Joint Purchasing Arrangements (August 1996), <a href="https://www.ftc.gov/enforcement/competition-guidance/health-care-guidance/statements-antitrust-enforcement-policy-health-care">ftc.gov/enforcement/competition-guidance/health-care-guidance/statements-antitrust-enforcement-policy-health-care</a>.</p>
 </section>
