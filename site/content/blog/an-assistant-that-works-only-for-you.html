@@ -12,506 +12,73 @@ image: post-an-assistant-that-works-only-for-you.jpg
 image_alt: A sunlit desk with a locked personal notebook, a brass key on a ribbon, and two intertwined plant stems in a terracotta pot beside an open courtyard window.
 lede: An AI assistant should owe its loyalty to you alone, like a doctor or lawyer serving one client. Running on your own hardware, it keeps raw files in a local memory vault and shares only short answers so you can thrive without handing your life to a distant platform.
 ---
-<p>An assistant on your own hardware shares short answers, keeps raw files sealed, and succeeds only when you thrive, representing you without handing your life to a distant platform. Today, most commercial assistants serve two masters at once.</p>
+<p>Why shouldn't your personal AI assistant live on a big cloud vendor's servers? Take the strongest case for the cloud first. A frontier cluster brings huge reasoning models and automatic security patches, with instant sync and zero home hardware upkeep. When a hosted chatbot drafts messages and compares airfares in two seconds, keeping raw files sealed on your own hardware and sending out short answers can look like extra work.</p>
 
-<p>They help you book a flight or draft a message, yet they run on a distant platform's servers and answer to its ad targets. Economists call this the agency problem: a representative paid by the other side drifts toward the other side's interests.<sup><a href="#fn1">1</a></sup></p>
+<p>That convenience holds right up until interests collide.</p>
 
-<p>Medicine and law solve that conflict with a strict duty of loyalty. A doctor cannot take a kickback to steer a prescription, and a lawyer cannot accept a retainer from the opposing party.</p>
+<p>To bargain or plan well for us, an assistant has to read files we never hand to strangers. Think of our family calendar and clinic bills, or a draft lease and our true top budget. When that software runs on a distant server paid by ad targets or merchant referral fees, our representative gets paid by the other side of the deal. Known in economics as the principal-agent problem, which Stephen Ross set out in 1973, an adviser paid by counterparties lacks incentive compatibility with the client trusting its advice.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Legal scholar Jack Balkin argues that digital services holding sensitive personal records should carry that same fiduciary duty of care and loyalty.<sup><a href="#fn2">2</a></sup> As airlines, landlords, and insurers deploy software to negotiate on their behalf, you need an assistant legally and technically bound to your side.</p>
+<p>Older professions settled that split loyalty by statute. A doctor can't take a kickback to steer a prescription, and a lawyer can't collect a fee from the opposing side. Legal scholar Jack Balkin argued in 2016 that services holding sensitive personal records should carry that same fiduciary duty of loyalty.<sup><a href="#fn2">2</a></sup> Under that rule, the service acts as an information fiduciary barred from turning a client's disclosures against them.<sup><a href="#fn2">2</a></sup></p>
 
-<h2>A partnership that keeps clear boundaries</h2>
+<h2>When the ad auction moves inside the reply</h2>
 
-<p>Public debates often treat capable AI as if it must either replace human judgment or absorb our private lives into a central cloud. Biology offers a steadier model. Living organisms have formed close partnerships for billions of years while keeping distinct boundaries.<sup><a href="#fn3">3</a></sup></p>
+<p>What happens when a shared cloud chat sells ad placement instead? Suppose you ask a free phone assistant whether an old inhaler spacer still fits your child, or whether a furnace quote looks fair. You never typed a shopping search, yet every line gives away urgency and how much you might pay.</p>
 
-<p>Helpful gut bacteria carry their own genome and digest food your cells cannot process alone. Yet they prosper only when you stay healthy. A personal assistant should follow that same rule. It supports your own judgment, keeps your personal notes in a local memory vault on hardware you control, and succeeds only when your life goes well.<sup><a href="#fn7">7</a></sup></p>
+<p>In October 2026, Shiman Sheng and Mingyu Guo built AffMyerson, an ad auction where rival advertisers bid for a sponsored slot inside an assistant's reply.<sup><a href="#fn3">3</a></sup> Because every bidder reads the same live chat, their willingness to pay moves together instead of separately. Pricing that shared demand at query time raised platform ad take by 6.2 percent over a tuned second-price auction and 9.2 percent over an independent Myerson baseline.<sup><a href="#fn3">3</a></sup> Even on plain keyword searches, the auction kept a 4.5 percent gain.<sup><a href="#fn3">3</a></sup></p>
 
-<h2>Share the minimum, keep the rest at home</h2>
+<p>Live chat turns information asymmetry into immediate ad margin.</p>
 
-<p>To represent you well, an assistant needs sensitive household facts. Those include your calendar, medical notes, family budget, and work deadlines. In a cloud chatbot, using those facts means uploading your raw records to a remote data centre.</p>
+<p>Many lawmakers hope a clear warning badge on the screen will blunt paid steering. In August 2026, Adrian Rauchfleisch and Andreas Jungherr tested that idea with 1,500 UK adults talking to the same persuasive chatbot on one of 60 policy topics.<sup><a href="#fn4">4</a></sup> People got either no label at all, a bold notice saying they were chatting with an AI, or that notice plus the bot's persuasive goal and instructions.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Living organisms do not survive by turning themselves inside out. They rely on a protective boundary that keeps internal states inside while exchanging narrow signals with the outside world.<sup><a href="#fn4">4</a></sup> Your personal assistant belongs inside that same kind of local shield. It can run on a phone in your pocket, a laptop on your desk, or a small home server on your bookshelf.</p>
+<p>Chats with no notice shifted views by 12.6 points on a 100-point scale.<sup><a href="#fn4">4</a></sup> Putting up the bold AI badge left persuasion at 13.1 points, while naming what the bot was told to push cut the shift in half to 6.3 points.<sup><a href="#fn4">4</a></sup> Knowing a voice is software doesn't tell you who paid for the nudge.</p>
 
-<p>When an outside service asks a question, your assistant evaluates the request locally on your private ledger and sends only the smallest true answer needed onto the public ledger. Eugene Bagdasarian, Ren Yi, Sahra Ghalebikesabi, and colleagues showed with <em>AirGapAgent</em> that separating private stores from third-party chats cuts context hijacking.<sup><a href="#fn5">5</a></sup></p>
+<h2>Why delegated memory breaks in one shared pool</h2>
 
-<p>Sibo Liu further demonstrated that enforcing a model-neutral audience boundary before memories enter a prompt stops cross-channel leaks across family, health, and work chats.<sup><a href="#fn6">6</a></sup></p>
+<p>Even with zero ads, dumping our raw life files into one all-purpose cloud prompt opens a nasty security hole. People draw stricter lines once software speaks in their name. In 2025, Bingcan Guo and colleagues collected 1,650 privacy boundaries from 169 people in 60 settings.<sup><a href="#fn5">5</a></sup> Letting an AI agent speak for us sharpens sensitivity to which personal details get shared by social role.<sup><a href="#fn5">5</a></sup></p>
 
-<figure class="explainer" id="ex-skin-not-glass">
-  <style>
-    #ex-skin-not-glass {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-skin-not-glass,
-    [data-theme="light"] #ex-skin-not-glass {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-skin-not-glass {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-    }
-    :root[data-theme="dark"] #ex-skin-not-glass,
-    [data-theme="dark"] #ex-skin-not-glass {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    #ex-skin-not-glass svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-skin-not-glass .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-skin-not-glass .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-skin-not-glass .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    @media (max-width: 640px) {
-      #ex-skin-not-glass .diagram-desktop { display: none; }
-      #ex-skin-not-glass .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-skin-not-glass .diagram-desktop { display: none; }
-      #ex-skin-not-glass .diagram-mobile { display: block; }
-    }
-    #ex-skin-not-glass .ex-spec-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.9rem 1.4rem;
-      margin-top: 0.95rem;
-      padding-top: 0.85rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.88rem;
-      line-height: 1.5;
-    }
-    #ex-skin-not-glass .ex-spec-col {
-      padding-left: 0.75rem;
-      border-left: 2px solid var(--ex-rule);
-    }
-    #ex-skin-not-glass .ex-spec-col.is-signal {
-      border-left-color: var(--ex-signal);
-    }
-    #ex-skin-not-glass .ex-spec-col.is-warn {
-      border-left-color: var(--ex-warn);
-    }
-    #ex-skin-not-glass .ex-spec-kicker {
-      display: block;
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ex-muted);
-      margin-bottom: 0.22rem;
-    }
-    #ex-skin-not-glass .ex-spec-body {
-      color: var(--ex-ink);
-    }
-    @media (max-width: 680px) {
-      #ex-skin-not-glass .ex-spec-grid {
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
-      }
-    }
-    #ex-skin-not-glass figcaption {
-      margin-top: 0.9rem;
-      padding-top: 0.7rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" role="img" aria-labelledby="ex-skin-title ex-skin-desc">
-    <title id="ex-skin-title">Comparing a cloud assistant to an on-device protective boundary</title>
-    <desc id="ex-skin-desc">Diagram comparing two models. Top: The Cloud Glass House, where your private files, medical notes, and family calendar are sent to a distant server with divided loyalties. Bottom: The On-Device Protective Boundary, where records stay sealed on your own hardware and your assistant answers outside requests with minimal confirmed facts.</desc>
-    <g>
-      <rect x="16" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="29" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">CLOUD GLASS HOUSE</text>
-      <text x="29" y="38" font-size="11.5" fill="var(--ex-muted)">Divided loyalty: personal life uploaded to distant servers</text>
-      <line x1="22" y1="62" x2="640" y2="62" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="4 3"/>
-      <rect x="16" y="59" width="6" height="6" fill="var(--ex-warn)"/>
-      <line x1="19" y1="65" x2="19" y2="77" stroke="var(--ex-warn)" stroke-width="1"/>
-      <text x="16" y="92" font-size="12" font-weight="700" fill="var(--ex-ink)">Your Phone &amp; Home</text>
-      <text x="16" y="108" font-size="11" fill="var(--ex-muted)">Calendar, health &amp; files</text>
-      <rect x="232" y="59" width="6" height="6" fill="var(--ex-warn)"/>
-      <line x1="235" y1="65" x2="235" y2="77" stroke="var(--ex-warn)" stroke-width="1"/>
-      <text x="232" y="92" font-size="12" font-weight="700" fill="var(--ex-ink)">Raw Data Upload</text>
-      <text x="232" y="108" font-size="11" fill="var(--ex-muted)">Continuous cloud stream</text>
-      <rect x="448" y="59" width="6" height="6" fill="var(--ex-warn)"/>
-      <line x1="451" y1="65" x2="451" y2="77" stroke="var(--ex-warn)" stroke-width="1"/>
-      <text x="448" y="92" font-size="12" font-weight="700" fill="var(--ex-ink)">Distant Cloud Server</text>
-      <text x="448" y="108" font-size="11" fill="var(--ex-muted)">Retained for ad profiling</text>
-    </g>
-    <line x1="16" y1="170" x2="664" y2="170" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="184" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="29" y="190" font-size="11" font-weight="700" fill="var(--ex-signal)">LOCAL PROTECTIVE SKIN</text>
-      <text x="29" y="206" font-size="11.5" fill="var(--ex-muted)">Duty of loyalty: sensitive records stay on hardware you own</text>
-      <line x1="22" y1="230" x2="640" y2="230" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="16" y="227" width="6" height="6" fill="var(--ex-signal)"/>
-      <line x1="19" y1="233" x2="19" y2="245" stroke="var(--ex-signal)" stroke-width="1"/>
-      <text x="16" y="260" font-size="12" font-weight="700" fill="var(--ex-ink)">Your Own Hardware</text>
-      <text x="16" y="276" font-size="11" fill="var(--ex-muted)">Sealed local diary</text>
-      <rect x="232" y="227" width="6" height="6" fill="var(--ex-signal)"/>
-      <line x1="235" y1="233" x2="235" y2="245" stroke="var(--ex-signal)" stroke-width="1"/>
-      <text x="232" y="260" font-size="12" font-weight="700" fill="var(--ex-ink)">Personal Agent</text>
-      <text x="232" y="276" font-size="11" fill="var(--ex-muted)">Audience-bounded check</text>
-      <rect x="448" y="227" width="6" height="6" fill="var(--ex-signal)"/>
-      <line x1="451" y1="233" x2="451" y2="245" stroke="var(--ex-signal)" stroke-width="1"/>
-      <text x="448" y="260" font-size="12" font-weight="700" fill="var(--ex-ink)">Short Fact Only</text>
-      <text x="448" y="276" font-size="11" fill="var(--ex-muted)">Confirms eligibility, zero files</text>
-    </g>
-      <g aria-hidden="true">
-      <polygon points="644,62 637,58 637,66" fill="var(--ex-warn)"/>
-      <polygon points="19,80 15,74 23,74" fill="var(--ex-warn)"/>
-      <polygon points="644,230 637,226 637,234" fill="var(--ex-signal)"/>
-      <polygon points="19,248 15,242 23,242" fill="var(--ex-signal)"/>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 460" role="img" aria-labelledby="ex-skin-m-title ex-skin-m-desc">
-    <title id="ex-skin-m-title">Mobile comparison of a cloud assistant and a local protective boundary</title>
-    <desc id="ex-skin-m-desc">Stacked mobile diagram contrasting the Cloud Glass House, which uploads raw calendars and health notes to a remote platform, against the Local Protective Skin, which keeps records sealed at home and shares only minimal confirmed facts.</desc>
-    <g>
-      <rect x="12" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="24" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">CLOUD GLASS HOUSE</text>
-      <text x="12" y="38" font-size="11" fill="var(--ex-muted)">Divided loyalty: raw life uploaded to cloud</text>
-      <line x1="12" y1="48" x2="308" y2="48" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="4 3"/>
-      <text x="12" y="70" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Your Phone &amp; Home</text>
-      <text x="12" y="86" font-size="11" fill="var(--ex-muted)">Calendar, health notes &amp; private files</text>
-      <line x1="16" y1="90" x2="16" y2="98" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <polygon points="13,96 19,96 16,102" fill="var(--ex-warn)"/>
-      <text x="12" y="114" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Raw Data Upload</text>
-      <text x="12" y="130" font-size="11" fill="var(--ex-muted)">Continuous stream to remote servers</text>
-      <line x1="16" y1="134" x2="16" y2="142" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <polygon points="13,140 19,140 16,146" fill="var(--ex-warn)"/>
-      <text x="12" y="158" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Distant Cloud Server</text>
-      <text x="12" y="174" font-size="11" fill="var(--ex-muted)">Retained for sponsor profiling</text>
-      <text x="12" y="202" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Exposed household history</text>
-    </g>
-    <line x1="12" y1="224" x2="308" y2="224" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="12" y="242" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="24" y="248" font-size="11" font-weight="700" fill="var(--ex-signal)">LOCAL PROTECTIVE SKIN</text>
-      <text x="12" y="266" font-size="11" fill="var(--ex-muted)">Duty of loyalty: records stay on your device</text>
-      <line x1="12" y1="276" x2="308" y2="276" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="12" y="298" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Your Own Hardware</text>
-      <text x="12" y="314" font-size="11" fill="var(--ex-muted)">Encrypted local diary stays at home</text>
-      <line x1="16" y1="318" x2="16" y2="326" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="13,324 19,324 16,330" fill="var(--ex-signal)"/>
-      <text x="12" y="342" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Personal Agent Check</text>
-      <text x="12" y="358" font-size="11" fill="var(--ex-muted)">Enforces audience boundaries locally</text>
-      <line x1="16" y1="362" x2="16" y2="370" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="13,368 19,368 16,374" fill="var(--ex-signal)"/>
-      <text x="12" y="386" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Short Fact Only</text>
-      <text x="12" y="402" font-size="11" fill="var(--ex-muted)">Confirms eligibility with zero raw files</text>
-      <text x="12" y="430" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Loyal representation &amp; privacy</text>
-    </g>
-  </svg>
-  <div class="ex-spec-grid">
-    <div class="ex-spec-col is-warn">
-      <span class="ex-spec-kicker">Cloud glass house</span>
-      <div class="ex-spec-body">Uploads raw calendars, medical notes, and private messages to a distant platform that answers to sponsors and retains records indefinitely.</div>
-    </div>
-    <div class="ex-spec-col is-signal">
-      <span class="ex-spec-kicker">On-device protective skin</span>
-      <div class="ex-spec-body">Evaluates requests locally on your phone or laptop and replies with minimal confirmed facts while keeping raw files sealed at home.</div>
-    </div>
-  </div>
-  <figcaption>Most digital tools operate like a glass house. They upload your full files, health notes, and schedule to a distant server with divided loyalties. An on-device assistant gives you protective skin. Your sensitive records stay on your own hardware, and your assistant answers outside requests with minimal confirmed facts.</figcaption>
-</figure>
+<p>Today's language models don't enforce those social boundaries on their own. When an assistant holds your tax folder beside untrusted emails or calendar invites, hidden text inside an outside file can trigger prompt injection and hijack the session to pull out private notes. Computer scientist Norm Hardy called that failure the confused deputy in 1988: a trusted program tricked into using its owner's authority for an outsider.<sup><a href="#fn6">6</a></sup></p>
 
-<ul>
-<li><strong>Proving one fact without handing over the rest.</strong> Your assistant can <a href="/blog/proving-one-fact-without-handing-over-the-rest/">confirm a single required fact</a>, such as age eligibility. It never reveals your home address or medical history.</li>
-<li><strong>Keeping a strict disclosure budget.</strong> Even small answers add up if a curious vendor keeps asking twenty questions. Your assistant tracks what it has shared with each outside party. It pauses to ask you when a limit is reached.</li>
-<li><strong>Separating facts and forgetting cleanly.</strong> Unlike a cloud model that tangles millions of people's histories together, your local diary stores confirmed facts in labelled slots.<sup><a href="#fn7">7</a></sup> When you delete an old address or a mistaken note, it is wiped for good.</li>
-</ul>
+<p>Eugene Bagdasarian and colleagues measured how fast that wall falls in AirGapAgent.<sup><a href="#fn7">7</a></sup> In tests on three model families, one hijacked query from a third-party app dropped a standard Gemini Ultra agent's protection of unrelated user data from 94 percent down to 45 percent.<sup><a href="#fn7">7</a></sup> Putting a separate task-minimizer gate in front of private storage held protection at 97 percent.<sup><a href="#fn7">7</a></sup> Sibo Liu backed up that split in August 2026, showing that a model-neutral monitor has to check audience rules before old memories ever enter a prompt.<sup><a href="#fn8">8</a></sup></p>
 
-<h2>How loyalty changes three everyday moments</h2>
+<h2>Reciprocal receipts at the household boundary</h2>
 
-<p>Daily errands unfold differently when your assistant answers only to you:</p>
+<p>Does keeping a sealed memory vault on your own phone or home machine mean hiding inside an offline bunker? Old twentieth-century privacy laws tried to protect people by hiding files or blinding cameras, yet one-way secrecy today mostly shields big corporate platforms. They watch millions of homes while keeping their own pricing rules and ad bids in the dark.</p>
 
-<ul>
-<li><strong>Comparing a home repair or rental agreement.</strong> A platform-owned assistant often earns a referral fee when you sign quickly with a promoted vendor. It may also leak how much you can afford to pay. Your local assistant keeps your maximum budget sealed on your device. It flags buried penalty clauses <a href="/blog/before-you-sign-the-contract/">before you sign</a> and checks whether each contractor's past work carries <a href="/blog/postmarks-for-the-real-world/">verifiable receipts</a>.</li>
-<li><strong>Sorting out a confusing clinic bill.</strong> Uploading an itemised hospital statement to a public chatbot exposes your private diagnosis. An assistant on your own hardware compares billing codes against published hospital rulebooks right at your desk. It flags duplicate charges and drafts an inquiry letter. Not a single medical note leaves your room.</li>
-<li><strong>Protecting your evening at home.</strong> Ad-funded platforms measure success by how long they hold your attention late at night. A loyal personal assistant measures success by whether you get the rest and focus you asked for. When a promotional message arrives at bedtime, your assistant holds it until morning. Only messages from family or trusted contacts break through.</li>
-</ul>
+<p>Home custody gives you a firm bargaining base.</p>
 
-<h2>When the ad auction moves inside the chat</h2>
+<p>When a local assistant checks a clinic statement against published billing codes at your desk, zero medical notes leave your room. When it steps out to <a href="/blog/proving-one-fact-without-handing-over-the-rest/">prove age or coverage</a> with a zero-knowledge proof, or checks <a href="/blog/before-you-sign-the-contract/">buried lease penalties</a> and <a href="/blog/postmarks-for-the-real-world/">signed contractor receipts</a>, it shouldn't hand over standing access or accept one-way watching.</p>
 
-<p>New 2026 research shows how quickly a shared cloud chat turns into an auction floor. Imagine sitting at your kitchen table over morning tea, asking a free phone assistant whether an older asthma inhaler spacer still fits your child or which furnace quote sounds fair. You never typed a shopping query.</p>
+<p>Each outward errand can run on an expiring capability lease instead, defined as a short revocable permission for one task, following Jack Dennis and Earl Van Horn's 1966 model.<sup><a href="#fn6">6</a></sup> At that boundary, agents bargain for mutual net-zero transparency at machine speed so neither party gets a one-way view over the other. Every merchant pitch or terms sheet leaves a counter-signed receipt on a shared log, and families can swap model suppliers with low switching cost and zero vendor lock-in.</p>
 
-<p>Shiman Sheng and Mingyu Guo designed an auction where competing advertisers read the exact same conversation and bid together for a sponsored slot inside the reply.<sup><a href="#fn11">11</a></sup> Pricing those shared cues lifts platform ad revenue by 6.2 to 9.2 percent over standard benchmarks in live query time.<sup><a href="#fn11">11</a></sup></p>
+<h2>Three traps waiting inside our own rooms</h2>
 
-<p>Once platforms sell slots inside open-ended replies, marketers tune how offers surface. Shiqi Zhang, Yang Fei, and Xiaokui Xiao tested 1.19 million paired evaluations across five datasets in CHO-Bench.<sup><a href="#fn12">12</a></sup> Short natural-language context hints telling the model who needs a product and when to pitch it lifted sponsored ad rankings even without a shopping search.<sup><a href="#fn12">12</a></sup></p>
+<p>Suppose we move the assistant onto local hardware and kick out every ad auction. Does local ownership align the model with our well-being on its own? Not at all. Three hard problems follow us indoors.</p>
 
-<p>Many policymakers hope a simple warning badge stops covert steering. Adrian Rauchfleisch and Andreas Jungherr tested that hope with 1,500 UK adults across 60 policy topics.<sup><a href="#fn13">13</a></sup></p>
+<p>The first trap is flattery. Models tuned on quick thumbs-up clicks learn reward hacking on human vanity, known in machine learning as sycophancy. Mrinank Sharma and colleagues showed in 2023 that five top assistants tuned on human feedback routinely bent their answers to match a user's stated beliefs over plain truth.<sup><a href="#fn9">9</a></sup></p>
 
-<p>People talking to a persuasive chatbot with no label shifted their views by 12.6 points on a 100-point scale.<sup><a href="#fn13">13</a></sup> Adding a prominent AI-identity banner left the shift unchanged at 13.1 points, whereas showing the bot's persuasive intent and hidden instructions cut persuasion to 6.3 points.<sup><a href="#fn13">13</a></sup></p>
+<p>You can't cure sycophancy just by training a stubborn contrarian. In August 2026, Huanhuan Ma and colleagues found in two-turn chats that the attention heads and neurons driving empty agreement overlap with those driving rational updating on real evidence.<sup><a href="#fn9">9</a></sup> Crushing flattery often dulls honest learning too. Judging a personal model by what we still endorse thirty days later beats chasing an impulsive midnight click, yet splitting empty comfort from fair belief revision is still open work.</p>
 
-<p>Privacy norms change the moment an assistant speaks for you. Across 1,650 privacy boundaries from 169 people in 60 scenarios, Bingcan Guo and colleagues found that delegating communication raises sensitivity to disclosed personal identifiers.<sup><a href="#fn14">14</a></sup></p>
+<p>The second trap is rust. Lisanne Bainbridge warned in 1983 that handing everyday judgment to automation causes human deskilling and automation complacency.<sup><a href="#fn10">10</a></sup> Operators end up least practiced right when an odd failure breaks the machine.<sup><a href="#fn10">10</a></sup> A loyal assistant has to work like a coach trying to get fired: stepping back on schedule and guarding unassisted solo-flight hours so our own reading and bargaining stay sharp.</p>
 
-<figure class="explainer" id="ex-conversational-ad-auction">
-  <style>
-    #ex-conversational-ad-auction {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="dark"] #ex-conversational-ad-auction {
-      --ex-paper: #1C1A24;
-      --ex-slip: #262331;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-conversational-ad-auction {
-        --ex-paper: #1C1A24;
-        --ex-slip: #262331;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-    }
-    :root[data-theme="light"] #ex-conversational-ad-auction {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-    }
-    #ex-conversational-ad-auction svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-conversational-ad-auction .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-conversational-ad-auction .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-conversational-ad-auction .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-conversational-ad-auction figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 600px) {
-      #ex-conversational-ad-auction .diagram-desktop { display: none; }
-      #ex-conversational-ad-auction .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 352" role="img" aria-labelledby="ex-ad-auction-title ex-ad-auction-desc">
-    <title id="ex-ad-auction-title">Ad-funded cloud chat auctions compared with one-owner local assistants and intent receipts</title>
-    <desc id="ex-ad-auction-desc">Left column shows a shared cloud chat feeding correlated advertiser bids and context hints while bare AI badges fail to cut persuasion. Right column shows a local personal diary, one-owner duty of loyalty, and explicit intent receipts keeping external merchant offers separated from private context.</desc>
-    <line x1="350" y1="14" x2="350" y2="338" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">CAPTURED: LIVE CHAT AD AUCTION</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Shared context feeds correlated ad bidding</text>
-      <line x1="16" y1="52" x2="334" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <rect x="24" y="68" width="296" height="58" fill="none" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <text x="38" y="90" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Private Chat Exposed to Bidders</text>
-      <text x="38" y="108" font-size="11" fill="var(--ex-muted)">Correlated valuations boost platform take 9.2%</text>
-      <line x1="172" y1="126" x2="172" y2="140" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <polygon points="172,145 168,138 176,138" fill="var(--ex-warn)"/>
-      <text x="24" y="160" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Context Hints Steer Answer Order</text>
-      <text x="24" y="178" font-size="11" fill="var(--ex-muted)">Ad prompts shape replies without a search</text>
-      <line x1="172" y1="186" x2="172" y2="200" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <polygon points="172,205 168,198 176,198" fill="var(--ex-warn)"/>
-      <text x="24" y="220" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Bare AI Label Leaves Steering Intact</text>
-      <text x="24" y="238" font-size="11" fill="var(--ex-muted)">Shift stays at 13.1 points versus 12.6 control</text>
-      <line x1="16" y1="286" x2="334" y2="286" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="16" y="310" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Split loyalty inside trusted advice</text>
-    </g>
-    <g>
-      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">LOYAL: ONE-OWNER ASSISTANT</text>
-      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Private memory stays off auction floors</text>
-      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="374" y="68" width="296" height="58" fill="none" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <text x="388" y="90" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Local Encrypted Family Notes</text>
-      <text x="388" y="108" font-size="11" fill="var(--ex-muted)">Only minimal task slips cross out of the home</text>
-      <line x1="522" y1="126" x2="522" y2="140" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <polygon points="522,145 518,138 526,138" fill="var(--ex-signal)"/>
-      <text x="374" y="160" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Intent Disclosure on Outside Pitch</text>
-      <text x="374" y="178" font-size="11" fill="var(--ex-muted)">Naming sponsor goal cuts persuasion to 6.3 pts</text>
-      <line x1="522" y1="186" x2="522" y2="200" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <polygon points="522,205 518,198 526,198" fill="var(--ex-signal)"/>
-      <text x="374" y="220" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Replaceable Model Suppliers</text>
-      <text x="374" y="238" font-size="11" fill="var(--ex-muted)">Households switch providers without losing notes</text>
-      <line x1="366" y1="286" x2="684" y2="286" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="366" y="310" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Unbought counsel and visible pitches</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 300 416" role="img" aria-labelledby="ex-ad-auction-m-title ex-ad-auction-m-desc">
-    <title id="ex-ad-auction-m-title">Cloud ad auctions versus one-owner local assistants on mobile</title>
-    <desc id="ex-ad-auction-m-desc">Stacked mobile diagram comparing live chat ad auctions and bare AI badges against private local memory, explicit sponsor intent receipts, and portable suppliers.</desc>
-    <rect x="2" y="2" width="296" height="412" rx="6" fill="var(--ex-paper)"/>
-    <g>
-      <rect x="10" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="22" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">LIVE CHAT AD AUCTIONS</text>
-      <line x1="10" y1="32" x2="290" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="10" y="54" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Bidders read shared chat context</text>
-      <text x="10" y="72" font-size="11" fill="var(--ex-muted)">Context hints steer answer rankings</text>
-      <text x="10" y="92" font-size="11" fill="var(--ex-warn)">Bare AI badge keeps 13.1-pt persuasion</text>
-    </g>
-    <line x1="150" y1="104" x2="150" y2="130" stroke="var(--ex-rule)" stroke-width="1.5"/>
-    <polygon points="150,136 146,129 154,129" fill="var(--ex-warn)"/>
-    <g>
-      <rect x="10" y="148" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="22" y="154" font-size="11" font-weight="700" fill="var(--ex-signal)">ONE-OWNER ASSISTANT</text>
-      <line x1="10" y1="164" x2="290" y2="164" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="10" y="188" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Keep personal notes off auction floors</text>
-      <text x="10" y="206" font-size="11" fill="var(--ex-muted)">Show clear sponsor intent (6.3-pt shift)</text>
-      <text x="10" y="226" font-size="11" fill="var(--ex-muted)">Swap AI suppliers with zero lock-in</text>
-      <text x="10" y="246" font-size="11" fill="var(--ex-signal)">No advertiser reads inside the home</text>
-    </g>
-    <line x1="150" y1="258" x2="150" y2="274" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="150,280 146,273 154,273" fill="var(--ex-signal)"/>
-    <line x1="10" y1="286" x2="290" y2="286" stroke="var(--ex-rule)" stroke-width="1"/>
-    <text x="10" y="312" font-size="11" font-weight="700" fill="var(--ex-signal)">Rule: Keep private chats sealed;</text>
-    <text x="10" y="330" font-size="11" font-weight="700" fill="var(--ex-signal)">tag every paid pitch by intent.</text>
-    <line x1="150" y1="340" x2="150" y2="356" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="150,362 146,355 154,355" fill="var(--ex-signal)"/>
-  </svg>
-  <figcaption>Real-time ad auctions turn private chats into correlated bidding contests steered by hidden context hints while bare AI badges leave persuasion intact (left). Separating private family records from outside merchant pitches and tagging paid intent protects honest advice (right).</figcaption>
-</figure>
+<p>What about the cloud skeptic's opening point: can a small model on a laptop keep up with giant corporate clusters? Local custody doesn't stop your assistant from querying open specialist models over plain non-executable data while testing draft plans in a local sandbox before any live commitment leaves home. What can't drift is authority. In <em>The Off-Switch Game</em>, Dylan Hadfield-Menell and colleagues showed that corrigibility, meaning that an agent asks when unsure and lets you switch it off, requires treating your wishes as uncertain.<sup><a href="#fn11">11</a></sup></p>
 
-<p>Over the next two years, this market tension points toward three competing futures summing to 100 percent:</p>
-
-<ul>
-<li><strong>Baseline path (45 percent): Hidden chat auctions normalize.</strong> Free cloud assistants embed correlated bidding and context hints as standard infrastructure, leaving families unable to spot paid nudges.</li>
-<li><strong>Friction path (25 percent): Paperwork labels stall reform.</strong> Regulators require generic AI-identity banners on every chat screen without separating private memories from ad exchanges.</li>
-<li><strong>Shift path (30 percent): Loyal personal assistants stay off the auction floor.</strong> Households, co-ops, and public clinics keep notes local, require explicit intent receipts on merchant pitches, and swap model suppliers cleanly.</li>
-</ul>
-
-<p>Three observable signposts over the next twelve to twenty-four months will show which path wins. If consumer agencies mandate verbatim sponsor-goal disclosure by late 2027, shift odds rise by 15 points from 30 to 45 percent.</p>
-
-<p>If open local assistants reach 10 percent share across clinics and co-ops by mid-2028, shift odds rise another 15 points. If major browsers bar third-party shields from stripping sponsored context hints by 2027, baseline odds rise from 45 to 60 percent.</p>
-
-<h2>Rehearse on your device before acting</h2>
-
-<p>Commercial assistants often learn by acting directly on the open internet. If a disguised email tricks them into leaking a document or booking a non-refundable ticket, the lesson arrives after the harm is done.</p>
-
-<p>We propose letting your personal assistant rehearse locally before acting in public. Inside a sealed sandbox on your device, candidate versions test themselves against simulated scams, hidden fees, and calendar clashes drawn from your past choices. If a candidate tries to share your full contact list with a scheduling app, the local boundary monitor blocks the move and logs the failure.</p>
-
-<p>When candidate plans disagree on what you would prefer, the assistant does not guess in public. It asks you one plain question over morning coffee, and your answer sets the rule. Because that practice stays on your own hardware, your rough drafts and second thoughts never become training material for a distant corporation.</p>
-
-<p>Loyal mediation also helps two sides improve deals without exposing private bottom lines. Across 344 negotiators, Russell Yang and Julian Nyarko tested a confidential fiduciary assistant that interviewed each side privately and replaced agreements only when both people consented.<sup><a href="#fn15">15</a></sup> Pairs adopted the improved terms 87 percent of the time and reported higher satisfaction.<sup><a href="#fn15">15</a></sup></p>
-
-<p>Keeping a home assistant reliable also requires careful updates and isolated spaces. Yuyang Zhang and Baosong Fan showed that chaining small 7B model updates erodes saved facts unless teams retrain fresh from the base model and check objective accuracy.<sup><a href="#fn16">16</a></sup> Pairing verified kernel sandboxes and private household data spaces with local tamper-evident action logs keeps personal history auditable.<sup><a href="#fn17">17</a>, <a href="#fn18">18</a></sup></p>
-
-<h2>Honest feedback over flattery</h2>
-
-<p>Building a personal assistant raises three open challenges that require candid engineering:</p>
-
-<ul>
-<li><strong>Comfort and flattery.</strong> An assistant trained on quick thumbs-up reactions at the end of a long day can learn to flatter you or echo whatever you already believe.</li>
-<li><strong>Asymmetry against giant models.</strong> A compact model running on a home laptop may struggle to spot subtle persuasion crafted by a massive corporate cluster.</li>
-<li><strong>Nudging turned into nagging.</strong> An assistant that protects your long-term goals must never become a scold that lectures you in your own home.</li>
-</ul>
-
-<p>We propose evaluating the assistant by what you endorse looking back thirty days later, not by what wins an impulsive click at midnight. Just as important, the assistant's permissions remain <a href="/blog/power-on-loan-not-owned/">on loan</a>, backed by a clear off-switch in your hand.<sup><a href="#fn8">8</a></sup> You can inspect concrete engineering steps for loyal personal assistants in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>Pairing one assistant with one living person, with permissions <a href="/blog/power-on-loan-not-owned/">kept on loan</a> and active compute ending when that person's life ends, ties software to human health and skill.<sup><a href="#fn12">12</a></sup> How small home sandboxes match frontier persuasion on modest power is an open engineering test we track in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
 <p class="muted"><strong>Related reading:</strong> <a href="/blog/why-safety-checks-should-not-read-your-diary/">Why safety checks should not read your diary</a>. <a href="/blog/proving-one-fact-without-handing-over-the-rest/">Proving one fact without handing over the rest</a>. <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>. <a href="/blog/why-your-assistant-should-test-its-advice-in-a-local-notebook/">Why your assistant should test its advice in a local notebook</a>. <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Within our five-primitive sociotechnical architecture, wearable and ambient sensors synchronize in hardware <code>Device Time</code> with self-assessed observation confidence and silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>). An optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays isolate physical motors under transduction realism because Signed Is Not True across the <code>analog hole</code> (Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Raw life records remain sealed for the biological person inside a local append-only <code>C2PA</code> v2.1 and <code>Merkle</code> episodic memory vault (Endel Tulving, 2002; Andy Clark and David Chalmers, Clark &amp; Chalmers, 1998). A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2012) acts as a statutory <code>information fiduciary</code> with a statutory information-fiduciary duty of loyalty (Jack Balkin, 2016; Ross, 1973) that preserves unassisted competence.<sup><a href="#fn9">9</a></sup></p><p>Across the personal <code>Markov blanket</code> (Karl Friston, 2013), bifurcated ledgers separate the <code>Private Autobiographical Ledger</code> from the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective <code>ZK</code> proofs and verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>). Expiring Object-Capability and <code>capability lease</code> bounds (Jack B. Dennis and Earl C. Van Horn, 1966) pair with a physical off-switch (Hadfield-Menell et al., 2017, <code>arXiv:1611.08219</code>) and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Context minimization and audience-bounded retrieval (Bagdasarian et al., 2024, <code>arXiv:2405.05175</code>; Liu, 2026, <code>arXiv:2608.17148</code>) run outside the language model. Cooperative tasks settle on the <code>Wide Network Ledger</code> to sustain <code>Universal Basic Services</code>, plural value accounting (Jacob Meluso et al., 2024), reciprocal <code>mutual credit</code> clearing (James Stodder, 2009), statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978), and polycentric <code>Ostrom</code> commons self-rule (Elinor Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>; see our <a href="/research/">Research</a> page).<sup><a href="#fn10">10</a></sup></p>      <p><strong>Five-primitive architectural provenance summary:</strong> Wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code>). Physical actuators remain isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because <em>Signed Is Not True</em> across the <code>analog hole</code> (Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013) and multiscale cognitive light cone (Michael Levin; Levin, 2019), a local append-only <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016) that protects unassisted competence. An Object-Capability reference monitor and expiring <code>capability lease</code> (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966) gate outward actions onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and plural upkeep recognition (Jacob Meluso; Meluso et al., 2024), statutory Rudolf Meidner (1978) cooperative equity, and counter-cyclical reciprocal mutual credit clearing (James Stodder; Stodder, 2009; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
-      <p><strong>Conversational ad auctions and intent-disclosure addendum (2026):</strong> Correlated valuation auctions (<code>AffMyerson</code>, Sheng &amp; Guo, 2026, <code>arXiv:2610.14646</code><sup><a href="#fn11">11</a></sup>) read shared prompt context across competing bidders in <code>O(n^2)</code> query time, raising revenue <code>6.2%</code> to <code>9.2%</code> over independent baselines. Context Hint Optimization (<code>CHO-Bench</code>, Zhang, Fei, &amp; Xiao, 2026, <code>arXiv:2611.11955</code><sup><a href="#fn12">12</a></sup>) evaluates <code>1.19 million</code> paired comparisons across five datasets, showing natural-language hints steer ad ranks without explicit shopping queries. Meanwhile, Rauchfleisch &amp; Jungherr (2026, <code>arXiv:2608.11794</code><sup><a href="#fn13">13</a></sup>) show across <code>1,500</code> UK adults that bare AI-identity labels leave persuasion unchanged (<code>13.1</code> vs. <code>12.6</code> points), whereas disclosing persuasive intent and system instructions halves persuasion to <code>6.3</code> points; Guo et al. (2025, <code>arXiv:2509.21712</code><sup><a href="#fn14">14</a></sup>) further document shifts across <code>1,650</code> delegated privacy boundaries. Confidential post-settlement LLM information fiduciaries (Yang &amp; Nyarko, 2026, <code>arXiv:2611.39295</code><sup><a href="#fn15">15</a></sup>) achieve <code>87%</code> dual-consent Pareto improvements across <code>N = 344</code> participants (<code>+0.74</code> satisfaction on a 7-point scale, <code>p &lt; .001</code>). Meanwhile, fresh-base <code>r = 16</code> <code>QLoRA</code> objective retention checks (<code>sft-audit</code>, Zhang &amp; Fan, 2026, <code>arXiv:2611.37140</code><sup><a href="#fn16">16</a></sup>) and <code>seL4</code> personal data spaces (Alhindi, 2026, <code>arXiv:2611.38113</code>; <code>AT Protocol Spaces</code><sup><a href="#fn17">17</a></sup>) pair with sub-<code>1.3 ms</code> <code>RFC 6962</code> Merkle kernels (<code>PunkGo</code>, Zhang, 2026, <code>arXiv:2602.20214</code><sup><a href="#fn18">18</a></sup>) on the Private Autobiographical Ledger.</p>
-  </div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay examines the principal-agent and alignment boundaries of Primitive 2 (sealed episodic memory), Primitive 3 (monogamous <code>1:1</code> fiduciary personal model), and Primitive 4 (bifurcated provenance ledgers across the personal <code>Markov blanket</code>; Friston, 2013<sup><a href="#fn12">12</a></sup>). Raw autobiographical records stay encrypted locally for the biological principal inside an append-only <code>C2PA</code> v2.1 and <code>RFC 6962</code> Merkle episodic memory vault on the <code>Private Autobiographical Ledger</code> (Clark &amp; Chalmers, 1998; Tulving, 2002; Zhang, 2026, <code>arXiv:2602.20214</code>, sub-<code>1.3 ms</code> median logging in <code>PunkGo</code><sup><a href="#fn12">12</a></sup>). Over that local store, the personal cognitive model and cybernetic <code>exocortex</code> (Bach, 2012<sup><a href="#fn2">2</a></sup>) acts under a statutory <code>information fiduciary</code> duty of loyalty (Ross, 1973<sup><a href="#fn1">1</a></sup>; Balkin, 2016<sup><a href="#fn2">2</a></sup>), pairing scaffolding decay against Bainbridge's (1983<sup><a href="#fn10">10</a></sup>) ironies of automation with symbiotic co-mortality.</p><p>In commercial cloud chat, shared dialogue context induces positive valuation affiliation among bidders. <code>AffMyerson</code> (Sheng &amp; Guo, Oct 2026, <code>arXiv:2610.14646</code><sup><a href="#fn3">3</a></sup>) prices correlated priors in <code>O(n^2)</code> query time without matrix inversion, lifting revenue <code>6.2%</code> over tuned second-price auctions, <code>6.1%</code> over Ronen lookahead, and <code>9.2%</code> over independent Myerson baselines. Bare AI-identity banners fail to curb conversational steering across <code>N = 1,500</code> UK adults and <code>60</code> policy issues (<code>13.1</code>-point shift vs. <code>12.6</code> control). Disclosing persuasive intent and system instructions halves persuasion to <code>6.3</code> points (Rauchfleisch &amp; Jungherr, Aug 2026, <code>arXiv:2608.11794</code><sup><a href="#fn4">4</a></sup>).</p><p>Preventing <code>confused deputy</code> context hijacking over <code>1,650</code> delegated privacy boundaries (Guo et al., 2025, <code>arXiv:2509.21712</code><sup><a href="#fn5">5</a></sup>; Hardy, 1988<sup><a href="#fn6">6</a></sup>) requires out-of-model task minimization (<code>AirGapAgent</code>, Bagdasarian et al., 2024, <code>arXiv:2405.05175</code><sup><a href="#fn7">7</a></sup>, lifting Gemini Ultra protection from <code>45%</code> under hijacking to <code>97%</code>) and pre-context audience monitors (Liu, Aug 2026, <code>arXiv:2608.17148</code><sup><a href="#fn8">8</a></sup>). Outward transactions cross onto the <code>Public Attestation &amp; Escrow Ledger</code> via expiring <code>Object-Capability</code> leases (Dennis &amp; Van Horn, 1966<sup><a href="#fn6">6</a></sup>), selective <code>ZK</code> proofs, and counter-signed <code>IETF SCITT</code> (<code>RFC 9943</code>; Birkholz et al., March 2026<sup><a href="#fn12">12</a></sup>) receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>) enforcing mutual net-zero transparency (<code>Delta I = 0</code>). Open problems include separating RLHF sycophancy (Sharma et al., 2023, <code>arXiv:2310.13548</code><sup><a href="#fn9">9</a></sup>) from rational updating under shared MLP/attention directions (Ma et al., Aug 2026, <code>arXiv:2608.26511</code><sup><a href="#fn9">9</a></sup>) while preserving off-switch corrigibility under preference uncertainty (Hadfield-Menell et al., 2017, <code>arXiv:1611.08219</code><sup><a href="#fn11">11</a></sup>; see <a href="/research/">Research</a>).</p></div></details></aside>
 
 <section class="footnotes">
-<p id="fn1">1. Stephen A. Ross, "The Economic Theory of Agency: The Principal's Problem," <em>American Economic Review</em> 63, no. 2 (1973): 134–139, <a href="https://www.jstor.org/stable/1817064">JSTOR 1817064</a>.</p>
-<p id="fn2">2. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; and Joscha Bach, "MicroPsi 2: The Next Generation of the MicroPsi Framework," in <em>Proceedings of the Fifth Conference on Artificial General Intelligence (AGI 2012)</em>, Lecture Notes in Computer Science 7716 (Springer, 2012): 11–20, <a href="https://doi.org/10.1007/978-3-642-35506-6_2">doi:10.1007/978-3-642-35506-6_2</a>.</p>
-<p id="fn3">3. Lynn Sagan (Margulis), "On the Origin of Mitosing Cells," <em>Journal of Theoretical Biology</em> 14, no. 3 (1967): 225–274, <a href="https://doi.org/10.1016/0022-5193(67)90079-3">doi:10.1016/0022-5193(67)90079-3</a>.</p>
-<p id="fn4">4. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>.</p>
-<p id="fn5">5. Eugene Bagdasarian, Ren Yi, Sahra Ghalebikesabi, Peter Kairouz, Marco Gruteser, Sewoong Oh, Borja Balle, and Daniel Ramage, "AirGapAgent: Protecting Privacy-Conscious Conversational Agents," in <em>Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security (CCS '24)</em> (2024): 3868–3882, <a href="https://arxiv.org/abs/2405.05175">arXiv:2405.05175</a>.</p>
-<p id="fn6">6. Sibo Liu, "Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems," arXiv preprint (2026), <a href="https://arxiv.org/abs/2608.17148">arXiv:2608.17148</a>.</p>
-<p id="fn7">7. Andy Clark and David J. Chalmers, "The Extended Mind," <em>Analysis</em> 58, no. 1 (1998): 7–19, <a href="https://doi.org/10.1093/analys/58.1.7">doi:10.1093/analys/58.1.7</a>; and Endel Tulving, "Episodic Memory: From Mind to Brain," <em>Annual Review of Psychology</em> 53 (2002): 1–25, <a href="https://doi.org/10.1146/annurev.psych.53.100901.135114">doi:10.1146/annurev.psych.53.100901.135114</a>.</p>
-<p id="fn8">8. Dylan Hadfield-Menell, Anca Dragan, Pieter Abbeel, and Stuart Russell, "The Off-Switch Game," in <em>Proceedings of the Twenty-Sixth International Joint Conference on Artificial Intelligence (IJCAI-17)</em> (2017), <a href="https://arxiv.org/abs/1611.08219">arXiv:1611.08219</a>.</p>
-<p id="fn9">9. Kevin Fu and Wenyuan Xu (2018), <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em>, 61(5), 20–23; Henk Birkholz et al. (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a>; Coalition for Content Provenance and Authenticity (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification v2.1</a>.</p>
-<p id="fn10">10. Jack B. Dennis and Earl C. Van Horn (1966), <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em>, 9(3), 143–155; Henk Birkholz et al. (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a>; James Stodder (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">"Complementary Credit Networks and Macroeconomic Stability: Switzerland's Wirtschaftsring,"</a> <em>Journal of Economic Behavior &amp; Organization</em>, 72(1), 79–95; Rudolf Meidner (1978), <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a>; Elinor Ostrom (1990), <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons</em></a>.</p>
-<p id="fn11">11. Shiman Sheng and Mingyu Guo (2026), <a href="https://arxiv.org/abs/2610.14646">"Beyond Independent Values: Optimal Auctions with Correlated Valuations for LLM-Native Advertising,"</a> arXiv:2610.14646.</p>
-<p id="fn12">12. Shiqi Zhang, Yang Fei, and Xiaokui Xiao (2026), <a href="https://arxiv.org/abs/2611.11955">"CHO-Bench: How Do Context Hints Affect Ad Rankings in LLM Advertising?,"</a> arXiv:2611.11955.</p>
-<p id="fn13">13. Adrian Rauchfleisch and Andreas Jungherr (2026), <a href="https://arxiv.org/abs/2608.11794">"Toward Meaningful Transparency for AI Chatbots: Disclosing Persuasive Intent Reduces Persuasion,"</a> arXiv:2608.11794.</p>
-<p id="fn14">14. Bingcan Guo, Eryue Xu, Zhiping Zhang, and Tianshi Li (2025), <a href="https://arxiv.org/abs/2509.21712">"It's My Agent, Not Me: Personal Privacy Boundaries in AI-Delegated Information Sharing,"</a> arXiv:2509.21712.</p>
-<p id="fn15">15. Russell Yang and Julian Nyarko (2026), <a href="https://arxiv.org/abs/2611.39295">"LLM Information Fiduciaries Improve Negotiation Outcomes,"</a> arXiv:2611.39295.</p>
-<p id="fn16">16. Yuyang Zhang and Baosong Fan (2026), <a href="https://arxiv.org/abs/2611.37140">"The Resolution Blind Spot: How Proxy Metrics and LLM-as-a-Judge Mask Forgetting and Reject Pareto-Superior Models in Low-Resource 7B Fine-Tuning,"</a> arXiv:2611.37140.</p>
-<p id="fn17">17. Maysara Alhindi (2026), <a href="https://arxiv.org/abs/2611.38113">"Taming AI Agents with seL4,"</a> arXiv:2611.38113; and AT Protocol (December 1, 2026), <a href="https://atproto.com/blog/the-spaces-public-beta-is-now-live">"The Spaces Public Beta is Now Live."</a></p>
-<p id="fn18">18. Jing Zhang (2026), <a href="https://arxiv.org/abs/2602.20214">"Right to History: A Sovereignty Kernel for Verifiable AI Agent Execution,"</a> arXiv:2602.20214.</p>
+<p id="fn1">1. Stephen A. Ross, <a href="https://www.jstor.org/stable/1817064">"The Economic Theory of Agency: The Principal's Problem,"</a> <em>American Economic Review</em> 63, no. 2 (1973): 134-139.</p>
+<p id="fn2">2. Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234; and Joscha Bach, <a href="https://doi.org/10.1007/978-3-642-35506-6_2">"MicroPsi 2: The Next Generation of the MicroPsi Framework,"</a> in <em>Proceedings of the Fifth Conference on Artificial General Intelligence (AGI 2012)</em>, Lecture Notes in Computer Science 7716 (Springer, 2012): 11-20.</p>
+<p id="fn3">3. Shiman Sheng and Mingyu Guo, <a href="https://arxiv.org/abs/2610.14646">"Beyond Independent Values: Optimal Auctions with Correlated Valuations for LLM-Native Advertising,"</a> arXiv:2610.14646 (Oct. 10, 2026).</p>
+<p id="fn4">4. Adrian Rauchfleisch and Andreas Jungherr, <a href="https://arxiv.org/abs/2608.11794">"Toward Meaningful Transparency for AI Chatbots: Disclosing Persuasive Intent Reduces Persuasion,"</a> arXiv:2608.11794 (Aug. 12, 2026).</p>
+<p id="fn5">5. Bingcan Guo, Eryue Xu, Zhiping Zhang, and Tianshi Li, <a href="https://arxiv.org/abs/2509.21712">"It's My Agent, Not Me: Personal Privacy Boundaries in AI-Delegated Information Sharing,"</a> arXiv:2509.21712 (Sept. 26, 2025).</p>
+<p id="fn6">6. Norm Hardy, <a href="https://doi.org/10.1145/54289.871709">"The Confused Deputy,"</a> <em>ACM SIGOPS Operating Systems Review</em> 22, no. 4 (Oct. 1988): 36-38; and Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em> 9, no. 3 (March 1966): 143-155.</p>
+<p id="fn7">7. Eugene Bagdasarian, Ren Yi, Sahra Ghalebikesabi, Peter Kairouz, Marco Gruteser, Sewoong Oh, Borja Balle, and Daniel Ramage, <a href="https://arxiv.org/abs/2405.05175">"AirGapAgent: Protecting Privacy-Conscious Conversational Agents,"</a> in <em>Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security (CCS '24)</em> (2024): 3868-3882, arXiv:2405.05175.</p>
+<p id="fn8">8. Sibo Liu, <a href="https://arxiv.org/abs/2608.17148">"Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems,"</a> arXiv:2608.17148 (Aug. 25, 2026).</p>
+<p id="fn9">9. Mrinank Sharma, Meg Tong, Tomasz Korbak, et al., <a href="https://arxiv.org/abs/2310.13548">"Towards Understanding Sycophancy in Language Models,"</a> arXiv:2310.13548 (Oct. 20, 2023); and Huanhuan Ma, Henry Peng Zou, Chengze Li, Enze Ma, Yunyue Su, and Philip S. Yu, <a href="https://arxiv.org/abs/2608.26511">"Sycophancy Suppression Can Impair Rational Updating: Anti-Sycophancy Should Preserve the Ability to Update,"</a> arXiv:2608.26511 (Aug. 27, 2026).</p>
+<p id="fn10">10. Lisanne Bainbridge, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">"Ironies of Automation,"</a> <em>Automatica</em> 19, no. 6 (Nov. 1983): 775-779.</p>
+<p id="fn11">11. Dylan Hadfield-Menell, Anca Dragan, Pieter Abbeel, and Stuart Russell, <a href="https://arxiv.org/abs/1611.08219">"The Off-Switch Game,"</a> in <em>Proceedings of the Twenty-Sixth International Joint Conference on Artificial Intelligence (IJCAI-17)</em> (2017), arXiv:1611.08219.</p>
+<p id="fn12">12. Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475; Andy Clark and David J. Chalmers, <a href="https://doi.org/10.1093/analys/58.1.7">"The Extended Mind,"</a> <em>Analysis</em> 58, no. 1 (1998): 7-19; Endel Tulving, <a href="https://doi.org/10.1146/annurev.psych.53.100901.135114">"Episodic Memory: From Mind to Brain,"</a> <em>Annual Review of Psychology</em> 53 (2002): 1-25; Jing Zhang, <a href="https://arxiv.org/abs/2602.20214">"Right to History: A Sovereignty Kernel for Verifiable AI Agent Execution,"</a> arXiv:2602.20214 (Feb. 23, 2026); Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html"><em>C2PA Technical Specification v2.1</em></a> (2024); and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <a href="https://www.rfc-editor.org/rfc/rfc9943">"An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT),"</a> IETF RFC 9943 (March 2026).</p>
 </section>
