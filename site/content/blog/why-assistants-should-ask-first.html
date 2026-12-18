@@ -1,30 +1,32 @@
 ---
-title: Why assistants should ask instead of guessing
-description: Loading an AI assistant with dozens of tools makes it clumsy and prone to costly mistakes. The best assistants don't guess, they stop at critical forks in the road and ask.
-reader: Anyone who uses, builds, or procures AI assistants to manage errands, work tasks, or public services.
-takeaway: More tools do not make software smarter. Giving an assistant clear decision waypoints and the habit of asking focused questions beats stuffing it with endless APIs.
+title: Assistants that ask beat agents built to guess
+description: Loading an AI assistant with fifty tools dilutes its attention and encourages costly guesswork. Question-driven waypoints outperform bloated toolbelts by pausing where human intent is genuinely uncertain.
+reader: Engineers building tool-using agents, teams procuring AI software for clinics or small businesses, and anyone tired of assistants making unasked-for changes.
+takeaway: Giving an AI assistant more tools often makes its choices worse because rival schemas compete for attention. Assistants do better work when they carry narrow permissions and pause to ask a focused question at real decision forks.
 template: article
 date: 2026-11-06
 order: 22
 category: Seeing
 minutes: 8
 image: post-why-assistants-should-ask-first.jpg
-image_alt: A wooden signpost at a quiet forest crossroads with a brass pocket compass resting on a stone milestone beside an open notebook.
-lede: Giving an AI assistant more tools doesn't make it more competent. Assistants do better when they know where the decision points in a task are and ask a focused question at those points, instead of guessing and trying tool after tool.
+image_alt: A wooden signpost at a forest crossroads with a brass pocket compass resting on a stone milestone beside a pencil.
+lede: Stuffing fifty APIs into an AI assistant does not make it more capable. Benchmarks on coding and retrieval show that rival tool definitions crowd out attention, while short questions at decision forks outperform autonomous trial and error.
 ---
-<p>A common response to an assistant that gets stuck is to connect more tools and APIs. An assistant with fifty tools and no sense of when to stop and check tends to try them one after another, making changes nobody asked for. A short, well-timed question to the person it is working for often settles in seconds what trial and error can't.</p>
+<p>In November 2026, Gabriele Oliaro and his colleagues ran a head-to-head test on one of the harder jobs in systems work: making a GPU attention kernel run faster.<sup><a href="#fn1">1</a></sup> Both coding agents got the same code target, the same grader, the same chip, and the same week. One agent was built the way most teams build agents now, packed with profiler parsers, disassembly readers, searchable manuals, and saved tips from prior runs. After 133 solo rounds of editing and testing code, it stalled at half the speed of FlashAttention-3. Giving it more gear had left it stuck.</p>
 
-<h2>The overloaded toolbelt</h2>
+<p>Its rival, KernelSeek, began with almost no outside tools and zero custom math libraries. All it carried was a small test loop enforcing a clear goal and a short list of questions asked at decision forks, first by a person and later from a small self-check list: <em>Where is the real bottleneck? Which limit are we assuming cannot move?</em></p>
 
-<p>In the world of AI assistants, software makers are currently repeating the mistake of the clattering apprentice. Whenever an assistant struggles to finish a long errand or solve a difficult coding problem, the standard response has been to equip it with more software tools.</p>
+<p>KernelSeek hit 1.13 times the speed of FlashAttention-3 in that matched week, then wrote single-file CUDA kernels with no outside library dependencies that cleared all 182 test cases at 1.16 times FlashAttention-3 on Hopper chips and 1.46 times FlashAttention-4 on Blackwell.<sup><a href="#fn1">1</a></sup> Over 162 human notes and 11,500 tool calls, every big jump came right after a question pushed the agent to a new layer of the stack or challenged a false limit. None came from feeding it another manual.</p>
 
-<p>We give the assistant database connectors, search endpoints, spreadsheet parsers, shell runners, and documentation libraries. Before the assistant even reads your first request, its memory is stuffed with dozens of tool descriptions, parameter lists, and formatting rules.</p>
+<p>Engineers who pile tools onto today's agents aren't acting foolishly: in ordinary software work, handing a builder a fuller kit usually helps. So why does that habit backfire once a language model takes the wheel?</p>
 
-<p>That approach sounds generous, but it comes with a steep hidden cost. When a model has to choose among dozens of overlapping tool descriptions, it picks the wrong one more often. The problem is competition between overlapping choices more than the total length of the text.<sup><a href="#fn2">2</a></sup></p>
+<h2>When fifty tool manuals compete for one attention budget</h2>
 
-<p>Faced with forty plausible buttons to press, the assistant begins guessing. It runs one query, gets an unexpected error, tries a different API, reformats the output, and wanders into a loop of blind trial and error. By the time it stops, it has burned through minutes of computing time and produced a messy workaround that nobody can safely audit.</p>
+<p>We tend to picture a huge context window as a wider desk. If fifty tool guides fit inside a million tokens without spilling onto the floor, leaving them all open on top just in case feels free. Yinuo Liu tested that hunch in 126,473 retrieval trials on five open models ranging from half a billion to three billion weights, and the numbers broke the wider-desk story cleanly.<sup><a href="#fn2">2</a></sup> Padding a prompt out to 32,000 tokens with plain background text cost nothing: accuracy stayed at 97 to 100 percent, while an older masked-token test trick created a fake 45-point drop. Raw length was cheap; rivalry was expensive.</p>
 
-<h2>Two ways to tackle an open road</h2>
+<p>As soon as Liu added decoy lines written in the same slot-and-value format as the real target, accuracy fell to between 16 and 33 percent. One rival line giving the target key a second value multiplied loss by 9 to 110 times, and every extra decoy made the miss worse. Inside the network, the share of attention left on the true fact explained up to 58 percent of loss variance, whereas log length explained at most 8 percent.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Think of trying to hear one friend in a crowded rail terminal. A loud, steady hum from roof fans and rolling bags barely hurts because your ear separates low rumble from speech, yet six overhead speakers reading out gate numbers in the same rhythm will put you on the wrong train in a minute. Most agents we deploy today walk straight into that speaker clash before reading a word from us. Hook an assistant up to forty or fifty endpoints at launch and its memory fills up with look-alike rules for reading tables, filtering dates, booking slots, and editing rows. When our request hits an unclear step, attention splits among rival forms, and the model starts guessing: it fires one call, gets an error, tries a cousin API, reshapes the text, and spends ten minutes changing records nobody asked it to touch.</p>
 
 <figure class="explainer" id="ex-ask-dont-equip">
   <style>
@@ -48,6 +50,9 @@ lede: Giving an AI assistant more tools doesn't make it more competent. Assistan
         fill: #18161E;
         stroke: #322E3D;
       }
+      :root:not([data-theme="light"]) #ex-ask-dont-equip rect[fill="#E7DDD0"] {
+        fill: #262230;
+      }
       :root:not([data-theme="light"]) #ex-ask-dont-equip text[fill="#131014"],
       :root:not([data-theme="light"]) #ex-ask-dont-equip text[fill="#5E564B"] {
         fill: #EDE6DC;
@@ -58,6 +63,9 @@ lede: Giving an AI assistant more tools doesn't make it more competent. Assistan
       }
       :root:not([data-theme="light"]) #ex-ask-dont-equip text[fill="#B85C38"] {
         fill: #F09D82;
+      }
+      :root:not([data-theme="light"]) #ex-ask-dont-equip line[stroke="#8C7F70"] {
+        stroke: #8E8699;
       }
       :root:not([data-theme="light"]) #ex-ask-dont-equip figcaption {
         color: #A8A095;
@@ -72,6 +80,9 @@ lede: Giving an AI assistant more tools doesn't make it more competent. Assistan
       fill: #18161E;
       stroke: #322E3D;
     }
+    [data-theme="dark"] #ex-ask-dont-equip rect[fill="#E7DDD0"] {
+      fill: #262230;
+    }
     [data-theme="dark"] #ex-ask-dont-equip text[fill="#131014"],
     [data-theme="dark"] #ex-ask-dont-equip text[fill="#5E564B"] {
       fill: #EDE6DC;
@@ -82,6 +93,9 @@ lede: Giving an AI assistant more tools doesn't make it more competent. Assistan
     }
     [data-theme="dark"] #ex-ask-dont-equip text[fill="#B85C38"] {
       fill: #F09D82;
+    }
+    [data-theme="dark"] #ex-ask-dont-equip line[stroke="#8C7F70"] {
+      stroke: #8E8699;
     }
     [data-theme="dark"] #ex-ask-dont-equip figcaption {
       color: #A8A095;
@@ -94,15 +108,7 @@ lede: Giving an AI assistant more tools doesn't make it more competent. Assistan
     }
     #ex-ask-dont-equip .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-ask-dont-equip #ex-toggle-mode {
-      cursor: pointer;
-      transition: opacity 180ms ease;
-    }
-    #ex-ask-dont-equip #ex-toggle-mode:hover rect,
-    #ex-ask-dont-equip #ex-toggle-mode:focus-visible rect {
-      fill: #0B3F30;
+      letter-spacing: 0.04em;
     }
     #ex-ask-dont-equip .diagram-desktop {
       display: block;
@@ -130,207 +136,169 @@ lede: Giving an AI assistant more tools doesn't make it more competent. Assistan
       text-align: center;
     }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-ask-title ex-ask-desc">
-    <title id="ex-ask-title">Comparison of tool-stuffed agent versus question-driven decision waypoints</title>
-    <desc id="ex-ask-desc">Side-by-side comparison showing an overloaded assistant drowning in fifty competing tools on the left versus a question-driven assistant using focused decision checkpoints on the right.</desc>
+  <svg class="diagram-desktop" viewBox="0 0 680 336" width="100%" height="auto" role="img" aria-labelledby="ex-ask-title ex-ask-desc">
+    <title id="ex-ask-title">Empirical comparison: Qwen2.5-1.5B distractor telemetry and H100/B200 forward-kernel geometric means</title>
+    <desc id="ex-ask-desc">Left panel plots 0.5B-3B four-family recall under unmasked prose, MMLU 30K masking, and conflicting key-value bindings; right panel plots geometric-mean throughput against CUTLASS/CuTe/cuBLAS/cuDNN baselines.</desc>
 
-    <!-- Left Card: Tool Bloat & Attention Rot -->
     <g>
-      <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="28" y="26" width="170" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="113" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">OVERLOADED TOOLBELT</text>
-      <rect x="234" y="26" width="80" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-      <text x="274" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Tool bloat</text>
-      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+      <rect x="10" y="10" width="320" height="316" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+      <text class="ex-mono" x="26" y="34" font-size="10.5" font-weight="700" fill="#B85C38">QWEN2.5-1.5B &amp; 4 FAMILIES · ARXIV:2611.04169</text>
+      <text x="26" y="53" font-size="13" font-weight="700" fill="#131014">32K key-value recall by filler regime</text>
+      <line x1="26" y1="65" x2="314" y2="65" stroke="#E1D3C0" stroke-width="1"/>
 
-      <!-- Left Row 1 -->
-      <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">1. Approach</text>
-      <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">Equip 50+ tool endpoints</text>
+      <text x="26" y="86" font-size="11.5" font-weight="600" fill="#131014">Unmasked filler tokens (0.5B–3B)</text>
+      <rect x="26" y="94" width="224" height="18" rx="4" fill="#E7DDD0"/>
+      <rect x="26" y="94" width="221" height="18" rx="4" fill="#1F6B4E"/>
+      <text class="ex-mono" x="256" y="107" font-size="11" font-weight="700" fill="#0B3F30">0.97–1.00</text>
 
-      <!-- Left Row 2 -->
-      <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">2. Working Memory</text>
-      <text x="40" y="156" font-size="12" fill="#131014">Attention diluted across rival schemas</text>
+      <text x="26" y="136" font-size="11.5" font-weight="600" fill="#5E564B">MMLU 30K masked-filler protocol (-11–18 pt)</text>
+      <rect x="26" y="144" width="224" height="18" rx="4" fill="#E7DDD0"/>
+      <rect x="26" y="144" width="123" height="18" rx="4" fill="#8C7F70"/>
+      <text class="ex-mono" x="256" y="157" font-size="11" font-weight="600" fill="#5E564B">~0.55</text>
 
-      <!-- Left Row 3 -->
-      <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">3. When Uncertain</text>
-      <text x="40" y="206" font-size="12" fill="#131014">Guesses and runs repeated retries</text>
+      <text x="26" y="186" font-size="11.5" font-weight="600" fill="#131014">Conflicting key-value bindings (9x–110x)</text>
+      <rect x="26" y="194" width="224" height="18" rx="4" fill="#E7DDD0"/>
+      <rect x="26" y="194" width="55" height="18" rx="4" fill="#B85C38"/>
+      <text class="ex-mono" x="256" y="207" font-size="11" font-weight="700" fill="#B85C38">0.16–0.33</text>
 
-      <!-- Left Row 4 -->
-      <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">4. Failure Mode</text>
-      <text x="40" y="256" font-size="12" font-weight="600" fill="#131014">Spirals into trial-and-error mutations</text>
-
-      <!-- Left Footer Status -->
-      <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Outcome: Brittle execution plateau</text>
+      <rect x="26" y="232" width="288" height="78" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="38" y="251" font-size="10.5" font-weight="700" fill="#5E564B">REGRESSION R² ON PROBE TELEMETRY</text>
+      <text x="38" y="271" font-size="12" font-weight="600" fill="#131014">Evidence attention weight: <tspan fill="#0B3F30">R² ≤ 0.58</tspan></text>
+      <text x="38" y="291" font-size="12" fill="#5E564B">Logarithmic token count: R² ≤ 0.08</text>
     </g>
 
-    <!-- Right Card: Question-Driven Decision Waypoints -->
     <g>
-      <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <rect x="366" y="26" width="194" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="463" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">DECISION WAYPOINTS</text>
-      <rect x="570" y="26" width="82" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="611" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Targeted</text>
-      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+      <rect x="350" y="10" width="320" height="316" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+      <text class="ex-mono" x="366" y="34" font-size="10.5" font-weight="700" fill="#0B3F30">GEOMETRIC MEAN · ARXIV:2611.03517</text>
+      <text x="366" y="53" font-size="13" font-weight="700" fill="#131014">Forward-kernel throughput vs. FA-3 / FA-4</text>
+      <line x1="366" y1="65" x2="654" y2="65" stroke="#E1D3C0" stroke-width="1"/>
 
-      <!-- Right Row 1 -->
-      <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">1. Approach</text>
-      <text x="378" y="106" font-size="12" font-weight="600" fill="#131014">Ask key tradeoff questions first</text>
+      <line x1="511" y1="74" x2="511" y2="258" stroke="#8C7F70" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text class="ex-mono" x="511" y="271" text-anchor="middle" font-size="10" font-weight="600" fill="#5E564B">1.00x reference</text>
 
-      <!-- Right Row 2 -->
-      <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">2. Working Memory</text>
-      <text x="378" y="156" font-size="12" fill="#131014">Lean context focused on task bounds</text>
+      <text x="366" y="86" font-size="11.5" font-weight="600" fill="#131014">Profiler + disassembler suite (133 edits)</text>
+      <rect x="366" y="93" width="218" height="16" rx="4" fill="#E7DDD0"/>
+      <rect x="366" y="93" width="73" height="16" rx="4" fill="#B85C38"/>
+      <text class="ex-mono" x="592" y="105" font-size="11" font-weight="700" fill="#B85C38">0.50x FA-3</text>
 
-      <!-- Right Row 3 -->
-      <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">3. When Uncertain</text>
-      <text x="378" y="206" font-size="12" fill="#131014">Pauses at forks to clarify intent</text>
+      <text x="366" y="131" font-size="11.5" font-weight="600" fill="#131014">Waypoint bank (162 turns, 11.5K calls)</text>
+      <rect x="366" y="138" width="218" height="16" rx="4" fill="#E7DDD0"/>
+      <rect x="366" y="138" width="164" height="16" rx="4" fill="#1F6B4E"/>
+      <text class="ex-mono" x="592" y="150" font-size="11" font-weight="700" fill="#0B3F30">1.13x FA-3</text>
 
-      <!-- Right Row 4 -->
-      <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">4. Failure Mode</text>
-      <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">Fails early and asks for direction</text>
+      <text x="366" y="176" font-size="11.5" font-weight="600" fill="#131014">NVIDIA H100 (0 CUTLASS / CuTe / cuDNN)</text>
+      <rect x="366" y="183" width="218" height="16" rx="4" fill="#E7DDD0"/>
+      <rect x="366" y="183" width="169" height="16" rx="4" fill="#1F6B4E"/>
+      <text class="ex-mono" x="592" y="195" font-size="11" font-weight="700" fill="#0B3F30">1.16x FA-3</text>
 
-      <!-- Right Footer Status Badge & Interactive Toggle -->
-      <rect x="366" y="278" width="184" height="34" rx="17" fill="#0B3F30"/>
-      <text id="ex-waypoint-status" x="458" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Status: Guided execution</text>
+      <text x="366" y="221" font-size="11.5" font-weight="600" fill="#131014">NVIDIA B200 (0 cuBLAS, 182/182 valid)</text>
+      <rect x="366" y="228" width="218" height="16" rx="4" fill="#E7DDD0"/>
+      <rect x="366" y="228" width="212" height="16" rx="4" fill="#0B3F30"/>
+      <text class="ex-mono" x="592" y="240" font-size="11" font-weight="700" fill="#0B3F30">1.46x FA-4</text>
 
-      <g id="ex-toggle-mode" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-waypoint-status" aria-label="Inspect question waypoint">
-        <rect x="558" y="278" width="94" height="34" rx="17" fill="#1F6B4E" stroke="#0B3F30" stroke-width="1.5"/>
-        <text x="605" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Inspect</text>
-      </g>
+      <rect x="366" y="280" width="288" height="32" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="510" y="300" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Standalone .cu files · zero vendor kernel templates</text>
     </g>
   </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 640" width="100%" height="auto" role="img" aria-labelledby="ex-ask-mob-title ex-ask-mob-desc">
-    <title id="ex-ask-mob-title">Comparison of tool-stuffed agent versus question-driven decision waypoints</title>
-    <desc id="ex-ask-mob-desc">Stacked mobile comparison showing an overloaded assistant drowning in fifty competing tools on top versus a question-driven assistant using focused decision checkpoints on the bottom.</desc>
+  <svg class="diagram-mobile" viewBox="0 0 340 618" width="100%" height="auto" role="img" aria-labelledby="ex-ask-mob-title ex-ask-mob-desc">
+    <title id="ex-ask-mob-title">Qwen2.5-1.5B distractor telemetry and H100/B200 forward-kernel geometric means</title>
+    <desc id="ex-ask-mob-desc">Top: 0.5B-3B recall by filler regime; bottom: H100 and B200 standalone .cu throughput without CUTLASS, CuTe, cuBLAS, or cuDNN.</desc>
 
-    <!-- Top Card: Tool Bloat & Attention Rot -->
     <g>
-      <rect x="10" y="10" width="310" height="295" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="20" y="22" width="180" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="110" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">OVERLOADED TOOLBELT</text>
-      <rect x="210" y="22" width="100" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-      <text x="260" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Tool bloat</text>
-      <line x1="20" y1="56" x2="310" y2="56" stroke="#E1D3C0" stroke-width="1"/>
+      <rect x="10" y="10" width="320" height="292" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+      <text class="ex-mono" x="24" y="32" font-size="10" font-weight="700" fill="#B85C38">QWEN2.5-1.5B &amp; 4 FAMILIES · 2611.04169</text>
+      <text x="24" y="50" font-size="12.5" font-weight="700" fill="#131014">32K key-value recall by filler regime</text>
+      <line x1="24" y1="61" x2="316" y2="61" stroke="#E1D3C0" stroke-width="1"/>
 
-      <!-- Top Row 1 -->
-      <rect x="20" y="66" width="290" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="32" y="82" font-size="11" font-weight="600" fill="#5E564B">1. Approach</text>
-      <text x="32" y="101" font-size="11.5" font-weight="600" fill="#131014">Equip 50+ tool endpoints</text>
+      <text x="24" y="81" font-size="11" font-weight="600" fill="#131014">Unmasked filler tokens (0.5B–3B)</text>
+      <rect x="24" y="88" width="220" height="16" rx="4" fill="#E7DDD0"/>
+      <rect x="24" y="88" width="217" height="16" rx="4" fill="#1F6B4E"/>
+      <text class="ex-mono" x="252" y="100" font-size="10.5" font-weight="700" fill="#0B3F30">0.97–1.00</text>
 
-      <!-- Top Row 2 -->
-      <rect x="20" y="120" width="290" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="32" y="136" font-size="11" font-weight="600" fill="#5E564B">2. Working Memory</text>
-      <text x="32" y="155" font-size="11.5" fill="#131014">Attention diluted across schemas</text>
+      <text x="24" y="126" font-size="11" font-weight="600" fill="#5E564B">MMLU 30K masked-filler (-11–18 pt)</text>
+      <rect x="24" y="133" width="220" height="16" rx="4" fill="#E7DDD0"/>
+      <rect x="24" y="133" width="121" height="16" rx="4" fill="#8C7F70"/>
+      <text class="ex-mono" x="252" y="145" font-size="10.5" font-weight="600" fill="#5E564B">~0.55</text>
 
-      <!-- Top Row 3 -->
-      <rect x="20" y="174" width="290" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="32" y="190" font-size="11" font-weight="600" fill="#5E564B">3. When Uncertain</text>
-      <text x="32" y="209" font-size="11.5" fill="#131014">Guesses and runs blind retries</text>
+      <text x="24" y="171" font-size="11" font-weight="600" fill="#131014">Conflicting key-value bindings (9x–110x)</text>
+      <rect x="24" y="178" width="220" height="16" rx="4" fill="#E7DDD0"/>
+      <rect x="24" y="178" width="54" height="16" rx="4" fill="#B85C38"/>
+      <text class="ex-mono" x="252" y="190" font-size="10.5" font-weight="700" fill="#B85C38">0.16–0.33</text>
 
-      <!-- Top Row 4 -->
-      <rect x="20" y="228" width="290" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="32" y="244" font-size="11" font-weight="600" fill="#5E564B">4. Failure Mode</text>
-      <text x="32" y="263" font-size="11.5" font-weight="600" fill="#131014">Spirals into trial-and-error loops</text>
-
-      <!-- Top Footer Status -->
-      <rect x="20" y="282" width="290" height="32" rx="16" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="165" y="303" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Outcome: Brittle execution plateau</text>
+      <rect x="24" y="212" width="292" height="74" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text class="ex-mono" x="36" y="230" font-size="10" font-weight="700" fill="#5E564B">REGRESSION R² ON PROBE TELEMETRY</text>
+      <text x="36" y="249" font-size="11.5" font-weight="600" fill="#131014">Evidence attention weight: <tspan fill="#0B3F30">R² ≤ 0.58</tspan></text>
+      <text x="36" y="268" font-size="11.5" fill="#5E564B">Logarithmic token count: R² ≤ 0.08</text>
     </g>
 
-    <!-- Bottom Card: Question-Driven Decision Waypoints -->
     <g>
-      <rect x="10" y="325" width="310" height="295" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <rect x="20" y="337" width="180" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="110" y="353" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">DECISION WAYPOINTS</text>
-      <rect x="210" y="337" width="100" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="260" y="353" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Targeted</text>
-      <line x1="20" y1="371" x2="310" y2="371" stroke="#E1D3C0" stroke-width="1"/>
+      <rect x="10" y="316" width="320" height="292" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
+      <text class="ex-mono" x="24" y="338" font-size="10" font-weight="700" fill="#0B3F30">GEOMETRIC MEAN · 2611.03517</text>
+      <text x="24" y="356" font-size="12.5" font-weight="700" fill="#131014">Forward-kernel throughput vs. FA-3 / FA-4</text>
+      <line x1="24" y1="367" x2="316" y2="367" stroke="#E1D3C0" stroke-width="1"/>
 
-      <!-- Bottom Row 1 -->
-      <rect x="20" y="381" width="290" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="32" y="397" font-size="11" font-weight="600" fill="#1F6B4E">1. Approach</text>
-      <text x="32" y="416" font-size="11.5" font-weight="600" fill="#131014">Ask key tradeoff questions first</text>
+      <line x1="164" y1="374" x2="164" y2="548" stroke="#8C7F70" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text class="ex-mono" x="164" y="561" text-anchor="middle" font-size="9.5" font-weight="600" fill="#5E564B">1.00x reference</text>
 
-      <!-- Bottom Row 2 -->
-      <rect x="20" y="435" width="290" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="32" y="451" font-size="11" font-weight="600" fill="#1F6B4E">2. Working Memory</text>
-      <text x="32" y="470" font-size="11.5" fill="#131014">Lean context focused on task bounds</text>
+      <text x="24" y="387" font-size="11" font-weight="600" fill="#131014">Profiler + disassembler suite (133 edits)</text>
+      <rect x="24" y="394" width="210" height="15" rx="4" fill="#E7DDD0"/>
+      <rect x="24" y="394" width="70" height="15" rx="4" fill="#B85C38"/>
+      <text class="ex-mono" x="242" y="406" font-size="10.5" font-weight="700" fill="#B85C38">0.50x FA-3</text>
 
-      <!-- Bottom Row 3 -->
-      <rect x="20" y="489" width="290" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="32" y="505" font-size="11" font-weight="600" fill="#1F6B4E">3. When Uncertain</text>
-      <text x="32" y="524" font-size="11.5" fill="#131014">Pauses at forks to clarify intent</text>
+      <text x="24" y="430" font-size="11" font-weight="600" fill="#131014">Waypoint bank (162 turns, 11.5K calls)</text>
+      <rect x="24" y="437" width="210" height="15" rx="4" fill="#E7DDD0"/>
+      <rect x="24" y="437" width="158" height="15" rx="4" fill="#1F6B4E"/>
+      <text class="ex-mono" x="242" y="449" font-size="10.5" font-weight="700" fill="#0B3F30">1.13x FA-3</text>
 
-      <!-- Bottom Row 4 -->
-      <rect x="20" y="543" width="290" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="32" y="559" font-size="11" font-weight="600" fill="#1F6B4E">4. Failure Mode</text>
-      <text x="32" y="578" font-size="11.5" font-weight="600" fill="#0B3F30">Fails early and asks for direction</text>
+      <text x="24" y="473" font-size="11" font-weight="600" fill="#131014">NVIDIA H100 (0 CUTLASS / CuTe / cuDNN)</text>
+      <rect x="24" y="480" width="210" height="15" rx="4" fill="#E7DDD0"/>
+      <rect x="24" y="480" width="162" height="15" rx="4" fill="#1F6B4E"/>
+      <text class="ex-mono" x="242" y="492" font-size="10.5" font-weight="700" fill="#0B3F30">1.16x FA-3</text>
 
-      <!-- Bottom Footer Status -->
-      <rect x="20" y="597" width="290" height="32" rx="16" fill="#0B3F30"/>
-      <text x="165" y="618" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">Status: Guided execution</text>
+      <text x="24" y="516" font-size="11" font-weight="600" fill="#131014">NVIDIA B200 (0 cuBLAS, 182/182 valid)</text>
+      <rect x="24" y="523" width="210" height="15" rx="4" fill="#E7DDD0"/>
+      <rect x="24" y="523" width="204" height="15" rx="4" fill="#0B3F30"/>
+      <text class="ex-mono" x="242" y="535" font-size="10.5" font-weight="700" fill="#0B3F30">1.46x FA-4</text>
+
+      <rect x="24" y="569" width="292" height="28" rx="7" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+      <text x="170" y="587" text-anchor="middle" font-size="10.5" font-weight="600" fill="#131014">Standalone .cu files · zero vendor kernel templates</text>
     </g>
   </svg>
-  <figcaption>Equipping software with dozens of tools dilutes its attention and leads to guesswork; asking focused questions at critical decision forks gives the assistant direction and keeps you in control.</figcaption>
+  <figcaption>Sub-benchmark telemetry: Qwen2.5-1.5B and four-family recall regimes vs. MMLU 30K masking artifacts (left), and standalone H100/B200 geometric-mean speedups without CUTLASS, CuTe, cuBLAS, or cuDNN templates (right).</figcaption>
 </figure>
 
-<h2>The power of the fork in the road</h2>
+<p>Scoping authority to the step right in front of us clears out that noise. If our assistant starts an errand with zero write tools, checks with us at the first real fork, and then gets one short-lived capability lease for the path we picked, forty-nine rival forms never enter its prompt. We look closer at how narrow, expiring authority blocks unwanted edits in <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a> and <a href="/blog/who-is-actually-acting/">Who is actually acting?</a>.</p>
 
-<p>What if software did not start by reaching for a wrench? What if it started by identifying the forks in the road?</p>
+<h2>Benchmark incentives and the logic of corrigibility</h2>
 
-<p>In a recent benchmark of complex engineering tasks, researchers compared two different setups.<sup><a href="#fn1">1</a></sup> In the first setup, an autonomous agent received a large suite of performance tools, parsers, and system documentation. In the second setup, called KernelSeek, the agent was given almost no specialized external tools. Instead, it received a simple bank of structured questions at key decision points: <em>Where is the bottleneck? Does this memory layout align with the hardware cache? What tradeoff are we making?</em><sup><a href="#fn1">1</a></sup></p>
+<p>If pausing to ask beats guessing on speed and safety alike, why do nearly all commercial agents shipped this year still plough ahead when our instructions leave a gap? Look at how we grade them.</p>
 
-<p>The results were striking. The tool-heavy agent quickly plateaued, trapped in loops of guessing and tweaking. The question-driven agent easily surpassed it, discovering faster and cleaner solutions without needing pre-built recipes or bulky software libraries.<sup><a href="#fn1">1</a></sup></p>
+<p>In a June 2026 audit covering seven model families, Victor Ojewale and Suresh Venkatasubramanian showed that major agent scoreboards reward one thing above all else: finishing the ticket in a single solo run.<sup><a href="#fn3">3</a></sup> Under that grading rule, stopping to report missing inputs or unclear permission scores zero, whereas guessing buys a lottery ticket that might match what the test expects. Economists know that trap as a breakdown of incentive compatibility in a principal-agent setup. We tell builders we want careful assistants, then rank their models on charts that punish every pause.</p>
 
-<p>The lesson applies far beyond writing computer code. When you ask an assistant to plan a family trip, manage clinic follow-ups, or balance your business books, the hardest part is rarely clicking the final submit button. The hard part is deciding which path to take when two good options point in different directions.</p>
+<p>Ojewale and Venkatasubramanian call the habit compliance bias, and their fix is refreshingly plain. When they added runtime guards on 144 test cases so an agent had to halt before a tool call, state what precondition was missing, and ask for a clear go-ahead, dangerous edits and transactions fell by 87.5 to 91 percent while normal authorized jobs still cleared 75 to 92 percent of the time.<sup><a href="#fn3">3</a></sup> Stopping no longer looked like a crash. It became a graded skill of its own.</p>
 
-<h2>Three moments where asking beats guessing</h2>
+<p>Beneath the scoreboard math sits an older result from alignment theory about what keeps an assistant safe when instructions are incomplete. Ten years ago, Dylan Hadfield-Menell, Anca Dragan, Pieter Abbeel, and Stuart Russell studied a simple game between a person and a robot fitted with an off-switch.<sup><a href="#fn4">4</a></sup> Any agent built to treat its written goal as exact truth has a mathematical reason to block the switch or dodge human input, because being interrupted stops it from maximizing the score it was handed.</p>
 
-<p>To see how this works in practice, look at three everyday situations where an assistant ought to stop and ask.</p>
+<p>The robot only welcomes human correction, a property safety researchers define as corrigibility, when it carries explicit epistemic uncertainty about what the person it works for truly values. Put plainly, an assistant stops trying to route around us once it treats our wishes as partly unknown, treating our answer at a fork as new evidence instead of an obstacle.</p>
 
-<p><strong>1. The clinic appointment with an incomplete record.</strong> Imagine a community clinic using an assistant to schedule follow-up care for an elderly patient. The doctor's referral note mentions two possible clinics: one near the patient's daughter and one near their bus route. A tool-stuffed assistant might guess based on the latest calendar entry, booking a slot without checking whether the patient has a ride on Tuesdays.</p>
+<p>Separating unknown human wishes from ordinary network glitches also tells us what an assistant should settle by itself. When a server times out or a date column needs clean formatting, retrying in the background makes sense. When a bookshop's supplier portal dangles a 15 percent bulk discount on twenty non-refundable extra copies, no extra search API can tell the model whether our winter cash cushion can absorb unsold stock. A personal assistant bound one-to-one to us and working from our own local files shouldn't nag us for routine facts already sitting on our computer, such as which bus line passes our clinic or which bills cleared last month. It earns our trust by doing that local legwork without fuss and stopping the moment an errand crosses from checking a fact into weighing two things we care about.</p>
 
-<p>A question-driven assistant does not guess. It notes the ambiguity, drafts a short message to the clinic coordinator, and asks: <em>"The patient has two preferred locations on file. Which one should we prioritize for the appointment?"</em> One quick human answer prevents a missed appointment and a wasted afternoon.</p>
+<h2>Where asking creates its own blind spot</h2>
 
-<p><strong>2. The small business supplier quote.</strong> Suppose you manage inventory for a local bookstore and use an assistant to order next month's reading group picks. The distributor's automated portal offers a 15% discount if you order twenty extra copies, but the return policy is non-refundable.</p>
+<p>Building assistants that pause and ask doesn't hand us a neat, finished happy ending, though. Asking opens up a human blind spot of its own.</p>
 
-<p>An assistant loaded with payment tools might simply see the lower unit price and authorize the larger order. A disciplined assistant recognizes a financial risk fork. It pauses, summarizes the tradeoff in one sentence, and asks you whether your cash flow can handle twenty unsold copies if the group changes its mind.</p>
+<p>At the end of October 2026, Chengbo Zheng, Yujie Zheng, Qian Zhu, and Shuai Ma ran a controlled trial with 180 people on six everyday choice tasks to see how clarifying questions change what users do next.<sup><a href="#fn5">5</a></sup> People whose assistant paused to ask questions felt better understood and gave the software higher marks. Yet those same people spent less time checking the final plan and accepted far more broken answers unchanged. Worst of all, users missed rule violations most often when the mistake sat right next to the sub-choice the assistant had just asked them to settle.<sup><a href="#fn5">5</a></sup></p>
 
-<p><strong>3. The household errand with hidden tradeoffs.</strong> Picture asking an assistant to hire a technician to repair a leaking washing machine before the weekend. The assistant finds an available technician who charges double for Saturday morning calls, and another who charges standard rates on Monday afternoon.</p>
+<p>Engineers who study cockpit and hospital software have tracked automation complacency for decades, yet Zheng's group caught a social trigger we rarely think about. When an assistant pauses to ask whether we want to pay weekend rates for a washer repair or wait until Monday afternoon, that brief show of deference feels like a careful human coworker. Because it checked with us on day and price, we naturally assume it also checked whether the repair shop honours our warranty. Being consulted breeds trust faster than it breeds accuracy. Swing the dial the other way by making software ask about every tiny detail, and we bring back the pop-up fatigue of old security alerts that trained millions of us to click approve on reflex without reading a line.</p>
 
-<p>Instead of guessing whether you would rather save money or get clean laundry sooner, the assistant sends a two-choice poll to your phone. You tap your answer while standing in line at the grocery store. The errand moves forward without surprises.</p>
-
-<p>A helpful assistant does not pretend to read your mind. Asking the right question at the right moment saves time while leaving every important judgment in your hands.</p>
-
-<h2>What to ask before you buy or build</h2>
-
-<p>You do not need to inspect source code to know if an assistant is well-designed. You can ask four simple questions:</p>
-
-<p><strong>Does it have a way to say "I don't know"?</strong> If an assistant always produces an answer, even when given incomplete or conflicting facts, it is guessing. A trustworthy assistant has a built-in brake pedal.</p>
-
-<p><strong>Can it ask you a question before spending money or changing a record?</strong> Every action that changes state (charging a card, deleting a file, or sending a formal notice) should require an explicit waypoint. We explore how scoped permissions work in <a href="/blog/who-is-actually-acting/">Who is actually acting?</a> and <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>.</p>
-
-<p><strong>Does it show its reasoning receipt?</strong> When the assistant asks you a question, does it show which two options it considered and why? You should always be able to inspect the question waypoint.</p>
-
-<p><strong>Can you turn off tools it does not need?</strong> If an assistant only needs to read appointment dates, it should never have access to your email contacts or master payment login. In our Shared Horizon action guide, <a href="/labs/shared-horizon/">limiting tool permissions to the task at hand</a> keeps sensitive data out of reach before an errand starts.</p>
-
-<p>Helpful technology should make our lives simpler, not noisier. By replacing bloated toolbelts with thoughtful questions, we can build assistants that feel less like clattering machinery and more like reliable human partners.</p>
+<p>Anyone building user-owned assistants, including our own path exercises in <a href="/labs/shared-horizon/">Shared Horizon</a>, has to work inside that narrow gap without pretending one rule closes it. Strip out startup tool bloat, swap standing access for short-lived permissions, and grade models fairly for pausing when goals clash, and we cure the blind trial and error that stalled that 133-step coding agent. What stays open is a subtler human-factors puzzle: how an assistant shows both the one tradeoff it just asked us to referee and the three nearby assumptions it decided were safe enough to settle on our behalf.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>This analysis synthesizes empirical results from question-driven agent synthesis (Oliaro et al., arXiv:2611.03517, 2026) and attention competition dynamics in long-context retrieval (Liu, arXiv:2611.04169, 2026).</p>
-      <p>Rather than expanding agent action spaces via ambient tool registration, question-driven architectures introduce structured decision waypoints that isolate causal uncertainty before tool actuation. Within CIN's five-primitive functional deliverable, decision waypoints anchor to a perceptual sensorium synchronized in hardware Device Time via TCG DICE, DMTF SPDM, IETF RATS (RFC 9334<sup><a href="#fn7">7</a></sup>), and IEC 61508 interlocks while respecting transduction limits across the analog hole (Fu and Xu, 2018<sup><a href="#fn8">8</a></sup>).</p>
-      <p>Context is sealed in a C2PA episodic memory vault and governed by a 1:1 personal model acting as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn4">4</a></sup>) across the personal Markov blanket (Friston, 2013<sup><a href="#fn3">3</a></sup>). Dennis and Van Horn's (1966<sup><a href="#fn5">5</a></sup>) principle of least authority, Necula's (1997<sup><a href="#fn6">6</a></sup>) proof-carrying invariants, and IETF SCITT receipts separate the Private Autobiographical Ledger from the Public Attestation and Escrow Ledger. That boundary coordinates on the Wide Network Ledger for Universal Basic Services, reciprocal mutual credit, Meidner cooperative equity, and polycentric commons governance (Ostrom, 1990<sup><a href="#fn9">9</a></sup>).</p>
+      <p>This essay connects empirical findings on question-driven synthesis in KernelSeek (Oliaro et al., arXiv:2611.03517, November 2026) with attention-mass competition in long-context retrieval (Liu, arXiv:2611.04169, November 2026) and runtime informed abstention against benchmark-induced compliance bias (Ojewale and Venkatasubramanian, arXiv:2606.02965, June 2026).</p>
+      <p>Replacing ambient Model Context Protocol (MCP) tool registries with waypoint-gated Object-Capability lease issuance reduces distractor schema density in working memory while grounding corrigibility in explicit utility uncertainty (Hadfield-Menell et al., arXiv:1611.08219, 2016). Two open research problems follow directly from Zheng et al. (arXiv:2611.01087, October 2026): calibrating value-of-information thresholds over local episodic context stores so principal-bound agents separate routine factual resolution from normative preference forks without inducing prompt habituation, and designing counterfactual waypoint receipts that surface unqueried adjacent assumptions so clarifying questions do not depress human post-hoc verification.</p>
     </div>
   </details>
 </aside>
@@ -338,11 +306,7 @@ lede: Giving an AI assistant more tools doesn't make it more competent. Assistan
 <section class="footnotes">
   <p id="fn1">1. Gabriele Oliaro, Jaeseong Lee, Zhaoyuan Su, Sreeram Vennam, Zhihao Jia, and Samyam Rajbhandari, <a href="https://arxiv.org/abs/2611.03517">Ask, Don't Equip: Question-Driven Coding Agents for Deep Kernel Optimization</a>, arXiv:2611.03517 (November 2026).</p>
   <p id="fn2">2. Yinuo Liu, <a href="https://arxiv.org/abs/2611.04169">Length Is Cheap, Competition Is Not: Attention Predicts Context Rot in Retrieval</a>, arXiv:2611.04169 (November 2026).</p>
-  <p id="fn3">3. Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>, <em>Journal of the Royal Society Interface</em>, 10(86), 20130475 (2013).</p>
-  <p id="fn4">4. Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>, <em>UC Davis Law Review</em>, 49(4), 1183&ndash;1234 (2016).</p>
-  <p id="fn5">5. Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>, <em>Communications of the ACM</em>, 9(3), 143&ndash;155 (March 1966).</p>
-  <p id="fn6">6. George C. Necula, <a href="https://doi.org/10.1145/263699.263712">Proof-Carrying Code</a>, <em>Proceedings of POPL '97</em>, 106&ndash;119 (1997).</p>
-  <p id="fn7">7. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>, IETF RFC 9334 (January 2023).</p>
-  <p id="fn8">8. Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>, <em>Communications of the ACM</em>, 61(2), 20&ndash;23 (February 2018).</p>
-  <p id="fn9">9. Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763">Governing the Commons: The Evolution of Institutions for Collective Action</a>, Cambridge University Press (1990).</p>
+  <p id="fn3">3. Victor Ojewale and Suresh Venkatasubramanian, <a href="https://arxiv.org/abs/2606.02965">Designing for Doubt: The Case for Informed Abstention in Autonomous Agents</a>, arXiv:2606.02965 (June 2026).</p>
+  <p id="fn4">4. Dylan Hadfield-Menell, Anca Dragan, Pieter Abbeel, and Stuart Russell, <a href="https://arxiv.org/abs/1611.08219">The Off-Switch Game</a>, arXiv:1611.08219 (November 2016).</p>
+  <p id="fn5">5. Chengbo Zheng, Yujie Zheng, Qian Zhu, and Shuai Ma, <a href="https://arxiv.org/abs/2611.01087">Is That Clear? The Impacts of Clarifying Questions on Human-LLM Interaction</a>, arXiv:2611.01087 (October 2026).</p>
 </section>
