@@ -1,332 +1,66 @@
 ---
-title: What governments are already doing about AI agents
-description: A plain-language guide for public officials to existing rules for AI systems and agents, the gaps that remain when software acts alone, and practical steps any agency can take today.
-reader: Public officials, policy staffers, procurement leads and regulators who have to make practical decisions about AI systems and AI agents.
-takeaway: Strong rules for automated decisions already exist; extending them to AI agents means requiring a receipt for every action, short-lived permissions, and a strict boundary between the AI's reasoning and the rules it must obey.
+title: The Logged-In Clerk Assumption in Government AI Agents
+description: Decades of administrative software assumed a program acts with the authority of the person at the keyboard, a rule that breaks once public AI agents call tools on their own.
+reader: Public officials, policy staffers, procurement leads and regulators deciding how administrative rules apply to autonomous AI agents.
+takeaway: Existing laws for automated government decisions already set the standard; extending them to AI agents requires expiring capability leases, deterministic gatekeepers outside the language model, and open action receipts.
 template: article
 date: 2026-11-06
 order: 20
 category: Governing
-minutes: 10
+minutes: 9
 image: post-governments-and-ai-agents.jpg
 image_alt: A sunlit wooden table beneath a stone portico, holding an open public register, wax-sealed letters, an inkwell and an hourglass overlooking an olive courtyard.
-lede: Governments already have strong rules for automated decisions. Extending them to AI agents that act on their own means three things: a record of every action, permissions that expire, and a firm boundary between the AI's reasoning and the rules it must obey.
+lede: Existing administrative laws already govern automated public decisions, yet extending them to autonomous AI agents requires breaking an old software habit by separating the model that drafts a plan from the gatekeeper that holds expiring capability leases and signs open receipts.
 ---
-<p>Public agencies are moving from chat tools that suggest text to agents that open case files, update public records and move funds. Once software acts, three questions follow: who gave it permission, what did it actually do, and how can a person stop it before one bad step triggers five more?</p>
+<p>For forty years, office software rested on one unspoken rule: a program acts with the power of the logged-in worker at the desk. When a city clerk signed in at nine in the morning, every lookup that ran until five o'clock wore that clerk's badge number. That shortcut worked fine while code sat still and waited for human keystrokes. Why does it turn into an administrative mess now? Because public offices have started plugging language-model agents straight into case files and payout ledgers, where one vague prompt can fire six tool calls before anyone at the desk blinks.</p>
 
-<p>Agencies don't have to start from zero. Existing rules for automated decision-making, records management and procurement already cover much of this, if they are applied to agents.</p>
+<p>I don't think civil servants or agency lawyers are behind the curve here. Over the past seven years, lawmakers put real rules on the books for automated rulings. The snag is how the code runs.</p>
 
-<h2>You are not starting from zero</h2>
+<p>Rules written for a static model that hands one risk score to a human caseworker don't hold back an agent that plans five steps on its own and calls outside tools along the way.</p>
 
-<p>The good news is that public servants and lawmakers have already built a real foundation. Over the past several years, governments and standards bodies have written clear rules for automated systems that affect people's lives.</p>
+<h2>Laws built for a single score on a screen</h2>
 
-<p>In Canada, the federal Directive on Automated Decision-Making has required departments since 2019 to complete a public impact assessment before using an automated system to recommend or make an administrative decision.<sup><a href="#fn1">1</a></sup> It also requires plain-language notice, bias testing, human intervention, and a clear way for citizens to appeal.<sup><a href="#fn1">1</a></sup></p>
+<p>Look at what governments already wrote down. Since April 2019, Canada's federal Directive on Automated Decision-Making has told agencies to publish a public review before using software to guide or make a call on someone's file.<sup><a href="#fn1">1</a></sup> People get plain notice, and they get a clear way to appeal to a human being.<sup><a href="#fn1">1</a></sup> In August 2024, the European Union's Artificial Intelligence Act took effect on similar lines: Article 50 says people must be told when they deal directly with AI, and Article 14 says high-risk tools must let human staff see their limits and stop them with a switch.<sup><a href="#fn2">2</a></sup></p>
 
-<p>In the European Union, the Artificial Intelligence Act entered into force in August 2024.<sup><a href="#fn2">2</a></sup> Article 50 requires that people be told when they are dealing directly with an AI system. Article 14 requires high-risk systems to be built so a person can understand their limits, watch them work, override a result, or stop them with a clear switch.<sup><a href="#fn2">2</a></sup></p>
+<p>States and standards teams in the United States landed in the same place. Laws passed in May 2024, like Colorado Senate Bill 24-205, require notice and appeal rights when high-risk AI shapes big calls in housing or health care, right alongside the 2023 AI Risk Management Framework from the National Institute of Standards and Technology (NIST).<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup> Basic fairness hasn't moved an inch. Tell people when code touches their case, test it first, and keep a real person in reach when the math gets a life wrong.</p>
 
-<p>In the United States, states and standards bodies have moved in a similar direction. State legislation enacted in 2024 requires impact assessments, disclosure, and appeal rights when high-risk AI shapes consequential decisions in areas like healthcare, housing, employment, or essential government services.<sup><a href="#fn3">3</a></sup> Meanwhile, the National Institute of Standards and Technology (NIST) organized its 2023 AI Risk Management Framework around four practical duties: govern, map, measure, and manage.<sup><a href="#fn4">4</a></sup></p>
+<p>Where those laws strain is the gap between a statute and an agency purchase order. When Nari Johnson and her co-authors talked with nineteen city staffers who buy AI across seven U.S. cities, they found that city halls almost never build these tools in house.<sup><a href="#fn5">5</a></sup> Old buying rules let outside vendors pick the default setup months before any review board meets. When we read city software contracts today, two bad defaults almost always slip in with the bill.</p>
 
-<p>The core duties of administrative fairness have not changed: tell people when software is involved, test it before use, let a human step in, and leave a path to appeal.</p>
+<h2>Why a model cannot hold its own stamp</h2>
 
-<h2>What changes when software acts on its own</h2>
+<p>First comes the borrowed login. Many off-the-shelf agent tools hook into city databases with a clerk's password or one shared office key. When a loop goes sideways, the log blames the human clerk, and the agent gets every standing right that worker had. Vendors often try to fence in that power by typing polite rules into the hidden prompt, telling the bot never to touch sealed files. Because a language model reads its own instructions and outside mail inside one stream of tokens, a sneaky line tucked inside a builder's PDF bill can hijack the run, a trick known in machine learning as indirect prompt injection.</p>
 
-<p>Most early AI rules were written with a single decision in mind: a model scores an application, and a human official reviews the score. AI agents work differently. An agent breaks a goal into steps, calls other software tools, and often hands tasks to other agents across agencies or borders.</p>
+<p>Even when nobody attacks the system, asking a model to set its own access bounds fails on basic tests. In May 2026, Zheng Yan and colleagues ran coding agents on 120 real terminal jobs in their AuthBench study to see if extra thinking tokens helped models pick safe, narrow permissions on their own.<sup><a href="#fn6">6</a></sup> More thinking time didn't fix it.</p>
 
-<p>That creates three gaps that traditional policy rules don't catch on their own.</p>
+<p>Each model just dug deeper into its own rut. One model locked itself out of files it needed to finish the job, while the next gave itself sensitive rights it never touched.</p>
 
-<p><strong>Borrowed identities.</strong> Today, many AI agents act by logging in with a staff member's password or a shared department key. When something goes wrong, the audit log looks as if the human clerk clicked the button, and the agent inherits every permission that clerk had. It is the digital equivalent of letting an outside delivery van drive through a restricted municipal depot wearing a senior inspector's badge.</p>
+<p>We worked out the cure for this in brick-and-mortar city halls a long time ago. Walk up to the planning desk in any town office. A sharp planning adviser can read a thick zoning file and draft a persuasive building permit. Nobody hands that adviser the brass stamp. Ten feet down the counter sits a registrar who had no hand in writing the draft. That registrar checks two hard facts against a printed book: does this office hold power over that street lot, and is the temporary sign-off still in date? Miss one check, and the stamp stays locked in the drawer.</p>
 
-<p><strong>Asking the AI to police itself.</strong> Many commercial tools try to enforce rules by putting instructions inside the AI's prompt, such as telling it never to share private records. Because language models process instructions and outside documents together, a cleverly worded email or form can trick the model into ignoring those rules. In civil engineering, you do not keep a water main from bursting by pasting a polite note on the pipe. You install a mechanical pressure relief valve outside the pipe.</p>
+<p>In October 2026, Harold Booth and his colleagues at NIST and MITRE turned that counter split into ten rules for agent identity.<sup><a href="#fn7">7</a></sup> Their core rule is simple: the AI model that thinks about a job must never decide what it is allowed to do. Every agent gets its own machine badge tied to a named office, holding what systems builders call a capability lease: narrow <a href="/blog/power-on-loan-not-owned/">permissions on loan</a> for one work order that die after ten minutes.<sup><a href="#fn7">7</a></sup></p>
 
-<p><strong>Surveillance in place of accountability.</strong> Some vendors respond by streaming every screen, document and keystroke to a central monitoring cloud. For a public agency or clinic, that turns oversight into a privacy hazard. It is like routing every resident's sealed hospital letter through a private marketing company just to count envelopes. That pools sensitive citizen records in one place without stopping an unauthorized action before it happens.</p>
+<p>Putting a strict instruction hierarchy outside the language model changes the odds right away. When Sahar Abdelnabi and her team ran 864 attacks against live agent networks, placing hard rule-checking firewalls outside the model cut bad action success from 60 percent down to 3 percent, and cut data leaks from 84 percent down to 10 percent while jobs still got done.<sup><a href="#fn8">8</a></sup> Say a contractor hides an order inside a winter road bill to trick a city agent into paying out extra cash. Even if the model falls for the lie, the gate at the database door isn't a chatbot; it checks the cap and drops the write.</p>
 
-<h2>Separating the thinker from the gatekeeper</h2>
+<h2>Vendor clouds, rubber stamps, and human mercy</h2>
 
-<p>In October 2026, NIST's cybersecurity team outlined ten practical design tenets on managing AI agent identities and permissions.<sup><a href="#fn5">5</a></sup> Those tenets point to a clean rule for public software: <strong>the AI model that thinks through a task must never decide what it is allowed to do.</strong><sup><a href="#fn5">5</a></sup></p>
+<p>How can a public office check those blocked runs without building a new dragnet? Some cloud vendors sell oversight by streaming every clerk's screen and clinic letter back to the vendor's private servers. You can see why sales teams push that setup, since one central feed makes it easy to ship a neat chart on day one. For a town clinic or tax desk, though, piping live resident files to an outside firm creates a textbook principal-agent split full of moral hazard and information asymmetry. The contractor hoards a private record of how residents live, while the city takes the legal hit when vendor lock-in bites or a central bucket leaks.</p>
 
-<p>Think of how a well-run city hall already works. A planning adviser can draft a building permit, and they can be very persuasive. Still, the registrar at the counter checks the signature, the zoning rule and the expiry date against a fixed rulebook. If the authority isn't there, the stamp stays in the drawer.</p>
+<p>Public trust shouldn't rest on hiding behind closed vendor silos. A person's private home life belongs under their own roof and custody, while every official act a state agent takes should leave a signed <a href="/blog/postmarks-for-the-real-world/">receipt</a> on an open public register.<sup><a href="#fn7">7</a></sup> When city auditors and a resident's own personal assistant can both check the exact rule and lease clock of a public decision at machine speed, nobody has to hand raw family files to a middleman just to keep government honest.</p>
 
-<p>Those design tenets apply that same separation to software.<sup><a href="#fn5">5</a></sup> Each agent gets its own distinct identity, linked to the person or office it represents. It holds <a href="/blog/power-on-loan-not-owned/">permissions on loan</a> for one task and a brief time, never standing access. Outside the AI model, an independent gatekeeper checks every action against hard rules and records a tamper-evident <a href="/blog/postmarks-for-the-real-world/">receipt</a>.<sup><a href="#fn5">5</a></sup></p>
+<p>Still, I worry that clean receipts can fool us into thinking the human part is solved. Twenty years ago, human-factors researchers John Lee and Katrina See showed how smooth software breeds automation complacency and automation bias, nudging tired staff to trust fluent machine drafts over their own eyes.<sup><a href="#fn9">9</a></sup> Cut front-desk staff in half and dump four hundred neat agent drafts on one supervisor before lunch, and Goodhart's law eats the rulebook. The agency hits 100 percent human sign-off on paper while real scalable oversight turns into a two-second rubber stamp.</p>
 
-<p>Walk through how that separation works on a routine municipal task, such as scheduling winter road repairs or reviewing a small-business permit application. The AI agent reads the incoming application, checks the street map, and drafts a proposed work order under its own machine badge.</p>
+<p>That leaves an open bind sitting right between strict machine legibility and human mercy. Consider a hospital discharge agent and a county home-care agent trading messages on a Friday afternoon; both hold valid capability leases and every receipt checks out green, yet an eighty-year-old patient still falls into the crack between two stiff scheduling codes. Now put yourself in the clerk's chair on Monday morning. If overriding an agent's green receipt triggers a permanent audit flag on your record while clicking approve costs you nothing, hard guardrails can end up punishing the slow human judgment that appeal laws in Canada and Europe meant to save. How we test cross-agency handoffs in safe sandboxes without freezing out ordinary mercy is still wide open, and we're working on that puzzle with public staff in our <a href="/get-involved/policy/">guide for policy makers</a> and inside <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
-<p>When the agent tries to submit that order, the independent gatekeeper checks three fixed facts. Is this badge authorized, has its ten-minute lease expired, and does the cost stay below the clerk's approval limit? Only when every check passes does the draft enter the public register.</p>
-
-<p>Notice what happens if an outside contractor slips a hidden instruction into a PDF invoice, trying to trick the AI agent into approving an extra payment. Even if the language model is fooled, the gatekeeper at the door is not a language model. It checks the fixed spending cap, blocks the payment immediately, and logs the failed attempt for the human supervisor.</p>
-
-<figure class="explainer" id="ex-agent-gatekeeper">
-  <style>
-    #ex-agent-gatekeeper {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-warn: #8C3B24;
-      margin: 1.8em 0 2em;
-      padding: 18px 0 14px;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-agent-gatekeeper {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-agent-gatekeeper rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-agent-gatekeeper rect[fill="#FAF1ED"],
-      :root:not([data-theme="light"]) #ex-agent-gatekeeper rect[fill="#FFFFFF"],
-      :root:not([data-theme="light"]) #ex-agent-gatekeeper rect[fill="#EDF4F0"] {
-        fill: #221F2A;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-agent-gatekeeper text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-agent-gatekeeper text[fill="#5E564B"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-agent-gatekeeper text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-agent-gatekeeper text[fill="#1F6B4E"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-agent-gatekeeper text[fill="#8C3B24"] {
-        fill: #F09D82;
-      }
-    }
-    [data-theme="dark"] #ex-agent-gatekeeper {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    [data-theme="dark"] #ex-agent-gatekeeper rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-agent-gatekeeper rect[fill="#FAF1ED"],
-    [data-theme="dark"] #ex-agent-gatekeeper rect[fill="#FFFFFF"],
-    [data-theme="dark"] #ex-agent-gatekeeper rect[fill="#EDF4F0"] {
-      fill: #221F2A;
-      stroke: #322E3D;
-    }
-    [data-theme="dark"] #ex-agent-gatekeeper text[fill="#131014"],
-    [data-theme="dark"] #ex-agent-gatekeeper text[fill="#5E564B"] {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-agent-gatekeeper text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-agent-gatekeeper text[fill="#1F6B4E"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-agent-gatekeeper text[fill="#8C3B24"] {
-      fill: #F09D82;
-    }
-    #ex-agent-gatekeeper svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-agent-gatekeeper .diagram-desktop {
-      display: block;
-    }
-    #ex-agent-gatekeeper .diagram-mobile {
-      display: none;
-    }
-    #ex-agent-gatekeeper figcaption {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: var(--ex-muted);
-      text-align: center;
-    }
-    @media (max-width: 600px) {
-      #ex-agent-gatekeeper {
-        padding: 14px 0 12px;
-      }
-      #ex-agent-gatekeeper .diagram-desktop {
-        display: none;
-      }
-      #ex-agent-gatekeeper .diagram-mobile {
-        display: block;
-      }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 340" width="100%" role="img" aria-labelledby="ex-agent-gatekeeper-title ex-agent-gatekeeper-desc">
-    <title id="ex-agent-gatekeeper-title">Comparing internal prompt rules with an independent gatekeeper</title>
-    <desc id="ex-agent-gatekeeper-desc">Left side shows a fragile single-box model where an AI attempts to police itself and prompt injection bypasses internal instructions. Right side shows the registrar principle where an AI agent drafts actions under its own identity while an independent gatekeeper validates identity, short leases, and fixed policy rules before execution.</desc>
-
-    <!-- Outer frame -->
-    <rect x="2" y="2" width="696" height="336" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-
-    <!-- LEFT PANEL: Asking AI to Police Itself -->
-    <g>
-      <rect x="14" y="14" width="326" height="312" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="26" y="24" width="224" height="22" rx="11" fill="#8C3B24"/>
-      <text x="138" y="39" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">FRAGILE: SELF-POLICING PROMPT</text>
-      <text x="26" y="62" fill="#8C3B24" font-size="11" font-weight="600">Single box mixes reasoning &amp; enforcement</text>
-
-      <!-- Input box -->
-      <rect x="26" y="74" width="302" height="46" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="36" y="93" fill="#131014" font-size="11" font-weight="600">Input: Prompt &amp; Unvetted Files</text>
-      <text x="36" y="108" fill="#5E564B" font-size="11">Application data, incoming emails, public forms</text>
-
-      <!-- Down arrow 1 -->
-      <line x1="177" y1="120" x2="177" y2="132" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="173,132 177,138 181,132" fill="#8C3B24"/>
-
-      <!-- Reasoning box (vulnerable) -->
-      <rect x="26" y="138" width="302" height="78" rx="6" fill="#FFFFFF" stroke="#8C3B24" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="36" y="157" fill="#8C3B24" font-size="11" font-weight="700">AI Model (Prompts as Guardrails)</text>
-      <text x="36" y="174" fill="#5E564B" font-size="11">Instruction: “Never reveal private records”</text>
-      <text x="36" y="191" fill="#8C3B24" font-size="11" font-weight="600">Vulnerability: Prompt injection or confusion</text>
-      <text x="36" y="206" fill="#8C3B24" font-size="11">talks model into ignoring prompt rules</text>
-
-      <!-- Down arrow 2 -->
-      <line x1="177" y1="216" x2="177" y2="228" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="173,228 177,234 181,228" fill="#8C3B24"/>
-
-      <!-- Direct execution box -->
-      <rect x="26" y="234" width="302" height="80" rx="6" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
-      <text x="36" y="252" fill="#8C3B24" font-size="11" font-weight="700">Direct Write to Public Records</text>
-      <text x="36" y="269" fill="#5E564B" font-size="11">• Borrows clerk login (blames human staff)</text>
-      <text x="36" y="285" fill="#5E564B" font-size="11">• No independent check or tamper-evident proof</text>
-      <text x="36" y="301" fill="#8C3B24" font-size="11" font-weight="600">Result: Single failure causes quiet harm</text>
-    </g>
-
-    <!-- RIGHT PANEL: The Registrar Principle -->
-    <g>
-      <rect x="360" y="14" width="326" height="312" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
-      <rect x="372" y="24" width="224" height="22" rx="11" fill="#0B3F30"/>
-      <text x="484" y="39" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">CITY HALL REGISTRAR PRINCIPLE</text>
-      <text x="372" y="62" fill="#0B3F30" font-size="11" font-weight="600">Separate thinker from independent gatekeeper</text>
-
-      <!-- Step 1 Thinker -->
-      <rect x="372" y="74" width="302" height="56" rx="6" fill="#FFFFFF" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="382" y="93" fill="#0B3F30" font-size="11" font-weight="700">1. AI Agent (The Drafter / Thinker)</text>
-      <text x="382" y="109" fill="#5E564B" font-size="11">Carries own machine identity badge (not clerk login)</text>
-      <text x="382" y="124" fill="#1F6B4E" font-size="11" font-weight="600">Drafts proposed action: cannot execute alone</text>
-
-      <!-- Down arrow 1 -->
-      <line x1="523" y1="130" x2="523" y2="140" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="519,140 523,146 527,140" fill="#0B3F30"/>
-
-      <!-- Step 2 Gatekeeper -->
-      <rect x="372" y="146" width="302" height="92" rx="6" fill="#EDF4F0" stroke="#0B3F30" stroke-width="1.5"/>
-      <text x="382" y="165" fill="#0B3F30" font-size="11" font-weight="700">2. Independent Gatekeeper (The Registrar)</text>
-      <text x="382" y="181" fill="#131014" font-size="11">Deterministic rules checked outside the AI model:</text>
-      <text x="382" y="198" fill="#1F6B4E" font-size="11">• Identity check: Verified mandate &amp; office</text>
-      <text x="382" y="214" fill="#1F6B4E" font-size="11">• Scoped lease: Short time limit (due date)</text>
-      <text x="382" y="230" fill="#1F6B4E" font-size="11">• Fixed rulebook: Hard permissions filter</text>
-
-      <!-- Down arrow 2 -->
-      <line x1="523" y1="238" x2="523" y2="248" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="519,248 523,254 527,248" fill="#0B3F30"/>
-
-      <!-- Step 3 Validated Execution -->
-      <rect x="372" y="254" width="302" height="60" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="382" y="272" fill="#0B3F30" font-size="11" font-weight="700">3. Validated Execution &amp; Signed Receipt</text>
-      <text x="382" y="289" fill="#5E564B" font-size="11">• Tamper-evident receipt stored for public audit</text>
-      <text x="382" y="305" fill="#1F6B4E" font-size="11" font-weight="600">• Named official retains instant stop-switch</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 690" role="img" aria-labelledby="ex-agent-gatekeeper-m-title ex-agent-gatekeeper-m-desc">
-    <title id="ex-agent-gatekeeper-m-title">Comparing internal prompt rules with an independent gatekeeper (Mobile)</title>
-    <desc id="ex-agent-gatekeeper-m-desc">Stacked mobile layout contrasting the fragile single-box model where an AI polices itself against the city hall registrar principle where an independent gatekeeper checks identity, short leases, and hard rules before execution.</desc>
-    <rect x="2" y="2" width="326" height="686" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-    <g>
-      <rect x="10" y="10" width="310" height="326" rx="12" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="20" y="20" width="220" height="22" rx="11" fill="#8C3B24"/>
-      <text x="130" y="35" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">FRAGILE: SELF-POLICING PROMPT</text>
-      <text x="20" y="58" fill="#8C3B24" font-size="11.5" font-weight="600">Single box mixes reasoning &amp; rules</text>
-      <rect x="20" y="68" width="290" height="66" rx="6" fill="#FAF1ED" stroke="#E5BFA8" stroke-width="1.2"/>
-      <text x="28" y="86" fill="#131014" font-size="11.5" font-weight="700">Input: Prompt &amp; Unvetted Files</text>
-      <text x="28" y="103" fill="#5E564B" font-size="11">Applications, emails, and public forms</text>
-      <text x="28" y="120" fill="#8C3B24" font-size="11" font-weight="600">Untrusted outside text enters prompt</text>
-      <line x1="165" y1="134" x2="165" y2="146" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="161,146 165,152 169,146" fill="#8C3B24"/>
-      <rect x="20" y="152" width="290" height="76" rx="6" fill="#FFFFFF" stroke="#8C3B24" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="28" y="170" fill="#8C3B24" font-size="11.5" font-weight="700">AI Model (Prompts as Guardrails)</text>
-      <text x="28" y="187" fill="#5E564B" font-size="11">Rule: “Never reveal private records”</text>
-      <text x="28" y="204" fill="#8C3B24" font-size="11" font-weight="600">Risk: Prompt injection or confusion</text>
-      <text x="28" y="218" fill="#8C3B24" font-size="11">talks model past soft prompt rules</text>
-      <line x1="165" y1="228" x2="165" y2="240" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="161,240 165,246 169,240" fill="#8C3B24"/>
-      <rect x="20" y="246" width="290" height="80" rx="6" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
-      <text x="28" y="264" fill="#8C3B24" font-size="11.5" font-weight="700">Direct Write to Public Records</text>
-      <text x="28" y="281" fill="#5E564B" font-size="11">• Borrows human clerk login</text>
-      <text x="28" y="298" fill="#5E564B" font-size="11">• No independent check or signed log</text>
-      <text x="28" y="315" fill="#8C3B24" font-size="11" font-weight="600">Result: Single failure causes harm</text>
-    </g>
-    <g>
-      <rect x="10" y="348" width="310" height="328" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
-      <rect x="20" y="358" width="230" height="22" rx="11" fill="#0B3F30"/>
-      <text x="135" y="373" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">CITY HALL REGISTRAR PRINCIPLE</text>
-      <text x="20" y="396" fill="#0B3F30" font-size="11.5" font-weight="600">Separate drafter from gatekeeper</text>
-      <rect x="20" y="406" width="290" height="66" rx="6" fill="#FFFFFF" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="28" y="424" fill="#0B3F30" font-size="11.5" font-weight="700">1. AI Agent (Drafter Only)</text>
-      <text x="28" y="441" fill="#5E564B" font-size="11">Carries own machine identity badge</text>
-      <text x="28" y="458" fill="#1F6B4E" font-size="11" font-weight="600">Drafts action; cannot execute alone</text>
-      <line x1="165" y1="472" x2="165" y2="482" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="161,482 165,488 169,482" fill="#0B3F30"/>
-      <rect x="20" y="488" width="290" height="96" rx="6" fill="#EDF4F0" stroke="#0B3F30" stroke-width="1.5"/>
-      <text x="28" y="506" fill="#0B3F30" font-size="11.5" font-weight="700">2. Independent Registrar Gate</text>
-      <text x="28" y="522" fill="#131014" font-size="11">Rules checked outside the AI model:</text>
-      <text x="28" y="539" fill="#1F6B4E" font-size="11">• Identity: Verified office mandate</text>
-      <text x="28" y="555" fill="#1F6B4E" font-size="11">• Scoped lease: Short expiry clock</text>
-      <text x="28" y="571" fill="#1F6B4E" font-size="11">• Fixed rulebook: Hard policy filter</text>
-      <line x1="165" y1="584" x2="165" y2="594" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="161,594 165,600 169,594" fill="#0B3F30"/>
-      <rect x="20" y="600" width="290" height="66" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="28" y="618" fill="#0B3F30" font-size="11.5" font-weight="700">3. Validated Write &amp; Receipt</text>
-      <text x="28" y="635" fill="#5E564B" font-size="11">• Tamper-evident receipt for audit</text>
-      <text x="28" y="652" fill="#1F6B4E" font-size="11" font-weight="600">• Named official holds stop-switch</text>
-    </g>
-  </svg>
-  <figcaption>When safety rules live inside an AI’s prompt, clever phrasing can bypass them. An independent gatekeeper treats the AI like a planning adviser: the model drafts recommendations, but a separate registrar checks identity, expiry dates, and policy rules before anything touches a public database.</figcaption>
-</figure>
-
-<h2>What remains unsolved</h2>
-
-<p>We want to be honest about what these technical guardrails do not solve. A receipt proves which agent took an action, under whose mandate, and within which rulebook. It does not prove that the underlying policy was fair, or that a busy human reviewer had enough time to question a smooth recommendation.</p>
-
-<p>Just as an inspected bridge still needs clear road signs and sensible speed limits, an audited software tool still needs humane laws and well-supported public servants. If an agency cuts front-counter staff and expects one tired supervisor to review four hundred automated drafts before lunch, "human oversight" becomes a comforting fiction.</p>
-
-<p>And when agents from different departments or companies begin dealing with one another at machine speed, individual caution isn't enough, much like careful drivers can still create a traffic jam. If a hospital discharge agent and a municipal home-care scheduling agent misunderstand each other's availability codes, a patient can fall through the gap between two tidy systems. Knowing how to test those multi-agent handoffs in a safe sandbox before deployment is an open research problem, and one we are working on openly.</p>
-
-<h2>Four questions public officials can ask today</h2>
-
-<p>You don't need to wait for new legislation to put sound boundaries around AI agents in procurement, pilot projects or agency guidance. Treat software procurement like civil engineering, and ask four practical questions:</p>
-
-<p><strong>1. Does the agent have its own badge, or is it borrowing a staff member's login?</strong> Require every agent to carry a distinct identity tied to an accountable office, with permissions that expire as soon as the task ends.<sup><a href="#fn5">5</a></sup> Never let a vendor wire an agent into your database using a human clerk's master credentials.</p>
-
-<p><strong>2. What enforces the rules, a prompt, or a separate gatekeeper?</strong> Ask vendors to show the blueprints for how permissions are enforced outside the language model, so a misleading document cannot talk the agent into overstepping its bounds.<sup><a href="#fn5">5</a></sup></p>
-
-<p><strong>3. Do we get a checkable receipt without handing over private files?</strong> Require tamper-evident logs of every external action an agent takes, stored where your agency and auditors can inspect them. That oversight should never require streaming citizens' travel logs, tax forms, or health records to a third-party broker.<sup><a href="#fn1">1</a>,<a href="#fn5">5</a></sup></p>
-
-<p><strong>4. Can a person see what happened, shut the valve and appeal?</strong> Following the pattern set in Canada, the European Union and U.S. state law, make sure a named official holds a local shut-off switch to halt an agent immediately. Ensure any resident can request a real human review.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
-
-<p>Good governance has always relied on simple, dependable tools: open blueprints, a clear mandate, a public register and a receipt at the counter. Above all, it relies on a human being you can appeal to when a rule doesn't fit your life.</p>
-
-<p>Bringing those habits to AI agents lets new software help with the workload while keeping public decisions in human hands. If your office is working through these questions, visit our <a href="/get-involved/policy/">page for policy makers</a> or explore concrete next steps in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
-
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our proposed technical architecture, the seventh tenet, architectural separation of policy from reasoning, is modelled as a deterministic, client-side Object-Capability (capability lease; Dennis and Van Horn, 1966)<sup><a href="#fn6">6</a></sup> policy broker outside the language model runtime across the personal Markov blanket (Personal Markov Blanket; Friston, 2013).<sup><a href="#fn7">7</a></sup> This binds each monogamous <code>1:1</code> principal-bound personal cognitive model (cybernetic exocortex; Bach; Clark &amp; Chalmers, 1998) to statutory information fiduciary duties and unassisted competence preservation (Balkin, 2016).<sup><a href="#fn8">8</a></sup> It pairs local append-only <code>C2PA</code> and <code>Merkle</code> episodic memory custody with bifurcated ledgers. Those ledgers separate the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger using selective <code>ZK</code> proofs, <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Physical sensors fuse in hardware <code>Device Time</code> with self-assessed observation confidence, silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code>), <code>optical data diodes</code>, and <code>IEC 61508</code> dead-man relay safety cutouts under strict transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018). Polycentric public compute and service governance on the Wide Network Ledger (Ostrom, 1990) support Universal Basic Services, merit-bonded commons tasks, reciprocal mutual credit (Stodder, 2009), invisible maintenance recognition (Meluso et al., 2024), and statutory cooperative share issuance (Meidner, 1978), verifiable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Separating policy enforcement from autoregressive planning models the registrar gate as an external Object-Capability reference monitor issuing attenuated, time-bounded capability leases (Miller, Morningstar &amp; Frantz, 2001)<sup><a href="#fn10">10</a></sup> paired with sufficiency-tightness permission decomposition outside single-pass model inference (Yan et al., 2026)<sup><a href="#fn6">6</a></sup> and deterministic task-projection firewalls across untrusted data boundaries (Abdelnabi et al., 2025).<sup><a href="#fn8">8</a></sup> Signed execution receipts anchor to append-only <code>IETF SCITT</code> public transparency logs so citizen-held fiduciary agents and public auditors verify state-agent delegations symmetrically without third-party telemetry escrow, inspectable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>. Open research problems include pre-deployment sandbox verification for cross-agency multi-agent schema drift and human-review interface calibration that counters automation bias (Lee &amp; See, 2004)<sup><a href="#fn9">9</a></sup> under constrained civil-service review budgets.</p></div></details></aside>
 
 <section class="footnotes">
 <p id="fn1">1. Treasury Board of Canada Secretariat, <em>Directive on Automated Decision-Making</em> (took effect April 1, 2019; regularly updated). <a href="https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592">tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592</a></p>
 <p id="fn2">2. European Union, <em>Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act)</em>, Articles 14 and 50, Official Journal of the European Union (entered into force August 1, 2024). <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202401689">eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202401689</a></p>
 <p id="fn3">3. Colorado General Assembly, Senate Bill 24-205, <em>Consumer Protections for Artificial Intelligence</em> (enacted May 2024). <a href="https://leg.colorado.gov/bills/sb24-205">leg.colorado.gov/bills/sb24-205</a></p>
 <p id="fn4">4. National Institute of Standards and Technology (NIST), <em>Artificial Intelligence Risk Management Framework (AI RMF 1.0)</em>, NIST AI 100-1 (January 2023). <a href="https://doi.org/10.6028/NIST.AI.100-1">doi.org/10.6028/NIST.AI.100-1</a></p>
-<p id="fn5">5. Harold Booth, Bill Fisher, Ryan Galluzzo and Tom Clancy, "Design Tenets for Agent Identity Management Systems," <em>NIST Cybersecurity Insights</em>, National Institute of Standards and Technology and MITRE (October 27, 2026). <a href="https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems">nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems</a></p>
-<p id="fn6">6. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, vol. 9, no. 3, pp. 143–155, March 1966. <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a></p>
-<p id="fn7">7. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
-<p id="fn8">8. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
+<p id="fn5">5. Nari Johnson, Elise Silva, Harrison Leon, Motahhare Eslami, Beth Schwanke, Ravit Dotan and Hoda Heidari, "Legacy Procurement Practices Shape How U.S. Cities Govern AI: Understanding Government Employees' Practices, Challenges, and Needs," <em>arXiv preprint arXiv:2411.04994</em> (November 2024). <a href="https://arxiv.org/abs/2411.04994">arxiv.org/abs/2411.04994</a></p>
+<p id="fn6">6. Zheng Yan, Jingxiang Weng, Charles Chen et al., "Do Coding Agents Understand Least-Privilege Authorization?" <em>arXiv preprint arXiv:2605.14859</em> (May 2026). <a href="https://arxiv.org/abs/2605.14859">arxiv.org/abs/2605.14859</a></p>
+<p id="fn7">7. Harold Booth, Bill Fisher, Ryan Galluzzo and Tom Clancy, "Design Tenets for Agent Identity Management Systems," <em>NIST Cybersecurity Insights</em>, National Institute of Standards and Technology and MITRE (October 27, 2026). <a href="https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems">nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems</a></p>
+<p id="fn8">8. Sahar Abdelnabi, Amr Gomaa, Eugene Bagdasarian, Per Ola Kristensson and Reza Shokri, "Firewalls to Secure Dynamic LLM Agentic Networks," <em>arXiv preprint arXiv:2502.01822</em> (February 2025). <a href="https://arxiv.org/abs/2502.01822">arxiv.org/abs/2502.01822</a></p>
+<p id="fn9">9. John D. Lee and Katrina A. See, "Trust in Automation: Designing for Appropriate Reliance," <em>Human Factors</em>, vol. 46, no. 1, pp. 50-80 (2004). <a href="https://doi.org/10.1518/hfes.46.1.50_30392">doi.org/10.1518/hfes.46.1.50_30392</a></p>
+<p id="fn10">10. Mark S. Miller, Chip Morningstar and Bill Frantz, "Capability-Based Financial Instruments," in <em>Financial Cryptography (FC 2000)</em>, Lecture Notes in Computer Science, vol. 1962, pp. 349-378 (2001). <a href="https://doi.org/10.1007/3-540-45472-1_24">doi.org/10.1007/3-540-45472-1_24</a></p>
 </section>
