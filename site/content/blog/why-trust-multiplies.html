@@ -1,21 +1,28 @@
 ---
 title: Why trust multiplies
-description: Trust doesn't just make a group a little more effective. It decides how big a problem the group can take on. A shared record anyone can check changes the arithmetic.
-reader: Organisers, co-op members and policy staff who want to understand why transparency matters for getting big things done together.
-takeaway: Large groups rarely hold together when everyone has to trust everyone; a shared, checkable record makes large cooperation far more likely, without exposing people's private lives.
+description: Pair-by-pair verification grows quadratically with group size and stalls large shared projects. Append-only commitment logs backed by independent witnesses turn quadratic friction into linear checks without creating a single corruptible clerk.
+reader: Co-op stewards, systems engineers, and policy staff examining how large human and AI groups coordinate without centralizing power.
+takeaway: Large groups rarely hold together when everyone has to trust everyone directly; a shared, checkable record makes large-scale cooperation far more likely without exposing people's private lives.
 template: article
 date: 2026-11-06
-updated: 2026-12-01
 order: 4
 category: Seeing
-minutes: 10
+minutes: 8
 image: post-trust-multiplies.jpg
 image_alt: Villagers lifting a timber wall frame together, with an open ledger on a table in front of them that everyone can see.
 lede: Large groups, of people or of AI agents, struggle to cooperate when everyone has to trust everyone else directly. A shared record that anyone can check makes large-scale cooperation much more likely, and it can be built without exposing people's private lives.
 ---
-<p>Trust looks like a nicety, but in large groups it decides whether cooperation is possible at all. When every party has to verify every other party from scratch, the cost grows with every new member. Shared, checkable standards, such as stamped weights, audited accounts or signed records, let strangers deal with each other without that cost.</p>
+<p>Put ten separate software agents or local co-op members on one shared job, and 45 pair-by-pair links have to work at once. Double our group to twenty members, and that web jumps to 190 fragile ties. Moving promises onto one shared, checkable record opens up large-scale cooperation without exposing private lives, yet any sharp skeptic asks an obvious question right away. Doesn't swapping 45 handshakes for one common book just trade scattered friction for a single point where records can be forged?</p>
 
-<h2>The arithmetic of a group</h2>
+<p>If one clerk owns the book, yes.</p>
+
+<p>Most platforms today fix group friction by making themselves that lone clerk. A cloud market or hospital clearinghouse sits in the middle, locks the master log behind its own walls, and collects a toll on every step we take. We only beat both problems when we split a shared record away from a single boss.</p>
+
+<h2>Why pair-by-pair handshakes hit a wall</h2>
+
+<p>Before we ask who watches the book, look at how fast direct pair-by-pair trust falls apart. Say any two honest members in our group finish a task without a mix-up nine times out of ten. In a two-person errand, ninety percent odds feel safe enough.</p>
+
+<p>Group size turns that math upside down. When five people work together directly, every pair has to stay in sync, so ten links at ninety percent odds all survive barely a third of the time. At ten people, forty-five links all work less than one time in a hundred. Even if we push each pair's odds up to ninety-seven percent, a ten-person group relying on handshakes alone still breaks down three times out of four.</p>
 
 <figure class="explainer" id="ex-trust-arithmetic">
 <style>
@@ -95,6 +102,7 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
     stroke: #8FD4B6;
   }
   :root:not([data-theme="light"]) #ex-trust-arithmetic #ex-trust-curve-pairs,
+  :root:not([data-theme="light"]) #ex-trust-arithmetic #ex-trust-curve-pairs97,
   :root:not([data-theme="light"]) #ex-trust-arithmetic line[stroke="#B85C38"],
   :root:not([data-theme="light"]) #ex-trust-arithmetic rect[stroke="#B85C38"] {
     stroke: #F09D82;
@@ -159,6 +167,7 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
   stroke: #8FD4B6;
 }
 [data-theme="dark"] #ex-trust-arithmetic #ex-trust-curve-pairs,
+[data-theme="dark"] #ex-trust-arithmetic #ex-trust-curve-pairs97,
 [data-theme="dark"] #ex-trust-arithmetic line[stroke="#B85C38"],
 [data-theme="dark"] #ex-trust-arithmetic rect[stroke="#B85C38"] {
   stroke: #F09D82;
@@ -213,22 +222,25 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
   cursor: pointer;
 }
 </style>
-<svg class="diagram-desktop" viewBox="0 0 680 350" width="100%" height="auto" role="img" aria-labelledby="ex-trust-title ex-trust-desc">
-  <title id="ex-trust-title">Group cooperation odds by group size: pair-by-pair trust versus a shared checkable record</title>
-  <desc id="ex-trust-desc">Line chart for group sizes from 2 to 20 people. When every pair must hold at 90 percent reliability, a 5-person group (10 pairs) holds together 34.9 percent of the time, a 10-person group (45 pairs) drops to 0.9 percent, and a 20-person group (190 pairs) drops near zero. When each person relies on a shared checkable record at 97 percent reliability, a 10-person group holds together 73.7 percent of the time and a 20-person group holds together 54.4 percent of the time.</desc>
+<svg class="diagram-desktop" viewBox="0 0 680 356" width="100%" height="auto" role="img" aria-labelledby="ex-trust-title ex-trust-desc">
+  <title id="ex-trust-title">Cohort coherence curves: clique K_n versus star S_n topologies</title>
+  <desc id="ex-trust-desc">Scaling trajectories for n = 2..20 vertices comparing star topology S_n (0.97^n: 94.1% at n=2, 85.9% at n=5, 78.4% at n=8, 73.7% at n=10, 69.4% at n=12, 63.3% at n=15, 54.4% at n=20) with clique K_n at p=0.97 (25.4% at n=10, 4.1% at n=15, 0.3% at n=20) and p=0.90 (34.9% at n=5, 5.2% at n=8, 0.9% at n=10, 0.1% at n=12, 0.002% at n=15).</desc>
 
   <rect x="80" y="70" width="540" height="200" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
 
-  <text x="80" y="26" font-size="14" font-weight="600" fill="#131014">Chance the whole group holds together</text>
-  <text x="80" y="46" font-size="12" fill="#5E564B">For group sizes from n = 2 to n = 20 people</text>
+  <text x="80" y="24" font-size="14" font-weight="600" fill="#131014">Cohort coherence trajectories by graph topology</text>
+  <text x="80" y="44" font-size="11.5" fill="#5E564B">Vertices n = 2..20 · Replication floor: 3f + 1 = 4 verifiers (f = 1)</text>
 
-  <line x1="376" y1="22" x2="400" y2="22" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="388" cy="22" r="4" fill="#0B3F30"/>
-  <text x="408" y="26" font-size="12" font-weight="600" fill="#0B3F30">Shared record (97% across n checks)</text>
+  <line x1="382" y1="18" x2="404" y2="18" stroke="#0B3F30" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="393" cy="18" r="3.5" fill="#0B3F30"/>
+  <text x="412" y="22" font-size="11.5" font-weight="600" fill="#0B3F30">Star topology S_n (p = 0.97, n spokes)</text>
 
-  <line x1="376" y1="42" x2="400" y2="42" stroke="#B85C38" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round"/>
-  <circle cx="388" cy="42" r="4" fill="#B85C38"/>
-  <text x="408" y="46" font-size="12" font-weight="600" fill="#131014">Pair-by-pair (90% across n(n&#8722;1)/2 pairs)</text>
+  <line x1="382" y1="36" x2="404" y2="36" stroke="#B85C38" stroke-width="2" stroke-dasharray="2 3" stroke-linecap="round"/>
+  <text x="412" y="40" font-size="11.5" font-weight="600" fill="#5E564B">Clique K_n (p = 0.97, n(n&#8722;1)/2 chords)</text>
+
+  <line x1="382" y1="54" x2="404" y2="54" stroke="#B85C38" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round"/>
+  <circle cx="393" cy="54" r="3.5" fill="#B85C38"/>
+  <text x="412" y="58" font-size="11.5" font-weight="600" fill="#131014">Clique K_n (p = 0.90, n(n&#8722;1)/2 chords)</text>
 
   <g stroke="#E1D3C0" stroke-width="1" stroke-dasharray="3 3">
     <line x1="80" y1="70" x2="620" y2="70"/>
@@ -249,38 +261,45 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
   <g stroke="#5E564B" stroke-width="1.2">
     <line x1="80" y1="270" x2="80" y2="276"/>
     <line x1="170" y1="270" x2="170" y2="276"/>
+    <line x1="260" y1="270" x2="260" y2="276"/>
     <line x1="320" y1="270" x2="320" y2="276"/>
+    <line x1="380" y1="270" x2="380" y2="276"/>
     <line x1="470" y1="270" x2="470" y2="276"/>
     <line x1="620" y1="270" x2="620" y2="276"/>
   </g>
-  <g font-size="12" fill="#131014" text-anchor="middle">
-    <text x="80" y="294" font-size="12">n = 2</text>
-    <text x="170" y="294" font-size="12">n = 5</text>
-    <text x="320" y="294" font-size="12">n = 10</text>
-    <text x="470" y="294" font-size="12">n = 15</text>
-    <text x="620" y="294" font-size="12">n = 20</text>
+  <g font-size="11.5" fill="#131014" text-anchor="middle">
+    <text x="80" y="293" font-size="11.5">n=2 (1)</text>
+    <text x="170" y="293" font-size="11.5">n=5 (10)</text>
+    <text x="260" y="293" font-size="11.5">n=8 (28)</text>
+    <text x="320" y="293" font-size="11.5">n=10 (45)</text>
+    <text x="380" y="293" font-size="11.5">n=12 (66)</text>
+    <text x="470" y="293" font-size="11.5">n=15 (105)</text>
+    <text x="620" y="293" font-size="11.5">n=20 (190)</text>
   </g>
-  <text x="350" y="324" font-size="13" font-weight="600" fill="#131014" text-anchor="middle">Group size (number of people, n)</text>
+  <text x="350" y="324" font-size="12.5" font-weight="600" fill="#131014" text-anchor="middle">Vertex cardinality n (clique chord count E = n(n&#8722;1)/2)</text>
 
   <path d="M 80 81.8 L 110 87.5 L 140 92.9 L 170 98.3 L 200 103.4 L 230 108.4 L 260 113.3 L 290 118.0 L 320 122.5 L 350 126.9 L 380 131.2 L 410 135.4 L 440 139.4 L 470 143.3 L 500 147.1 L 530 150.8 L 560 154.4 L 590 157.9 L 620 161.2 L 620 270 L 80 270 Z" fill="#1F6B4E" fill-opacity="0.08"/>
 
   <path id="ex-trust-curve-record" d="M 80 81.8 L 110 87.5 L 140 92.9 L 170 98.3 L 200 103.4 L 230 108.4 L 260 113.3 L 290 118.0 L 320 122.5 L 350 126.9 L 380 131.2 L 410 135.4 L 440 139.4 L 470 143.3 L 500 147.1 L 530 150.8 L 560 154.4 L 590 157.9 L 620 161.2" fill="none" stroke="#0B3F30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 
+  <path id="ex-trust-curve-pairs97" d="M 80 76.0 L 110 87.5 L 140 103.4 L 170 122.5 L 200 143.4 L 230 164.6 L 260 184.8 L 290 203.0 L 320 219.1 L 350 232.3 L 380 243.2 L 410 251.4 L 440 257.5 L 470 261.9 L 500 264.9 L 530 266.9 L 560 268.1 L 590 268.9 L 620 269.4" fill="none" stroke="#B85C38" stroke-width="2" stroke-dasharray="2 3" stroke-linecap="round" stroke-linejoin="round"/>
+
   <path id="ex-trust-curve-pairs" d="M 80 90.0 L 110 124.2 L 140 163.7 L 170 200.3 L 200 228.8 L 230 248.1 L 260 259.5 L 290 265.5 L 320 268.3 L 350 269.4 L 380 269.8 L 410 269.9 L 440 270.0 L 470 270.0 L 500 270.0 L 530 270.0 L 560 270.0 L 590 270.0 L 620 270.0" fill="none" stroke="#B85C38" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <text x="170" y="85" font-size="12" font-weight="600" fill="#1F6B4E" text-anchor="middle">85.9% at n=5</text>
-  <text x="184" y="203" font-size="12" font-weight="600" fill="#131014" text-anchor="start">34.9% at n=5 (10 pairs)</text>
-  <text x="614" y="142" font-size="12" font-weight="600" fill="#1F6B4E" text-anchor="end">54.4% at n=20</text>
+  <text x="170" y="86" font-size="11.5" font-weight="600" fill="#1F6B4E" text-anchor="middle">S_5: 85.9%</text>
+  <text x="260" y="251" font-size="11.5" font-weight="600" fill="#B85C38" text-anchor="start">K_8 (0.90): 5.2%</text>
+  <text x="342" y="213" font-size="11.5" font-weight="600" fill="#5E564B" text-anchor="start">K_10 (0.97): 25.4%</text>
+  <text x="614" y="148" font-size="11.5" font-weight="600" fill="#1F6B4E" text-anchor="end">S_20: 54.4% vs K_20: 0.3%</text>
 
   <line id="ex-trust-marker-line" x1="320" y1="70" x2="320" y2="270" stroke="#131014" stroke-width="1.5" stroke-dasharray="4 3"/>
 
   <g id="ex-trust-readout-box">
-    <rect x="392" y="176" width="214" height="78" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.2"/>
-    <text id="ex-trust-readout-n" x="406" y="198" font-size="13" font-weight="700" fill="#131014">10 people · 45 pairs</text>
-    <circle cx="411" cy="218" r="4.5" fill="#0B3F30"/>
-    <text id="ex-trust-readout-record" x="422" y="222" font-size="13" font-weight="600" fill="#0B3F30">Shared record: 73.7%</text>
-    <circle cx="411" cy="240" r="4.5" fill="#B85C38"/>
-    <text id="ex-trust-readout-pairs" x="422" y="244" font-size="13" font-weight="600" fill="#131014">Pair-by-pair: 0.9%</text>
+    <rect x="400" y="176" width="208" height="78" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.2"/>
+    <text id="ex-trust-readout-n" x="414" y="198" font-size="13" font-weight="700" fill="#131014">10 people · 45 pairs</text>
+    <circle cx="419" cy="218" r="4.5" fill="#0B3F30"/>
+    <text id="ex-trust-readout-record" x="430" y="222" font-size="13" font-weight="600" fill="#0B3F30">Shared record: 73.7%</text>
+    <circle cx="419" cy="240" r="4.5" fill="#B85C38"/>
+    <text id="ex-trust-readout-pairs" x="430" y="244" font-size="13" font-weight="600" fill="#131014">Pair-by-pair: 0.9%</text>
   </g>
 
   <circle id="ex-trust-dot-record" cx="320" cy="122.5" r="6" fill="#0B3F30" stroke="#FAF3EA" stroke-width="2"/>
@@ -289,129 +308,127 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
   <polygon points="316,264 320,270 324,264" fill="#B85C38"/>
   <polygon points="614,266 620,270 614,274" fill="#5E564B"/>
 </svg>
-<svg class="diagram-mobile" viewBox="0 0 330 560" width="100%" height="auto" role="img" aria-labelledby="ex-trust-m-title ex-trust-m-desc">
-  <title id="ex-trust-m-title">Mobile comparison of pair-by-pair handshakes and a shared checkable record</title>
-  <desc id="ex-trust-m-desc">Stacked mobile diagram contrasting pair-by-pair trust on top (45 pairs at n=10 holding 0.9 percent of the time) with a shared checkable record below (10 radial checks at n=10 holding 73.7 percent of the time).</desc>
-  <rect x="2" y="2" width="326" height="556" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-  <line x1="165" y1="90" x2="165" y2="96" stroke="#B85C38" stroke-width="1.5"/>
-  <polygon points="161,94 165,98 169,94" fill="#B85C38"/>
-  <line x1="165" y1="360" x2="165" y2="366" stroke="#0B3F30" stroke-width="1.5"/>
-  <polygon points="161,364 165,368 169,364" fill="#0B3F30"/>
-  <line x1="165" y1="410" x2="165" y2="416" stroke="#0B3F30" stroke-width="1.5"/>
-  <polygon points="161,414 165,418 169,414" fill="#0B3F30"/>
+<svg class="diagram-mobile" viewBox="0 0 330 430" width="100%" height="auto" role="img" aria-labelledby="ex-trust-m-title ex-trust-m-desc">
+  <title id="ex-trust-m-title">Mobile coherence matrix: K_n versus S_n topologies</title>
+  <desc id="ex-trust-m-desc">Tabular matrix for n = 5, 8, 10, 12, 15, 20 tabulating chord count E, K_n coherence at p=0.90 and p=0.97, and star S_n coherence at p=0.97.</desc>
+  <rect x="2" y="2" width="326" height="426" rx="12" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
 
-  <rect x="14" y="14" width="302" height="254" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-  <text x="24" y="34" font-size="12" font-weight="700" fill="#B85C38">Pair-by-pair handshakes (90%)</text>
+  <text x="16" y="28" font-size="12.5" font-weight="700" fill="#131014">Topology coherence matrix (n = 5..20)</text>
+  <text x="16" y="46" font-size="11" fill="#5E564B">Clique chords E = n(n&#8722;1)/2 vs radial spokes</text>
 
-  <rect x="24" y="46" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-  <text x="34" y="63" font-size="11" font-weight="700" fill="#131014">1. Five people (10 pairs)</text>
-  <text x="34" y="81" font-size="11" fill="#5E564B">Group holds together 34.9% of time</text>
+  <rect x="14" y="60" width="302" height="28" rx="5" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+  <text x="22" y="78" font-size="11" font-weight="700" fill="#131014">n (E)</text>
+  <text x="96" y="78" font-size="11" font-weight="700" fill="#B85C38">K_n 0.90</text>
+  <text x="170" y="78" font-size="11" font-weight="700" fill="#5E564B">K_n 0.97</text>
+  <text x="246" y="78" font-size="11" font-weight="700" fill="#0B3F30">S_n 0.97</text>
 
-  <rect x="24" y="96" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-  <text x="34" y="113" font-size="11" font-weight="700" fill="#B85C38">2. Ten people (45 pairs)</text>
-  <text x="34" y="131" font-size="11" fill="#131014">Group holds together just 0.9%</text>
+  <line x1="14" y1="122" x2="316" y2="122" stroke="#E1D3C0" stroke-width="1"/>
+  <text x="22" y="112" font-size="11" font-weight="600" fill="#131014">5 (10)</text>
+  <text x="96" y="112" font-size="11" fill="#B85C38">34.9%</text>
+  <text x="170" y="112" font-size="11" fill="#5E564B">73.7%</text>
+  <text x="246" y="112" font-size="11" font-weight="700" fill="#0B3F30">85.9%</text>
 
-  <rect x="24" y="146" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-  <text x="34" y="163" font-size="11" font-weight="700" fill="#B85C38">3. Twenty people (190 pairs)</text>
-  <text x="34" y="181" font-size="11" fill="#131014">Cooperation odds drop near 0%</text>
+  <line x1="14" y1="158" x2="316" y2="158" stroke="#E1D3C0" stroke-width="1"/>
+  <text x="22" y="146" font-size="11" font-weight="600" fill="#131014">8 (28)</text>
+  <text x="96" y="146" font-size="11" fill="#B85C38">5.2%</text>
+  <text x="170" y="146" font-size="11" fill="#5E564B">42.6%</text>
+  <text x="246" y="146" font-size="11" font-weight="700" fill="#0B3F30">78.4%</text>
 
-  <text x="165" y="220" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">Flaw: Pairwise links grow as n(n−1)/2</text>
-  <text x="165" y="242" text-anchor="middle" font-size="11" fill="#5E564B">One broken link derails the group</text>
+  <line x1="14" y1="194" x2="316" y2="194" stroke="#E1D3C0" stroke-width="1"/>
+  <text x="22" y="182" font-size="11" font-weight="600" fill="#131014">10 (45)</text>
+  <text x="96" y="182" font-size="11" fill="#B85C38">0.9%</text>
+  <text x="170" y="182" font-size="11" fill="#5E564B">25.4%</text>
+  <text x="246" y="182" font-size="11" font-weight="700" fill="#0B3F30">73.7%</text>
 
-  <rect x="14" y="284" width="302" height="260" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-  <text x="24" y="304" font-size="12" font-weight="700" fill="#0B3F30">Shared checkable record (97%)</text>
+  <line x1="14" y1="230" x2="316" y2="230" stroke="#E1D3C0" stroke-width="1"/>
+  <text x="22" y="218" font-size="11" font-weight="600" fill="#131014">12 (66)</text>
+  <text x="96" y="218" font-size="11" fill="#B85C38">0.1%</text>
+  <text x="170" y="218" font-size="11" fill="#5E564B">13.4%</text>
+  <text x="246" y="218" font-size="11" font-weight="700" fill="#0B3F30">69.4%</text>
 
-  <rect x="24" y="316" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-  <text x="34" y="333" font-size="11" font-weight="700" fill="#0B3F30">1. Five people (5 checks)</text>
-  <text x="34" y="351" font-size="11" fill="#131014">Group holds together 85.9% of time</text>
+  <line x1="14" y1="266" x2="316" y2="266" stroke="#E1D3C0" stroke-width="1"/>
+  <text x="22" y="254" font-size="11" font-weight="600" fill="#131014">15 (105)</text>
+  <text x="96" y="254" font-size="11" fill="#B85C38">0.002%</text>
+  <text x="170" y="254" font-size="11" fill="#5E564B">4.1%</text>
+  <text x="246" y="254" font-size="11" font-weight="700" fill="#0B3F30">63.3%</text>
 
-  <rect x="24" y="366" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-  <text x="34" y="383" font-size="11" font-weight="700" fill="#0B3F30">2. Ten people (10 checks)</text>
-  <text x="34" y="401" font-size="11" fill="#131014">Group holds together 73.7% of time</text>
+  <line x1="14" y1="302" x2="316" y2="302" stroke="#E1D3C0" stroke-width="1"/>
+  <text x="22" y="290" font-size="11" font-weight="600" fill="#131014">20 (190)</text>
+  <text x="96" y="290" font-size="11" fill="#B85C38">&lt;0.001%</text>
+  <text x="170" y="290" font-size="11" fill="#5E564B">0.3%</text>
+  <text x="246" y="290" font-size="11" font-weight="700" fill="#0B3F30">54.4%</text>
 
-  <rect x="24" y="416" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-  <text x="34" y="433" font-size="11" font-weight="700" fill="#0B3F30">3. Twenty people (20 checks)</text>
-  <text x="34" y="451" font-size="11" fill="#131014">Group holds together 54.4% of time</text>
-
-  <text x="165" y="490" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">Assurance: Radial checks grow linearly (n)</text>
-  <text x="165" y="512" text-anchor="middle" font-size="11" fill="#5E564B">Public receipts protect private lives</text>
+  <rect x="14" y="318" width="302" height="94" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
+  <polygon points="26,336 32,340 26,344" fill="#0B3F30"/>
+  <text x="38" y="344" font-size="11" font-weight="700" fill="#0B3F30">Replication floor: 3f + 1 = 4 verifiers</text>
+  <polygon points="26,362 32,366 26,370" fill="#0B3F30"/>
+  <text x="38" y="370" font-size="11" fill="#131014">Inclusion digest size: O(log M) hashes</text>
+  <polygon points="26,388 32,392 26,396" fill="#B85C38"/>
+  <text x="38" y="396" font-size="11" fill="#5E564B">Equivocation exposed via root gossip</text>
 </svg>
-<figcaption>As a group grows from 2 to 20 people, person-to-person pairs grow from 1 to 190. At 90% pairwise trust (dashed), a 10-person group (45 pairs) holds together just 0.9% of the time, and even raising pairwise trust to 97% only reaches 25.4% (about 30× higher). With a shared, checkable record at 97% reliability (solid), only n checks must hold, lifting a 10-person group to 73.7% and a 20-person group to 54.4%.</figcaption>
+<figcaption>Clique survival <code>p^(n(n&#8722;1)/2)</code> contrasted with radial star survival <code>p^n</code> for <code>n = 2..20</code> vertices. Even at <code>p = 0.97</code>, clique survival drops from 73.7% at <code>n = 5</code> to 4.1% at <code>n = 15</code> and 0.3% at <code>n = 20</code>, while radial star topology retains 63.3% at <code>n = 15</code> and 54.4% at <code>n = 20</code>.</figcaption>
 </figure>
 
-<p>Here is a simple way to see why groups unravel as they grow. Say any two people in a group trust each other nine times out of ten. That sounds pretty solid.</p>
+<p>Ronald Coase asked a blunt question in 1937: if open markets match buyers and sellers so well, why do large firms exist at all?<sup><a href="#fn1">1</a></sup> Every time separate partners hunt for deals and check whether promises were kept, we burn real hours. In economics, that checking work is called a transaction cost.<sup><a href="#fn1">1</a></sup> When pair-by-pair costs grow faster than the group, people shrink projects down to kin networks or fold everyone under one corporate boss.</p>
 
-<p>Now put five people on a project where everyone coordinates with everyone else. There are ten distinct pairs among them, and every pair has to hold. The chance that all ten hold is only about one in three. With ten people there are forty-five pairs, and the chance falls to less than one in a hundred. By twenty people (one hundred and ninety pairs), the odds of avoiding a breakdown are near zero.</p>
+<p>Kenneth Arrow saw the same wall in 1972 when he wrote that every deal carries trust, and that much stagnation comes from thin confidence between strangers.<sup><a href="#fn2">2</a></sup> Stephen Knack and Philip Keefer later checked that claim against twenty-nine market economies.<sup><a href="#fn3">3</a></sup> Where contracts were honored and public records stayed clean, higher social capital let families plan decades ahead instead of hiding cash inside small family shops.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Small improvements make a big difference. Raise pairwise trust from nine in ten to ninety-seven in a hundred, and a ten-person project becomes about thirty times more likely to hold together. Even then, three times out of four, a ten-person group relying purely on pair-by-pair handshakes will still hit a snag.</p>
+<h2>How self-governing commons dodge the central boss</h2>
 
-<p>That is why large cooperation is rare. The number of relationships that all have to work grows much faster than the group does, so trust sets the practical ceiling on how big a shared task a community can take on.</p>
+<p>Why don't communities always hire a state agency or private monopoly to escape forty-five midnight fights?</p>
 
-<h2>Trusting the record instead of each other</h2>
+<p>Elinor Ostrom spent years in the field studying shared canals and alpine pastures where neighbors run a common-pool resource together.<sup><a href="#fn4">4</a></sup> Suppose twenty dry-valley farms share one canal. If every farmer has to walk nineteen ditches after dark to catch a free-rider taking extra water, tempers snap before the first crop is cut.</p>
 
-<p>There is another way to cooperate, and human communities have used it for centuries. Instead of everyone vetting everyone else pair by pair, everyone relies on one shared record they can all check: a town ledger, a shipping manifest, or a public register.</p>
+<p>Lasting villages change how water is checked. They cut a notched stone weir with an iron gauge right beside the main path we all walk at dawn.<sup><a href="#fn4">4</a></sup> Upstream and downstream farms read the exact same level in two seconds. You don't have to guess a neighbor's private motives two miles uphill when simple legibility puts the shared rule and the live reading in plain daylight.</p>
 
-<p>Think of a barn-raising where every commitment is written in one ledger on a trestle table in plain view. Or think of a village irrigation canal serving twenty farms along a dry valley.<sup><a href="#fn4">4</a></sup> If every farmer has to patrol nineteen neighbours' ditches at midnight to make sure nobody is taking extra water, tempers flare before the first harvest.</p>
+<p>In sociology, Ostrom defined those overlapping local rule sets as polycentric governance.<sup><a href="#fn4">4</a></sup> Collective action scales up when local members write the rules, checks happen cheaply during daily chores, and small cheats meet fair pushback early.<sup><a href="#fn4">4</a></sup> Even in two-to-five-person teams, Anita Woolley's study of 699 people found that group skill tracked fair turn-taking and reading social cues far better than high solo IQ scores.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Instead, successful farming villages build a notched stone weir with an iron water-level gauge right at the main gate, where every farmer walks past it on the way to the fields.<sup><a href="#fn4">4</a></sup> Upstream and downstream families can read the exact same water level at a glance. You do not need to know whether you personally trust the neighbour two miles up the hill. You can see what they promised, and you can read the gauge yourself.</p>
+<h2>Who keeps the shared record from lying?</h2>
 
-<p>Standardized shipping containers did the same thing for global trade. Before standard steel boxes and tamper-evident lead seals, every sack of coffee or crate of machinery had to be counted and inspected by hand at every port, warehouse and rail yard. Once a sealed box carried a verifiable manifest from the factory floor to the unloading dock, strangers across three oceans could coordinate without re-weighing every crate along the way.</p>
+<p>Now bring our skeptic back in. A stone weir sits outdoors where no single farmer can show two water heights to two neighbors at once. Digital servers can lie to each visitor separately.</p>
 
-<p>The arithmetic changes completely. Instead of forty-five fragile pairs in a ten-person group, each of the ten people only needs one reliable link to the shared record. If that record holds ninety-seven times out of a hundred, a ten-person group holds together nearly three-quarters of the time. Even a twenty-person group holds together more than half the time.</p>
+<p>A crooked server can hand Alice a signed slip giving her the morning clinic van while showing Bob a blank schedule with that same morning open. In 1982, Leslie Lamport's team named that split-view trick a Byzantine fault.<sup><a href="#fn6">6</a></sup> Formally, stopping split-view lies without a central boss takes an independent Byzantine quorum where total witnesses beat three times the count of bad nodes.<sup><a href="#fn6">6</a></sup></p>
 
-<p>The economist Kenneth Arrow observed that every commercial transaction contains an element of trust. He noted that much of the economic backwardness in the world stems from a lack of mutual confidence.<sup><a href="#fn1">1</a></sup> A shared, checkable record turns that element from a private gamble into something anyone in the community can look up.</p>
+<p>That quorum rule already runs under our web browsers every day.</p>
 
-<h2>The evidence points the same way</h2>
+<p>Before 2013, a hacked authority could mint a fake login pass for a major site and hide it from the owner. Ben Laurie and Adam Langley broke that information asymmetry with Certificate Transparency logs.<sup><a href="#fn7">7</a></sup> Each new pass is hashed into an append-only Merkle tree, where entry pairs fold upward into one short Merkle root that outside monitors swap and check.<sup><a href="#fn7">7</a></sup> If a log server shows two histories to two visitors, comparing those signed roots catches the split right away.</p>
 
-<p>Our chart above is a simple model, and real life is messier. Trust between neighbours is not independent like a coin toss, and bad rules can still be gamed, or physical sensors can be spoofed before they sign a reading.<sup><a href="#fn9">9</a></sup> Yet across economics, sociology and organizational science, the evidence points the same way.</p>
+<h2>Where signed agent receipts work, and where they break</h2>
 
-<p>Across countries, economists have found that societies with higher trust invest more in long-term projects and grow faster over decades.<sup><a href="#fn2">2</a></sup> Where people expect contracts to be broken or records to be doctored, families keep savings hidden and businesses stay small enough to be run by relatives alone.<sup><a href="#fn2">2</a></sup></p>
+<p>Multi-agent AI chains are hitting this exact pair-by-pair wall right now. Moving one mobile clinic van can set off twenty software agents trading room slots and lab pickups at machine speed. Can we trust their handoffs if every vendor runs a closed log?</p>
 
-<p>At the scale of small teams, researchers studying human problem-solving have found a measurable "collective intelligence" factor that predicts how well a group will tackle unfamiliar tasks.<sup><a href="#fn3">3</a></sup> Remarkably, that group intelligence depends far less on the average IQ of the individual members than on how evenly people take turns speaking and how well they read one another's signals.<sup><a href="#fn3">3</a></sup></p>
+<p>On November 5, 2026, Xiaobo Chen and colleagues tested 1,440 multi-agent runs under five attack types, comparing plain text or JSON notes against signed task manifests checked by fixed code.<sup><a href="#fn8">8</a></sup> When attackers tampered with messages in flight, unsigned manifests let bad edits pass in 79 percent of runs.<sup><a href="#fn8">8</a></sup></p>
 
-<p>In field studies of real-world commons, Nobel laureate Elinor Ostrom studied alpine meadows, coastal fisheries, and shared irrigation networks. She showed that local communities regularly solve hard shared problems without waiting for distant controllers or monopolies.<sup><a href="#fn4">4</a></sup> They succeed when rules are set locally, monitoring is visible to members, and small infractions are caught early and cheaply.<sup><a href="#fn4">4</a></sup></p>
+<p>Signed manifests cut in-flight tampering commits to zero and dropped total unsafe commits from 69.4 percent down to 9.0 percent.<sup><a href="#fn8">8</a></sup> Fixed deterministic code also caught 78.7 percent of bad moves with 7 percent false alarms, beating an LLM judge at 59.0 percent and 50 percent false alarms.<sup><a href="#fn8">8</a></sup></p>
 
-<h2>Transparency where power is, privacy where people are</h2>
+<p>Signatures still can't save a poisoned input.</p>
 
-<p>A checkable record can easily sound like a surveillance state if we are not careful about what goes into it. A healthy civic record tracks institutional commitments and public actions, never private lives.</p>
+<p>When Chen's group slipped one hostile line in before the lead agent wrote and signed the manifest, unsafe commits jumped back up to 37.5 percent on Qwen3-8B and 75.0 percent on GPT-5.6-luna.<sup><a href="#fn8">8</a></sup> The signature simply locked in a bad summary. Kevin Fu and Wenyuan Xu showed the physical side of that limit in 2018.<sup><a href="#fn9">9</a></sup> Sound or radio waves can trick a sensor before voltages become bits, so a signature proves custody after capture, never physical truth on its own.<sup><a href="#fn9">9</a></sup></p>
 
-<p>Think of how a city health department inspects a restaurant kitchen. The inspector posts a letter grade on the front window so any passer-by can check that the walk-in freezer is cold and the prep counters are clean. They do not put cameras at the dining tables to record what the customers are talking about over soup.</p>
+<p>What if an agent leaks our private files without writing a log entry first? On November 4, 2026, Shumpei Shiina's team tested a fail-closed virtual machine rule that blocks any outbound message until its text and target are written synchronously to a user-checked log.<sup><a href="#fn10">10</a></sup> On an NVIDIA H100 chip running the AppWorld benchmark, waiting for that log write added just 0.5 percent to task time.<sup><a href="#fn10">10</a></sup></p>
 
-<p>Our approach to shared records works the same way. The ledger records what an organization promised, what an automated agent was authorized to do, and the cryptographic receipt proving what it actually delivered. Your personal conversations, medical history and household habits stay strictly on your own device. A community that spies on its own members destroys the very trust it was trying to build.</p>
+<h2>Open receipts without one-way surveillance</h2>
 
-<h2>When communities disagree</h2>
+<p>Does a public log force us to live inside a glass house? Old privacy laws tried to protect people by hiding records or blinding cameras, yet secrecy today mostly shields giant corporate data silos while leaving ordinary citizens in the dark.</p>
 
-<p>Even with honest records, different communities will want different rules for what to share, how to settle disputes, and how to recognize good work. A rural equipment co-op, a hospital research network, and a neighborhood childcare exchange have very different risks and rhythms. That pluralism is healthy.</p>
+<p>Protecting our inner lives doesn't mean letting powerful actors operate in secret. Raw home notes and health drafts belong encrypted on our own machines, guarded by an assistant bound to us by a strict duty of loyalty. When our software reaches outward to deal with a clinic or co-op supplier, it shouldn't dump raw diaries or accept one-way watching.</p>
 
-<p>When the underlying bookkeeping tools are open, no community is trapped inside a single company's rulebook. Any group that disagrees with a governance rule can adapt the software and test its own approach. Other communities can see the results and copy what works best, so good habits spread by example rather than by force.</p>
+<p>Outward agents can bargain for mutual net-zero transparency at machine speed instead. Neither side gets a one-way view over the other, and each errand runs on a short capability lease that expires on schedule. A zero-knowledge proof can verify a rule without opening our private books.<sup><a href="#fn11">11</a></sup></p>
 
-<h2>Why this matters for AI</h2>
+<p>Closing the gap where pre-signing prompt tricks and physical sensor spoofing meet witnessed public logs is still open work for us all. See how <a href="/blog/pooling-orders-without-showing-your-books/">pooling orders without showing your books</a> and <a href="/blog/who-is-actually-acting/">who is actually acting</a> work, or test live traces in <a href="/labs/">our labs</a>.</p>
 
-<p>As AI assistants start acting for individuals, clinics, shops and public agencies, the number of parties in any single deal will multiply. Rescheduling a community clinic's mobile van might touch twenty separate calendars, inventories and permits, most handled by software agents talking to other software agents.</p>
-
-<p>If that coordination depends on every software vendor privately trusting every other vendor's model, the math of pairs will crush us. One silent error among a hundred and ninety agent-to-agent handshakes can derail the whole chain, leaving people to argue over whose bot dropped the ball.</p>
-
-<p>If instead every outward agent action leaves a checkable receipt on a public ledger, the math flips back in our favour. Each receipt shows who authorized the step, what rule was checked, and what changed, while raw household notes stay in a local memory vault.</p>
-
-<p>Shared records still have honest limits. In a November 2026 study of an airline booking stranded passengers across three competing hotels, signed records met five of six coordination needs.<sup><a href="#fn11">11</a></sup> Yet confidentiality restricted each hotel to its own deal, and fixed release gates could not hide private state behind negotiated terms.<sup><a href="#fn11">11</a></sup></p>
-
-<p>A tamper-evident log can also lose its newest entries during a crash and still pass a signature check.<sup><a href="#fn12">12</a></sup> Across 70 fault-injection runs and 155,946 agent requests, waiting until each decision was written lost zero returned approvals, while background logging lost seven.<sup><a href="#fn12">12</a></sup> Even then, delayed network replies meant the log recorded approvals while separate receipts still had to confirm completed actions.<sup><a href="#fn12">12</a></sup></p>
-
-<p>Receipts do more than catch mistakes after the fact. They let strangers, neighbours, and communities tackle shared problems that none of us could solve alone. Read how <a href="/blog/pooling-orders-without-showing-your-books/">pooling orders without showing your books</a> and <a href="/blog/who-is-actually-acting/">who is actually acting</a> work in practice, run multi-agent stress tests in our <a href="/labs/">interactive labs</a>, or test interlocking coalition moves in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
-
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In graph-theoretic terms, unmediated multiparty coordination over an undirected complete graph <code>K_n</code> requires <code>n(n - 1)/2</code> bilateral trust edges. Under an idealized independent edge-survival probability <code>p in (0, 1)</code>, the probability of full clique coherence decays quadratically in the exponent as <code>p^(n(n - 1)/2)</code>, creating a steep coordination horizon as <code>n</code> grows.</p><p>Replacing bilateral verification with a shared commitment register transforms the topology from <code>K_n</code> to a star graph <code>S_n</code> of <code>n</code> radial checks, improving scaling to <code>p_ledger^n</code>. This formalizes Arrow's (1972<sup><a href="#fn1">1</a></sup>) analysis of transaction-cost friction, Knack and Keefer's (1997<sup><a href="#fn2">2</a></sup>) cross-country social capital regressions, Woolley et al.'s (2010<sup><a href="#fn3">3</a></sup>) collective intelligence factor <code>c</code>, and Ostrom's (Ostrom, 1990; Ostrom, 2010<sup><a href="#fn4">4</a></sup>) polycentric monitoring design principles. Empirical agent-coordination caveats qualify both disclosure and completeness: in the <code>Talea</code> coordination sandbox (<code>AT Protocol</code> signed records plus <code>A2A</code> task execution across an airline and three competing hotels), Eberhardt and Habiba (2026, <code>arXiv:2611.33373</code><sup><a href="#fn11">11</a></sup>) show five of six coordination requirements hold while bilateral confidentiality and private-state-dependent terms require explicit access and release enforcement. At the policy-log layer, Shaw (2026, <code>arXiv:2611.40782</code><sup><a href="#fn12">12</a></sup>) demonstrates across 70 fault-injected runs (13 fault classes, 155,946 requests) that synchronous PostgreSQL hash-chain commits before returning lost zero returned decisions versus seven lost acknowledged decisions across 5 of 5 asynchronous runs, while 287 unanswered and 4,548 late decisions separate decision provenance from execution confirmation.</p><p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn8">8</a></sup>), an optical data diode, and <code>IEC 61508</code> dead-man relays isolate physical actuators. Observations write into an append-only local <code>C2PA</code><sup><a href="#fn10">10</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model while obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>). Each person's monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn6">6</a></sup>) protecting the Private Autobiographical Ledger and preserving unassisted competence. Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn5">5</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external interactions attach expiring Object-Capability and capability lease grants (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn7">7</a></sup>). High-risk actions pair selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn10">10</a></sup>) transparency receipts onto the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep (Jacob Meluso). They combine reciprocal mutual credit (James Stodder), statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn10">10</a></sup>), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric self-rule (Elinor Ostrom). Counterparties verify policy compliance in <code>O(1)</code> local checks in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>In graph-theoretic terms, unmediated multiparty coordination over an undirected complete graph <code>K_n</code> requires <code>E = n(n - 1)/2</code> bilateral verification edges (Coase, 1937<sup><a href="#fn1">1</a></sup>; Arrow, 1972<sup><a href="#fn2">2</a></sup>). Under independent edge survival <code>p in (0, 1)</code>, full-cohort coherence decays quadratically in the exponent as <code>p^(n(n - 1)/2)</code>. Mediating commitments via a shared verifiable register shifts the topology to a star graph <code>S_n</code> scaling as <code>p_log^n</code>, consistent with social-capital investment horizons (Knack &amp; Keefer, 1997<sup><a href="#fn3">3</a></sup>), group collective intelligence <code>c</code> (Woolley et al., 2010<sup><a href="#fn5">5</a></sup>), and polycentric commons monitoring (Ostrom, 2010<sup><a href="#fn4">4</a></sup>).</p><p>Preventing the shared register from degenerating into an equivocating single point of failure requires Byzantine quorum witnessing (<code>N &gt;= 3f + 1</code>; Lamport, Shostak &amp; Pease, 1982<sup><a href="#fn6">6</a></sup>) over append-only Merkle trees with <code>O(log M)</code> inclusion and consistency proofs. Production deployments follow Certificate Transparency (<code>IETF RFC 6962</code>; Laurie, Langley &amp; Kasper, 2013<sup><a href="#fn7">7</a></sup>) and signed supply-chain statements in <code>IETF SCITT</code> (<code>RFC 9943</code>; Birkholz et al., March 2026<sup><a href="#fn11">11</a></sup>).</p><p>Two empirical boundaries constrain signed commitment logs in multi-agent workflows. Across 1,440 trajectories, Chen et al. (<code>arXiv:2611.07483</code>, Nov 5, 2026<sup><a href="#fn8">8</a></sup>) show that <code>HMAC-SHA256</code> signed manifests with deterministic verifiers stop in-transit mutation commits (0% vs. 79% unsigned) and cut unsafe commits under attack from 69.4% to 9.0%. Yet pre-signing extraction injection raises signed violations to 37.5% on <code>Qwen3-8B</code>, 63.9% on <code>gpt-oss-20b</code>, and 75.0% on <code>GPT-5.6-luna</code>, paralleling pre-digital sensor transduction limits (Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>). Fail-closed completeness also requires synchronous declaration commits prior to outbound egress (<code>CORDE</code>; Shiina et al., <code>arXiv:2611.05971</code>, Nov 4, 2026<sup><a href="#fn10">10</a></sup>, ~0.5% latency overhead on AppWorld over <code>H100</code> CVMs), paired across the personal Markov blanket with expiring <code>Object-Capability</code> leases and selective <code>ZK</code> proofs enforcing mutual net-zero transparency (<code>Delta I = 0</code>).</p></div></details></aside>
 
 <section class="footnotes">
-<p id="fn1">1. Kenneth J. Arrow, <a href="https://www.jstor.org/stable/2265097">"Gifts and Exchanges,"</a> <em>Philosophy &amp; Public Affairs</em>, Vol. 1, No. 4 (Summer 1972), pp. 343–362 (quote on p. 357).</p>
-<p id="fn2">2. Stephen Knack and Philip Keefer, <a href="https://doi.org/10.1162/003355300555475">"Does Social Capital Have an Economic Payoff? A Cross-Country Investigation,"</a> <em>Quarterly Journal of Economics</em>, Vol. 112, No. 4 (Nov. 1997), pp. 1251–1288.</p>
-<p id="fn3">3. Anita Williams Woolley, Christopher F. Chabris, Alex Pentland, Nada Hashmi, and Thomas W. Malone, <a href="https://doi.org/10.1126/science.1193147">"Evidence for a Collective Intelligence Factor in the Performance of Human Groups,"</a> <em>Science</em>, Vol. 330, No. 6004 (Oct. 29, 2010), pp. 686–688.</p>
-<p id="fn4">4. Elinor Ostrom, <a href="https://doi.org/10.1257/aer.100.3.641">"Beyond Markets and States: Polycentric Governance of Complex Economic Systems,"</a> Nobel Prize Lecture (Dec. 8, 2009), published in <em>American Economic Review</em>, Vol. 100, No. 3 (June 2010), pp. 641–672.</p>
-<p id="fn5">5. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475.</p>
-<p id="fn6">6. Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234.</p>
-<p id="fn7">7. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155.</p>
-<p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023).</p>
-<p id="fn9">9. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</p>
-<p id="fn10">10. Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
-<p id="fn11">11. Carlos Eberhardt and Mansura Habiba, <a href="https://arxiv.org/abs/2611.33373">"From Conversations to Commitments: A Design Study of Shared Records for Agent-to-Business Coordination,"</a> arXiv:2611.33373 (November 2026).</p>
-<p id="fn12">12. Animesh Shaw, <a href="https://arxiv.org/abs/2611.40782">"No Decision Without a Record: Fail-Closed Evidence Completeness and Its Cost in an Agent Policy Decision Point,"</a> arXiv:2611.40782 (November 2026).</p>
+<p id="fn1">1. Ronald H. Coase, <a href="https://doi.org/10.1111/j.1468-0335.1937.tb00002.x">"The Nature of the Firm,"</a> <em>Economica</em>, Vol. 4, No. 16 (Nov. 1937), pp. 386–405.</p>
+<p id="fn2">2. Kenneth J. Arrow, <a href="https://www.jstor.org/stable/2265097">"Gifts and Exchanges,"</a> <em>Philosophy &amp; Public Affairs</em>, Vol. 1, No. 4 (Summer 1972), pp. 343–362.</p>
+<p id="fn3">3. Stephen Knack and Philip Keefer, <a href="https://doi.org/10.1162/003355300555475">"Does Social Capital Have an Economic Payoff? A Cross-Country Investigation,"</a> <em>Quarterly Journal of Economics</em>, Vol. 112, No. 4 (Nov. 1997), pp. 1251–1288.</p>
+<p id="fn4">4. Elinor Ostrom, <a href="https://doi.org/10.1257/aer.100.3.641">"Beyond Markets and States: Polycentric Governance of Complex Economic Systems,"</a> <em>American Economic Review</em>, Vol. 100, No. 3 (June 2010), pp. 641–672.</p>
+<p id="fn5">5. Anita Williams Woolley, Christopher F. Chabris, Alex Pentland, Nada Hashmi, and Thomas W. Malone, <a href="https://doi.org/10.1126/science.1193147">"Evidence for a Collective Intelligence Factor in the Performance of Human Groups,"</a> <em>Science</em>, Vol. 330, No. 6004 (Oct. 29, 2010), pp. 686–688.</p>
+<p id="fn6">6. Leslie Lamport, Robert Shostak, and Marshall Pease, <a href="https://doi.org/10.1145/357172.357176">"The Byzantine Generals Problem,"</a> <em>ACM Transactions on Programming Languages and Systems</em>, Vol. 4, No. 3 (July 1982), pp. 382–401.</p>
+<p id="fn7">7. Ben Laurie, Adam Langley, and Emilia Kasper, <a href="https://www.rfc-editor.org/rfc/rfc6962">"Certificate Transparency,"</a> IETF RFC 6962 (June 2013).</p>
+<p id="fn8">8. Xiaobo Chen, Genliang Zhu, Ziyuan Wang, and Chu Wang, <a href="https://arxiv.org/abs/2611.07483">"Signed but Not Safe: Requirement Integrity in Multi-Agent LLM Handoffs,"</a> arXiv:2611.07483 (Nov. 5, 2026).</p>
+<p id="fn9">9. Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em>, Vol. 61, No. 2 (Feb. 2018), pp. 20–23.</p>
+<p id="fn10">10. Shumpei Shiina, Haruka Takahashi, Kento Sasaki, Takuya Hayashi, and Tsubasa Takahashi, <a href="https://arxiv.org/abs/2611.05971">"Enforcing Accountable Disclosure in Confidential AI,"</a> arXiv:2611.05971 (Nov. 4, 2026).</p>
+<p id="fn11">11. Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <a href="https://www.rfc-editor.org/rfc/rfc9943">"An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT),"</a> IETF RFC 9943 (March 2026); and Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em>, Vol. 9, No. 3 (March 1966), pp. 143–155.</p>
 </section>
