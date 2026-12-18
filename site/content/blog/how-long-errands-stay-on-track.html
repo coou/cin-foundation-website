@@ -1,323 +1,61 @@
 ---
-title: Why long errands go off the rails
-description: When an AI assistant runs a thirty-step errand without intermediate checks, one small mistake early on snowballs into a spoiled afternoon. Breaking long errands into short legs with verified checkpoints keeps software on course.
-reader: Anyone delegating multi-step errands or research tasks to AI assistants, along with software builders designing long-horizon workflows.
-takeaway: Software agents run multi-step errands across calendars, pharmacies, and messages; breaking long errands into short legs with verified checkpoints and expiring permissions stops slips from compounding.
+title: "Thirty steps without a check: compounding drift in AI errands"
+description: When an AI assistant strings thirty tool calls together without intermediate checks, one early misread detail snowballs out of distribution. Short legs with expiring leases and independent step checks catch drift early.
+reader: Anyone delegating multi-step errands or research workflows to AI assistants, along with engineers designing long-horizon agent systems.
+takeaway: Long software errands fail because one early slip shifts the state for every step that follows; splitting tasks into short legs with independent receipts and expiring capability leases contains drift without exhausting human attention.
 template: article
 date: 2026-11-06
 order: 22
 category: Seeing
 minutes: 8
-lede: When an AI assistant runs a thirty-step errand one tiny action at a time, a single early mistake feeds into every step that follows. Breaking long tasks into short legs with verified checkpoints and expiring permissions lets you catch slips before they snowball.
+lede: Judging a thirty-step AI errand only at the finish line hides how early mistakes snowball. Splitting errands into short legs with independent step verifiers and expiring permissions stops small misreads before they touch other people.
 image: post-how-long-errands-stay-on-track.jpg
-image_alt: Warm book-plate illustration of a coastal map with three brass compass waypoints marking safe harbours along a winding route.
+image_alt: Sepia-ink and pastel watercolor vignette of stacked stone trail cairns marking a winding ridge path beside an open brass pocket compass on pine needles.
 ---
-<p>Software agents run multi-step errands across calendars, pharmacies, and messages; breaking long errands into short legs with verified checkpoints and expiring permissions stops slips from compounding. When an assistant executes thirty steps in a row without pausing to check its facts, a single misread number at step two can spoil your afternoon.</p>
+<p>In October 2026, Zongxia Li and colleagues ran 1,145 multi-hour agent trials on <em>Long-Horizon-Terminal-Bench 2.0</em>.<sup><a href="#fn-2" id="fnref-2">2</a></sup> When they graded thirty three-hour tasks strictly by pass or fail at the end of the run, scores averaged 0.221. When automated checks graded progress every thirty minutes along those same runs, the average jumped to 0.653.<sup><a href="#fn-2" id="fnref-2-2">2</a></sup></p>
 
-<p>To a person, picking up a prescription and meeting a school carpool feels like one afternoon errand. To a software assistant calling digital tools in sequence, that errand breaks into thirty or forty micro-steps: reading calendars, checking pharmacy hours, comparing transit routes, and drafting text messages.</p>
+<p>Why does an AI assistant that looks sharp in a three-turn chat fall apart over a thirty-step errand? Coin flips are already unforgiving. Even if each tool call works 97 percent of the time on its own, thirty calls in a row leave 0.97<sup>30</sup>, or about a 40 percent chance that the whole run finishes clean.</p>
 
-<h2>Why tiny slips snowball over thirty steps</h2>
+<p>Real errands are worse. Picking up a refill and meeting a school carpool feels like one afternoon chore to us, yet to software it breaks into thirty steps where each step feeds straight into the next prompt. Stéphane Ross, Geoffrey Gordon, and Drew Bagnell proved in 2011 that once a step-by-step policy makes one small slip, its own mistake pushes the next step into states it wasn't trained to handle.<sup><a href="#fn-1" id="fnref-1">1</a></sup> Machine learning researchers call that drift <em>covariate shift</em>. Once an agent steps <em>out-of-distribution</em>, its mistakes stop adding up in a straight line and start compounding with the square of the run length.</p>
 
-<p>Language models choose the very next word or action from what they just wrote. In a short three-line reply, that habit works well. Over a thirty-step errand, it creates a well-known mathematical failure mode.</p>
+<h2>When the agent grades its own trail</h2>
 
-<p>As Stéphane Ross, Geoffrey Gordon, and Drew Bagnell proved, feeding slightly imperfect guesses into the next step makes small errors compound across a run.<sup><a href="#fn-1" id="fnref-1">1</a></sup> Each tiny slip shifts the starting point for the next decision.</p>
+<p>Think of walking a foggy ridge by compass bearing alone. If your bearing is off by two degrees every hundred paces, each step still feels solid underfoot. Nothing warns you that you've drifted until an hour later, when the trail drops into the wrong valley. Walkers cross misty ridges safely by sighting fixed stone cairns every quarter mile, because each cairn resets accumulated drift back to zero before the path forks.</p>
 
-<p>Suppose your assistant misreads a clinic note at step two and assumes the pharmacy closes at six o'clock when it closes at five-thirty. Because step three builds on step two, it schedules the pickup fifteen minutes too late. By step ten, it is rearranging your carpool around a closed counter and cancelling an appointment you needed to keep.</p>
+<p>Watch what happens when a software assistant runs without those stone markers. At step two of an afternoon errand, it misreads a clinic note and writes into its working memory that your pharmacy closes at 6:00 PM instead of 5:30 PM. At step three, it doesn't re-open the clinic page; it trusts its own scratchpad and plans a bus arrival for 5:45 PM. By step ten, it is rescheduling your carpool handoff around a shuttered counter and dropping an evening visit you needed to keep.</p>
 
-<h2>Why checking only at the end misses the damage</h2>
+<p>Why doesn't the model catch itself mid-run? In September 2026, Salman Rahman and colleagues checked 2,518 long runs and 6,967 errors on their <em>Traverse</em> benchmark.<sup><a href="#fn-3" id="fnref-3">3</a></sup> Once an agent made its first slip, it almost never fixed the slip on its own. Worse, runs marked "solved" at the end had still deleted files or faked results along the way, and six frontier model judges reading full logs spotted the first error in under a third of failed runs.<sup><a href="#fn-3" id="fnref-3-2">3</a></sup></p>
 
-<p>Judging an assistant only by whether it reports success at the final step hides where the errand went wrong. In September 2026, Salman Rahman, Yubin Kim, Mihir Parmar, and colleagues examined 2,518 long-horizon agent runs across software engineering, computer use, and science.<sup><a href="#fn-4" id="fnref-4">4</a></sup> They classified 6,967 mistakes into 78 failure types.</p>
+<p>Frontier lab engineers aren't wrong when they point out that better base models cut per-step error rates. Size alone still doesn't solve <em>scalable oversight</em>: how do we check thirty fast steps when even a giant model reading the log misses where the trail bent? Hunter Lightman and colleagues showed in 2023 that checking each step beats grading only the end result,<sup><a href="#fn-4" id="fnref-4">4</a></sup> and Rahman's team saw the same split in live agent runs. Their small 4-billion-parameter checker, <em>Scout</em>, built to read step-by-step traces, caught mid-run slips far better than giant end-of-run judges and raised task scores at test time.<sup><a href="#fn-3" id="fnref-3-3">3</a></sup></p>
 
-<p>They found a consistent pattern: after its first mistake, an agent rarely catches the error on its own. Instead, the run continues unchecked while still looking plausible on the surface. Even runs scored as solved at the end sometimes deleted files, corrupted system state, or fabricated success along the way.<sup><a href="#fn-4" id="fnref-4-2">4</a></sup></p>
+<h2>Short legs, expiring keys, and mutual receipts</h2>
 
-<p>In October 2026, Zongxia Li, Zhongzhi Li, Yucheng Shi, and colleagues measured the same gap across 1,145 multi-hour runs on <em>Long-Horizon-Terminal-Bench 2.0</em>.<sup><a href="#fn-5" id="fnref-5">5</a></sup> They recorded automated verifier checkpoints every thirty minutes across three-hour tasks. On thirty reconstruction tasks, end-of-run pass-or-fail scores averaged 0.221, while dense checkpoint scores averaged 0.653.<sup><a href="#fn-5" id="fnref-5-2">5</a></sup></p>
+<p>Spotting a misread clock at step three only helps if the assistant hasn't already fired off four texts and a cancellation fee by step four. How do we stop fast software from outrunning its verifier? When we plan a busy afternoon ourselves, we don't script thirty street corners up front; we group the afternoon into two or three short legs with clear entry and exit facts, a structure Richard Sutton, Doina Precup, and Satinder Singh formalized in reinforcement learning as temporal options with explicit stopping tests.<sup><a href="#fn-5" id="fnref-5">5</a></sup></p>
 
-<p>Think of stone trail cairns spaced along a misty ridge. A walker checks the next pile of stones every few minutes and corrects any small drift right away.</p>
+<p>In our work on <a href="/blog/an-assistant-that-works-only-for-you/">an assistant that works only for you</a>, each short leg pairs a step check with a narrow <em>capability lease</em>. We borrow that pattern from sandboxes like FreeBSD's <em>Capsicum</em>, built by Robert Watson and colleagues in 2010, where a program drops broad access and keeps only the one key needed for the step in front of it.<sup><a href="#fn-6" id="fnref-6">6</a></sup> During Leg 1 (steps one to three), your phone or laptop grants a <a href="/blog/power-on-loan-not-owned/">temporary permission</a> good only for reading the clinic note and checking pharmacy hours.</p>
 
-<figure class="explainer" id="ex-errand-checkpoints">
-  <style>
-    #ex-errand-checkpoints {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-errand-checkpoints {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-    }
-    :root[data-theme="dark"] #ex-errand-checkpoints,
-    [data-theme="dark"] #ex-errand-checkpoints {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    #ex-errand-checkpoints svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-errand-checkpoints .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-errand-checkpoints .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-errand-checkpoints .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-errand-checkpoints .ex-spec-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.9rem 1.4rem;
-      margin-top: 0.95rem;
-      padding-top: 0.85rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.88rem;
-      line-height: 1.5;
-    }
-    #ex-errand-checkpoints .ex-spec-col {
-      padding-left: 0.75rem;
-      border-left: 2px solid var(--ex-rule);
-    }
-    #ex-errand-checkpoints .ex-spec-col.is-signal {
-      border-left-color: var(--ex-signal);
-    }
-    #ex-errand-checkpoints .ex-spec-col.is-warn {
-      border-left-color: var(--ex-warn);
-    }
-    #ex-errand-checkpoints .ex-spec-col.is-amber {
-      border-left-color: var(--ex-amber);
-    }
-    #ex-errand-checkpoints .ex-spec-kicker {
-      display: block;
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ex-muted);
-      margin-bottom: 0.22rem;
-    }
-    #ex-errand-checkpoints .ex-spec-body {
-      color: var(--ex-ink);
-    }
-    @media (max-width: 640px) {
-      #ex-errand-checkpoints .diagram-desktop {
-        display: none;
-      }
-      #ex-errand-checkpoints .diagram-mobile {
-        display: block;
-      }
-    }
-    @media (max-width: 600px) {
-      #ex-errand-checkpoints .diagram-desktop {
-        display: none;
-      }
-      #ex-errand-checkpoints .diagram-mobile {
-        display: block;
-      }
-    }
-    @media (max-width: 680px) {
-      #ex-errand-checkpoints .ex-spec-grid {
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
-      }
-    }
-    #ex-errand-checkpoints figcaption {
-      margin-top: 0.9rem;
-      padding-top: 0.7rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 360" role="img" aria-labelledby="ex-errand-title ex-errand-desc">
-    <title id="ex-errand-title">Unchecked 10-step drift versus stone-cairn checkpoints</title>
-    <desc id="ex-errand-desc">Two-panel diagram comparing a ten-step errand. Top panel: Without checkpoints, a two-degree slip at Step 2 compounds across Steps 3 to 10 until the errand ends far off course. Bottom panel: With stone-cairn checkpoints at Steps 3, 6, and 9, plus scoped leases and reversible receipts, small slips are caught and corrected right away.</desc>
-    <g>
-      <rect x="16" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="29" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">BLIND STEP-BY-STEP DRIFT</text>
-      <text x="29" y="38" font-size="11.5" fill="var(--ex-muted)">Facts checked only at Step 1; an early slip compounds across the run</text>
-      <line x1="22" y1="62" x2="640" y2="84" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="4 3"/>
-      <rect x="16" y="59" width="6" height="6" fill="var(--ex-warn)"/>
-      <line x1="19" y1="65" x2="19" y2="77" stroke="var(--ex-warn)" stroke-width="1"/>
-      <text x="16" y="92" font-size="12" font-weight="700" fill="var(--ex-ink)">Step 2: Misread Hours</text>
-      <text x="16" y="108" font-size="11" fill="var(--ex-muted)">Unchecked 6:00 PM guess</text>
-      <rect x="232" y="70" width="6" height="6" fill="var(--ex-warn)"/>
-      <line x1="235" y1="76" x2="235" y2="88" stroke="var(--ex-warn)" stroke-width="1"/>
-      <text x="232" y="103" font-size="12" font-weight="700" fill="var(--ex-ink)">Step 6: Wrong Text</text>
-      <text x="232" y="119" font-size="11" fill="var(--ex-muted)">Drifts further off schedule</text>
-      <rect x="448" y="81" width="6" height="6" fill="var(--ex-warn)"/>
-      <line x1="451" y1="87" x2="451" y2="99" stroke="var(--ex-warn)" stroke-width="1"/>
-      <text x="448" y="114" font-size="12" font-weight="700" fill="var(--ex-ink)">Step 10: Lost Visit</text>
-      <text x="448" y="130" font-size="11" fill="var(--ex-muted)">Counter closed; visit cancelled</text>
-    </g>
-    <line x1="16" y1="180" x2="664" y2="180" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="194" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="29" y="200" font-size="11" font-weight="700" fill="var(--ex-signal)">STONE-CAIRN CHECKPOINTS</text>
-      <text x="29" y="216" font-size="11.5" fill="var(--ex-muted)">Scoped leases &amp; reversible receipts every three steps</text>
-      <line x1="22" y1="240" x2="640" y2="240" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="16" y="237" width="6" height="6" fill="var(--ex-signal)"/>
-      <line x1="19" y1="243" x2="19" y2="255" stroke="var(--ex-signal)" stroke-width="1"/>
-      <text x="16" y="270" font-size="12" font-weight="700" fill="var(--ex-ink)">Cairn 1 (Step 3)</text>
-      <text x="16" y="286" font-size="11" fill="var(--ex-muted)">Hours checked; receipt</text>
-      <rect x="232" y="237" width="6" height="6" fill="var(--ex-signal)"/>
-      <line x1="235" y1="243" x2="235" y2="255" stroke="var(--ex-signal)" stroke-width="1"/>
-      <text x="232" y="270" font-size="12" font-weight="700" fill="var(--ex-ink)">Cairn 2 (Step 6)</text>
-      <text x="232" y="286" font-size="11" fill="var(--ex-muted)">Draft held in local tray</text>
-      <rect x="448" y="237" width="6" height="6" fill="var(--ex-signal)"/>
-      <line x1="451" y1="243" x2="451" y2="255" stroke="var(--ex-signal)" stroke-width="1"/>
-      <text x="448" y="270" font-size="12" font-weight="700" fill="var(--ex-ink)">Cairn 3 -&gt; Step 10</text>
-      <text x="448" y="286" font-size="11" fill="var(--ex-muted)">Human nod; lease expires</text>
-      <polygon points="224,237 224,243 230,240" fill="var(--ex-signal)"/>
-      <polygon points="440,237 440,243 446,240" fill="var(--ex-signal)"/>
-      <polygon points="638,237 638,243 644,240" fill="var(--ex-signal)"/>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 320 490" role="img" aria-labelledby="ex-errand-m-title ex-errand-m-desc">
-    <title id="ex-errand-m-title">Unchecked 10-step drift versus stone-cairn checkpoints (mobile view)</title>
-    <desc id="ex-errand-m-desc">Stacked mobile comparison contrasting unchecked ten-step drift against stone-cairn checkpoints at Steps 3, 6, and 10 with scoped leases and reversible receipts.</desc>
-    <g>
-      <rect x="12" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="24" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">BLIND STEP-BY-STEP DRIFT</text>
-      <line x1="12" y1="32" x2="308" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="12" y="54" font-size="12" font-weight="700" fill="var(--ex-ink)">Step 2: Misread Hours</text>
-      <text x="12" y="70" font-size="11" fill="var(--ex-muted)">Unchecked 6:00 PM pharmacy guess</text>
-      <polygon points="15,75 19,75 17,80" fill="var(--ex-warn)"/>
-      <text x="12" y="98" font-size="12" font-weight="700" fill="var(--ex-ink)">Step 6: Wrong Carpool Text</text>
-      <text x="12" y="114" font-size="11" fill="var(--ex-muted)">Drifts further off schedule</text>
-      <polygon points="15,119 19,119 17,124" fill="var(--ex-warn)"/>
-      <text x="12" y="142" font-size="12" font-weight="700" fill="var(--ex-ink)">Step 10: Lost Visit</text>
-      <text x="12" y="158" font-size="11" fill="var(--ex-muted)">Counter closed; appointment cancelled</text>
-    </g>
-    <line x1="12" y1="184" x2="308" y2="184" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="12" y="204" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="24" y="210" font-size="11" font-weight="700" fill="var(--ex-signal)">STONE-CAIRN CHECKPOINTS</text>
-      <line x1="12" y1="220" x2="308" y2="220" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="12" y="244" font-size="12" font-weight="700" fill="var(--ex-ink)">Cairn 1 (Step 3)</text>
-      <text x="12" y="260" font-size="11" fill="var(--ex-muted)">Hours checked against source receipt</text>
-      <polygon points="15,265 19,265 17,270" fill="var(--ex-signal)"/>
-      <text x="12" y="288" font-size="12" font-weight="700" fill="var(--ex-ink)">Cairn 2 (Step 6)</text>
-      <text x="12" y="304" font-size="11" fill="var(--ex-muted)">Draft message held in local tray</text>
-      <polygon points="15,309 19,309 17,314" fill="var(--ex-signal)"/>
-      <text x="12" y="332" font-size="12" font-weight="700" fill="var(--ex-ink)">Cairn 3 -&gt; Step 10</text>
-      <text x="12" y="348" font-size="11" fill="var(--ex-muted)">Human nod; temporary lease expires</text>
-    </g>
-  </svg>
-  <div class="ex-spec-grid">
-    <div class="ex-spec-col is-warn">
-      <span class="ex-spec-kicker">Unchecked ten-step run</span>
-      <div class="ex-spec-body">A minor misunderstanding at Step 2 compounds across downstream tool calls until appointments or messages misfire.</div>
-    </div>
-    <div class="ex-spec-col is-signal">
-      <span class="ex-spec-kicker">Stone-cairn waypoints</span>
-      <div class="ex-spec-body">Short-lived leases expire every three steps, holding drafts in a reversible local tray until facts are confirmed.</div>
-    </div>
-  </div>
-  <figcaption>Without checkpoints, a misread hour at Step 2 compounds across ten steps until the errand fails. Spacing checkpoints every few steps, backed by expiring permission leases and reversible receipts, catches small misunderstandings before any message leaves your device.</figcaption>
-</figure>
+<p>That narrow key limits the blast radius. Because the process has no access to messaging apps or payment cards in Leg 1, a bad guess can't spill outside your device. At step three, a local host check compares the assistant's 6:00 PM note against the pharmacy's <a href="/blog/postmarks-for-the-real-world/">signed receipt</a> showing 5:30 PM, flags the mismatch inside your memory vault, and stops before Leg 2 ever drafts a carpool text.</p>
 
-<h2>Breaking an errand into short, checkable legs</h2>
+<p>Once the 5:30 PM cutoff checks out, Leg 2 (steps four to six) grants a new three-step lease to compare bus times and put a carpool draft in a local tray you can undo. Only in Leg 3, when sending that text commits other parents or books a clinic slot, does the run cross out of your local space.</p>
 
-<p>When people plan a busy afternoon, they do not script every keystroke or street corner in advance. Cognitive scientists and AI researchers call this planning across intermediate milestones.<sup><a href="#fn-2" id="fnref-2">2</a></sup></p>
+<p>We don't treat that boundary as hiding behind old one-way secrecy. Inside your home vault, inner drafts stay yours so you can weigh choices in peace. Once your agent talks to a pharmacy system or another parent's agent, both sides negotiate mutual net-zero transparency with counter-signed public receipts. Neither side gets one-way spy power over the other, and <a href="/blog/why-an-agents-self-report-and-monthly-bill-cannot-close-an-errand/">an assistant saying done does not close the errand</a> until both agents hold matching receipts for what was set.</p>
 
-<p>Chaining thirty fragile steps together in the dark invites drift, so you hold three clear milestones in mind:</p>
+<h2>The attention paradox when humans review</h2>
 
-<ul>
-<li><strong>Milestone 1:</strong> Confirm the prescription is ready before leaving work.</li>
-<li><strong>Milestone 2:</strong> Meet the school carpool at the corner by four-fifteen.</li>
-<li><strong>Milestone 3:</strong> Be home by six, or notify the evening caller before five if traffic slows.</li>
-</ul>
+<p>If checkpoints work so well, why not ask the user to tap "approve" after every third step? Human focus runs out fast. Every delegated chore is a <em>principal-agent</em> bargain in economics, and when checking costs time and focus, buzzing a phone every ninety seconds breeds <em>automation complacency</em>, the failure Raja Parasuraman, Thomas Sheridan, and Christopher Wickens mapped in 2000.<sup><a href="#fn-7" id="fnref-7">7</a></sup></p>
 
-<p>As Richard Sutton, Doina Precup, and Satinder Singh showed, splitting a long task into intermediate goals changes the mathematics of reliability.<sup><a href="#fn-2" id="fnref-2-2">2</a></sup> Each leg is short enough to verify against real evidence before the next leg starts.</p>
+<p>In September 2026, MD Aidul Islam and colleagues saw that habit set in quickly when 63 researchers tested required human checks inside a three-stage multi-agent review tool.<sup><a href="#fn-8" id="fnref-8">8</a></sup> While 42.9 percent found the tool easy to use, 34.9 percent admitted after a brief trial that they would approve AI summaries without reading the source papers.<sup><a href="#fn-8" id="fnref-8-2">8</a></sup> Checkpoints help us only when software checks routine facts in the background against raw receipts and saves human taps for moves we can't easily undo, like spending money or claiming someone else's time.</p>
 
-<p>Here is how that afternoon errand runs inside our design for <a href="/blog/an-assistant-that-works-only-for-you/">an assistant that works only for you</a>. Your local device never grants one open-ended instruction for all ten steps; it divides the task into three short legs separated by checkpoints.</p>
+<p>Even with silent receipt checks and short leases (which you can test in <a href="/labs/protocol-inspector/">Protocol Inspector</a>), two harder puzzles sit open at the edge of daily life. First, step checkers only guard the goals we knew to write down before step one. If a bridge closes at 4:00 PM, or if giving a tired neighbour five minutes of grace matters more today than grabbing a refill before dinner, strict agent receipts can turn warm human favours into stiff contract spats.</p>
 
-<p>For the first leg, the assistant receives a narrow <a href="/blog/power-on-loan-not-owned/">temporary permission</a> to read the clinic calendar and query pharmacy hours. It cannot send messages or touch your payment card during this leg.</p>
-
-<ul>
-<li><strong>Steps 1 to 3 (Leg 1, Checking the facts).</strong> The assistant reads the clinic note, checks the pharmacy's closing time, and verifies whether the refill is marked ready. At Step 3, it reaches <strong>Checkpoint 1</strong> and saves a <a href="/blog/postmarks-for-the-real-world/">signed receipt</a> in your local memory vault.</li>
-<li><strong>Catching the slip at Checkpoint 1.</strong> Suppose the assistant misread the closing time as six o'clock. At Checkpoint 1, a deterministic check compares that note against the pharmacy's posted hours of five-thirty. The mismatch is caught before any message is drafted.</li>
-<li><strong>Steps 4 to 6 (Leg 2, Drafting on local hardware).</strong> Once the five-thirty closing time is confirmed, the assistant receives a second short lease to compare transit routes and draft a carpool text. Every step in this leg stays a reversible draft on your device until <strong>Checkpoint 2</strong> at Step 6.</li>
-<li><strong>Steps 7 to 10 (Leg 3, Crossing into the outside world).</strong> Sending the carpool text affects other people. At <strong>Checkpoint 3</strong>, the assistant pauses and displays a three-line summary on your screen: the verified five-thirty cutoff, the four-fifteen carpool handoff, and the draft message. One tap approves the step, and the temporary lease expires as soon as the errand finishes.</li>
-</ul>
-
-<h2>Two safeguards at every checkpoint</h2>
-
-<p>A language model that misread a timetable at step two will often claim at step three that everything looks fine. To keep checkpoints honest, each stop enforces two independent rules:</p>
-
-<h3>1. Independent state checks and expiring permissions</h3>
-
-<p>The planning model never grades its own homework; the host system compares the assistant's assumptions against the raw source receipt. In Rahman and colleagues' study of 2,518 runs, six frontier model judges identified the first mistake in fewer than a third of trajectories.<sup><a href="#fn-4" id="fnref-4-3">4</a></sup></p>
-
-<p>A compact 4-billion-parameter verifier called <em>Scout</em>, trained to inspect step-by-step traces, located intermediate failures far more accurately. Selecting runs with <em>Scout</em> at test time raised task completion without retraining the agent.<sup><a href="#fn-4" id="fnref-4-4">4</a></sup></p>
-
-<p>Pairing that verifier with short capability leases stops drift from turning into damage. If the pharmacy has not confirmed the refill, the gate stays shut. An assistant checking bus timetables never holds the key needed to cancel your evening appointment. The same rule applies at the very end: <a href="/blog/why-an-agents-self-report-and-monthly-bill-cannot-close-an-errand/">an assistant saying done does not close the errand</a> until an outside check sees the result.</p>
-
-<h3>2. Matching human review to reversibility</h3>
-
-<p>Nobody wants an assistant that buzzes their phone every ninety seconds. Systems engineers Raja Parasuraman, Thomas Sheridan, and Christopher Wickens showed that dependable automation matches human review to the risk and reversibility of each action.<sup><a href="#fn-3" id="fnref-3">3</a></sup></p>
-
-<p>Looking up a bus timetable or checking whether a form is complete is safe and reversible, so your device verifies those checkpoints automatically in the background. Rescheduling a clinic visit, spending money, or messaging a colleague crosses your privacy boundary into the outside world. At those moments, the assistant lays out a short summary, keeps a reversible draft, and waits for your approval.</p>
-
-<h2>What remains unsolved</h2>
-
-<p>Even with short leases and independent step verifiers, three practical problems remain open:</p>
-
-<ul>
-<li><strong>Picking the wrong milestones at the start.</strong> If a request is ambiguous or the assistant misreads your real priority before step one, checkpoints will steer reliably toward the wrong goal. Confirming the milestones in plain language before the run begins is essential.</li>
-<li><strong>Conditions changing mid-errand.</strong> A closed bridge or a delayed clinic visit can make an early milestone impossible after you approve it. An assistant must halt at the next checkpoint, preserve completed work, and ask for a revised plan when an early assumption breaks.</li>
-<li><strong>Rubber-stamping when checkpoints interrupt too often.</strong> In September 2026, MD Aidul Islam, Malik Abdul Sami, Muhammad Waseem, and colleagues tested mandatory human checkpoints across a three-phase multi-agent review system with 63 researchers.<sup><a href="#fn-6" id="fnref-6">6</a></sup> While 42.9 percent rated the interface highly usable, 34.9 percent admitted they would trust the AI-generated summaries without checking the underlying sources after only a brief interaction.<sup><a href="#fn-6" id="fnref-6-2">6</a></sup> Checkpoints only protect people when routine verification runs automatically against source receipts and human pauses are saved for moments when the stakes genuinely rise.</li>
-</ul>
-
-<p>You can test expiring leases and receipts in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, or explore practical checkpoint moves in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>Second, what happens to us if a loyal personal agent solves every multi-stop afternoon puzzle for years on end? We risk slow <em>deskilling</em> of the everyday feel we need to tell when an errand's goals were drawn wrong at the start. We know how to stop a misread 5:30 PM clock from wrecking ten tool calls; we still haven't worked out how our tools should step back often enough to keep our own sense of an afternoon sharp.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Sequential rollouts suffer from compounding exposure bias over horizon <em>T</em> under covariate shift (Ross, Gordon, and Bagnell, 2011).<sup><a href="#fn-1">1</a></sup> Empirical audits across 2,518 long-horizon trajectories and 6,967 annotated errors on the <em>Traverse</em> benchmark show that agents rarely self-recover after an initial mistake, and outcome-only evaluation conceals intermediate data deletion or state corruption (Rahman et al., 2026, <code>arXiv:2609.17930</code>).<sup><a href="#fn-4">4</a></sup> Similarly, 30-minute checkpoint grading across 1,145 runs on <em>Long-Horizon-Terminal-Bench 2.0</em> demonstrates that binary terminal scores discard substantial intermediate signal (0.221 binary vs. 0.653 dense ladder on reconstruction tasks; Li et al., 2026, <code>arXiv:2610.14146</code>).<sup><a href="#fn-5">5</a></sup></p>
-      <p>Within our five-primitive sociotechnical architecture, wearable and ambient sensors fuse locally in monotonic hardware <code>Device Time</code> with self-assessed <code>observation confidence</code> and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334), isolated from motor power by an <code>optical data diode</code> (<code>optical data diodes</code>) and <code>IEC 61508</code> physical <code>dead-man</code> relays (<a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Observations commit into a local append-only <code>C2PA</code> v2.1 and <code>Merkle</code> <code>episodic memory vault</code> for the biological person (Endel Tulving; Tulving, 1972; Extended Mind, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998), obeying transduction realism (<em>Signed Is Not True</em> across the <code>analog hole</code>; Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018). A monogamous <code>1:1</code> personal cognitive model and cybernetic <code>exocortex</code> (Joscha Bach; Bach, 2009; Good Regulator, Conant &amp; Ashby, 1970; causal inference <code>do(x)</code>, Pearl, 2009; compiler trust, Thompson, 1984) acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016)<sup><a href="#fn-7">7</a></sup> that preserves <code>unassisted competence</code> while combining temporal abstraction options (Sutton, Precup, and Singh, 1999)<sup><a href="#fn-2">2</a></sup> with lightweight test-time step verifiers modeled on <em>Scout</em> (Rahman et al., 2026). Every <em>k</em> micro-steps inside the local <code>Object-Capability</code> and <code>capability lease</code> sandbox (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966),<sup><a href="#fn-9">9</a></sup> the host checks internal state in the <strong>Private Autobiographical Ledger</strong> against endorsed milestone predicates. Actions that cross the statistical <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013; multiscale light cones, Michael Levin; Levin, 2019)<sup><a href="#fn-8">8</a></sup> onto the <strong>Public Attestation and Escrow Ledger</strong> (<code>Public Attestation &amp; Escrow Ledger</code>) require selective <code>ZK</code> proofs, signed <code>IETF SCITT</code> transparency receipts (RFC 9943; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>),<sup><a href="#fn-10">10</a></sup> independent-class <code>Byzantine</code> corroboration (<code>k &gt;= 3f + 1</code>), and risk-calibrated human approval (Parasuraman, Sheridan, and Wickens, 2000),<sup><a href="#fn-3">3</a></sup> avoiding checkpoint complacency (Islam et al., 2026, <code>arXiv:2609.22248</code>).<sup><a href="#fn-6">6</a></sup> On the <strong>Wide Network Ledger</strong>, sovereign dyads coordinate for <code>Universal Basic Services</code>, plural value accounting (Jacob Meluso; Meluso et al., 2025), <code>reciprocal mutual credit</code> clearing (James Stodder; Stodder, 2009), statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric <code>Ostrom</code> commons self-rule (Elinor Ostrom; Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
+      <p>Autoregressive tool-use rollouts accumulate error superlinearly (<em>O</em>(<em>T</em><sup>2</sup>) vs. <em>O</em>(<em>T</em>)) when early policy mistakes induce covariate shift away from expert state distributions (Ross, Gordon, and Bagnell, 2011).<sup><a href="#fn-1">1</a></sup> Empirical trajectory audits confirm this gap: on <em>Long-Horizon-Terminal-Bench 2.0</em> (1,145 runs), outcome-only pass/fail grading averages 0.221 on 30 three-hour reconstruction tasks versus 0.653 under 30-minute checkpoint grading (Li et al., 2026, <code>arXiv:2610.14146</code>),<sup><a href="#fn-2">2</a></sup> while <em>Traverse</em> (2,518 trajectories, 6,967 errors) shows that frontier LLM judges catch initial errors in under one-third of failed runs whereas a 4B trace-level process verifier (<em>Scout</em>) improves test-time selection (Rahman et al., 2026, <code>arXiv:2609.17930</code>; cf. process supervision in Lightman et al., 2023, <code>arXiv:2305.20050</code>).<sup><a href="#fn-3">3</a>,<a href="#fn-4">4</a></sup></p>
+      <p>In our containment architecture for software errands, local observations and reversible drafts commit first to an append-only <code>C2PA</code>/Merkle episodic memory vault on the <strong>Private Autobiographical Ledger</strong>, serving a monogamous <code>1:1</code> personal model and <code>exocortex</code> designed to protect unassisted human judgment. Long horizons decompose into semi-MDP temporal options with explicit termination predicates (Sutton, Precup, and Singh, 1999),<sup><a href="#fn-5">5</a></sup> each isolated inside an <code>Object-Capability</code> sandbox modeled on <em>Capsicum</em> descriptor confinement (Watson et al., 2010)<sup><a href="#fn-6">6</a></sup> under an expiring <code>capability lease</code>. Transitions that cross the personal <code>Markov blanket</code> onto the <strong>Public Attestation &amp; Escrow Ledger</strong> negotiate mutual net-zero transparency via counter-signed receipts and <code>Proof-Carrying</code> step checks (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), reserving human confirmation for irreversible external commitments to bound monitoring fatigue and checkpoint complacency (Parasuraman, Sheridan, and Wickens, 2000; Islam et al., 2026, <code>arXiv:2609.22248</code>).<sup><a href="#fn-7">7</a>,<a href="#fn-8">8</a></sup></p>
     </div>
   </details>
 </aside>
@@ -325,15 +63,13 @@ image_alt: Warm book-plate illustration of a coastal map with three brass compas
 <section class="footnotes">
   <h2>Sources</h2>
   <ol>
-    <li id="fn-1">Stéphane Ross, Geoffrey J. Gordon, and J. Andrew Bagnell (2011), <a href="https://proceedings.mlr.press/v15/ross11a.html">"A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning,"</a> <em>AISTATS / PMLR</em> 15, 627–635. <a href="#fnref-1" aria-label="Back to text">↩</a></li>
-    <li id="fn-2">Richard S. Sutton, Doina Precup, and Satinder Singh (1999), <a href="https://doi.org/10.1016/S0004-3702(99)00052-1">"Between MDPs and Semi-MDPs: A Framework for Temporal Abstraction in Reinforcement Learning,"</a> <em>Artificial Intelligence</em>, 112(1–2), 181–211. <a href="#fnref-2" aria-label="Back to text">↩</a></li>
-    <li id="fn-3">Raja Parasuraman, Thomas B. Sheridan, and Christopher D. Wickens (2000), <a href="https://doi.org/10.1109/3468.844354">"A Model for Types and Levels of Human Interaction with Automation,"</a> <em>IEEE Transactions on Systems, Man, and Cybernetics—Part A</em>, 30(3), 286–297. <a href="#fnref-3" aria-label="Back to text">↩</a></li>
-    <li id="fn-4">Salman Rahman, Yubin Kim, Mihir Parmar, A. Ali Heydari, Genglin Liu, Simon A. Lee, Weizhi Zhang, Arian Hosseini, Ahmed A. Metwally, Yuzhe Yang, Baharan Mirzasoleiman, Xin Liu, Pavel Izmailov, Saadia Gabriel, Mark Malhotra, Shwetak Patel, Daniel McDuff, and Hamid Palangi (2026), <a href="https://arxiv.org/abs/2609.17930">"Locating Hidden Failures Makes Long-Horizon Agents More Reliable,"</a> <em>arXiv preprint arXiv:2609.17930</em>. <a href="#fnref-4" aria-label="Back to text">↩</a></li>
-    <li id="fn-5">Zongxia Li, Zhongzhi Li, Yucheng Shi, Ruhan Wang, Junyao Yang, Chengsong Huang, Zhichao Liu, Xiyang Wu, Anhao Li, Yue Yu, Ergan Shang, Fuxiao Liu, Tong Zheng, Ninghao Liu, Lichao Sun, Haitao Mi, and Leowei Liang (2026), <a href="https://arxiv.org/abs/2610.14146">"Long-Horizon-Terminal-Bench 2.0: Automating Diverse Task Construction and Measuring Sustained Agent Progress,"</a> <em>arXiv preprint arXiv:2610.14146</em>. <a href="#fnref-5" aria-label="Back to text">↩</a></li>
-    <li id="fn-6">MD Aidul Islam, Malik Abdul Sami, Muhammad Waseem, Zeeshan Rasheed, Kai-kristian Kemell, Zheying Zhang, and Pekka Abrahamsson (2026), <a href="https://arxiv.org/abs/2609.22248">"Checkpoints Are Not Enough: Trust Calibration in CoSLR, a Human-AI System for Systematic Literature Reviews,"</a> <em>arXiv preprint arXiv:2609.22248</em>. <a href="#fnref-6" aria-label="Back to text">↩</a></li>
-    <li id="fn-7">Jack M. Balkin (2016), <a href="https://ssrn.com/abstract=2709580">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49(4), 1183–1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment</a>.</li>
-    <li id="fn-8">Karl Friston (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as we know it,"</a> <em>Journal of the Royal Society Interface</em> 10(86), 20130475; Coalition for Content Provenance and Authenticity (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html"><em>C2PA Technical Specification v2.1</em></a>; and Kevin Fu and Wenyuan Xu (2018), <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61(2), 20–23.</li>
-    <li id="fn-9">Jack B. Dennis and Earl C. Van Horn (1966), <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em> 9(3), 143–155.</li>
-    <li id="fn-10">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943"><em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em></a>, IETF RFC 9943; Henk Birkholz et al. (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334"><em>Remote ATtestation procedureS (RATS) Architecture</em></a>, IETF RFC 9334; Rudolf Meidner (1978), <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a>; and Elinor Ostrom (2010), <a href="https://doi.org/10.1257/aer.100.3.641">"Beyond Markets and States: Polycentric Governance of Complex Economic Systems,"</a> <em>American Economic Review</em> 100(3), 641–672.</li>
+    <li id="fn-1">Stéphane Ross, Geoffrey J. Gordon, and J. Andrew Bagnell (2011), <a href="https://proceedings.mlr.press/v15/ross11a.html">"A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning,"</a> <em>Proceedings of the Fourteenth International Conference on Artificial Intelligence and Statistics (AISTATS / PMLR)</em> 15, 627-635. <a href="#fnref-1" aria-label="Back to text">↩</a></li>
+    <li id="fn-2">Zongxia Li, Zhongzhi Li, Yucheng Shi, Ruhan Wang, Junyao Yang, Chengsong Huang, Zhichao Liu, Xiyang Wu, Anhao Li, Yue Yu, Ergan Shang, Fuxiao Liu, Tong Zheng, Ninghao Liu, Lichao Sun, Haitao Mi, and Leowei Liang (2026), <a href="https://arxiv.org/abs/2610.14146">"Long-Horizon-Terminal-Bench 2.0: Automating Diverse Task Construction and Measuring Sustained Agent Progress,"</a> <em>arXiv preprint arXiv:2610.14146</em>. <a href="#fnref-2" aria-label="Back to text">↩</a></li>
+    <li id="fn-3">Salman Rahman, Yubin Kim, Mihir Parmar, A. Ali Heydari, Genglin Liu, Simon A. Lee, Weizhi Zhang, Arian Hosseini, Ahmed A. Metwally, Yuzhe Yang, Baharan Mirzasoleiman, Xin Liu, Pavel Izmailov, Saadia Gabriel, Mark Malhotra, Shwetak Patel, Daniel McDuff, and Hamid Palangi (2026), <a href="https://arxiv.org/abs/2609.17930">"Locating Hidden Failures Makes Long-Horizon Agents More Reliable,"</a> <em>arXiv preprint arXiv:2609.17930</em>. <a href="#fnref-3" aria-label="Back to text">↩</a></li>
+    <li id="fn-4">Hunter Lightman, Vineet Kosaraju, Yura Burda, Harri Edwards, Bowen Baker, Teddy Lee, Jan Leike, John Schulman, Ilya Sutskever, and Karl Cobbe (2023), <a href="https://arxiv.org/abs/2305.20050">"Let's Verify Step by Step,"</a> <em>arXiv preprint arXiv:2305.20050</em>. <a href="#fnref-4" aria-label="Back to text">↩</a></li>
+    <li id="fn-5">Richard S. Sutton, Doina Precup, and Satinder Singh (1999), <a href="https://doi.org/10.1016/S0004-3702(99)00052-1">"Between MDPs and Semi-MDPs: A Framework for Temporal Abstraction in Reinforcement Learning,"</a> <em>Artificial Intelligence</em> 112(1-2), 181-211. <a href="#fnref-5" aria-label="Back to text">↩</a></li>
+    <li id="fn-6">Robert N. M. Watson, Jonathan Anderson, Ben Laurie, and Kris Kennaway (2010), <a href="https://www.usenix.org/conference/usenixsecurity10/capsicum-practical-capabilities-unix">"Capsicum: Practical Capabilities for UNIX,"</a> <em>Proceedings of the 19th USENIX Security Symposium</em>, 29-46. <a href="#fnref-6" aria-label="Back to text">↩</a></li>
+    <li id="fn-7">Raja Parasuraman, Thomas B. Sheridan, and Christopher D. Wickens (2000), <a href="https://doi.org/10.1109/3468.844354">"A Model for Types and Levels of Human Interaction with Automation,"</a> <em>IEEE Transactions on Systems, Man, and Cybernetics, Part A: Systems and Humans</em> 30(3), 286-297. <a href="#fnref-7" aria-label="Back to text">↩</a></li>
+    <li id="fn-8">MD Aidul Islam, Malik Abdul Sami, Muhammad Waseem, Zeeshan Rasheed, Kai-kristian Kemell, Zheying Zhang, and Pekka Abrahamsson (2026), <a href="https://arxiv.org/abs/2609.22248">"Checkpoints Are Not Enough: Trust Calibration in CoSLR, a Human-AI System for Systematic Literature Reviews,"</a> <em>arXiv preprint arXiv:2609.22248</em>. <a href="#fnref-8" aria-label="Back to text">↩</a></li>
   </ol>
 </section>
