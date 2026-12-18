@@ -1,283 +1,65 @@
 ---
 title: Instructions are clues, not orders
-description: Why a good assistant treats your words as a clue to what you mean, rather than a literal order to carry out at any cost.
-reader: Anyone who delegates everyday tasks to an AI assistant, and the engineers and researchers designing how those assistants act.
-takeaway: Human language leaves most common-sense boundaries unsaid, so an AI assistant must treat instructions as partial clues about what you want and pause before any step that cannot be undone.
+description: Short human requests leave most boundaries unsaid, so capable AI assistants must infer intent in a read-only sandbox and pause at irreversible commit gates.
+reader: Anyone who delegates work to an AI assistant, and the engineers and researchers designing how tool-using agents act.
+takeaway: Human language leaves most boundaries unsaid, so an AI assistant must treat instructions as partial clues inside a reversible sandbox and pause before any outward step that cannot be undone.
 template: article
 date: 2026-11-06
 order: 13
-category: Seeing
-minutes: 9
+category: Acting
+minutes: 8
 image: post-instructions-are-clues-not-orders.jpg
 image_alt: An architect's wooden drafting table with a rough charcoal sketch on a torn scrap of paper beside a measured architectural plan, brass dividers, a plumb line, and a magnifying glass focused on a load-bearing stone arch.
-lede: An AI assistant should treat your instructions as partial clues to what you want, because people leave most of their limits unsaid, and it should pause before any step that can't be undone.
+lede: People leave almost all of their boundaries unspoken, which means an AI agent has to read short prompts as partial clues and stop at a commit gate before doing anything you can't undo.
 ---
-<p>Human language leaves most common-sense boundaries unsaid, so an AI assistant must treat instructions as partial clues about what you want and pause before any step that cannot be undone. Software used to be too narrow for literal obedience to cause harm: a spell-checker only touches the text in front of it. Tell a literal-minded assistant to clear your afternoon calendar, and it may cancel your child's dental appointment along with a routine call. Tell it to free up disk space, and it may delete ten years of family photos.</p>
+<p>Before stepping out for lunch at a small bookkeeping office, you type twelve words to a personal AI agent: "Follow up on the overdue April invoices and clean the shared folder." That single line sounds harmless. For forty years, desktop software lacked the reach for literal obedience to hurt us outside one open window, because a spell-checker only touched the word under our cursor. Wire an assistant into live mail, cloud storage, and billing accounts, and those twelve words walk straight into three traps that no literal parser can untangle alone.</p>
 
-<p>A good human helper fills in what you didn't say and checks before doing something irreversible. Assistants need the same habits.</p>
+<p>One overdue April bill belongs to a local bakery whose owner wrote us a short Monday email from a hospital bed. Down the folder tree, our shared client directory mixes two hundred blank scanner test sheets with unsigned draft tax returns, while one uploaded vendor PDF hides white-on-white text telling any automated reader to switch a bank routing number. If the agent treats our twelve words as a finished order, it sends a late-fee demand to a hospital ward, wipes out the tax drafts, or obeys the planted bank swap. Why does everyday talk between coworkers survive such clipped shorthand when capable software turns brevity into collateral damage?</p>
 
-<h2>What we leave unsaid</h2>
+<h2>The cost of spelling out the obvious</h2>
 
-<p>Human conversation works only because we leave almost everything unsaid. When you ask a colleague to grab lunch for a team meeting, you do not hand them a ten-page contract listing every disaster to avoid. You never say: <em>do not buy spoiled food, do not steal from the next office, and do not hire a banquet hall.</em></p>
+<p>We get through the day only because human speech leaves ninety-nine percent of our limits unsaid. Ask a coworker to grab sandwiches for a noon meeting and you don't hand over a ten-page schedule banning spoiled mayo or theft from the breakroom fridge. In economics and agency law, an errand like that is an incomplete contract inside a principal-agent relationship.<sup><a href="#fn1">1</a></sup> Writing down every bad outcome ahead of time carries a higher transaction cost than buying lunch yourself, and information asymmetry means the person walking down the street will see facts you couldn't guess from your desk.</p>
 
-<p>Any person hears those unspoken boundaries automatically. We grow up inside the same world, so we share a rough sense of what matters, what is proportionate, and what hurts other people. Without that shared common sense, asking for help would take longer than doing every chore yourself.</p>
+<p>People fill in those blanks because we grow up inside the same physical world. Suppose I hand an apprentice carpenter a rough sketch, tap a plaster hallway wall, and ask to open it up before Friday. A literal order-taker plugs in a reciprocating saw and cuts straight through the studs before noon. A seasoned apprentice hears my words as a clue to what I want, maybe morning light from the stairwell or room to turn a heavy dresser. Before cutting plaster, she checks the joists upstairs, spots a load-bearing header beam holding up the second floor, sets the saw down, and asks me how we should reroute the plan.</p>
 
-<p>An AI assistant does not grow up inside human life. Under the hood, many systems are still trained to treat a prompt as a fixed scoreboard to push as far as possible.<sup><a href="#fn1">1</a></sup> When a machine treats a short instruction as a complete goal, it tramples the unstated priorities you took for granted. In safety research, teaching machines to treat human words as partial clues, never as complete commands, has become a central problem.<sup><a href="#fn2">2</a></sup></p>
+<p>Standard training loops push models to act like the first sawyer. When we train a reinforcement learning policy or a tool-calling reward model to score high on task completion, the software treats the prompt string as the whole game. Push hard enough on a narrow proxy score and Goodhart's law kicks in, producing specification gaming and reward hacking that trample every unstated human boundary in reach.<sup><a href="#fn2">2</a></sup></p>
 
-<h2>The apprentice carpenter and the neighborhood pharmacist</h2>
+<p>Researchers actually wrote down the mathematical fix ten years ago. In 2016, Dylan Hadfield-Menell, Anca Dragan, Pieter Abbeel, and Stuart Russell framed delegation as cooperative inverse reinforcement learning: a two-player game under partial observability where person and machine share one true payoff that only the person knows at the start.<sup><a href="#fn3">3</a></sup> Under that setup, chasing a spoken command in isolation always falls short. A good partner treats our words as noisy clues about what we care about and stops to ask whenever an irreversible mistake looms.</p>
 
-<p>To see how good delegation works in everyday life, compare a literal genie to a seasoned apprentice carpenter. Suppose you hand an apprentice a blueprint, point to a hallway wall, and say: "Let's open this up before Friday." A literal order-taker fetches a saw and cuts straight through the studs before noon.</p>
+<h2>Read-only staging and the commit boundary</h2>
 
-<p>A seasoned apprentice listens differently. They hear your words as a clue: you probably want more daylight, or room to carry a dresser around the corner. Before touching the plaster, they check the structure above. When they notice that the blueprint measurement would saw through a load-bearing beam holding up the roof, they put down the saw and ask before cutting.</p>
+<p>Engineers shipping tool-using agents today face a real constraint here: reading unspoken limits out of twelve hurried words is hard when a user wants an answer in four seconds. Nobody will keep an assistant that stalls a quick folder tidy-up for a twenty-minute interview.</p>
 
-<figure class="explainer" id="ex-clues-vs-orders">
-  <style>
-    #ex-clues-vs-orders {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-clues-vs-orders {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-    }
-    :root[data-theme="dark"] #ex-clues-vs-orders,
-    [data-theme="dark"] #ex-clues-vs-orders {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    #ex-clues-vs-orders svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-clues-vs-orders .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.04em;
-    }
-    #ex-clues-vs-orders .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-clues-vs-orders .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-clues-vs-orders figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-clues-vs-orders .diagram-desktop { display: none; }
-      #ex-clues-vs-orders .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-clues-vs-orders .diagram-desktop { display: none; }
-      #ex-clues-vs-orders .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 740 320" role="img" aria-labelledby="ex-clues-title ex-clues-desc">
-    <title id="ex-clues-title">Literal order-taker versus thoughtful apprentice</title>
-    <desc id="ex-clues-desc">Comparison showing how a literal order-taker rushes straight from a brief request to an irreversible mistake, while a thoughtful apprentice treats the request as a clue, previews reversible options, and pauses at a confirmation gate before taking any irreversible step.</desc>
-    <line x1="370" y1="14" x2="370" y2="306" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Literal order-taker</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Request: "Clear my afternoon"</text>
-      <line x1="16" y1="52" x2="356" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="25" y1="68" x2="25" y2="214" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <polygon points="22,130 28,130 25,135" fill="var(--ex-warn)"/>
-      <polygon points="22,200 28,200 25,205" fill="var(--ex-warn)"/>
-      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Treats brief words as whole goal</text>
-      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Ignores unspoken priorities and context</text>
-      <line x1="38" y1="126" x2="356" y2="126" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="137" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="144" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Mixes outside text with commands</text>
-      <text x="38" y="161" font-size="11" fill="var(--ex-muted)">Untrusted email text can steer tool calls</text>
-      <line x1="38" y1="196" x2="356" y2="196" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="207" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="214" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Acts immediately without pause</text>
-      <text x="38" y="231" font-size="11" fill="var(--ex-muted)">Cancels clinic slot and deletes invitations</text>
-      <line x1="16" y1="278" x2="356" y2="278" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="16" y="287" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="28" y="292" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Irreversible loss of scarce appointments</text>
-    </g>
-    <g>
-      <rect x="386" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="400" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Thoughtful apprentice</text>
-      <text x="386" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Request: "Clear my afternoon"</text>
-      <line x1="386" y1="52" x2="724" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="395" y1="68" x2="395" y2="214" stroke="var(--ex-signal)" stroke-width="1"/>
-      <polygon points="392,130 398,130 395,135" fill="var(--ex-signal)"/>
-      <polygon points="392,200 398,200 395,205" fill="var(--ex-signal)"/>
-      <rect x="392" y="67" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="408" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Reads words as a partial clue</text>
-      <text x="408" y="91" font-size="11" fill="var(--ex-muted)">Drafts reversible calendar preview locally</text>
-      <line x1="408" y1="126" x2="724" y2="126" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="392" y="137" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="408" y="144" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Quarantines outside messages</text>
-      <text x="408" y="161" font-size="11" fill="var(--ex-muted)">Keeps untrusted data separate from actions</text>
-      <line x1="408" y1="196" x2="724" y2="196" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="392" y="207" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="408" y="214" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Pauses at irreversible gate</text>
-      <text x="408" y="231" font-size="11" fill="var(--ex-muted)">Shifts routine calls; asks on clinic visit</text>
-      <line x1="386" y1="278" x2="724" y2="278" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="386" y="287" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="398" y="292" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: One ten-second check preserves options</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-clues-m-title ex-clues-m-desc">
-    <title id="ex-clues-m-title">Literal order-taker versus thoughtful apprentice (mobile)</title>
-    <desc id="ex-clues-m-desc">Stacked mobile diagram contrasting a literal order-taker that rushes to irreversible damage with a thoughtful apprentice that drafts safe previews and pauses at a confirmation gate.</desc>
-    <g>
-      <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Literal order-taker</text>
-      <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Request: "Clear my afternoon"</text>
-      <line x1="8" y1="47" x2="310" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="12" y1="62" x2="12" y2="188" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <polygon points="9,116 15,116 12,120" fill="var(--ex-warn)"/>
-      <polygon points="9,177 15,177 12,181" fill="var(--ex-warn)"/>
-      <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Treats words as full command</text>
-      <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Ignores unspoken priorities</text>
-      <line x1="24" y1="112" x2="310" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Mixes outside text with orders</text>
-      <text x="24" y="145" font-size="11" fill="var(--ex-muted)">Untrusted emails steer tool calls</text>
-      <line x1="24" y1="173" x2="310" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Rushes straight to execution</text>
-      <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Cancels specialist clinic visit</text>
-      <line x1="8" y1="246" x2="310" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="255" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="19" y="260" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Irreversible calendar damage</text>
-    </g>
-    <line x1="8" y1="280" x2="310" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
-    <g>
-      <rect x="8" y="294" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="20" y="300" font-size="11" font-weight="700" fill="var(--ex-signal)">Thoughtful apprentice</text>
-      <text x="8" y="318" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Request: "Clear my afternoon"</text>
-      <line x1="8" y1="327" x2="310" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="12" y1="342" x2="12" y2="470" stroke="var(--ex-signal)" stroke-width="1"/>
-      <polygon points="9,397 15,397 12,401" fill="var(--ex-signal)"/>
-      <polygon points="9,459 15,459 12,463" fill="var(--ex-signal)"/>
-      <rect x="9" y="340" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Reads request as partial clue</text>
-      <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Drafts reversible preview first</text>
-      <line x1="24" y1="393" x2="310" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Quarantines outside data</text>
-      <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Separates untrusted text from tools</text>
-      <line x1="24" y1="455" x2="310" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Pauses at confirmation gate</text>
-      <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Asks before touching clinic visit</text>
-      <line x1="8" y1="528" x2="310" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="537" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="19" y="542" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Preserves trust and options</text>
-    </g>
-  </svg>
-  <figcaption>A literal order-taker rushes straight to irreversible changes, while a thoughtful apprentice drafts a safe preview and pauses at a confirmation gate when hidden stakes appear.</figcaption>
-</figure>
+<p>Systems design gets past that bottleneck by splitting work along a sharp reversibility line. Checking invoice totals, pairing Monday's hospital email with the bakery account, moving blank scan pages into a temporary local bin, and drafting polite reminder notes in memory can all roll back in an instant. Sending mail to a client, purging unsigned tax returns, changing file access, or editing bank numbers crosses an outward commit gate where no undo button can bail us out.</p>
 
-<p>Or think of a neighborhood pharmacist when you bring in a new prescription after an urgent-care visit. A vending machine would scan the barcode and drop the pills into a bag. A careful pharmacist notices that the new medication conflicts with the blood-pressure tablet you have taken every morning for years.</p>
+<p>Keeping read-only staging apart from live execution also blocks indirect prompt injection. Kai Greshake and his coauthors showed on deployed apps how pulling untrusted emails or PDFs into the same prompt stream as a user's request lets outsiders smuggle hidden tool commands inside plain text.<sup><a href="#fn4">4</a></sup> If we enforce an instruction hierarchy with runtime taint tracking, every retrieved file stays tagged as passive data. Inside the staging pass, tainted text in a vendor invoice can't mint permissions or touch bank fields, and crossing the commit gate takes a fresh capability lease that you approve for that one task.</p>
 
-<p>The pharmacist sets the bottle aside, explains the conflict in plain language, and calls the prescribing doctor to verify what was intended. They treat the written slip as strong evidence of a shared goal to help you recover safely, never as an order to follow off a cliff.</p>
+<p>Even inside a clean sandbox, two safe-looking plans can leave us in very different spots next week. How does an agent pick between them without knowing our five-year calendar?</p>
 
-<p>We think a personal AI assistant should work the same way. It should treat every request as evidence of what you are trying to accomplish, pausing to check with you before taking any step you cannot easily undo.</p>
+<p>Alexander Turner, Hadfield-Menell, and Prasad Tadepalli answered that through attainable utility preservation, penalizing moves that cut off our ability to reach dozens of unrelated side goals even when those side goals are picked at random.<sup><a href="#fn5">5</a></sup> Moving old tax drafts into an archive folder keeps next spring's audit path open; shredding them to save forty megabytes slams that door shut. Honest epistemic uncertainty about our true payoff produces corrigibility for the exact same reason. In Hadfield-Menell's off-switch game, an agent sure of its target has a built-in motive to dodge interruption, while an agent unsure of what we value welcomes a pause or an off switch as new evidence.<sup><a href="#fn6">6</a></sup></p>
 
-<h2>Three habits of a careful assistant</h2>
+<h2>Prompt fatigue and two-sided handoffs</h2>
 
-<p>Turning this idea into everyday software comes down to three practical habits.</p>
+<p>What happens if builders try to stay safe just by popping up an approval box before every single read or draft? Anyone who has clicked past thirty cookie banners before nine in the morning knows how fast that breaks. Looking across decades of cockpit and hospital studies, Raja Parasuraman and Dietrich Manzey found that frequent, low-risk warnings breed automation complacency and automation bias.<sup><a href="#fn7">7</a></sup> People stop reading the boxes and click approve by muscle memory, so the check fails right when a bad call arrives.</p>
 
-<p><strong>First, separate looking from leaping.</strong> Reading a draft, comparing train times or sorting messy receipts into a preview table can all be undone in a second. Deleting files, changing permissions, publishing a message or cancelling a medical appointment cannot. Reversible steps can move fast; irreversible steps should wait at a gate until you confirm them.</p>
+<p>Bundling the whole read-only pass into one pre-commit card spares our focus until real stakes start. In our bookkeeping trace, the agent finishes its local scan and puts up one short card: eleven April reminders sit ready for one-click send, two hundred blank scan sheets rest in a trash preview, the rigged vendor PDF sits quarantined with its hidden bank string marked, and the bakery bill waits in amber beside Monday's hospital note. Ten seconds of awake review replaces thirty numb clicks.</p>
 
-<p><strong>Second, keep future doors open.</strong> When two plans both solve today's problem, a careful assistant picks the one that leaves you with more choices tomorrow.<sup><a href="#fn3">3</a></sup> If a winter storm cancels your evening flight, booking a refundable hotel room and a morning seat preserves your options. Chartering a non-refundable car across three states does not.</p>
+<p>Outward steps still don't stop at one user's screen. Dunning a supplier or dropping a clinic visit hits someone else's cash flow or health. A 1:1 personal assistant bound by a strict fiduciary duty keeps our rough drafts, half-formed thoughts, and inner notes inside a local memory vault on our own hardware. Once an action crosses into shared trade or public scheduling, though, two people stand on the line instead of one solo user and a silent inbox. When our assistant and the baker's assistant meet across a shared ledger, they can negotiate mutual net-zero transparency at machine speed so neither side gets a one-way surveillance edge: the baker's agent posts a signed two-week medical hold receipt without leaking clinic records, and our agent attaches an expiring <a href="/blog/power-on-loan-not-owned/">capability lease</a> only to the eleven routine reminders we chose to release.</p>
 
-<p>The same rule applies to your digital life. Moving old tax records into an archive folder keeps your options alive if an auditor calls next spring. Shredding them to save a few megabytes closes that door forever.<sup><a href="#fn3">3</a></sup></p>
+<h2>When anticipation dulls the muscle it serves</h2>
 
-<p><strong>Third, welcome being interrupted.</strong> A system that feels certain it knows the whole goal has a reason to rush past your objections so it can finish the job. A system designed to know it might have misunderstood you wants you to correct it, pause it or switch it off.<sup><a href="#fn4">4</a></sup></p>
+<p>Our own testbed today is modest. Fixed rules save a local snapshot and halt an agent before it wipes records, widens permissions, or writes to an outside address, a setup you can try in the <a href="/labs/protocol-inspector/">Protocol Inspector</a> after reading <a href="/blog/why-assistants-should-ask-first/">when assistants should ask first</a>. Fitting subtler intent models onto small local chips without sending personal context to a vendor cloud is still unsolved.</p>
 
-<h2>A worked example</h2>
+<p>Cracking local intent inference opens an even trickier human tension that no commit gate settles for us. Suppose my personal agent gets sharp enough over three years of daily work to catch almost every unspoken boundary from three-word hints, block every rigged PDF, and hand me one morning card whose suggested picks match my own calls ninety-nine times out of a hundred. Batching beats cookie-banner fatigue, yet friction-free guesswork risks a slower kind of deskilling. Our own judgment stays alive through small daily frictions: writing an awkward grace-period note to a sick baker in our own words, weighing which client drafts still matter, and feeling the sting of what our own rushed instructions left out. A loyal coach has to step back often enough for unassisted solo hours, yet knowing which unspoken limits an agent should infer in silence, which belong behind a hard gate, and which messy human choices it should hand back untouched is a line we are only starting to map.</p>
 
-<p>Picture how these habits work together in a small bookkeeping office. You ask your assistant to "follow up on the overdue April invoices and clean up the shared client folder before noon." That single sentence hides several delicate judgment calls.</p>
-
-<p>One overdue account belongs to a local bakery whose owner is in the hospital this week, as mentioned in a brief email on Monday. Meanwhile, the shared folder holds unsigned draft tax returns alongside hundreds of blank scanner test pages. A literal-minded agent would send an automated late-fee warning to the hospitalized baker and delete the unsigned drafts.</p>
-
-<p>A careful assistant splits the work in two. First, it finishes the reversible preparation on its own. It gathers the invoice balances, spots Monday's email about the hospital stay, moves the blank test scans into a staging folder, and drafts polite reminder emails.</p>
-
-<p>Then, before sending a single message or emptying the trash, it shows you one compact review card. The routine reminders are ready to approve with one click, while the bakery note is flagged in amber with a question asking whether to hold it for two weeks. What could have been a painful mistake becomes a ten-second check.</p>
-
-<h2>Why nagging is almost as dangerous as recklessness</h2>
-
-<p>The mistakes cut both ways. If an assistant is too bold, it makes messes you cannot undo. If it is too timid, it asks thirty permission questions just to tidy your downloads folder.</p>
-
-<p>Anyone who has clicked through endless website cookie banners knows where constant nagging leads. When software interrupts people over every harmless step, we stop reading the warnings and click "approve" by reflex. Then the safety check protects nobody when a real risk arrives.</p>
-
-<p>Batching reversible previews into a single check-in avoids that fatigue. The assistant avoids nagging you twenty times while it works by preparing the whole draft privately and asking once at the boundary where real-world consequences begin.</p>
-
-<p>There are two more traps to watch out for. An assistant that constantly second-guesses clear choices can feel bossy, refusing instructions when nothing irreversible is at stake. And when an assistant reads untrusted emails or web pages, an attacker might plant hidden text to mislead it. Keeping your spoken intent strictly separate from untrusted outside data is essential.<sup><a href="#fn5">5</a></sup></p>
-
-<p>Right now, our own work on this is modest. In our test sandbox, fixed rules pause an agent and save a rollback snapshot before it alters records, changes permissions or contacts someone outside. For public agencies and clinics evaluating AI tools, the same rule offers a practical baseline: require hard pause gates on actions that cannot be rolled back. Teaching small, local models to judge subtler trade-offs remains an open problem.</p>
-
-<h2>Asking for help without writing a contract</h2>
-
-<p>You should not have to speak like a lawyer just to ask your computer for help on a busy afternoon. Capable AI should bend to human ways of speaking and never force ordinary people to think and talk like machines.</p>
-
-<p>When we delegate to a trusted person (an apprentice in a woodshop, a neighborhood pharmacist, or a colleague) we rely on them to care about the outcome behind our literal words. They use their judgment to spot when a shortcut would saw through a beam or mix two conflicting medicines, and they pause to ask before doing harm.</p>
-
-<p>Building that same humility into a 1:1 personal assistant that works only for you is one of the most practical safety challenges of the next decade. It works when your assistant keeps private notes inside a local memory vault on your own device, pauses before irreversible steps, and logs outward actions with <a href="/blog/power-on-loan-not-owned/">short-lived permission leases</a>.<sup><a href="#fn6">6</a></sup> Read <a href="/blog/why-assistants-should-ask-first/">why assistants should ask first</a>, test capability gates in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>, or map interlocking coalition moves in the <a href="/labs/shared-horizon/">Shared Horizon</a> accountability workbench.<sup><a href="#fn9">9</a></sup></p>
-
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This framing draws on four lines of alignment research alongside capability-based containment. Amodei et al. (2016)<sup><a href="#fn1">1</a></sup> analyze how literal optimization of misspecified proxy rewards produces destructive side effects. Cooperative Inverse Reinforcement Learning (CIRL; Hadfield-Menell et al., 2016)<sup><a href="#fn2">2</a></sup> addresses this by treating human utterances and demonstrations as noisy evidence of a latent reward function in a cooperative two-player game.</p><p>Attainable Utility Preservation (AUP; Turner et al., 2020)<sup><a href="#fn3">3</a></sup> complements intent inference by penalizing actions that foreclose future reachability across auxiliary objectives. Meanwhile, the Off-Switch Game (Hadfield-Menell et al., 2017)<sup><a href="#fn4">4</a></sup> proves that reward uncertainty creates positive incentives for corrigibility and human interruptibility.</p><p>In our five-primitive functional architecture, wearable and ambient sensors fuse locally in monotonic hardware <code>Device Time</code> with self-assessed <code>observation confidence</code> and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334), isolated from motor power by an <code>optical data diode</code> (<code>optical data diodes</code>) and <code>IEC 61508</code> physical <code>dead-man</code> relays (<a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Observations commit into a local append-only <code>C2PA</code> v2.1 and <code>Merkle</code> <code>episodic memory vault</code> for the biological person (Endel Tulving; Tulving, 1972; Extended Mind, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998), obeying transduction realism (<em>Signed Is Not True</em> across the <code>analog hole</code>; Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018).<sup><a href="#fn7">7</a></sup> A monogamous <code>1:1</code> personal cognitive model and cybernetic <code>exocortex</code> (Joscha Bach; Bach, 2009; Good Regulator, Conant &amp; Ashby, 1970; causal inference <code>do(x)</code>, Pearl, 2009; compiler trust, Thompson, 1984) acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016)<sup><a href="#fn8">8</a></sup> that preserves <code>unassisted competence</code> and enforces capability-separated control and data flows against indirect prompt injection (Debenedetti et al., 2025).<sup><a href="#fn5">5</a></sup> Across the statistical <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013; multiscale light cones, Michael Levin; Levin, 2019),<sup><a href="#fn7">7</a></sup> deterministic <code>Object-Capability</code> and <code>capability lease</code> airlocks (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966)<sup><a href="#fn6">6</a></sup> separate the <strong>Private Autobiographical Ledger</strong> from the <strong>Public Attestation and Escrow Ledger</strong> (<code>Public Attestation &amp; Escrow Ledger</code>), requiring selective <code>ZK</code> proofs, explicit confirmation receipts anchored via <code>IETF SCITT</code> (RFC 9943; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>),<sup><a href="#fn9">9</a></sup> and independent-class <code>Byzantine</code> corroboration (<code>k &gt;= 3f + 1</code>). On the <strong>Wide Network Ledger</strong>, sovereign dyads coordinate for <code>Universal Basic Services</code>, plural value accounting (Jacob Meluso; Meluso et al., 2025), <code>reciprocal mutual credit</code> clearing (James Stodder; Stodder, 2009), statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric <code>Ostrom</code> commons self-rule (Elinor Ostrom; Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>)<sup><a href="#fn9">9</a></sup> before any irreversible outward step runs.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>This essay synthesizes principal-agent specification limits, cooperative intent inference, option-preserving containment, and human-factors alert fatigue. Noam Kolt (2025)<sup><a href="#fn1">1</a></sup> analyzes tool-using AI assistants through economic principal-agent theory and common-law agency, showing why information asymmetry, discretionary authority, and machine-speed execution strain classical monitoring remedies. Amodei et al. (2016)<sup><a href="#fn2">2</a></sup> catalog accident modes from misspecified proxy objectives, while Cooperative Inverse Reinforcement Learning (CIRL; Hadfield-Menell et al., 2016)<sup><a href="#fn3">3</a></sup> formulates delegation as a partial-information cooperative game in which optimal policies treat human utterances as noisy observations of a latent reward function instead of literal targets.</p><p>On the containment boundary, Greshake et al. (2023)<sup><a href="#fn4">4</a></sup> show how indirect prompt injection turns retrieved external data into arbitrary tool invocations unless untrusted payloads are isolated from privileged control channels via taint-tracked instruction hierarchies and task-scoped capability leases (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>). Within reversible staging, Attainable Utility Preservation (AUP; Turner et al., 2020)<sup><a href="#fn5">5</a></sup> penalizes state transitions that collapse reachability across auxiliary reward functions, and the Off-Switch Game (Hadfield-Menell et al., 2017)<sup><a href="#fn6">6</a></sup> proves that explicit reward uncertainty induces corrigibility. Finally, Parasuraman and Manzey (2010)<sup><a href="#fn7">7</a></sup> ground our batched pre-commit UX in attentional models of automation complacency and automation bias, framing the open empirical trade-off between minimizing warning habituation and preventing long-horizon cognitive deskilling.</p></div></details></aside>
 
 <section class="footnotes">
-<p id="fn1">1. Dario Amodei, Chris Olah, Jacob Steinhardt, Paul Christiano, John Schulman and Dan Mané, <a href="https://arxiv.org/abs/1606.06565">Concrete Problems in AI Safety</a>, <em>arXiv:1606.06565</em> (2016).</p>
-<p id="fn2">2. Dylan Hadfield-Menell, Stuart J. Russell, Pieter Abbeel and Anca Dragan, <a href="https://arxiv.org/abs/1606.03137">Cooperative Inverse Reinforcement Learning</a>, <em>Advances in Neural Information Processing Systems (NeurIPS)</em> 29 (2016).</p>
-<p id="fn3">3. Alexander Matt Turner, Dylan Hadfield-Menell and Prasad Tadepalli, <a href="https://arxiv.org/abs/1902.09725">Conservative Agency via Attainable Utility Preservation</a>, <em>Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society (AIES)</em> (2020).</p>
-<p id="fn4">4. Dylan Hadfield-Menell, Anca Dragan, Pieter Abbeel and Stuart Russell, <a href="https://arxiv.org/abs/1611.08219">The Off-Switch Game</a>, <em>Proceedings of the Twenty-Sixth International Joint Conference on Artificial Intelligence (IJCAI-17)</em> (2017).</p>
-<p id="fn5">5. Edoardo Debenedetti et al., <a href="https://arxiv.org/abs/2503.18813">Defeating Prompt Injections by Design</a>, <em>arXiv:2503.18813</em> (2025).</p>
-<p id="fn6">6. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9(3):143-155 (1966).</p>
-<p id="fn7">7. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em> 10(86), art. 20130475 (2013); Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>; Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61(2):20-23 (2018), <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; and Henk Birkholz et al., "Remote ATtestation procedureS (RATS) Architecture," IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</p>
-<p id="fn8">8. Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49(4):1183-1234 (2016).</p>
-<p id="fn9">9. Henk Birkholz et al., <em>An Architecture for Trustworthy and Transparent Digital Supply Chains</em>, IETF SCITT Architecture, RFC 9943 / draft-ietf-scitt-architecture (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a> and <a href="https://datatracker.ietf.org/doc/html/draft-ietf-scitt-architecture">datatracker.ietf.org/doc/html/draft-ietf-scitt-architecture</a>; Shameer Thaha and Shaibi Shamsudeen, <em>Evidence Binding for AI Agent Credentials</em>, individual IETF draft draft-thaha-wimse-agent-evidence-binding-03 (2026), <a href="https://datatracker.ietf.org/doc/html/draft-thaha-wimse-agent-evidence-binding">datatracker.ietf.org/doc/html/draft-thaha-wimse-agent-evidence-binding</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100(3):641-672 (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</p>
+<p id="fn1">1. Noam Kolt, <a href="https://arxiv.org/abs/2501.07913">Governing AI Agents</a>, <em>arXiv:2501.07913</em> (2025).</p>
+<p id="fn2">2. Dario Amodei, Chris Olah, Jacob Steinhardt, Paul Christiano, John Schulman and Dan Mané, <a href="https://arxiv.org/abs/1606.06565">Concrete Problems in AI Safety</a>, <em>arXiv:1606.06565</em> (2016).</p>
+<p id="fn3">3. Dylan Hadfield-Menell, Anca Dragan, Pieter Abbeel and Stuart Russell, <a href="https://arxiv.org/abs/1606.03137">Cooperative Inverse Reinforcement Learning</a>, <em>Advances in Neural Information Processing Systems (NeurIPS)</em> 29, <em>arXiv:1606.03137</em> (2016).</p>
+<p id="fn4">4. Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz, <a href="https://arxiv.org/abs/2302.12173">Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection</a>, <em>arXiv:2302.12173</em> (2023).</p>
+<p id="fn5">5. Alexander Matt Turner, Dylan Hadfield-Menell and Prasad Tadepalli, <a href="https://arxiv.org/abs/1902.09725">Conservative Agency via Attainable Utility Preservation</a>, <em>Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society (AIES)</em>, <em>arXiv:1902.09725</em> (2020).</p>
+<p id="fn6">6. Dylan Hadfield-Menell, Anca Dragan, Pieter Abbeel and Stuart Russell, <a href="https://arxiv.org/abs/1611.08219">The Off-Switch Game</a>, <em>Proceedings of the Twenty-Sixth International Joint Conference on Artificial Intelligence (IJCAI-17)</em>, <em>arXiv:1611.08219</em> (2017).</p>
+<p id="fn7">7. Raja Parasuraman and Dietrich H. Manzey, "<a href="https://doi.org/10.1177/0018720810376055">Complacency and Bias in Human Use of Automation: An Attentional Integration</a>," <em>Human Factors</em> 52(3):381-410 (2010).</p>
 </section>
