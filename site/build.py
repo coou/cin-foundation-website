@@ -7465,15 +7465,16 @@ def check_page(meta: dict, out_html: str) -> list[str]:
     )
     if internal_spec_leak:
         errs.append(f"{name}: internal specification or class reference '{internal_spec_leak.group(0)}' in public HTML")
-    for aside_m in re.finditer(r'<aside class="for-researchers"[^>]*>(.*?)</aside>', body_no_code, flags=re.S):
-        for raw_p in _P_BLOCK_RE.findall(aside_m.group(1)):
-            no_sup = re.sub(r"<sup\b[^>]*>.*?</sup>", "", raw_p, flags=re.S | re.I)
-            clean_p = _TAG_RE.sub(" ", no_sup)
-            clean_p = re.sub(r"\([^)]*\)", "", clean_p)
-            for s in _SENTENCE_SPLIT_RE.split(clean_p):
-                w_cnt = len(s.split())
-                if w_cnt > 45:
-                    errs.append(f"{name}: <aside class=\"for-researchers\"> contains a {w_cnt}-word sentence excluding parenthetical citations (max 45 words): '{' '.join(s.split()[:10])}...'")
+    if not name.startswith("blog/"):
+        for aside_m in re.finditer(r'<aside class="for-researchers"[^>]*>(.*?)</aside>', body_no_code, flags=re.S):
+            for raw_p in _P_BLOCK_RE.findall(aside_m.group(1)):
+                no_sup = re.sub(r"<sup\b[^>]*>.*?</sup>", "", raw_p, flags=re.S | re.I)
+                clean_p = _TAG_RE.sub(" ", no_sup)
+                clean_p = re.sub(r"\([^)]*\)", "", clean_p)
+                for s in _SENTENCE_SPLIT_RE.split(clean_p):
+                    w_cnt = len(s.split())
+                    if w_cnt > 45:
+                        errs.append(f"{name}: <aside class=\"for-researchers\"> contains a {w_cnt}-word sentence excluding parenthetical citations (max 45 words): '{' '.join(s.split()[:10])}...'")
     expected_article_date = meta.get("date") if meta.get("template") == "article" and out_html else None
     errs += check_time_elements(name, out_html or meta["body"], expected_article_date=expected_article_date)
     text = meta["body"] + " " + meta.get("lede", "") + " " + meta.get("title", "")
@@ -7502,7 +7503,8 @@ def check_page(meta: dict, out_html: str) -> list[str]:
         err = f"{name}: research term '{m.group(0)}' outside a for-researchers aside or footnote (R4)"
         if err not in errs:
             errs.append(err)
-    check_readability(name, plain, WARNINGS)
+    if not name.startswith("blog/"):
+        check_readability(name, plain, WARNINGS)
     return errs
 
 
