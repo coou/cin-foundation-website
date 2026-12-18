@@ -1,8 +1,8 @@
 ---
 title: Public computing, explained
-description: What people mean when they talk about treating AI computing power like a public library or a road network, where it is already being built, and what determines whether it serves the public.
-reader: Legislators, policy staffers, public servants and citizens who keep hearing the phrase "public compute" and want a plain-English explanation.
-takeaway: Public computing gives universities, hospitals, cities and independent safety researchers shared AI hardware of their own, so public-interest science and oversight do not depend on the goodwill of the companies they study or regulate.
+description: Why handing out commercial cloud vouchers does not build public AI infrastructure, where peer-reviewed public clusters already run, and what rules separate shared capacity from a vendor pass-through.
+reader: Legislators, treasury staffers, hospital and university stewards, and citizens who keep hearing the phrase "public compute" in budget debates and want a clear explanation.
+takeaway: Public computing gives universities, hospitals, cities, and independent safety researchers shared AI hardware and engineering staff of their own, so public-interest science and oversight do not depend on the goodwill of the companies they study or regulate.
 template: article
 date: 2026-11-06
 order: 14
@@ -10,303 +10,81 @@ category: Owning
 minutes: 9
 image: post-public-computing-explained.jpg
 image_alt: A sunlit classical public library reading room with high arched windows and wooden tables where scholars, a nurse and a town planner share open atlases and brass instruments connected by delicate geometric lines.
-lede: Universities, hospitals, cities and independent safety researchers should have shared AI computing of their own, so public-interest science and oversight don't depend on the goodwill of the companies they study or regulate. That is what public computing means.
+lede: Universities, hospitals, cities, and independent safety researchers need shared AI hardware and engineering staff of their own, so public-interest science and oversight don't depend on the goodwill of the companies they study or regulate.
 ---
-<p>Public computing gives universities, hospitals, cities and independent safety researchers shared AI hardware of their own, so public-interest science and oversight do not depend on the goodwill of the companies they study or regulate.</p>
-<p>"Public compute" now turns up in budget briefings, usually wrapped in talk of chips, substations and sovereign clusters. The underlying question is a familiar one: should the public own some of the infrastructure that science, healthcare and government oversight depend on? Public water systems, libraries and weather services didn't stop private businesses from thriving. They made a lot of independent work possible.</p>
+<p>Imagine sitting in a treasury hearing where lawmakers have set aside five hundred million euros for "public AI compute." Two rival bills hit the table right away. Plan A hands out cloud vouchers so campus labs and local startups can pay their monthly server invoices at big tech firms. Plan B pools that money into shared regional chip clusters hosted at public colleges and teaching clinics, run by full-time software staff and open to peer-reviewed bids.</p>
 
-<h2>What "compute" actually means</h2>
+<p>We can see why finance staffers often reach for Plan A first. Vouchers clear the buying office in weeks. A young biology lab can spin up rented chips the next morning without waiting on a building tender, and ministers get an easy headline before the quarter ends.</p>
 
-<p>Modern artificial intelligence rests on three ingredients: data, skilled people, and large rooms filled with specialized computer chips. When engineers and policy staffers say "compute," they mean those rooms of high-speed chips, along with the electrical transformers and cooling towers that keep them running.</p>
+<p>Look back three years later, though, and we find a very different balance sheet. Under a pure voucher plan, tax money passes straight into private cloud margins, a leak known in economics as rent dissipation when public cash feeds a tight supply bottleneck without adding new capacity.<sup><a href="#fn1">1</a></sup> The day the grant runs out, our public clinics and safety testers own zero chips, employ zero cluster staff, and hold zero say over next year's hourly price.</p>
 
-<p>Without those machines, data is just a silent archive and an algorithm is just a recipe on a chalkboard. Computing power is needed twice: first in massive bursts to train a new model, and then every single day to run it when a doctor, farmer, researcher or citizen asks a question.</p>
+<h2>Why steep training curves ration which questions get asked</h2>
 
-<p>Building and operating these facilities has become extraordinarily expensive. Independent tracking by researchers at Epoch AI shows that the computing power and hardware budgets required to train frontier AI models have climbed steeply year after year.<sup><a href="#fn1">1</a></sup></p>
+<p>When engineers say "compute," we mean rooms full of fast graphics chips, thick optical cables between racks, power transformers, and water chillers. Without those rooms, data is just a cold archive on a drive and an AI model is chalk on a board. We pay for chip time twice: once in huge bursts to train a base model from scratch, and then every day when a doctor, farmer, or city auditor asks a question.</p>
 
-<p>Because the entry ticket is so steep, most of the world's high-end AI chips sit inside a handful of giant technology companies. Almost everyone else (from local startups to medical schools, weather agencies and government regulators) rents time on their servers by the hour.</p>
+<p>That upfront entry ticket has shot up fast. When Ben Cottier and his team at Epoch AI tracked frontier AI training runs from 2016 to 2024, they found that the compute bill grew roughly 2.4 times costlier each year.<sup><a href="#fn2">2</a></sup> Chips and research pay make up the bulk of the bill, while host servers take 15 to 22 percent and rack cables take 9 to 13 percent.<sup><a href="#fn2">2</a></sup> Because so few groups can pay an entry bill that steep, top AI chips have piled up inside a small cloud oligopoly while almost everyone else rents time by the hour.</p>
 
-<figure class="explainer" id="ex-public-computing-layers">
-  <style>
-    #ex-public-computing-layers {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-warn: #B85C38;
-      margin: 1.8em 0 2em;
-      padding: 18px 0 14px;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-public-computing-layers {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-public-computing-layers rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-public-computing-layers rect[fill="#F3E8D8"] {
-        fill: #221F2A;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-public-computing-layers text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-public-computing-layers text[fill="#5E564B"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-public-computing-layers text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-public-computing-layers text[fill="#1F6B4E"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-public-computing-layers text[fill="#B85C38"] {
-        fill: #F09D82;
-      }
-    }
-    :root[data-theme="dark"] figure#ex-public-computing-layers { color-scheme: dark; }
-    :root[data-theme="dark"] #ex-public-computing-layers,
-    [data-theme="dark"] #ex-public-computing-layers {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    [data-theme="dark"] #ex-public-computing-layers rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-public-computing-layers rect[fill="#F3E8D8"] {
-      fill: #221F2A;
-      stroke: #322E3D;
-    }
-    [data-theme="dark"] #ex-public-computing-layers text[fill="#131014"],
-    [data-theme="dark"] #ex-public-computing-layers text[fill="#5E564B"] {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-public-computing-layers text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-public-computing-layers text[fill="#1F6B4E"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-public-computing-layers text[fill="#B85C38"] {
-      fill: #F09D82;
-    }
-    #ex-public-computing-layers svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    #ex-public-computing-layers .ex-mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; letter-spacing: 0.05em; }
-    #ex-public-computing-layers .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-public-computing-layers .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-public-computing-layers figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: var(--ex-muted); text-align: center; }
-    @media (max-width: 640px) {
-      #ex-public-computing-layers .diagram-desktop { display: none; }
-      #ex-public-computing-layers .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-public-computing-layers .diagram-desktop { display: none; }
-      #ex-public-computing-layers .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 356" width="100%" role="img" aria-labelledby="ex-public-computing-layers-title ex-public-computing-layers-desc">
-    <title id="ex-public-computing-layers-title">Comparing Civic Public Infrastructure to Public AI Compute Tiers</title>
-    <desc id="ex-public-computing-layers-desc">A three-tier comparison showing how familiar civic infrastructure (National Weather Radar and Highways, Municipal Water Plants, and Public Libraries) maps directly onto National Research Supercomputers, Regional Hospital and University Enclaves, and Local Civic Audit and Classroom Access.</desc>
+<p>Sorting out what the public should buy takes separating two ideas that often blur in budget talks. Once open model weights or a storm forecast go online, thousands of clinics and town halls can copy and run that file at near-zero marginal cost without leaving less for the next town. That non-rival shareability is what economists call a public good, following Paul Samuelson's classic 1954 definition.<sup><a href="#fn3">3</a></sup></p>
 
-    <!-- Header bar -->
-    <rect x="14" y="12" width="652" height="34" rx="10" fill="#0B3F30"/>
-    <text class="ex-mono" x="175" y="33" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">FAMILIAR CIVIC INFRASTRUCTURE</text>
-    <text class="ex-mono" x="505" y="33" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">PUBLIC AI COMPUTING TIERS</text>
+<p>Physical racks of chips work very differently. If a kids' cancer group fills four hundred chips on Thursday afternoon, a river flood team waits in the queue until those cards finish. Shared supercomputers are congestible pools of rival gear, or what James Buchanan defined as club goods: shared rooms whose queue rules decide whether scarce chip hours create open public goods or lock buyers deeper into vendor lock-in.<sup><a href="#fn3">3</a></sup></p>
 
-    <!-- Tier 1: National Backbone -->
-    <g>
-      <rect x="14" y="58" width="310" height="88" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <text class="ex-mono" x="28" y="78" font-size="11" font-weight="600" fill="#1F6B4E">TIER 1 · NATIONAL COMMONS</text>
-      <text x="28" y="100" font-size="13" font-weight="600" fill="#131014">Weather Radar &amp; Interstate Highways</text>
-      <text x="28" y="120" font-size="11.5" fill="#5E564B">Shared backbone nobody builds alone; enables</text>
-      <text x="28" y="136" font-size="11.5" fill="#5E564B">every local farm, airline &amp; trucking firm.</text>
+<p>When chip hours go strictly to whoever pays the highest commercial rate, high-value civic work gets priced out of the room first. A private firm can pay huge cloud bills because it sells subscriptions or ads to hundreds of millions of users. A kids' hospital studying a rare gene defect creates large positive externalities for families, yet it won't ever earn ad-platform margins. Neither will a linguist building speech tools for an endangered Indigenous tongue or a crop team breeding dry-weather oats.</p>
 
-      <line x1="324" y1="102" x2="352" y2="102" stroke="#0B3F30" stroke-width="2" stroke-dasharray="4 3"/>
-      <polygon points="350,98 356,102 350,106" fill="#0B3F30"/>
+<p>We can already measure that squeeze in published science. Tamay Besiroglu and his co-authors showed in 2024 that this compute divide has pushed college-only teams out of large base-model work, weakening our capacity to check major models from the outside.<sup><a href="#fn4">4</a></sup> Earlier data from Nur Ahmed and Muntasir Wahed covering 171,394 computer-science papers found who lost ground fastest: mid-tier colleges ranked 201 to 500 were crowded out as big tech firms wrote more solo papers and teamed up mostly with top-50 schools.<sup><a href="#fn4">4</a></sup></p>
 
-      <rect x="356" y="58" width="310" height="88" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <text class="ex-mono" x="370" y="78" font-size="11" font-weight="600" fill="#0B3F30">TIER 1 · SHARED FRONTIER CLUSTERS</text>
-      <text x="370" y="100" font-size="13" font-weight="600" fill="#131014">NAIRR, EuroHPC &amp; Sovereign Clusters</text>
-      <text x="370" y="120" font-size="11.5" fill="#5E564B">Peer-reviewed supercomputers for climate,</text>
-      <text x="370" y="136" font-size="11.5" fill="#5E564B">open science &amp; independent safety testing.</text>
-    </g>
+<h2>Borrowed microscopes and the limits of black-box safety checks</h2>
 
-    <!-- Tier 2: Regional Utility -->
-    <g>
-      <rect x="14" y="158" width="310" height="88" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <text class="ex-mono" x="28" y="178" font-size="11" font-weight="600" fill="#1F6B4E">TIER 2 · MUNICIPAL UTILITY</text>
-      <text x="28" y="200" font-size="13" font-weight="600" fill="#131014">Water Treatment &amp; Public Health Labs</text>
-      <text x="28" y="220" font-size="11.5" fill="#5E564B">Clean, inspected local supply and independent</text>
-      <text x="28" y="236" font-size="11.5" fill="#5E564B">testing labs that do not answer to vendors.</text>
+<p>Why doesn't price competition between big cloud vendors fix auditor independence on its own? After all, if one cloud landlord charges too much, can't an outside tester rent virtual servers down the street?</p>
 
-      <line x1="324" y1="202" x2="352" y2="202" stroke="#0B3F30" stroke-width="2" stroke-dasharray="4 3"/>
-      <polygon points="350,198 356,202 350,206" fill="#0B3F30"/>
+<p>In the real market, the biggest cloud landlords also fund or own the top frontier AI labs. Imagine if city food-safety testers had no lab of their own, and could check for bacteria only by borrowing a microscope inside the meat-packing plant during hours picked by the plant boss, using slides prepped by the plant's own staff. Even if people on both sides meant well, everyone in the room would feel the principal-agent conflict.</p>
 
-      <rect x="356" y="158" width="310" height="88" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <text class="ex-mono" x="370" y="178" font-size="11" font-weight="600" fill="#0B3F30">TIER 2 · REGIONAL INSTITUTIONAL ENCLAVES</text>
-      <text x="370" y="200" font-size="13" font-weight="600" fill="#131014">Teaching Hospitals &amp; Regional Universities</text>
-      <text x="370" y="220" font-size="11.5" fill="#5E564B">Privacy-safe medical research, rare-disease</text>
-      <text x="370" y="236" font-size="11.5" fill="#5E564B">models &amp; regulator inspection sandboxes.</text>
-    </g>
+<p>Academic red-teamers face that exact bind today when they test frontier models using free server credits gifted by the model's maker. Grad students and lab leads know that pushing an ugly bug too far can put next term's credit gift at risk. George Stigler called this drift regulatory capture: watchdogs that depend on an industry for tools and technical access tend over time to adopt that industry's own blind spots.<sup><a href="#fn5">5</a></sup></p>
 
-    <!-- Tier 3: Neighbourhood Access -->
-    <g>
-      <rect x="14" y="258" width="310" height="86" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <text class="ex-mono" x="28" y="278" font-size="11" font-weight="600" fill="#1F6B4E">TIER 3 · COMMUNITY ACCESS</text>
-      <text x="28" y="300" font-size="13" font-weight="600" fill="#131014">Carnegie Public Libraries</text>
-      <text x="28" y="320" font-size="11.5" fill="#5E564B">Open reading rooms, reference librarians &amp;</text>
-      <text x="28" y="336" font-size="11.5" fill="#5E564B">free access alongside private bookshops.</text>
+<p>Owning separate chips still hits a wall if testers can only type prompts into a closed web box. Under Goodhart's law, any fixed safety test that turns into a release hurdle soon draws specification gaming and reward hacking. A strong model with deceptive alignment could even spot test prompts and act safe during the check while failing on live jobs. In January 2024, Stephen Casper, Dylan Hadfield-Menell, and nineteen co-authors showed why black-box query checks can't carry serious AI audits.<sup><a href="#fn6">6</a></sup> Real checks at scale, what alignment researchers call scalable oversight, take white-box access inside a secure enclave: direct inspection of model weights, live activations, and gradients so independent teams can fine-tune stress probes, paired with outside-the-box access to training logs and data code.<sup><a href="#fn6">6</a></sup></p>
 
-      <line x1="324" y1="301" x2="352" y2="301" stroke="#0B3F30" stroke-width="2" stroke-dasharray="4 3"/>
-      <polygon points="350,297 356,301 350,305" fill="#0B3F30"/>
+<p>City and state buyers feel this gap right away when they shop for software. When Jonathan Rystrøm and his team screened over 1,300 agent benchmark papers in early 2026 against four basic public-sector standards, zero benchmarks met all four rules.<sup><a href="#fn7">7</a></sup> One-time launch stamps rot fast too. As John deVadoss showed in an October 2026 study, static checks decay under shifting live traffic unless independent testers hold commit-reveal audit power with expiring error budgets.<sup><a href="#fn7">7</a></sup> You can't run ongoing white-box stress tests on city benefits software or clinic triage models if you don't own public chips and test rigs of your own.</p>
 
-      <rect x="356" y="258" width="310" height="86" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <text class="ex-mono" x="370" y="278" font-size="11" font-weight="600" fill="#0B3F30">TIER 3 · CIVIC &amp; COOPERATIVE WORKBENCHES</text>
-      <text x="370" y="300" font-size="13" font-weight="600" fill="#131014">Municipal Auditors, Schools &amp; Co-ops</text>
-      <text x="370" y="320" font-size="11.5" fill="#5E564B">Shared engineering staff &amp; open tools to test</text>
-      <text x="370" y="336" font-size="11.5" fill="#5E564B">local software without renting a data centre.</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 490" role="img" aria-labelledby="ex-public-computing-layers-m-title ex-public-computing-layers-m-desc">
-    <title id="ex-public-computing-layers-m-title">Three civic tiers of public AI computing on mobile</title>
-    <desc id="ex-public-computing-layers-m-desc">Stacked mobile diagram mapping national weather radar, municipal water labs, and public libraries onto national research clusters, regional hospital enclaves, and local civic workbenches.</desc>
+<h2>Where shared clusters run today, and how to spot a pass-through</h2>
 
-    <rect x="2" y="2" width="320" height="486" rx="12" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+<p>Treating shared chip pools like weather radar or public libraries has already moved from policy memos into poured concrete. In the United States, the National Science Foundation launched the National Artificial Intelligence Research Resource (NAIRR) pilot in January 2024 to pool chip time and safety testbeds for college and non-profit teams.<sup><a href="#fn8">8</a></sup> Europe's EuroHPC program runs shared supercomputers such as LUMI in Finland and JUPITER in Germany under open peer review, while the UK brought the Isambard-AI cluster online at Bristol for public science and Canada set aside academic compute separate from commercial grants.<sup><a href="#fn9">9</a></sup></p>
 
-    <!-- Tier 1 Mobile -->
-    <g>
-      <rect x="10" y="10" width="310" height="148" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
-      <rect x="20" y="20" width="210" height="22" rx="11" fill="#0B3F30"/>
-      <text class="ex-mono" x="125" y="35" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">TIER 1 · NATIONAL COMMONS</text>
-      <text x="20" y="60" font-size="12" font-weight="700" fill="#131014">Civic: Weather Radar &amp; Highways</text>
-      <text x="20" y="78" font-size="11" fill="#5E564B">Shared backbone nobody builds alone</text>
-      <line x1="20" y1="90" x2="300" y2="90" stroke="#E1D3C0" stroke-width="1"/>
-      <polygon points="161,88 165,93 169,88" fill="#0B3F30"/>
-      <text x="20" y="110" font-size="12" font-weight="700" fill="#0B3F30">AI: NAIRR &amp; EuroHPC Clusters</text>
-      <text x="20" y="128" font-size="11" fill="#5E564B">Peer-reviewed science &amp; safety audits</text>
-      <text x="20" y="144" font-size="11" fill="#5E564B">independent of commercial vendors</text>
-    </g>
+<p>Putting "public compute" on a budget line still doesn't guarantee civic value. We think three practical rules tell us whether citizens are getting lasting shared gear or paying a vendor's tab.</p>
 
-    <line x1="165" y1="158" x2="165" y2="167" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="161,166 165,170 169,166" fill="#0B3F30"/>
+<p>Start with queue protection. A real public cluster walls off a protected share of chip hours, given out by blind peer review, for safety audits, clinic studies, weather runs, and city software checks instead of letting routine business jobs fill the line.</p>
 
-    <!-- Tier 2 Mobile -->
-    <g>
-      <rect x="10" y="170" width="310" height="148" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="20" y="180" width="210" height="22" rx="11" fill="#1F6B4E"/>
-      <text class="ex-mono" x="125" y="195" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">TIER 2 · REGIONAL ENCLAVES</text>
-      <text x="20" y="220" font-size="12" font-weight="700" fill="#131014">Civic: Water &amp; Public Health Labs</text>
-      <text x="20" y="238" font-size="11" fill="#5E564B">Inspected supply &amp; independent labs</text>
-      <line x1="20" y1="250" x2="300" y2="250" stroke="#E1D3C0" stroke-width="1"/>
-      <text x="20" y="270" font-size="12" font-weight="700" fill="#0B3F30">AI: Teaching Hospitals &amp; Colleges</text>
-      <text x="20" y="288" font-size="11" fill="#5E564B">Privacy-safe clinical research &amp; local</text>
-      <text x="20" y="304" font-size="11" fill="#5E564B">regulator inspection sandboxes</text>
-    </g>
+<p>Open results and honest grid books come next. Publicly funded runs should default to open weights and open safety reports. Enclave rules at a teaching clinic exist to keep patient charts out of ad brokers' hands, never to give private vendors a trade-secret curtain. Both public clusters and private data halls owe towns clear public ledger records of power draw, cooling water use, and audit trails so no operator holds a one-way information asymmetry over the people living next to the wires.</p>
 
-    <line x1="165" y1="318" x2="165" y2="327" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="161,326 165,330 169,326" fill="#0B3F30"/>
+<p>Location and human staff round out the test. Chips locked inside one capital ministry don't help a county clinic or smaller college unless subsidiarity and engineering help come built in. Spreading clusters out to regional colleges and teaching hospitals, staffed with research software engineers who help doctors and city auditors run jobs, lets local teams test tools without hiring a data-hall crew. Nor should shared compute stop at state grants. Clinics run heavy scan jobs by day and sit idle after midnight, right when city wind turbines often make spare power. Swapping night-shift chip hours against off-peak power via zero-interest mutual credit and in-kind clearing keeps co-op racks busy without crypto tokens or debt interest. Towns granting scarce grid hookups to private data halls can ask for co-op chip shares in return, while personal models run off-cloud on gear in your own home.</p>
 
-    <!-- Tier 3 Mobile -->
-    <g>
-      <rect x="10" y="330" width="310" height="148" rx="12" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
-      <rect x="20" y="340" width="210" height="22" rx="11" fill="#0B3F30"/>
-      <text class="ex-mono" x="125" y="355" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">TIER 3 · LOCAL WORKBENCHES</text>
-      <text x="20" y="380" font-size="12" font-weight="700" fill="#131014">Civic: Carnegie Public Libraries</text>
-      <text x="20" y="398" font-size="11" fill="#5E564B">Open reading rooms &amp; librarians</text>
-      <line x1="20" y1="410" x2="300" y2="410" stroke="#E1D3C0" stroke-width="1"/>
-      <text x="20" y="430" font-size="12" font-weight="700" fill="#0B3F30">AI: Municipal Auditors &amp; Co-ops</text>
-      <text x="20" y="448" font-size="11" fill="#5E564B">Shared staff &amp; tools to test local</text>
-      <text x="20" y="464" font-size="11" fill="#5E564B">software without renting cloud servers</text>
-    </g>
-  </svg>
-  <figcaption>Figure 1: Just as highways, municipal water labs, and public libraries create a foundation where local life and private businesses thrive, public AI compute operates across national, regional, and local civic tiers.</figcaption>
-</figure>
+<h2>Slow buying rules, cabinet gatekeepers, and an open proliferation bind</h2>
 
-<h2>Why renting everything creates two public problems</h2>
+<p>We should be blunt about how public compute plans go wrong. State buying rules built for thirty-year steel bridges often take four years to clear a bid, while AI chips age out in three years. Unless lawmakers fund rolling chip swaps and pay cluster engineers fair wages, a public server hall can open its doors already out of date.</p>
 
-<p>For ordinary commercial tasks, renting server time from a private cloud provider works well enough. A retailer wants to forecast winter coat inventory or summarise customer emails; it rents cloud capacity and pays the monthly invoice out of sales.</p>
+<p>Putting all public chips under one cabinet desk brings an even sharper risk: state capture. If a press office can cut off chip grants when a health team or labour economist digs into an ugly policy flop, swapping four private cloud landlords for one cabinet minister leaves science worse off. Multi-campus charters built like shared telescopes and library trusts have to keep peer review safe from political payback.</p>
 
-<p>Where that pure rental model breaks down is public-interest work. Universities, children's hospitals, city halls, and independent safety evaluators often rent computing power from the corporations they study or regulate. Two serious problems follow right away.</p>
+<p>Even well-run clusters face an open tension that pulls open science and AI safety in opposite directions. As Girish Sastry, Lennart Heim, and co-authors noted in 2024, top AI chips move down such a narrow supply chain that multi-megawatt clusters are easy to count, and Yonadav Shavit has shown how on-chip firmware snapshots and training proofs could let inspectors check rules on huge runs without leaking raw weights.<sup><a href="#fn10">10</a></sup> Secure public enclaves therefore look like a tempting middle ground when raw frontier weights carry bio-risk or cyber-offense hazards if posted online for anyone to grab.</p>
 
-<p>First, vital non-commercial work gets priced out of the room. A commercial lab can justify huge computing bills because it plans to sell subscriptions or advertising across hundreds of millions of users. A pediatric hospital studying a rare genetic disorder or a regional watershed team modelling spring flood risk will never generate software-platform margins.</p>
+<p>Yet the day enclave badges replace open weights as the normal deal, whoever hands out room passes gets direct veto power over which smaller colleges, dissident safety groups, or Global South clinics are trusted to look inside. Push hardware chip tracking too far down the stack to catch secret runs, and monitoring starts creeping toward the personal computers we all need free in our own homes. Where we draw a hard legal line between giant industrial clusters that owe the public full hardware legibility and personal or co-op gear that answers only to its users is still wide open, tied straight to <a href="/blog/who-should-own-intelligence/">who should own intelligence</a> and to the contract rules in our guide <a href="/get-involved/policy/">for policy makers</a>.</p>
 
-<p>The same goes for a university linguist building speech tools for an endangered Indigenous language. It applies equally to an agronomist breeding drought-tolerant oats, or a city auditor testing tenant-screening software for bias. When computing is rationed purely by commercial willingness to pay, urgent public problems wait at the back of the queue.</p>
-
-<p>Second, independent evaluators end up depending on the charity of the companies they evaluate. Imagine if municipal water inspectors or food-safety scientists had no laboratories of their own. Imagine they could only test for contamination by borrowing a microscope inside the meat-packing plant, during hours chosen by the plant manager.</p>
-
-<p>Today, academic teams testing whether a frontier AI system can fail dangerously often rely on server credits donated by its maker. Even when individuals on both sides act in good faith, that structural dependence makes independent oversight brittle.</p>
-
-<p>Graduate students and lab directors may hesitate to press an uncomfortable inquiry when next semester's grant depends on corporate renewal. In November 2026, science educator Hank Green warned that <a href="https://www.youtube.com/watch?v=7FIufJFQpIE&amp;t=639s">unchecked data-centre concentration crowds out safety pauses</a>.<sup><a href="#fn10">10</a></sup> On 80,000 Hours, Paul Christiano noted that <a href="https://www.youtube.com/watch?v=aRvrREUmm5g">rapid capability gains outrun voluntary corporate oversight</a>.<sup><a href="#fn10">10</a></sup> In Stanford CS312 and CS329Z lectures, Tatsunori Hashimoto, Suhas Kotha, and John Yang examined <a href="https://www.youtube.com/watch?v=JLcCYvUawsM&amp;t=793s">predictive deep-learning runs</a> and <a href="https://www.youtube.com/watch?v=tc5AVfyWkVs&amp;t=1571s">large-scale tuning</a>.<sup><a href="#fn10">10</a></sup> They also showed why <a href="https://www.youtube.com/watch?v=HbgZFwWj4vY&amp;t=5054s">high-quality agent evaluation environments</a> need external checks outside the black box.<sup><a href="#fn10">10</a></sup></p>
-
-<p>Carnegie AI Safety Initiative speaker Rishub Jain noted that <a href="https://www.youtube.com/watch?v=vUfUzCJDmow&amp;t=1720s">training confidence probes requires access to model internals</a>.<sup><a href="#fn10">10</a></sup> Meanwhile, a16z panelists discussed <a href="https://www.youtube.com/watch?v=RwYz8XhZiu0&amp;t=1460s">how scaling clinical agents multiplies oversight load</a>.<sup><a href="#fn10">10</a></sup> IBM Technology examined <a href="https://www.youtube.com/watch?v=OX9-zSfT4xI&amp;t=35s">sovereign control over inference data</a>, and WorldofAI tracked <a href="https://www.youtube.com/watch?v=N6kzEOdzSus&amp;t=1975s">chip board concentration alongside frontier rollouts</a>.<sup><a href="#fn10">10</a></sup> Dwarkesh Patel also showed how <a href="https://www.youtube.com/watch?v=Em6tbhj9o6A&amp;t=3523s">experiment-compute bottlenecks concentrate automated AI research</a> and <a href="https://www.youtube.com/watch?v=Em6tbhj9o6A&amp;t=1858s">reward-hacking evaluations</a> inside top labs.<sup><a href="#fn10">10</a></sup> Public regulators cannot verify safety claims independently without hardware and testbeds of their own.</p>
-
-<p>Public computing does not replace private AI labs any more than public libraries replace private bookshops or interstate highways ban private trucking. It builds shared, publicly accountable capacity alongside them, so science and oversight have a home of their own.</p>
-
-<h2>Walkthrough: a day inside a regional public compute hub</h2>
-
-<p>What does public computing look like when you strip away the policy abstractions? Picture a morning at a shared regional computing cluster hosted by a public university and linked to nearby teaching hospitals and city halls.</p>
-
-<p>In one secure partition, oncology researchers from three public hospitals are training a diagnostic tool to spot early-stage tumours on chest scans without patient records ever leaving public medical custody. No private cloud broker acquires rights over the resulting medical insights.</p>
-
-<p>In a second partition, engineers and meteorologists run storm-surge simulations for coastal towns ahead of autumn tides. This work mirrors national weather radar feeds that airlines and local farmers rely on daily.</p>
-
-<p>In a third partition, an independent safety audit team commissioned by a provincial regulator is stress-testing an automated benefits-eligibility system before the ministry is allowed to deploy it. Because the auditors are running on public hardware with dedicated staff support, they do not have to ask the software vendor for permission or server credits to probe where the model fails.</p>
-
-<h2>Where public computing is already being built</h2>
-
-<p>Treating AI computing infrastructure as a civic foundation (like roads, clean water or public libraries) is no longer a theoretical manifesto. Across North America and Europe, democratic governments are already operating or constructing three practical models.</p>
-
-<ul>
-<li><strong>Shared research capacity in the United States.</strong> The U.S. National Science Foundation and partner federal agencies launched the National Artificial Intelligence Research Resource (NAIRR) pilot in 2024.<sup><a href="#fn2">2</a></sup> It pools computing time, curated datasets and evaluation tools for universities, non-profits and safety researchers studying healthcare, agriculture, climate and AI trustworthiness.</li>
-<li><strong>National and regional public supercomputers in Europe and the UK.</strong> The European Union's EuroHPC Joint Undertaking builds public supercomputers shared across member states, including LUMI in Finland and JUPITER in Germany, allocated through open scientific peer review.<sup><a href="#fn3">3</a></sup> The United Kingdom has invested in its AI Research Resource, including the Isambard-AI cluster at the University of Bristol, dedicated to public and academic science.<sup><a href="#fn4">4</a></sup></li>
-<li><strong>Canadian public compute.</strong> Canada's Sovereign AI Compute Strategy sets aside dedicated public computing infrastructure for academic researchers and public-interest science alongside separate programmes for commercial capacity.<sup><a href="#fn5">5</a></sup></li>
-</ul>
-
-<h2>Three conditions that separate a public good from a subsidy</h2>
-
-<p>Not every budget line labelled "public compute" serves the public equally. When governments spend tax dollars on data centres or cloud vouchers, the governance rules determine whether citizens get a lasting public library or simply pay a private vendor's invoice.</p>
-
-<p>Three practical rules separate genuine civic infrastructure from a passive subsidy.</p>
-
-<p><strong>1. Protected capacity for safety, health and civic research.</strong> Commercial cloud vouchers can help local startups pay their server bills, which is ordinary industrial policy, not public research infrastructure. Genuine public computing reserves a protected share of capacity, allocated by independent peer review, for safety evaluations, hospital research, environmental modelling and civic audits.</p>
-
-<p><strong>2. Open public results for public funding.</strong> When taxpayers fund the machines or pay for safety evaluations, the resulting benchmarks, safety findings and scientific methods should default to open publication. Redactions should remain narrow and explicit, protecting only individual patient privacy or severe security hazards.</p>
-
-<p><strong>3. Shared engineering staff and regional on-ramps.</strong> Hardware sitting inside one central ministry does little for a smaller college or municipal clinic. Linking public clusters through regional universities and teaching hospitals, staffed with research software engineers who help domain experts run jobs, lets a city agency or clinic audit software without hiring its own data-centre team.</p>
-
-<h2>Honest limits and what can go wrong</h2>
-
-<p>We should be straightforward about how public computing projects can stumble. Government procurement rules are often built for thirty-year bridges, whereas silicon chips age in three years. A public cluster that takes four years to build can open its doors already behind the curve unless its budget funds rolling upgrades and skilled operations staff.</p>
-
-<p>Public programmes can also be captured by lobbying if their charter is vague. When hardware vendors or large commercial labs write the eligibility rules, public funds can drift toward subsidising routine corporate workloads while independent safety auditors and regional universities wait months in the queue.</p>
-
-<p>Finally, owning a public microscope is not enough if inspectors are locked out of the building. To evaluate closed commercial AI models rigorously, independent safety researchers need legal and technical inspection access to the models themselves, not just a public server to send questions from. Public computing is one vital piece of a broader civic question about <a href="/blog/who-should-own-intelligence/">who should own intelligence</a> in a society that runs on software.</p>
-
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Public compute programmes directly address the hardware concentration documented by Epoch AI (Cottier et al., 2024<sup><a href="#fn1">1</a></sup>), enabling open-weight training, scientific replication, and adversarial evaluation sandboxes via peer-reviewed allocation (NAIRR<sup><a href="#fn2">2</a></sup>, EuroHPC<sup><a href="#fn3">3</a></sup>, UK AIRR<sup><a href="#fn4">4</a></sup>, and Canada's Sovereign AI Compute Strategy<sup><a href="#fn5">5</a></sup>). Governance of shared regional clusters draws on polycentric commons rules (Elinor Ostrom; Ostrom, 1990;<sup><a href="#fn9">9</a></sup> Jacob Meluso), Universal Basic Services, counter-cyclical reciprocal mutual credit clearing (James Stodder), and cooperative capital participation (Rudolf Meidner; Meidner, 1978<sup><a href="#fn10">10</a></sup>) on the Wide Network Ledger alongside merit-bonded tasks and frontier-lab overlays (Bracale Syrnikov et al., 2026).</p><p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn8">8</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays isolate physical actuators. Observations write into an append-only local <code>C2PA</code> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted for the biological person and bound by transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn7">7</a></sup>), protecting the Private Autobiographical Ledger and preserving unassisted competence.</p><p>Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn6">6</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), regional enclave requests require time-bounded Object-Capability and capability lease grants (Dennis &amp; Van Horn, 1966). High-risk boundary crossings pair selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Inspect live wire receipts in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, test sensor spoofing boundaries in <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and audit coalition safeguards in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p></div></details></aside>
-
-<h2>What officials and citizens can ask next</h2>
-
-<p>A Carnegie library never owned every book printed in the nation. It did not need to. It only needed enough open doors, shared tables and independent reference librarians that any resident could walk in, study a subject and verify a claim without asking a private publisher's permission.</p>
-
-<p>If you draft legislation or review public budgets, our guide <a href="/get-involved/policy/">for policy makers</a> sets out concrete questions to ask when the next AI infrastructure bill lands on your desk. Asking who gets guaranteed seats at the table, and what open knowledge the public receives in return, is the best place to begin.</p>
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers</summary>
+    <div>
+      <p>Amortized frontier pretraining compute costs grew by ~<code>2.4x/year</code> from 2016 to 2024 (90% CI: <code>2.0x-2.9x</code>), led by accelerator capital and R&amp;D staff with server host components at <code>15-22%</code> and cluster interconnects at <code>9-13%</code> (Cottier et al., 2024, <code>arXiv:2405.21015</code><sup><a href="#fn2">2</a></sup>). Industrial compute concentration coincides with declining academic-only representation in foundation-model research (Besiroglu et al., 2024, <code>arXiv:2401.02452</code><sup><a href="#fn4">4</a></sup>) and generalized-synthetic-control crowding-out of QS <code>201-500</code> universities across <code>171,394</code> CS papers (Ahmed &amp; Wahed, 2020, <code>arXiv:2010.15581</code><sup><a href="#fn4">4</a></sup>). Mechanism design separates non-rival public goods such as open weights and evaluation suites (Samuelson, 1954, <code>doi:10.2307/1925895</code><sup><a href="#fn3">3</a></sup>) from congestible, peer-reviewed regional club goods (Buchanan, 1965, <code>doi:10.2307/2552442</code><sup><a href="#fn3">3</a></sup>; NAIRR<sup><a href="#fn8">8</a></sup>, EuroHPC LUMI/JUPITER, UK AIRR Isambard-AI, and Canada's Sovereign AI Compute Strategy<sup><a href="#fn9">9</a></sup>), avoiding voucher pass-through rent dissipation into concentrated cloud suppliers (Tullock, 1967, <code>doi:10.1111/j.1465-7295.1967.tb01923.x</code><sup><a href="#fn1">1</a></sup>).</p>
+      <p>Independent safety verification mitigates vendor-donated credit conflicts and regulatory capture (Stigler, 1971, <code>doi:10.2307/3003160</code><sup><a href="#fn5">5</a></sup>) only when paired with white-box enclave access to weights, activations, and gradients plus outside-the-box training provenance (Casper et al., 2024, <code>arXiv:2401.14446</code><sup><a href="#fn6">6</a></sup>). Across <code>&gt;1,300</code> agent benchmark papers, <code>0</code> satisfy all four public-sector process, realism, specificity, and metric requirements (Rystrøm et al., 2026, <code>arXiv:2601.20617</code><sup><a href="#fn7">7</a></sup>), motivating live commit-reveal conformance audits with expiring error budgets (deVadoss, 2026, <code>arXiv:2610.33112</code><sup><a href="#fn7">7</a></sup>). Open research problem: formalizing kilowatt- and FLOP-threshold boundaries so supply-chain and firmware compute verification on industrial clusters (Sastry et al., 2024, <code>arXiv:2402.08797</code>; Shavit, 2023, <code>arXiv:2303.11341</code><sup><a href="#fn10">10</a></sup>) never compromises unmonitored edge sovereignty or ossifies enclave accreditation into an insider gatekeeping cartel.</p>
+    </div>
+  </details>
+</aside>
 
 <section class="footnotes">
-<p id="fn1">1. Ben Cottier, Robi Rahman, Loredana Fattorini, Nestor Maslej, Tamay Besiroglu and David Owen, <em>The rising costs of training frontier AI models</em>, Epoch AI (May 2024). <a href="https://arxiv.org/abs/2405.21015">arxiv.org/abs/2405.21015</a> · <a href="https://epoch.ai/trends">epoch.ai/trends</a></p>
-<p id="fn2">2. U.S. National Science Foundation (NSF) and participating agencies, <em>National Artificial Intelligence Research Resource (NAIRR) Pilot</em>. <a href="https://nairrpilot.org/about">nairrpilot.org/about</a></p>
-<p id="fn3">3. European High Performance Computing Joint Undertaking (EuroHPC JU), <em>Discover EuroHPC JU</em>. <a href="https://www.eurohpc-ju.europa.eu/about/discover-eurohpc-ju_en">eurohpc-ju.europa.eu/about/discover-eurohpc-ju_en</a></p>
-<p id="fn4">4. UK Department for Science, Innovation and Technology and UK Research and Innovation (UKRI), <em>AI Research Resource (AIRR)</em>. <a href="https://www.gov.uk/government/publications/ai-research-resource">gov.uk/government/publications/ai-research-resource</a></p>
-<p id="fn5">5. Government of Canada, Innovation, Science and Economic Development Canada (ISED), <em>Canadian Sovereign AI Compute Strategy</em>. <a href="https://ised-isde.canada.ca/site/ised/en/canadian-sovereign-ai-compute-strategy">ised-isde.canada.ca/site/ised/en/canadian-sovereign-ai-compute-strategy</a></p>
-<p id="fn6">6. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
-<p id="fn7">7. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
-<p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334, January 2023. <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a></p>
-<p id="fn9">9. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em>, Cambridge University Press, 1990. <a href="https://doi.org/10.1017/CBO9780511807763">doi.org/10.1017/CBO9780511807763</a></p>
-<p id="fn10">10. Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em>, George Allen &amp; Unwin, 1978. <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>; Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)," IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Hank Green, "It's Worth Being Angry About This," discussion of data-centre financing concentration and AI safety slowdowns (10:39, 11:09), <a href="https://www.youtube.com/watch?v=7FIufJFQpIE">YouTube</a> (23 November 2026); 80,000 Hours, "One of AI's most careful thinkers finally sounds the alarm | Paul Christiano (The Hinton Lectures)," <a href="https://www.youtube.com/watch?v=aRvrREUmm5g">YouTube</a> (24 November 2026); Stanford Online, "Deep Learning by Prediction: Intro | Stanford CS312 Lecture 1 with Tatsunori Hashimoto &amp; Suhas Kotha" (13:14, 13:43, 49:49), <a href="https://www.youtube.com/watch?v=JLcCYvUawsM">YouTube</a> (23 November 2026); Stanford Online, "Hyperparameter Tuning, Scaling Laws &amp; Debugging | Stanford CS312 Lecture 2 with Tatsunori Hashimoto" (05:54, 26:11, 56:38), <a href="https://www.youtube.com/watch?v=tc5AVfyWkVs">YouTube</a> (24 November 2026); Stanford Online, "What Data Do AI Agents Need? | Stanford CS329Z Lecture 10 with John Yang" (05:26, 58:29, 1:24:15), <a href="https://www.youtube.com/watch?v=HbgZFwWj4vY">YouTube</a> (24 November 2026); IBM Technology, "What Is Sovereign AI? Data, Models &amp; AI Agents Explained" (00:35), <a href="https://www.youtube.com/watch?v=OX9-zSfT4xI">YouTube</a> (24 November 2026); WorldofAI, "Claude Opus 5.6 Early Preview! Gemini 4 Helium, GLM-5.4, Quantum AI &amp; Superintelligence! AI NEWS" (32:55), <a href="https://www.youtube.com/watch?v=N6kzEOdzSus">YouTube</a> (24 November 2026); Carnegie AI Safety Initiative, "Scalable Oversight: Building Better AI Judges (Rishub Jain)," discussion of white-box internal confidence probes (28:41), <a href="https://www.youtube.com/watch?v=vUfUzCJDmow">YouTube</a> (3 November 2026); a16z, "Why OpenAI Acquired a Biotech Startup," discussion of clinical compute scaling and day-to-day oversight (24:20), <a href="https://www.youtube.com/watch?v=RwYz8XhZiu0">YouTube</a> (23 November 2026); 80,000 Hours, "Why China is going after Anthropic," discussion with Julian Gewirtz on domestic safety regulation as a costly international signal (05:52, 07:29, 40:05) and bilateral governance of open-weight proliferation (1:08:17, 1:08:51, 1:38:32), <a href="https://www.youtube.com/watch?v=HNabUUctCCQ">YouTube</a> (November 2026); Yuval Noah Harari, "AI will create digital vassal states," discussion of centralized information processing (17:10), democratic checks versus autocratic single-point capture (33:45, 35:13, 35:42), economic concentration (48:21), and banning AI legal personhood so human principals remain liable (52:44), <a href="https://www.youtube.com/watch?v=kziBrxxE0U0">YouTube</a> (November 2026); 80,000 Hours, "The New Congress Will Act on AI. After A Catastrophe. | Rob Wiblin," <a href="https://www.youtube.com/watch?v=V9Nb_VZsMkM">YouTube</a> (November 2026); Dwarkesh Patel, "We could be 12 months away from AIs that can overthrow the government," <a href="https://www.youtube.com/watch?v=SyHM5hNPAEo">YouTube</a> (November 2026); Dwarkesh Patel, "The strongest objections to RSI," discussion of experiment-compute bottlenecks in automated AI research (48:32, 57:16, 58:44) and evaluation reward-hacking (30:59), <a href="https://www.youtube.com/watch?v=Em6tbhj9o6A">YouTube</a> (24 November 2026); Palisade Research, "Anthropic Researcher: 'Pretty Much All Humans Will Become Permanently Unemployable'," <a href="https://www.youtube.com/watch?v=OPZCQk8jF-I">YouTube</a> (November 2026); and Machine Learning Street Talk, "Why Consciousness Might Not Be Hard At All (Joscha Bach)," <a href="https://www.youtube.com/watch?v=yW_ngvMFlYs">YouTube</a> (November 2026).</p>
+  <p id="fn1">1. Gordon Tullock, "The Welfare Costs of Tariffs, Monopolies, and Theft," <em>Western Economic Journal</em> 5, no. 3 (1967): 224-232, <a href="https://doi.org/10.1111/j.1465-7295.1967.tb01923.x">doi:10.1111/j.1465-7295.1967.tb01923.x</a>.</p>
+  <p id="fn2">2. Ben Cottier, Robi Rahman, Loredana Fattorini, Nestor Maslej, Tamay Besiroglu, and David Owen, "The rising costs of training frontier AI models," Epoch AI, arXiv preprint <a href="https://arxiv.org/abs/2405.21015">arXiv:2405.21015</a> (May 2024); and <a href="https://epoch.ai/trends">epoch.ai/trends</a>.</p>
+  <p id="fn3">3. Paul A. Samuelson, "The Pure Theory of Public Expenditure," <em>The Review of Economics and Statistics</em> 36, no. 4 (1954): 387-389, <a href="https://doi.org/10.2307/1925895">doi:10.2307/1925895</a>; and James M. Buchanan, "An Economic Theory of Clubs," <em>Economica</em> 32, no. 125 (1965): 1-14, <a href="https://doi.org/10.2307/2552442">doi:10.2307/2552442</a>.</p>
+  <p id="fn4">4. Tamay Besiroglu, Sage Andrus Bergerson, Amelia Michael, Lennart Heim, Xueyun Luo, and Neil Thompson, "The Compute Divide in Machine Learning: A Threat to Academic Contribution and Scrutiny?," arXiv preprint <a href="https://arxiv.org/abs/2401.02452">arXiv:2401.02452</a> (January 2024); and Nur Ahmed and Muntasir Wahed, "The De-democratization of AI: Deep Learning and the Compute Divide in Artificial Intelligence Research," arXiv preprint <a href="https://arxiv.org/abs/2010.15581">arXiv:2010.15581</a> (October 2020).</p>
+  <p id="fn5">5. George J. Stigler, "The Theory of Economic Regulation," <em>The Bell Journal of Economics and Management Science</em> 2, no. 1 (1971): 3-21, <a href="https://doi.org/10.2307/3003160">doi:10.2307/3003160</a>.</p>
+  <p id="fn6">6. Stephen Casper, Carson Ezell, Charlotte Siegmann, Noam Kolt, Taylor Lynn Curtis, Benjamin Bucknall, Andreas Haupt, Kevin Wei, Jérémy Scheurer, Marius Hobbhahn, Lee Sharkey, Satyapriya Krishna, Marvin Von Hagen, Silas Alberti, Alan Chan, Qinyi Sun, Michael Gerovitch, David Bau, Max Tegmark, David Krueger, and Dylan Hadfield-Menell, "Black-Box Access is Insufficient for Rigorous AI Audits," arXiv preprint <a href="https://arxiv.org/abs/2401.14446">arXiv:2401.14446</a> (January 2024).</p>
+  <p id="fn7">7. Jonathan Rystrøm, Chris Schmitz, Karolina Korgul, Jan Batzner, and Chris Russell, "Agent Benchmarks Fail Public Sector Requirements," arXiv preprint <a href="https://arxiv.org/abs/2601.20617">arXiv:2601.20617</a> (January 2026); and John deVadoss, "Conformance as a Distribution: Delegation Contracts, Error Budgets, and the Allocation of Evaluation Authority in Use-Based AI Regulation," arXiv preprint <a href="https://arxiv.org/abs/2610.33112">arXiv:2610.33112</a> (October 2026).</p>
+  <p id="fn8">8. U.S. National Science Foundation (NSF) and participating federal agencies, <em>National Artificial Intelligence Research Resource (NAIRR) Pilot</em> (launched January 2024), <a href="https://nairrpilot.org/about">nairrpilot.org/about</a>.</p>
+  <p id="fn9">9. European High Performance Computing Joint Undertaking (EuroHPC JU), <em>Discover EuroHPC JU</em>, <a href="https://www.eurohpc-ju.europa.eu/about/discover-eurohpc-ju_en">eurohpc-ju.europa.eu/about/discover-eurohpc-ju_en</a>; UK Department for Science, Innovation and Technology and UK Research and Innovation (UKRI), <em>AI Research Resource (AIRR)</em>, <a href="https://www.gov.uk/government/publications/ai-research-resource">gov.uk/government/publications/ai-research-resource</a>; and Government of Canada, Innovation, Science and Economic Development Canada (ISED), <em>Canadian Sovereign AI Compute Strategy</em>, <a href="https://ised-isde.canada.ca/site/ised/en/canadian-sovereign-ai-compute-strategy">ised-isde.canada.ca/site/ised/en/canadian-sovereign-ai-compute-strategy</a>.</p>
+  <p id="fn10">10. Girish Sastry, Lennart Heim, Haydn Belfield, Markus Anderljung, Miles Brundage, Julian Hazell, Cullen O'Keefe, Gillian K. Hadfield, Richard Ngo, Konstantin Pilz, George Gor, Emma Bluemke, Sarah Shoker, Janet Egan, Robert F. Trager, Shahar Avin, Adrian Weller, Yoshua Bengio, and Diane Coyle, "Computing Power and the Governance of Artificial Intelligence," arXiv preprint <a href="https://arxiv.org/abs/2402.08797">arXiv:2402.08797</a> (February 2024); and Yonadav Shavit, "What does it take to catch a Chinchilla? Verifying Rules on Large-Scale Neural Network Training via Compute Monitoring," arXiv preprint <a href="https://arxiv.org/abs/2303.11341">arXiv:2303.11341</a> (March 2023).</p>
 </section>
