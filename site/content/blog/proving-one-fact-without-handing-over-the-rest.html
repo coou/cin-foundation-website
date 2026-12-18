@@ -7,26 +7,38 @@ template: article
 date: 2026-11-06
 order: 2
 category: Seeing
-minutes: 8
+minutes: 7
 image: post-proving-one-fact.jpg
 image_alt: A delicate pen-and-ink contour sketch with pastel watercolor washes of an open wooden desk and ledger, where a brass shutter covers private records and reveals only a single verified wax seal.
-lede: Software can prove a single fact about you, such as being over 19 or earning three times the rent, without revealing the documents behind it. Selective disclosure and zero-knowledge proofs make this possible, and AI assistants that fill in forms for you should use them by default.
+lede: Software can prove a single fact about you, such as being over 19 or earning three times the rent, without showing the documents behind it. Selective disclosure and zero-knowledge proofs make this possible, and AI assistants that fill in forms for you should use them by default.
 ---
-<p>To prove you are old enough or earn enough, you usually hand over a full driver's licence, passport or three months of bank statements. The landlord or pharmacist needed one answer, and received your address, date of birth and spending history. Paper can't redact itself, so we have grown used to oversharing, and assistants that fill in forms automatically make the habit worse.</p>
+<p>In November 2026 tests by Naohiro Fujie and Shigeya Suzuki, proving five signed fields out of twenty took under a third of a millisecond on standard phone wallets.<sup><a href="#fn1">1</a></sup> Yet when we ask an AI assistant today to send in a flat form or book a clinic visit, the software still uploads full PDF scans of our passports and bank files. Every private detail leaves our devices whole.</p>
 
-<h2>Software assistants are making the habit worse</h2>
+<p>Speed stopped being the blocker years ago.</p>
 
-<p>You might hope moving from paper to software would fix this oversharing. So far, it has done the opposite.</p>
+<p>Paper could never redact itself, so we grew used to clerks copying a whole driver's card just to check one age rule. Selective disclosure and zero-knowledge proofs break that habit: our phones can prove one specific claim is true while the rest of our files stay locked at home.<sup><a href="#fn2">2</a>, <a href="#fn3">3</a></sup> Why do apps still grab the whole file? Look at how we wire agent access and who pays after a data leak.</p>
 
-<p>When you ask a digital assistant to apply for an apartment or book medical care, the app often asks you to "link your account" or "upload your documents". The assistant then sends whole PDF files and raw data across the wire. Those files sit on distant servers, where they can be stored indefinitely, combined with advertising profiles, or leaked in a security breach.</p>
+<h2>Why form-filling assistants dump the whole file</h2>
 
-<p>We are teaching software to be as careless with our private papers as paper bureaucracies were fifty years ago. But software does not have to work this way.</p>
+<p>Most consumer assistants hook into our digital lives through wide-open login tokens. We give an assistant full read access to our inbox or cloud folder so it can fill out a flat rental form for us. When a landlord's web page asks for pay proof, that assistant pulls three months of raw bank PDFs and sends every pharmacy stop and union fee to a stranger's server. Security teams call that bug a confused deputy.</p>
 
-<h2>One signed answer instead of the whole card</h2>
+<p>A confused deputy carries broad standing power from us, so any outside web form can steer it into sending files the job never needed. Cutting each task down to a one-time capability lease stops the leak right at our wallet border. Instead of opening our raw bank PDF, the outbound agent gets one signed yes-or-no proof that our monthly pay clears the rent bar.</p>
 
-<p>A venue door check or pharmacy counter needs one yes-or-no answer, such as whether you are nineteen or older. Instead of handing over a full plastic card with your photo, birth date, and home address, a selective proof works like a physical sleeve. It covers every private field and exposes only the verified age badge.</p>
+<p>Web portals almost never ask for narrow proofs. Why would they? Keeping a scanned passport copy adds near-zero marginal cost for a screening firm, while identity fraud from a later server hack lands on us. In economics, that split risk is textbook moral hazard: the firm choosing how many private files to hoard pays almost none of the breach bill. Adverse selection then punishes decent firms whenever scraped records can be resold to data brokers.</p>
 
-<p>The town clerk's stamp in the corner proves the underlying card is genuine without exposing the hidden lines. The person checking sees the exact answer they asked for, confirms the official seal, and has no home address or identification number to copy into a database.</p>
+<h2>Two proof paths with very different tracking risks</h2>
+
+<p>Guides often lump every selective card into one box and claim none of them can track us. That pitch skips a big split. Under the hood, live formats use two distinct math designs with very different tracking risks.<sup><a href="#fn2">2</a>, <a href="#fn3">3</a></sup> Picking the wrong one turns a privacy pass into a fixed cross-site tag.</p>
+
+<p>The fast path, used in salted-hash web tokens and phone driving cards, pairs each line on your card with a secret random salt before hashing it.<sup><a href="#fn3">3</a>, <a href="#fn4">4</a></sup> The state registry signs that bundle of hashes once, and your phone wallet later shows only the one plain line and salt a shop asked to see. Every other line stays hidden behind hashes. Here is the catch. The registry's original signature bytes travel unchanged on every single tap.</p>
+
+<p>If a pharmacy and a rail line compare server logs, that matching byte string ties both stops back to the same phone right away. Wallets can only dull that tracking if they fetch fresh batches of one-tap tokens that burn out after a single check.</p>
+
+<p>The second path, built on Jan Camenisch and Anna Lysyanskaya's 2001 anonymous card work and pairing-based multi-line signatures, never sends the raw signature bytes at all.<sup><a href="#fn2">2</a>, <a href="#fn5">5</a></sup> Instead, our phone builds a fresh random zero-knowledge proof showing we hold a real registry seal over fields that meet the rule, such as age nineteen or up. Each proof looks brand new. Even if the registry and every shop in town pool logs, the transcripts don't match.</p>
+
+<p>What does richer card formatting cost on real chips? In Fujie and Suzuki's cross-language runs, web-graph cards that re-sort data trees six times per check lagged up to forty-ninefold on nested school records.<sup><a href="#fn1">1</a></sup> Worse, in a follow-up attack study, a tiny poison graph froze recursive tree checks for 13.5 seconds.<sup><a href="#fn6">6</a></sup> Default setups that pulled live schema links over the web also opened server-side request forgery holes.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Swapping tree sorting for flat JSON sorting cut the check gap down to five to twelve percent.<sup><a href="#fn1">1</a></sup> Self-contained cards shrugged off every parser test.<sup><a href="#fn6">6</a></sup></p>
 
 <figure class="explainer" id="ex-selective-proof">
   <style>
@@ -123,7 +135,7 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
     }
     #ex-selective-proof .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
     }
     #ex-selective-proof .diagram-desktop {
       display: block;
@@ -148,177 +160,149 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
       #ex-selective-proof .diagram-desktop { display: none; }
       #ex-selective-proof .diagram-mobile { display: block; }
     }
-    @media (max-width: 600px) {
-      #ex-selective-proof .diagram-desktop { display: none; }
-      #ex-selective-proof .diagram-mobile { display: block; }
-    }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" role="img" aria-labelledby="ex-selective-proof-title ex-selective-proof-desc">
-    <title id="ex-selective-proof-title">Comparison of full document dumping versus selective disclosure proof</title>
-    <desc id="ex-selective-proof-desc">Side by side comparison. On the left, a traditional document dump reveals full name, birth date, home address, and identification numbers. On the right, a selective cryptographic proof verifies that the user is over 19 and holds a valid issuer signature while completely hiding all private personal details.</desc>
-    <line x1="340" y1="14" x2="340" y2="328" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="14" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="27" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Full document dump</text>
-      <text x="14" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Entire ID card copied at the door</text>
-      <line x1="14" y1="50" x2="328" y2="50" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="22" y1="64" x2="22" y2="228" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="19" y="62" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="34" y="69" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Full name &amp; photo</text>
-      <text x="34" y="85" font-size="11" fill="var(--ex-muted)">Exposed to stranger at door</text>
-      <line x1="34" y1="132" x2="328" y2="132" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="19" y="142" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="34" y="149" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Exact birth date</text>
-      <text x="34" y="165" font-size="11" fill="var(--ex-muted)">Day, month, and year logged</text>
-      <line x1="34" y1="212" x2="328" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="19" y="222" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="34" y="229" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Home address &amp; ID number</text>
-      <text x="34" y="245" font-size="11" fill="var(--ex-muted)">Stored in venue database</text>
-      <line x1="14" y1="303" x2="328" y2="303" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="14" y="311" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="25" y="316" font-size="11" font-weight="700" fill="var(--ex-warn)">Status: Excessive personal data leak</text>
+  <svg class="diagram-desktop" viewBox="0 0 680 318" width="100%" role="img" aria-labelledby="ex-selective-proof-title ex-selective-proof-desc">
+    <title id="ex-selective-proof-title">Measured latency, attack surface, and tracking matrix across four selective credential pipelines</title>
+    <desc id="ex-selective-proof-desc">Four-row benchmark comparison from N = 2,000 runs disclosing 5 of 20 claims: ISO 18013-5 mdoc (0.265 ms, CBOR digests, offline-safe), RFC 9901 SD-JWT VC (0.298 ms, SHA-256 salts, offline-safe), W3C VCDM eddsa-rdfc-2022 (0.534 ms baseline, 278x slowdown on 527-byte 5-node input), and W3C VCDM ecdsa-sd-2023 / BBS (3.4 ms issue, 1.5-2.4 ms derive and verify, unlinkable with BBS pairing).</desc>
+    <text class="ex-mono" x="12" y="18" font-size="10.5" font-weight="700" fill="var(--ex-muted)">5-OF-20 SELECTIVE EXCHANGE BENCHMARK (NODE CLOUD VM, N = 2,000 TRIALS)</text>
+    <text class="ex-mono" x="12" y="40" font-size="10" font-weight="700" fill="var(--ex-ink)">CREDENTIAL FORMAT</text>
+    <text class="ex-mono" x="195" y="40" font-size="10" font-weight="700" fill="var(--ex-ink)">END-TO-END LATENCY</text>
+    <text class="ex-mono" x="392" y="40" font-size="10" font-weight="700" fill="var(--ex-ink)">VERIFIER LINKABILITY</text>
+    <text class="ex-mono" x="548" y="40" font-size="10" font-weight="700" fill="var(--ex-ink)">PARSER EXPOSURE</text>
+    <line x1="12" y1="48" x2="668" y2="48" stroke="var(--ex-ink)" stroke-width="1.2"/>
+
+    <g transform="translate(0,58)">
+      <text x="12" y="16" font-size="12" font-weight="700" fill="var(--ex-ink)">ISO 18013-5 mdoc</text>
+      <text x="12" y="32" font-size="10.5" fill="var(--ex-muted)">Binary CBOR digest items</text>
+      <rect x="195" y="5" width="22" height="12" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="223" y="15" font-size="11.5" font-weight="700" fill="var(--ex-signal)">0.265 ms</text>
+      <text x="195" y="32" font-size="10.5" fill="var(--ex-muted)">NIST256 / Ed25519 curves</text>
+      <text x="392" y="16" font-size="11" font-weight="600" fill="var(--ex-amber)">Linkable if reused</text>
+      <text x="392" y="32" font-size="10.5" fill="var(--ex-muted)">Needs single-use batching</text>
+      <text x="548" y="16" font-size="11" font-weight="700" fill="var(--ex-signal)">0 remote fetches</text>
+      <text x="548" y="32" font-size="10.5" fill="var(--ex-muted)">Immune to graph DoS</text>
+      <line x1="12" y1="48" x2="668" y2="48" stroke="var(--ex-rule)" stroke-width="1"/>
     </g>
-    <g>
-      <rect x="354" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="367" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Selective proof</text>
-      <text x="354" y="41" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Answers one question, hides the rest</text>
-      <line x1="354" y1="50" x2="666" y2="50" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="362" y1="64" x2="362" y2="228" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="359" y="62" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="374" y="69" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Question asked</text>
-      <text x="374" y="85" font-size="11" fill="var(--ex-muted)">Is holder 19 or older? (Yes)</text>
-      <line x1="374" y1="132" x2="666" y2="132" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="359" y="142" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="374" y="149" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Home address &amp; birth date</text>
-      <text x="374" y="165" font-size="11" fill="var(--ex-muted)">Kept private on your device</text>
-      <line x1="374" y1="212" x2="666" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="359" y="222" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="374" y="229" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Issuer authority</text>
-      <text x="374" y="245" font-size="11" fill="var(--ex-muted)">Civic registry (digital seal valid)</text>
-      <line x1="354" y1="303" x2="666" y2="303" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="354" y="311" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="365" y="316" font-size="11" font-weight="700" fill="var(--ex-signal)">Status: Verified without oversharing</text>
+
+    <g transform="translate(0,120)">
+      <text x="12" y="16" font-size="12" font-weight="700" fill="var(--ex-ink)">RFC 9901 SD-JWT VC</text>
+      <text x="12" y="32" font-size="10.5" fill="var(--ex-muted)">Salted SHA-256 JSON array</text>
+      <rect x="195" y="5" width="25" height="12" fill="var(--ex-signal)"/>
+      <text class="ex-mono" x="226" y="15" font-size="11.5" font-weight="700" fill="var(--ex-signal)">0.298 ms</text>
+      <text x="195" y="32" font-size="10.5" fill="var(--ex-muted)">10%-28% band vs mdoc</text>
+      <text x="392" y="16" font-size="11" font-weight="600" fill="var(--ex-amber)">Linkable if reused</text>
+      <text x="392" y="32" font-size="10.5" fill="var(--ex-muted)">Fixed JWS signature bytes</text>
+      <text x="548" y="16" font-size="11" font-weight="700" fill="var(--ex-signal)">0 remote fetches</text>
+      <text x="548" y="32" font-size="10.5" fill="var(--ex-muted)">Self-contained payload</text>
+      <line x1="12" y1="48" x2="668" y2="48" stroke="var(--ex-rule)" stroke-width="1"/>
     </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 560" width="100%" role="img" aria-labelledby="ex-selective-proof-m-title ex-selective-proof-m-desc">
-    <title id="ex-selective-proof-m-title">Comparison of full document dumping versus selective disclosure proof on mobile</title>
-    <desc id="ex-selective-proof-m-desc">Stacked mobile layout contrasting a traditional document dump that exposes private records against a selective cryptographic proof that verifies eligibility with zero data leak.</desc>
-    <g>
-      <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Full document dump</text>
-      <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Entire ID card copied at the door</text>
-      <line x1="8" y1="47" x2="310" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="12" y1="62" x2="12" y2="188" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Full name &amp; photo</text>
-      <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Exposed to stranger at door</text>
-      <line x1="24" y1="112" x2="310" y2="112" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="121" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="128" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Exact birth date</text>
-      <text x="24" y="145" font-size="11" fill="var(--ex-muted)">Day, month, and year logged</text>
-      <line x1="24" y1="173" x2="310" y2="173" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="182" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="189" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Home address &amp; ID number</text>
-      <text x="24" y="206" font-size="11" fill="var(--ex-muted)">Stored in venue database</text>
-      <line x1="8" y1="246" x2="310" y2="246" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="255" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="19" y="260" font-size="11" font-weight="700" fill="var(--ex-warn)">Status: Excessive personal data leak</text>
+
+    <g transform="translate(0,182)">
+      <text x="12" y="16" font-size="12" font-weight="700" fill="var(--ex-ink)">W3C eddsa-rdfc-2022</text>
+      <text x="12" y="32" font-size="10.5" fill="var(--ex-muted)">6x RDFC-1.0 passes, re-signed</text>
+      <rect x="195" y="5" width="45" height="12" fill="var(--ex-warn)"/>
+      <text class="ex-mono" x="246" y="15" font-size="11.5" font-weight="700" fill="var(--ex-warn)">0.534 ms (31-49x edu)</text>
+      <text x="195" y="32" font-size="10.5" fill="var(--ex-muted)">JCS drop-in: +5% to +12%</text>
+      <text x="392" y="16" font-size="11" font-weight="600" fill="var(--ex-warn)">Re-signs subset</text>
+      <text x="392" y="32" font-size="10.5" fill="var(--ex-muted)">Drops original issuer sig</text>
+      <text x="548" y="16" font-size="11" font-weight="700" fill="var(--ex-warn)">278x at 527 B (5 nodes)</text>
+      <text x="548" y="32" font-size="10.5" fill="var(--ex-muted)">@context SSRF unless static</text>
+      <line x1="12" y1="48" x2="668" y2="48" stroke="var(--ex-rule)" stroke-width="1"/>
     </g>
-    <line x1="8" y1="280" x2="310" y2="280" stroke="var(--ex-rule)" stroke-width="1.25"/>
-    <g>
-      <rect x="8" y="294" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="20" y="300" font-size="11" font-weight="700" fill="var(--ex-signal)">Selective proof</text>
-      <text x="8" y="318" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Answers one question, hides the rest</text>
-      <line x1="8" y1="327" x2="310" y2="327" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="12" y1="342" x2="12" y2="470" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="9" y="340" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="347" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Question asked</text>
-      <text x="24" y="364" font-size="11" fill="var(--ex-muted)">Is holder 19 or older? (Yes)</text>
-      <line x1="24" y1="393" x2="310" y2="393" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="402" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="409" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Home address &amp; birth date</text>
-      <text x="24" y="426" font-size="11" fill="var(--ex-muted)">Kept private on your device</text>
-      <line x1="24" y1="455" x2="310" y2="455" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="464" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="471" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Issuer authority</text>
-      <text x="24" y="488" font-size="11" fill="var(--ex-muted)">Civic registry (digital seal valid)</text>
-      <line x1="8" y1="528" x2="310" y2="528" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="537" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="19" y="542" font-size="11" font-weight="700" fill="var(--ex-signal)">Status: Verified without oversharing</text>
+
+    <g transform="translate(0,244)">
+      <text x="12" y="16" font-size="12" font-weight="700" fill="var(--ex-ink)">W3C ecdsa-sd-2023 / BBS</text>
+      <text x="12" y="32" font-size="10.5" fill="var(--ex-muted)">Derived subset / pairing ZK</text>
+      <rect x="195" y="5" width="132" height="12" fill="var(--ex-amber)"/>
+      <text class="ex-mono" x="195" y="32" font-size="10.5" font-weight="700" fill="var(--ex-ink)">3.4 ms issue; 1.5-2.4 ms verify</text>
+      <text x="392" y="16" font-size="11" font-weight="700" fill="var(--ex-signal)">Unlinkable (BBS suite)</text>
+      <text x="392" y="32" font-size="10.5" fill="var(--ex-muted)">Fresh proof per presentation</text>
+      <text x="548" y="16" font-size="11" font-weight="600" fill="var(--ex-amber)">Static loader required</text>
+      <text x="548" y="32" font-size="10.5" fill="var(--ex-muted)">Call depth cap &lt;= 16</text>
     </g>
   </svg>
-  <figcaption>Handing over a full ID document gives away your home address, exact birth date, and government numbers; a selective cryptographic proof answers the question asked while keeping everything else safely on your device.</figcaption>
+  <svg class="diagram-mobile" viewBox="0 0 330 430" width="100%" role="img" aria-labelledby="ex-selective-proof-m-title ex-selective-proof-m-desc">
+    <title id="ex-selective-proof-m-title">Mobile benchmark matrix of four selective credential pipelines</title>
+    <desc id="ex-selective-proof-m-desc">Stacked mobile summary comparing 5-of-20 selective credential timings (N = 2,000): ISO 18013-5 mdoc at 0.265 ms, RFC 9901 SD-JWT VC at 0.298 ms, W3C eddsa-rdfc-2022 at 0.534 ms (278x on 527 B poison input), and W3C ecdsa-sd-2023 / BBS at 3.4 ms issue and 1.5-2.4 ms derive/verify.</desc>
+    <text class="ex-mono" x="8" y="18" font-size="10" font-weight="700" fill="var(--ex-muted)">5-OF-20 BENCHMARK (N = 2,000 TRIALS)</text>
+    <line x1="8" y1="26" x2="322" y2="26" stroke="var(--ex-ink)" stroke-width="1.2"/>
+
+    <g transform="translate(8,40)">
+      <text x="0" y="12" font-size="12" font-weight="700" fill="var(--ex-ink)">ISO 18013-5 mdoc</text>
+      <text class="ex-mono" x="235" y="12" font-size="11.5" font-weight="700" fill="var(--ex-signal)">0.265 ms</text>
+      <text x="0" y="30" font-size="10.5" fill="var(--ex-muted)">CBOR digests | 0 remote fetches | Batch for unlinkability</text>
+      <line x1="0" y1="44" x2="314" y2="44" stroke="var(--ex-rule)" stroke-width="1"/>
+    </g>
+
+    <g transform="translate(8,98)">
+      <text x="0" y="12" font-size="12" font-weight="700" fill="var(--ex-ink)">RFC 9901 SD-JWT VC</text>
+      <text class="ex-mono" x="235" y="12" font-size="11.5" font-weight="700" fill="var(--ex-signal)">0.298 ms</text>
+      <text x="0" y="30" font-size="10.5" fill="var(--ex-muted)">SHA-256 salts | Self-contained | Static JWS sig if reused</text>
+      <line x1="0" y1="44" x2="314" y2="44" stroke="var(--ex-rule)" stroke-width="1"/>
+    </g>
+
+    <g transform="translate(8,156)">
+      <text x="0" y="12" font-size="12" font-weight="700" fill="var(--ex-ink)">W3C eddsa-rdfc-2022</text>
+      <text class="ex-mono" x="235" y="12" font-size="11.5" font-weight="700" fill="var(--ex-warn)">0.534 ms</text>
+      <text x="0" y="30" font-size="10.5" fill="var(--ex-muted)">6x RDFC-1.0 passes | 31-49x edu | 278x on 527 B 5-node</text>
+      <text x="0" y="46" font-size="10.5" fill="var(--ex-warn)">Re-signs subset; remote @context exposes SSRF</text>
+      <line x1="0" y1="60" x2="314" y2="60" stroke="var(--ex-rule)" stroke-width="1"/>
+    </g>
+
+    <g transform="translate(8,232)">
+      <text x="0" y="12" font-size="12" font-weight="700" fill="var(--ex-ink)">W3C ecdsa-sd-2023 / BBS</text>
+      <text class="ex-mono" x="198" y="12" font-size="11" font-weight="700" fill="var(--ex-amber)">1.5-2.4 ms verify</text>
+      <text x="0" y="30" font-size="10.5" fill="var(--ex-muted)">3.4 ms issue | Unlinkable randomized proofs (BBS suite)</text>
+      <text x="0" y="46" font-size="10.5" fill="var(--ex-muted)">Requires static document loader &amp; recursion cap &lt;= 16</text>
+      <line x1="0" y1="60" x2="314" y2="60" stroke="var(--ex-rule)" stroke-width="1"/>
+    </g>
+
+    <g transform="translate(8,310)">
+      <text class="ex-mono" x="0" y="14" font-size="10" font-weight="700" fill="var(--ex-ink)">POISON-GRAPH &amp; CONTROL SCALING (FUJIE &amp; SUZUKI)</text>
+      <text x="0" y="34" font-size="10.5" fill="var(--ex-muted)">5 symmetric blank nodes (527 B): 251-424x baseline</text>
+      <text x="0" y="52" font-size="10.5" fill="var(--ex-muted)">1,500 acyclic blank nodes (control): 462-714x baseline</text>
+      <text x="0" y="70" font-size="10.5" fill="var(--ex-muted)">JCS replacement gap vs SD-JWT VC: +5% to +12%</text>
+    </g>
+  </svg>
+  <figcaption>Measured 5-of-20 selective exchange timings and parser exposure from Fujie and Suzuki (November 2026, N = 2,000 trials). Compact CBOR (0.265 ms) and salted JSON (0.298 ms) avoid RDFC-1.0 recursion (278x slowdown from a 527-byte five-node input), while pairing-based BBS suites trade 1.5 to 2.4 ms verification for multi-show unlinkability.</figcaption>
 </figure>
 
-<h2>How proving works without showing</h2>
+<h2>Blind community passes and where the math stops</h2>
 
-<p>How can you prove a fact is true without showing the numbers behind it? The secret lies in a simple mathematical trick developed over decades by computer scientists.<sup><a href="#fn2">2</a></sup></p>
+<p>Local forums and town boards hit the same snag when fighting bot floods. Asking for phone numbers or logging home IP lines blocks cheap fake-account swarms, known in distributed computing as Sybil attacks, only by building a permanent watch file on honest neighbours. Blind-signed passes, set out in Privacy Pass and the 2026 MOLE draft, cut through that bind.<sup><a href="#fn7">7</a>, <a href="#fn8">8</a></sup></p>
 
-<p>When an official body issues you a credential (such as a driver's licence, a university degree, or a tax clearance certificate) they sign each line separately. Your device holds those signed lines inside a personal digital wallet.</p>
+<p>A local host signs a blinded pass proving you're a neighbour in good standing without seeing which room you join next. If someone breaks shared house rules, hosts just decline to renew that pass for the next round. Honest voices stay unmasked. Repeat spammers get locked out.</p>
 
-<p>When a shop or agency asks a question, your assistant does not forward the original document. Instead, it generates a fresh mathematical proof. That proof confirms two things simultaneously: first, that an official authority signed the document, and second, that the statement is true. The proof reveals nothing else. It cannot be used to trace you across different websites, and it cannot be copied by someone else.</p>
+<p>Still, even true zero-knowledge passes hit three hard walls.</p>
 
-<h2>Three places where this changes everyday life</h2>
+<p>Math checks signatures, never plain truth. If a fake guild signs a card claiming a fraud is a certified wire worker, the proof only confirms that the fake guild signed it. Canceling a lost or pulled card brings an ugly trade-off too: pinging the registry live on every check leaks where we walk, while offline bit lists trade fast cutoffs against stale state. And no cipher hides your face from a corner clerk you greet every morning at eight.</p>
 
-<p>To understand why this matters, look at three common situations where people are forced to give up their privacy today.</p>
+<h2>From one-way checks to two-way proof</h2>
 
-<p><strong>1. Renting an apartment.</strong> When you apply for a flat, landlords routinely ask for bank statements showing your monthly income. In doing so, they see every grocery trip, pharmacy purchase, and donation you made. With selective proof, your bank signs your monthly earnings threshold. Your assistant proves you earn at least three times the rent, without the landlord ever seeing a single coffee purchase.</p>
+<p>Look at the power tilt still hiding inside old privacy talk. Even with zero-knowledge cards, standard screening acts like a one-way gate where a renter or patient proves good standing to an opaque firm that proves nothing back. That is a bad deal. When both sides talk through software agents, a personal assistant acting as an information fiduciary with a strict duty of loyalty doesn't have to bow to one-sided checks.</p>
 
-<p><strong>2. Signing up for local services.</strong> Many public libraries, recreation centres, and civic initiatives offer free access to residents of a specific neighbourhood. Today, proving residency usually means showing a utility bill with your full street address and account number. With selective disclosure, your assistant proves your postal code sits inside the eligible boundary, without disclosing your house number or street name.</p>
+<p>Fast agent links let us insist on mutual net-zero transparency before a single claim leaves our phone. Before our assistant sends a pay proof out of our home memory vault, the landlord's agent has to answer in kind. It must prove active deed title and city safety inspection status, then sign a public non-storage receipt. Any firm caught scraping extra ID fields outside that deal can be dropped from shared trade networks.</p>
 
-<p><strong>3. Claiming student or caregiver discounts.</strong> When booking train tickets or visiting cultural centres, students and caregivers often qualify for lower fares. Currently, this requires flashing school IDs or carrying medical letters. A selective proof lets you prove your current enrolment or caregiver status in seconds, leaving your grades and medical details private.</p>
-
-<h2>What is already working, and what is missing</h2>
-
-<p>International standards for selective disclosure already exist and run at everyday speeds. Internet standards bodies and mobile phone makers have published open formats for verifiable credentials, digital mobile licences, and salted selective-disclosure tokens.<sup><a href="#fn1">1</a>, <a href="#fn3">3</a>, <a href="#fn6">6</a></sup> In November 2026 benchmarks across three programming languages, revealing five signed fields out of twenty took less than one-third of a millisecond.<sup><a href="#fn7">7</a></sup> Heavier credential formats that re-sort data graphs during verification took thirty-one to forty-nine times longer on complex education records, showing why self-contained tokens fit mobile wallets best.<sup><a href="#fn7">7</a></sup></p>
-
-<p>What is still missing is everyday adoption. Most commercial websites still take the easiest path: they ask you to upload a full photo of your passport or give their app access to your whole email account. They do this because data collection is cheap for them, while the risk of identity theft falls entirely on you.</p>
-
-<p>We are working to make selective disclosure the default across personal AI assistants. When your assistant negotiates on your behalf, it should carry only narrow, checkable proofs, never your master identity files.</p>
-
-<h2>Where this still has hard limits</h2>
-
-<p>We want to be clear about what selective disclosure cannot do on its own.</p>
-
-<p>First, a proof is only as trustworthy as the body that signed it. If a fraudulent organisation issues a certificate claiming you are a registered electrician, a cryptographic proof will only prove that the fake organisation signed it. You still need trusted public registries to back up claims.</p>
-
-<p>Second, revoking credentials cleanly when circumstances change remains a difficult engineering challenge. If a licence is suspended, systems must ensure expired proofs cannot be presented, without building a giant central tracker that watches every check.</p>
-
-<p>Finally, selective disclosure protects your records, not your physical behaviour. If you use an assistant to prove your age at the same corner shop every morning, the shopkeeper will still recognize your face. Cryptography shields your data, but human relationships still require common sense.</p>
-
-<h2>Unlinkable endorsements for community spaces</h2>
-
-<p>Online discussions face a related puzzle. Community forums and civic networks battle automated spam and coordinated disruption daily. Most platforms respond by demanding phone numbers or tracking user network addresses across every channel. This turns community spaces into surveillance tools.</p>
-
-<p>A recent Internet-Draft proposes unlinkable endorsements to solve this riddle.<sup><a href="#fn4">4</a>, <a href="#fn5">5</a></sup> Participants prove they hold an active endorsement from a trusted community anchor. The mathematical proof verifies good standing without revealing personal identity or linking posts across different channels.</p>
-
-<p>When someone repeatedly violates shared conduct rules, moderators end the credential by declining to refresh it. Honest participants keep speaking freely without platforms accumulating behavioral dossiers on their private lives.</p>
-
-<h2>What you can ask for today</h2>
-
-<p>You do not need to understand cryptography to demand better privacy. Next time an app demands your passport or utility bill, pause. Ask three simple questions first:</p>
-
-<p><em>Do you really need my home address to answer this question? Can I prove my eligibility without handing over the entire document? And what happens to my paperwork once this check is done?</em></p>
-
-<p>When citizens, tenants, and patients refuse unnecessary document dumps, software makers build tools that keep raw records inside your local memory vault. Only selective proofs cross onto a public ledger. Read how <a href="/blog/postmarks-for-the-real-world/">postmarks for the real world</a> pair with <a href="/blog/stopping-bot-floods-without-spying-on-visitors/">privacy-preserving anti-bot passes</a>, inspect blinded clearing envelopes in our <a href="/labs/protocol-inspector/">Protocol Inspector</a>, or explore practical steps in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>You can test live selective-proof packets in our <a href="/labs/protocol-inspector/">Protocol Inspector</a> and see how blind passes block spam in <a href="/blog/stopping-bot-floods-without-spying-on-visitors/">stopping bot floods without spying on visitors</a>. Until firms face equal proof rules, keeping raw files off the wire starts at our own wallet door.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Within our five-primitive sociotechnical architecture, wearable and ambient peripherals synchronized in hardware <code>Device Time</code> with silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>), optical data diodes, and <code>IEC 61508</code> dead-man relays (<a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>; Fu &amp; Xu, 2018) feed a local <code>C2PA</code>/Merkle episodic vault on the <strong>Private Autobiographical Ledger</strong>. That vault obeys transduction realism (<em>Signed Is Not True</em> across the analog hole) and serves a monogamous <code>1:1</code> personal cognitive model acting as a statutory information fiduciary (Balkin, 2016) that preserves unassisted competence. Selective disclosure across the personal Markov blanket (Friston, 2013) onto the <strong>Public Attestation &amp; Escrow Ledger</strong> uses zero-knowledge (<code>ZK</code>) and BBS+ multi-message signatures (Camenisch and Lysyanskaya, 2001; IETF CFRG draft-irtf-cfrg-bbs-signatures) alongside W3C Verifiable Credentials v2.0. Outward actions pair expiring Object-Capability leases with independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration and signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>). On the <strong>Wide Network Ledger</strong>, sovereign dyads coordinate <code>Universal Basic Services</code>, reciprocal mutual credit clearing (Stodder, 2009), statutory <code>Meidner</code> cooperative equity (1978), and polycentric <code>Ostrom</code> commons rules (Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
-      <p>Using pairing-based cryptography or salted hash disclosures, a holder can prove knowledge of an issuer signature over committed attributes while revealing only a chosen subset of claims. Hardware-isolated reference monitors and on-device Object-Capability (OCap) execution sandboxes (Dennis and Van Horn, 1966) keep underlying credentials unexposed to remote model contexts. Standards include SD-JWT (IETF RFC 9901, Fett, Yasuda, and Campbell, November 2025), the European Digital Identity Wallet architecture (eIDAS 2.0 / ARF), and ISO/IEC 18013-5 for mobile driving licences. Cross-language empirical benchmarks by Fujie and Suzuki (arXiv:2611.03493, November 2026) across Python, Go, and Node show that 5-of-20 attribute disclosures complete in 0.265 ms for ISO/IEC 18013-5 mdoc and 0.298 ms for SD-JWT VC. By contrast, RDF Dataset Canonicalization (RDFC-1.0) in W3C VCDM adds 1.57x to 2.04x latency on simple records and 31x to 49x overhead on complex Open Badges v3.0 credentials due to six graph-canonicalization passes per exchange.</p>
-      <p>For community governance and anti-sybil protections, a recent Internet-Draft proposes unlinkable endorsements with verifiable credential state, notably the IETF MoLE protocols (Schlesinger et al., 2026) alongside RFC 9576 Privacy Pass Architecture (Davidson et al., 2024). These combine blind signatures and verifiable oblivious pseudorandom functions (VOPRFs) where moderators end credentials by declining to refresh them, providing non-transferable authorization without session linkability.</p>
+      <p>Selective presentation protocols split between salted hash-disclosure formats (<code>IETF RFC 9901</code> SD-JWT by Fett, Yasuda, and Campbell, November 2025; <code>ISO/IEC 18013-5:2021</code> <code>mdoc</code>) and multi-show unlinkable anonymous credentials (Camenisch and Lysyanskaya, EUROCRYPT 2001; <code>W3C Verifiable Credentials Data Model v2.0</code> Data Integrity <code>BBS</code> suites). Because reused SD-JWT and <code>mdoc</code> tokens expose static issuer signature bytes to verifiers, cross-site unlinkability requires either single-use batch issuance or randomized zero-knowledge proofs of signature knowledge. Local Object-Capability (<code>OCap</code>) reference monitors (Dennis and Van Horn, 1966) isolate master credentials inside an on-device vault while logging counter-signed non-retention receipts via <code>IETF SCITT</code> (<code>RFC 9943</code>; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>).</p>
+      <p>Cross-language benchmarks by Fujie and Suzuki (<a href="https://arxiv.org/abs/2611.03493">arXiv:2611.03493</a>, November 2, 2026; <code>N = 2,000</code> in Node, Go, and Python) measure 5-of-20 exchanges on a cloud VM at <code>0.265 ms</code> for <code>mdoc</code>, <code>0.298 ms</code> for SD-JWT VC, and <code>0.534 ms</code> for <code>eddsa-rdfc-2022</code>. By comparison, <code>ecdsa-sd-2023</code> selective derivation takes <code>3.4 ms</code> to issue and <code>1.5-2.4 ms</code> to derive and verify, while six <code>RDFC-1.0</code> passes add <code>31-49x</code> overhead on nested Open Badges v3.0 graphs (reduced to <code>5%-12%</code> over SD-JWT VC when replaced by <code>JCS</code>). In their companion pipeline security audit (<a href="https://arxiv.org/abs/2611.04461">arXiv:2611.04461</a>, November 3, 2026), symmetric blank-node poison graphs cause <code>278x</code> slowdowns from five nodes in <code>527</code> bytes and <code>13.5 s</code> stalls from eight nodes unless verifiers enforce static document loaders and recursion limits (<code>&lt;= 16</code>).</p>
+      <p>For Sybil-resistant civic spaces, <code>RFC 9576</code> Privacy Pass (Davidson, Iyengar, and Wood, May 2024) and the <code>IETF MOLE</code> draft (<code>draft-jms-mole-protocols-01</code>, Schlesinger, Jackson, and Meunier, November 2026) pair blind signatures with verifiable oblivious pseudorandom functions (<code>VOPRFs</code>) so moderators revoke abusive accounts via epoch non-renewal without session tracking. Open problems include sub-linear privacy-preserving revocation beyond bitstring status lists, batch-depletion telemetry leaks for single-use salted tokens, and network timing side-channels.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <p id="fn1">1. W3C Verifiable Credentials Working Group, <a href="https://www.w3.org/TR/vc-data-model-2.0/">Verifiable Credentials Data Model v2.0</a>, W3C Recommendation (2025); see also companion Data Integrity BBS Cryptosuites, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a>, and IETF <a href="https://www.rfc-editor.org/rfc/rfc9943">RFC 9943: Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</a> (2026).</p>
-  <p id="fn2">2. Jan Camenisch and Anna Lysyanskaya, <a href="https://doi.org/10.1007/3-540-44987-6_7">An Efficient System for Non-transferable Anonymous Credentials with Optional Anonymity Revocation</a>, Advances in Cryptology: EUROCRYPT 2001, Springer LNCS 2045, pp. 93-118; Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234, <a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</p>
-  <p id="fn3">3. International Organization for Standardization, <a href="https://www.iso.org/standard/69084.html">ISO/IEC 18013-5:2021: Personal identification, ISO-compliant driving licence, Part 5: Mobile driving licence (mDL) application</a> (September 2021).</p>
-  <p id="fn4">4. A. Davidson, J. Iyengar, and C. A. Wood, <a href="https://datatracker.ietf.org/doc/rfc9576/">RFC 9576: The Privacy Pass Architecture</a>, Internet Engineering Task Force (May 2024).</p>
-  <p id="fn5">5. Samuel Schlesinger, Dennis Jackson, and Thibault Meunier, <a href="https://datatracker.ietf.org/doc/draft-jms-mole-protocols/">Protocols for the Moderation of unLinkable Endorsements (MOLE)</a>, IETF Internet-Draft draft-jms-mole-protocols-01 (November 2026).</p>
-  <p id="fn6">6. Daniel Fett, Kristina Yasuda, and Brian Campbell, <a href="https://www.rfc-editor.org/rfc/rfc9901.html">RFC 9901: Selective Disclosure for JSON Web Tokens (SD-JWT)</a>, Internet Engineering Task Force (November 2025), <a href="https://doi.org/10.17487/RFC9901">doi:10.17487/RFC9901</a>.</p>
-  <p id="fn7">7. Naohiro Fujie and Shigeya Suzuki, "An Empirical Evaluation of Signing and Verification Performance of Verifiable Credential Formats: A Cross-Language Benchmark of SD-JWT VC, W3C VCDM, and mdoc," <a href="https://arxiv.org/abs/2611.03493">arXiv:2611.03493</a> (November 2026).</p>
+  <p id="fn1">1. Naohiro Fujie and Shigeya Suzuki, "An Empirical Evaluation of Signing and Verification Performance of Verifiable Credential Formats: A Cross-Language Benchmark of SD-JWT VC, W3C VCDM, and mdoc," <a href="https://arxiv.org/abs/2611.03493">arXiv:2611.03493</a> (November 2, 2026).</p>
+  <p id="fn2">2. Jan Camenisch and Anna Lysyanskaya, <a href="https://doi.org/10.1007/3-540-44987-6_7">An Efficient System for Non-transferable Anonymous Credentials with Optional Anonymity Revocation</a>, Advances in Cryptology: EUROCRYPT 2001, Springer LNCS 2045, pp. 93-118 (2001).</p>
+  <p id="fn3">3. Daniel Fett, Kristina Yasuda, and Brian Campbell, <a href="https://www.rfc-editor.org/rfc/rfc9901.html">RFC 9901: Selective Disclosure for JSON Web Tokens (SD-JWT)</a>, Internet Engineering Task Force (November 2025), <a href="https://doi.org/10.17487/RFC9901">doi:10.17487/RFC9901</a>.</p>
+  <p id="fn4">4. International Organization for Standardization, <a href="https://www.iso.org/standard/69084.html">ISO/IEC 18013-5:2021: Personal identification, ISO-compliant driving licence, Part 5: Mobile driving licence (mDL) application</a> (September 2021).</p>
+  <p id="fn5">5. W3C Verifiable Credentials Working Group, <a href="https://www.w3.org/TR/vc-data-model-2.0/">Verifiable Credentials Data Model v2.0</a>, W3C Recommendation (2025); see also W3C Data Integrity BBS Cryptosuites v1.0 and IETF <a href="https://www.rfc-editor.org/rfc/rfc9943">RFC 9943: Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</a> (2026).</p>
+  <p id="fn6">6. Naohiro Fujie and Shigeya Suzuki, "A Security Analysis of Verifiable Credential Verification Pipelines: Attack Surface Arising from JSON-LD/RDFC Canonicalization Compared with SD-JWT VC and mdoc," <a href="https://arxiv.org/abs/2611.04461">arXiv:2611.04461</a> (November 3, 2026).</p>
+  <p id="fn7">7. A. Davidson, J. Iyengar, and C. A. Wood, <a href="https://datatracker.ietf.org/doc/rfc9576/">RFC 9576: The Privacy Pass Architecture</a>, Internet Engineering Task Force (May 2024).</p>
+  <p id="fn8">8. Samuel Schlesinger, Dennis Jackson, and Thibault Meunier, <a href="https://datatracker.ietf.org/doc/draft-jms-mole-protocols/">Protocols for the Moderation of unLinkable Endorsements (MOLE)</a>, IETF Internet-Draft draft-jms-mole-protocols-01 (November 2026).</p>
 </section>
