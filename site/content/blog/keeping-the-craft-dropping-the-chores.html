@@ -1,303 +1,60 @@
 ---
 title: Keeping the craft, dropping the chores
-description: Why automating a whole job is the wrong goal, and how to separate the paperwork that drains people from the judgment that gives work meaning.
-reader: Workers, clinicians, educators, and builders
-takeaway: Task-level boundaries let a personal assistant clear administrative overhead while leaving human craft, mentorship, and hard judgment calls in human hands.
+description: Separating administrative billing overhead from human professional judgment with capability-scoped software boundaries.
+reader: Clinicians, educators, builders, and software architects
+takeaway: Capability-scoped software boundaries let a personal assistant clear administrative paperwork around skilled professions while locking professional sign-off and daily judgment to human hands.
 template: article
 date: 2026-11-06
 order: 21
 category: Living
 minutes: 8
-lede: AI assistants should clear the administrative overhead around skilled work while leaving human craft, mentorship, and hard judgment calls in human hands. Drawing that boundary task by task removes clerical chores without eroding the daily practice that keeps professionals sharp.
+lede: Skilled practitioners rarely burn out from the clinical, teaching, or structural judgment they spent years mastering; they burn out from the defensive billing and compliance paperwork wrapped around it. Splitting a workflow by execution privilege lets a personal assistant clear clerical chores without turning the human into a liability sponge.
 image: post-keeping-the-craft-dropping-the-chores.jpg
-image_alt: Warm book-plate illustration of a woodworker's bench where neatly stacked forms sit to the side while hands shape a curved timber joint.
+image_alt: Warm sepia-ink and watercolor vignette of a wooden hand plane with a curled timber shaving, a stoneware cup, and a fine brush resting on a woodworker's bench.
 ---
-<p>Task-level boundaries let a personal assistant clear administrative overhead while leaving human craft, mentorship, and hard judgment calls in human hands. Christine Sinsky, Lacey Colligan, Ling Li, and colleagues studied physician time across four medical specialties.<sup><a href="#fn-1" id="fnref-1">1</a></sup> They found doctors spent nearly two hours on electronic records and desk work for every hour with patients, plus more at night.<sup><a href="#fn-1" id="fnref-1-2">1</a></sup></p>
+<p>At 9:40 p.m., an outpatient doctor still has sixteen prior-authorization forms waiting in her clinic inbox. She types a short note into her desktop AI assistant: clear the remaining insurance paperwork from today's chart notes so I can go home. Ten seconds later, if that software shares her live login to the hospital portal, a clerical shortcut crosses a line she never meant to cross. One vague medication note or one messy payer form can push an unsigned prescription renewal onto the medical chart under her license number.</p>
 
-<p>Teachers, nurses, and tradespeople report the same strain. People rarely burn out from the skilled work they trained to do. They burn out from the forms wrapped around it. Automating the clerical chores inside a profession while protecting human judgment solves the real bottleneck.</p>
+<p>Prompts don't enforce privilege. If we tell an assistant in plain English to stick to billing forms while giving it the same session key we use to sign clinical orders, our judgment sits one tired sentence away from silent delegation. Yet we've all seen why exhausted people ask software to clear the whole desk. When Christine Sinsky, Lacey Colligan, Ling Li, and their team shadowed outpatient doctors in four specialties, physicians spent 27.0% of their office day face to face with patients and 49.2% on electronic health records and desk work, plus another one to two hours on the computer each night.<sup><a href="#fn-1" id="fnref-1">1</a></sup> Public school teachers filling out compliance sheets and structural engineers matching supplier invoices know that same arithmetic by heart. Few people quit a calling because examining a feverish child or checking a roof truss stopped mattering to them. They burn out when workplaces bury real craft under piles of defensive paperwork.</p>
 
-<h2>Why automating a whole job fails</h2>
+<h2>Where prompt guardrails fail on a busy shift</h2>
 
-<p>Technology vendors often speak as if an occupation were a single block to replace from end to end. They pitch software to act as the doctor, the lawyer, the teacher, or the builder in one sweep.</p>
+<p>Enterprise software vendors aren't inventing the backlog. Pitching one unified agent that handles an occupation from intake to final sign-off sounds tempting when clinic queues stretch for weeks. Still, treating a job as one big block of text generation mixes up two very different things: how well a model guesses the next plausible sentence, and which process has authority to commit an irreversible act in the world.</p>
 
-<p>Economists David Autor, Frank Levy, and Richard Murnane showed why full-job automation misreads human work.<sup><a href="#fn-2" id="fnref-2">2</a></sup> No occupation is a single uniform activity; every job is a bundle of distinct tasks. Some tasks follow fixed rules, such as copying dates between calendars, matching a supplier invoice against a packing slip, or formatting a billing table. Other tasks require tacit judgment, physical skill, moral accountability, and direct presence with another person.<sup><a href="#fn-2" id="fnref-2-2">2</a></sup></p>
+<p>Why do chat instructions fail as a wall between chores and professional sign-off? Kai Greshake, Sahar Abdelnabi, and their co-authors showed in 2023 that language-model apps blur data and commands whenever an assistant reads outside files.<sup><a href="#fn-2" id="fnref-2">2</a></sup> Say your assistant is reading incoming PDFs from insurers or subcontractors to pre-fill a routine intake sheet. Inside the model's context window, your rules and a stranger's text sit side by side in one stream of tokens. That weakness, called indirect prompt injection in machine learning security, means a rigged or garbled line inside an attachment can trick a broadly permissioned agent into firing tools you never asked to run.<sup><a href="#fn-2" id="fnref-2-2">2</a></sup> Training models on a stricter instruction hierarchy blocks lazy hijacks, sure. Weights alone still give us probabilities when a professional license needs a hard circuit breaker.</p>
 
-<p>Engineering psychologist Lisanne Bainbridge identified a second hazard in 1983, known as the ironies of automation.<sup><a href="#fn-3" id="fnref-3">3</a></sup> When an automated system takes over every routine decision, the human operator is left watching a screen for rare emergencies. Over time, the operator's manual skill and mental model decay. Pushing a clinician or engineer to the margins turns them into a tired clerk rubber-stamping a screen. They carry legal blame when software fails, yet lose the daily practice needed to catch mistakes.</p>
+<p>Economists David Autor, Frank Levy, and Richard Murnane mapped out why full-job automation misreads real work back in 2003.<sup><a href="#fn-3" id="fnref-3">3</a></sup> No job is a single flat lump of mental effort. Every trade bundles rule-bound clerical matching with physical skill, personal accountability, and tacit knowledge earned over years of touching real problems.<sup><a href="#fn-3" id="fnref-3-2">3</a></sup> When a vendor hides that whole bundle behind one "Approve" button, the human isn't taken out of the legal chain at all. Anthropologist Madeleine Clare Elish traced how automated setups routinely turn operators into moral crumple zones.<sup><a href="#fn-4" id="fnref-4">4</a></sup> Like the sheet-metal nose of a car built to crumple in a wreck so the cabin survives, a bad workflow keeps a tired nurse or engineer on the signature line mainly to soak up legal blame when opaque software makes a mistake. Who pays when that shortcut misfires? In economics, this split is a textbook principal-agent moral hazard: the vendor and employer pocket the fast throughput, while the licensed worker absorbs the fault after losing the daily unassisted practice needed to spot an error.<sup><a href="#fn-4" id="fnref-4-2">4</a></sup></p>
 
-<figure class="explainer" id="ex-craft-vs-chores">
-  <style>
-    #ex-craft-vs-chores {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-craft-vs-chores {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-    }
-    :root[data-theme="dark"] #ex-craft-vs-chores,
-    [data-theme="dark"] #ex-craft-vs-chores {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    #ex-craft-vs-chores svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-craft-vs-chores .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-craft-vs-chores .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-craft-vs-chores .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    @media (max-width: 640px) {
-      #ex-craft-vs-chores .diagram-desktop { display: none; }
-      #ex-craft-vs-chores .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-craft-vs-chores .diagram-desktop { display: none; }
-      #ex-craft-vs-chores .diagram-mobile { display: block; }
-    }
-    #ex-craft-vs-chores .ex-spec-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.9rem 1.4rem;
-      margin-top: 0.95rem;
-      padding-top: 0.85rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.88rem;
-      line-height: 1.5;
-    }
-    #ex-craft-vs-chores .ex-spec-col {
-      padding-left: 0.75rem;
-      border-left: 2px solid var(--ex-rule);
-    }
-    #ex-craft-vs-chores .ex-spec-col.is-signal {
-      border-left-color: var(--ex-signal);
-    }
-    #ex-craft-vs-chores .ex-spec-col.is-warn {
-      border-left-color: var(--ex-warn);
-    }
-    #ex-craft-vs-chores .ex-spec-kicker {
-      display: block;
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ex-muted);
-      margin-bottom: 0.22rem;
-    }
-    #ex-craft-vs-chores .ex-spec-body {
-      color: var(--ex-ink);
-    }
-    @media (max-width: 680px) {
-      #ex-craft-vs-chores .ex-spec-grid {
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
-      }
-    }
-    @media (max-width: 640px) {
-      #ex-craft-vs-chores .diagram-desktop { display: none; }
-      #ex-craft-vs-chores .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-craft-vs-chores .diagram-desktop { display: none; }
-      #ex-craft-vs-chores .diagram-mobile { display: block; }
-    }
-    #ex-craft-vs-chores figcaption {
-      margin-top: 0.9rem;
-      padding-top: 0.7rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 356" role="img" aria-labelledby="ex-craft-title ex-craft-desc">
-    <title id="ex-craft-title">Comparing de-skilling automation to a craft-preserving workbench</title>
-    <desc id="ex-craft-desc">Two-panel comparison contrasting De-Skilling Automation against Craft-Preserving Assistance across three workbench zones where the human practitioner keeps the chisel and final judgment.</desc>
-    <g>
-      <rect x="16" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="29" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">DE-SKILLING AUTOMATION</text>
-      <text x="29" y="38" font-size="11.5" fill="var(--ex-muted)">Machine takes the craft; practitioner becomes a rubber-stamp clerk</text>
-      <line x1="22" y1="62" x2="640" y2="62" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="4 3"/>
-      <polygon points="224,59 230,62 224,65" fill="var(--ex-warn)"/>
-      <polygon points="440,59 446,62 440,65" fill="var(--ex-warn)"/>
-      <rect x="16" y="59" width="6" height="6" fill="var(--ex-warn)"/>
-      <line x1="19" y1="65" x2="19" y2="77" stroke="var(--ex-warn)" stroke-width="1"/>
-      <text x="16" y="92" font-size="12" font-weight="700" fill="var(--ex-ink)">Opaque Whole Draft</text>
-      <text x="16" y="108" font-size="11" fill="var(--ex-muted)">Hides source trade-offs</text>
-      <rect x="232" y="59" width="6" height="6" fill="var(--ex-warn)"/>
-      <line x1="235" y1="65" x2="235" y2="77" stroke="var(--ex-warn)" stroke-width="1"/>
-      <text x="232" y="92" font-size="12" font-weight="700" fill="var(--ex-ink)">200 Approvals/Day</text>
-      <text x="232" y="108" font-size="11" fill="var(--ex-muted)">Judgment grows rusty</text>
-      <rect x="448" y="59" width="6" height="6" fill="var(--ex-warn)"/>
-      <line x1="451" y1="65" x2="451" y2="77" stroke="var(--ex-warn)" stroke-width="1"/>
-      <text x="448" y="92" font-size="12" font-weight="700" fill="var(--ex-ink)">Unfair Legal Blame</text>
-      <text x="448" y="108" font-size="11" fill="var(--ex-muted)">Human absorbs fault for errors</text>
-    </g>
-    <line x1="16" y1="178" x2="664" y2="178" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="192" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="29" y="198" font-size="11" font-weight="700" fill="var(--ex-signal)">CRAFT-PRESERVING WORKBENCH</text>
-      <text x="29" y="214" font-size="11.5" fill="var(--ex-muted)">Assistant clears chores; practitioner holds chisel &amp; final say</text>
-      <line x1="22" y1="238" x2="640" y2="238" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="224,235 230,238 224,241" fill="var(--ex-signal)"/>
-      <polygon points="440,235 446,238 440,241" fill="var(--ex-signal)"/>
-      <rect x="16" y="235" width="6" height="6" fill="var(--ex-signal)"/>
-      <line x1="19" y1="241" x2="19" y2="253" stroke="var(--ex-signal)" stroke-width="1"/>
-      <text x="16" y="268" font-size="12" font-weight="700" fill="var(--ex-ink)">Zone 1: Chores</text>
-      <text x="16" y="284" font-size="11" fill="var(--ex-muted)">Forms &amp; billing checks</text>
-      <rect x="232" y="235" width="6" height="6" fill="var(--ex-signal)"/>
-      <line x1="235" y1="241" x2="235" y2="253" stroke="var(--ex-signal)" stroke-width="1"/>
-      <text x="232" y="268" font-size="12" font-weight="700" fill="var(--ex-ink)">Zone 2: Bench Prep</text>
-      <text x="232" y="284" font-size="11" fill="var(--ex-muted)">Side-by-side source clauses</text>
-      <rect x="448" y="235" width="6" height="6" fill="var(--ex-signal)"/>
-      <line x1="451" y1="241" x2="451" y2="253" stroke="var(--ex-signal)" stroke-width="1"/>
-      <text x="448" y="268" font-size="12" font-weight="700" fill="var(--ex-ink)">Zone 3: Human Craft</text>
-      <text x="448" y="284" font-size="11" fill="var(--ex-muted)">Locked for human sign-off</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 460" role="img" aria-labelledby="ex-craft-m-title ex-craft-m-desc">
-    <title id="ex-craft-m-title">Mobile comparison of de-skilling automation and a three-zone craft workbench</title>
-    <desc id="ex-craft-m-desc">Stacked mobile diagram contrasting De-Skilling Automation, which hands whole drafts to fatigued human reviewers, against a Craft-Preserving Workbench split into Chores, Bench Prep, and Human Craft.</desc>
-    <g>
-      <rect x="12" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="24" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">DE-SKILLING AUTOMATION</text>
-      <text x="12" y="38" font-size="11" fill="var(--ex-muted)">Machine takes craft; human rubber-stamps</text>
-      <line x1="12" y1="48" x2="308" y2="48" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="4 3"/>
-      <text x="12" y="70" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Opaque Whole Draft</text>
-      <text x="12" y="86" font-size="11" fill="var(--ex-muted)">Hides primary source trade-offs</text>
-      <line x1="16" y1="90" x2="16" y2="98" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <polygon points="13,97 19,97 16,102" fill="var(--ex-warn)"/>
-      <text x="12" y="114" font-size="12" font-weight="700" fill="var(--ex-ink)">2. 200 Approvals a Day</text>
-      <text x="12" y="130" font-size="11" fill="var(--ex-muted)">Unassisted judgment grows rusty</text>
-      <line x1="16" y1="134" x2="16" y2="142" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <polygon points="13,141 19,141 16,146" fill="var(--ex-warn)"/>
-      <text x="12" y="158" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Unfair Legal Blame</text>
-      <text x="12" y="174" font-size="11" fill="var(--ex-muted)">Human absorbs fault when software fails</text>
-      <text x="12" y="202" font-size="11" font-weight="700" fill="var(--ex-warn)">Outcome: Skill erosion &amp; burnout</text>
-    </g>
-    <line x1="12" y1="224" x2="308" y2="224" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="12" y="242" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="24" y="248" font-size="11" font-weight="700" fill="var(--ex-signal)">CRAFT-PRESERVING WORKBENCH</text>
-      <text x="12" y="266" font-size="11" fill="var(--ex-muted)">Assistant clears chores; human keeps craft</text>
-      <line x1="12" y1="276" x2="308" y2="276" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="12" y="298" font-size="12" font-weight="700" fill="var(--ex-ink)">Zone 1: Administrative Chores</text>
-      <text x="12" y="314" font-size="11" fill="var(--ex-muted)">Forms and billing checked against rules</text>
-      <line x1="16" y1="318" x2="16" y2="326" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="13,325 19,325 16,330" fill="var(--ex-signal)"/>
-      <text x="12" y="342" font-size="12" font-weight="700" fill="var(--ex-ink)">Zone 2: Bench Preparation</text>
-      <text x="12" y="358" font-size="11" fill="var(--ex-muted)">Side-by-side primary source clauses</text>
-      <line x1="16" y1="362" x2="16" y2="370" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="13,369 19,369 16,374" fill="var(--ex-signal)"/>
-      <text x="12" y="386" font-size="12" font-weight="700" fill="var(--ex-ink)">Zone 3: Human Craft &amp; Judgment</text>
-      <text x="12" y="402" font-size="11" fill="var(--ex-muted)">Hard lock requires human authorship</text>
-      <text x="12" y="430" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Sharp skill &amp; reclaimed evenings</text>
-    </g>
-  </svg>
-  <div class="ex-spec-grid">
-    <div class="ex-spec-col is-warn">
-      <span class="ex-spec-kicker">Whole-job automation</span>
-      <div class="ex-spec-body">Replaces skilled judgment with opaque drafts and turns clinicians, teachers, and builders into fatigued clerks clicking Approve.</div>
-    </div>
-    <div class="ex-spec-col is-signal">
-      <span class="ex-spec-kicker">Three-zone workbench</span>
-      <div class="ex-spec-body">Automates administrative chores and lays out verified source materials while keeping core craft locked behind human authorship.</div>
-    </div>
-  </div>
-  <figcaption>De-skilling automation turns a skilled professional into a passive clerk rubber-stamping machine outputs. A craft-preserving workbench separates chores, preparation, and human judgment into three strict zones so the practitioner keeps the chisel and the final say.</figcaption>
-</figure>
+<h2>Why a capability lease beats a polite instruction</h2>
 
-<h2>Three clear zones on the workbench</h2>
+<p>Think about how a master cabinetmaker runs a busy shop without standing over every sweep of the broom. An apprentice who unlocks the door at dawn is given the brass key to the lumber shed and a jig for sharpening plane irons. That newcomer can sweep shavings, check delivery slips against dried boards, and set two pieces of spruce under the lamp so grain runout shows right away. What the apprentice isn't handed is the builder's iron maker's mark or the power to sign a beam certificate for a city inspector. That rule doesn't rest on a spoken pledge to keep hands off at dusk. The stamp stays locked in a drawer keyed to the builder's own hand. In systems engineering, we build that physical lock out of a capability lease and taint tracking instead of a polite system prompt.</p>
 
-<p>Think of a woodworker's bench where an apprentice sweeps the shavings, sharpens the plane iron, and lays out the timber orders. The apprentice never takes the gouge out of the craftsperson's hand when shaping a violin top. Avoid giving software a vague instruction to "help with my job." We propose dividing every workflow into three strict zones:</p>
+<p>Instead of running an assistant inside a worker's full login session, a local kernel on the user's own computer mints narrow, expiring tokens tied to one task at a time. Jing Zhang built and tested this design in 2026 by pairing capability-scoped isolation with an append-only Merkle tree log and a hardware human-approval lock on personal devices.<sup><a href="#fn-5" id="fnref-5">5</a></sup> Because the language model process never holds a signing key for a clinical order or a safety certificate, a hurried "just sign the batch for me" typed at ten at night hits an unprivileged socket and stops cold.<sup><a href="#fn-2" id="fnref-2-3">2</a>, <a href="#fn-5" id="fnref-5-2">5</a></sup> An outside file trying prompt injection hits that same wall.</p>
 
-<h3>1. Administrative chores: handle and verify</h3>
+<h2>Three privilege zones on a workbench</h2>
 
-<p>This first zone covers repetitive overhead that steals evenings and weekends. It includes matching supplier receipts against packing slips, transcribing clinical notes into standard insurance forms, checking billing codes, and flagging calendar conflicts.</p>
+<p>Once authority is enforced by hardware keys below the model instead of chat manners inside it, we can split a daily workbench into three clear privilege zones.</p>
 
-<p>Here, <a href="/blog/an-assistant-that-works-only-for-you/">an assistant that works only for you</a> can complete the draft from start to finish using records in your local memory vault. Every field must pass a deterministic checklist. If a required date is missing or a private name would leak, the assistant stops and asks you.<sup><a href="#fn-5" id="fnref-5">5</a></sup></p>
+<p>In the first zone, covering clerical chores, <a href="/blog/an-assistant-that-works-only-for-you/">a personal assistant bound by an information fiduciary duty of loyalty</a> gets an expiring capability lease to draft routine forms and match packing slips against purchase orders from local files. Every field is checked against fixed rules before it leaves the box, and taint tracking tags anything pulled from an outside PDF so untrusted text can't open an outbound call.</p>
 
-<h3>2. Research and preparation: lay out the primary evidence</h3>
+<p>Even so, we shouldn't treat mountains of billing forms as a law of nature that personal bots exist to feed forever. David Himmelstein, Terry Campbell, and Steffie Woolhandler found that billing and management overhead ate up 34.2% of all health care spending in the United States, compared with 17.0% in Canada.<sup><a href="#fn-6" id="fnref-6">6</a></sup> Much of what keeps doctors typing at midnight is defensive transaction cost bred by fragmented payer fights. Local form-clearing rescues our evenings right now, while shared civic rails like Universal Basic Services and open, counter-signed mutual net-zero transparency receipts should shrink that paper arms race at the root.</p>
 
-<p>In the second zone, the assistant prepares the workbench before a decision. For a legal aid advocate, it pulls relevant clauses from housing regulations and notes where two witness statements conflict. For a physician, it places a patient's previous three winter peak-flow readings side by side before the appointment begins.</p>
+<p>In the second zone, covering bench prep, the assistant is given read-only access to source records with zero write access to public files. For a housing lawyer, it pulls clashing lines from city code and lines up two witness statements by page number. For a pediatrician, it sets a child's last three winter breathing charts next to current asthma rules before the exam door opens. Rough hunches and half-baked teaching notes stay inside local memory on the worker's own hardware, never piped to a boss's screen. Later, when a signed claim enters public view, agents trade reciprocal receipts at machine speed so no company hoards one-way surveillance over the worker.</p>
 
-<p>For a carpenter or structural engineer, it compares timber span tables against local building codes with exact page citations. Working notes and rough calculations stay on your private ledger. The assistant arranges the primary evidence so the practitioner can inspect the sources directly.<sup><a href="#fn-4" id="fnref-4">4</a></sup></p>
+<p>The third zone belongs to human craft and signed judgment: feeling a child's rigid belly or stamping a load-bearing plan. No capability lease crosses this line. Signing a Zone 3 call takes a physical key pressed by the person in charge, tied by checkable receipts to the source files laid out on the bench.<sup><a href="#fn-5" id="fnref-5-3">5</a></sup></p>
 
-<h3>3. Human craft and judgment: hands off without permission</h3>
+<h2>When dropping chores eats the apprentice's training ground</h2>
 
-<p>The third zone holds the core of the profession. It includes examining a child in a clinic, earning a family's trust, coaching a struggling student, or signing a structural safety certificate.</p>
+<p>Putting a hard kernel wall between prep work and final authorship stops silent auto-signing. It also uncovers two thorny problems that code on a laptop can't settle on its own. Where does dull chore end and real training begin?</p>
 
-<p>In our architecture, this zone is protected by a hard execution lock, never a conversational prompt. The assistant cannot sign a professional attestation on a public ledger, send a sensitive clinical message, or commit a judgment call on its own. Even if a hurried prompt asks it to take over, the software stops at the boundary until the person signs off.</p>
+<p>Erik Brynjolfsson, Danielle Li, and Lindsey Raymond followed 5,172 support staff using generative AI tools and found a 15% average jump in solved cases per hour, with the biggest lift going to new hires picking up habits from veteran peers.<sup><a href="#fn-7" id="fnref-7">7</a></sup> That early boost is real. Still, veteran surgeons and trial lawyers point out a catch about how their own gut judgment grew. A first-year doctor doesn't build a clinical eye only in the tense half-minute of a diagnosis; she builds tacit knowledge partly by wading into raw, messy lab sheets at night until small oddities jump off the page. If Zone 2 prep always hands beginners a neat summary chart, senior staff save twenty minutes while newcomers risk automation complacency before their own mental model ever sets. That's why <a href="/blog/why-practicing-without-an-assistant-protects-your-judgment/">scheduled unassisted solo hours</a> matter just as much as fast form-clearing, even if nobody yet knows the right mix of raw mess and tidy prep over a ten-year career.</p>
 
-<h2>Guardrails that keep human skill sharp</h2>
-
-<p>Erik Brynjolfsson, Danielle Li, and Lindsey Raymond studied generative AI tools in the workplace.<sup><a href="#fn-4" id="fnref-4-2">4</a></sup> They found that well-designed tools help newer workers learn faster by surfacing the practical habits of experienced colleagues. Yet if a tool makes every hard decision in the background, apprentices never build independent judgment, and senior practitioners lose their edge.<sup><a href="#fn-3" id="fnref-3-2">3</a></sup></p>
-
-<p>Keeping human competence strong requires four engineering rules:</p>
-
-<ul>
-<li><strong>Checkable facts, not smooth talk.</strong> When an assistant finishes a form, an independent check verifies whether every number matches the source receipt. It also confirms that mandatory notices are attached and private records stayed inside the room.</li>
-<li><strong>One violation on a hard rule blocks delivery.</strong> In professional work, a draft that exposes a patient's phone number or cites an unverified clause is blocked completely. The practitioner must review and fix it before anything is sent.</li>
-<li><strong>Regular unassisted practice.</strong> As we detail in <a href="/blog/why-practicing-without-an-assistant-protects-your-judgment/">Why practicing without an assistant protects your judgment</a>, tools should show <em>why</em> a rule applies. They must also step back regularly so apprentices and senior practitioners keep their unassisted skill sharp.</li>
-<li><strong>Reclaiming time for mentorship.</strong> Freeing senior nurses, builders, and teachers from two hours of nightly compliance forms gives back afternoon time to teach newcomers by example.</li>
-</ul>
-
-<h2>What remains unsolved</h2>
-
-<p>Two practical questions remain open. First, under heavy billing or staffing pressure, organizations often push workers to let software draft Zone 3 decisions anyway. Technical locks on a device need pairing with workplace rules and professional liability standards. Second, measuring subtle skill decay across months of assistant use without intrusive workplace surveillance remains an active research challenge, which is why <a href="/blog/why-honest-practice-notes-beat-effort-badges/">plain skill reminders outperform effort badges</a>. You can inspect our concrete action cards for competence-preserving tools in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>The second open bind sits in boss incentives outside the device kernel. Michael Caosun and Sinan Aral modeled this dynamic tradeoff in 2026 under what they call the augmentation trap: even when a boss foresees long-run deskilling, quick early gains make it pay for short-sighted firms to push practice-replacing offloading onto staff.<sup><a href="#fn-8" id="fnref-8">8</a></sup> Workers end up worse off once their own skill thins out. If a clinic or firm answers a three-zone bench by doubling daily patient quotas to squeeze every saved minute, even a hardware key on your desk can turn into a tired thumb-tap by five o'clock. Keeping craft alive means pairing local capability locks with union or guild staffing floors and legal rules that fine firms when quotas turn human sign-off into theater, a hard coordination problem we keep testing in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>This delegation harness builds on task-based labour economics (Autor, Levy, &amp; Murnane, 2003<sup><a href="#fn-2">2</a></sup>), clinical time-motion benchmarks (Sinsky et al., 2016<sup><a href="#fn-1">1</a></sup>), empirical studies of workplace generative AI (Brynjolfsson, Li, &amp; Raymond, 2023<sup><a href="#fn-4">4</a></sup>), Lisanne Bainbridge's analysis of operator skill atrophy (Bainbridge, 1983<sup><a href="#fn-3">3</a></sup>), and scope-bounded agent memory defenses against overgeneralization from benign chores (Liang et al., arXiv:2611.07554<sup><a href="#fn-5">5</a></sup>). Delegable outputs pass deterministic rubric checks with hard vetoes on privacy leakage or unconsented execution; see our <a href="/research/">Research</a> page for simulation results and open problems.</p>
-      <p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays isolate physical actuators under analog transduction realism, because <em>Signed Is Not True</em> across the analog hole (Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Encrypted observations write into an append-only local <code>C2PA</code> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972; Tulving, 2002) held for the biological person, served by a monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009; Bach, 2012) grounded in the Extended Mind thesis (Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). Applying interventional causal inference <code>do(x)</code> (Pearl, 2009) and compiler-trust verification (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016), the model protects the Private Autobiographical Ledger and preserves unassisted competence. Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external coordination runs inside an Object-Capability sandbox under expiring capability lease bounds (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966). Boundary transitions emit selective zero-knowledge (<code>ZK</code>) proofs, require independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and log signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>). Those verified receipts connect sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded tasks and plural value accounting (Jacob Meluso; Meluso et al., 2025), reciprocal mutual credit clearing (James Stodder; Stodder, 2009), statutory Meidner share-issuance funds (Rudolf Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric Ostrom self-rule (Elinor Ostrom; Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
+      <p>This workflow architecture separates clerical delegation from accountable professional authorship using capability-scoped execution tokens, taint-isolated external parsing, and append-only <code>RFC 6962</code> Merkle audit logs on personal hardware (Zhang, 2026, <a href="https://arxiv.org/abs/2602.20214">arXiv:2602.20214</a><sup><a href="#fn-5">5</a></sup>; see <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), mitigating indirect prompt injection across untrusted clerical inputs where context-window instruction hierarchies remain probabilistic (Greshake et al., 2023, <a href="https://arxiv.org/abs/2302.12173">arXiv:2302.12173</a><sup><a href="#fn-2">2</a></sup>). The task-partition model draws on non-routine task decompositions (Autor, Levy, &amp; Murnane, 2003<sup><a href="#fn-3">3</a></sup>), ambulatory clinical time-motion measurements (Sinsky et al., 2016<sup><a href="#fn-1">1</a></sup>), comparative multi-payer vs. single-payer administrative overhead accounting (Himmelstein, Campbell, &amp; Woolhandler, 2020<sup><a href="#fn-6">6</a></sup>), liability asymmetry in moral crumple zones (Elish, 2019<sup><a href="#fn-4">4</a></sup>), workplace generative-AI productivity compression (Brynjolfsson, Li, &amp; Raymond, 2025<sup><a href="#fn-7">7</a></sup>), and dynamic principal-agent models of cognitive offloading and deskilling (Caosun &amp; Aral, 2026, <a href="https://arxiv.org/abs/2604.03501">arXiv:2604.03501</a><sup><a href="#fn-8">8</a></sup>). Open empirical problems include calibrating unassisted apprentice exposure schedules without intrusive workplace telemetry and coupling local Object-Capability confirmation gates with enforceable institutional caseload ceilings; see <a href="/research/">Research</a>.</p>
     </div>
   </details>
 </aside>
@@ -306,9 +63,12 @@ image_alt: Warm book-plate illustration of a woodworker's bench where neatly sta
   <h2>Sources</h2>
   <ol>
     <li id="fn-1">Christine Sinsky, Lacey Colligan, Ling Li, Mirela Prgomet, Sam Reynolds, Lindsey Goeders, Johanna Westbrook, Michael Tutty, and George Blike, "Allocation of Physician Time in Ambulatory Practice: A Time and Motion Study in 4 Specialties," <em>Annals of Internal Medicine</em> 165, no. 11 (2016): 753-760, <a href="https://doi.org/10.7326/M16-0961">doi:10.7326/M16-0961</a>. <a href="#fnref-1" aria-label="Back to text">↩</a></li>
-    <li id="fn-2">David H. Autor, Frank Levy, and Richard J. Murnane, "The Skill Content of Recent Technological Change: An Empirical Exploration," <em>Quarterly Journal of Economics</em> 118, no. 4 (2003): 1279-1333, <a href="https://doi.org/10.1162/003355303322552801">doi:10.1162/003355303322552801</a>. <a href="#fnref-2" aria-label="Back to text">↩</a></li>
-    <li id="fn-3">Lisanne Bainbridge, "Ironies of Automation," <em>Automatica</em> 19, no. 6 (1983): 775-779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8">doi:10.1016/0005-1098(83)90046-8</a>. <a href="#fnref-3" aria-label="Back to text">↩</a></li>
-    <li id="fn-4">Erik Brynjolfsson, Danielle Li, and Lindsey R. Raymond, "Generative AI at Work," <em>NBER Working Paper 31161</em> (2023), <a href="https://www.nber.org/papers/w31161">nber.org/papers/w31161</a>. <a href="#fnref-4" aria-label="Back to text">↩</a></li>
-    <li id="fn-5">Kaiqu Liang, Jaime Fernández Fisac, Thomas L. Griffiths, and Andrew Lampinen, <a href="https://arxiv.org/abs/2611.07554">"The Memory Trap: Language Agents Overgeneralize from Benign Interactions,"</a> arXiv:2611.07554 (2026); Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61, no. 2 (2018): 20-23; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a> (2023); Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a> (2024); Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234; Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475; Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em> 9, no. 3 (1966): 143-155; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a> (2026); and Elinor Ostrom, <a href="https://doi.org/10.1257/aer.100.3.641">"Beyond Markets and States: Polycentric Governance of Complex Economic Systems,"</a> <em>American Economic Review</em> 100, no. 3 (2010): 641-672. <a href="#fnref-5" aria-label="Back to text">↩</a></li>
+    <li id="fn-2">Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz, and Mario Fritz, <a href="https://arxiv.org/abs/2302.12173">"Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection,"</a> arXiv:2302.12173 (2023). <a href="#fnref-2" aria-label="Back to text">↩</a></li>
+    <li id="fn-3">David H. Autor, Frank Levy, and Richard J. Murnane, "The Skill Content of Recent Technological Change: An Empirical Exploration," <em>Quarterly Journal of Economics</em> 118, no. 4 (2003): 1279-1333, <a href="https://doi.org/10.1162/003355303322552801">doi:10.1162/003355303322552801</a>. <a href="#fnref-3" aria-label="Back to text">↩</a></li>
+    <li id="fn-4">Madeleine Clare Elish, "Moral Crumple Zones: Cautionary Tales in Human-Robot Interaction," <em>Engaging Science, Technology, and Society</em> 5 (2019): 40-60, <a href="https://doi.org/10.17351/ests2019.260">doi:10.17351/ests2019.260</a>. <a href="#fnref-4" aria-label="Back to text">↩</a></li>
+    <li id="fn-5">Jing Zhang, <a href="https://arxiv.org/abs/2602.20214">"Right to History: A Sovereignty Kernel for Verifiable AI Agent Execution,"</a> arXiv:2602.20214 (2026). <a href="#fnref-5" aria-label="Back to text">↩</a></li>
+    <li id="fn-6">David U. Himmelstein, Terry Campbell, and Steffie Woolhandler, "Health Care Administrative Costs in the United States and Canada, 2017," <em>Annals of Internal Medicine</em> 172, no. 2 (2020): 134-142, <a href="https://doi.org/10.7326/M19-2818">doi:10.7326/M19-2818</a>. <a href="#fnref-6" aria-label="Back to text">↩</a></li>
+    <li id="fn-7">Erik Brynjolfsson, Danielle Li, and Lindsey Raymond, "Generative AI at Work," <em>Quarterly Journal of Economics</em> 140, no. 2 (2025): 889-942, <a href="https://doi.org/10.1093/qje/qjae044">doi:10.1093/qje/qjae044</a>. <a href="#fnref-7" aria-label="Back to text">↩</a></li>
+    <li id="fn-8">Michael Caosun and Sinan Aral, <a href="https://arxiv.org/abs/2604.03501">"The Augmentation Trap: AI Productivity and the Cost of Cognitive Offloading,"</a> arXiv:2604.03501 (2026). <a href="#fnref-8" aria-label="Back to text">↩</a></li>
   </ol>
 </section>
