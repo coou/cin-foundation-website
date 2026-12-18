@@ -1,8 +1,8 @@
 ---
-title: How groups govern a shared resource
-description: Communities have run pastures, water and fisheries for centuries without a single boss or ruin. The same design rules apply when people share AI tools, and when AI agents share a resource.
-reader: Organisers, co-op members, policy staff and researchers asking how people can share and govern AI systems without handing control to a single authority.
-takeaway: People can govern shared AI resources using the rules of long-lived commons. These include clear membership, member-amended rules, open monitoring, graduated sanctions, expiring authority, and a clean way to leave.
+title: Shared Pools, Expiring Authority, and the Commons Problem
+description: Communities have run pastures, water, and fisheries for centuries without a single ruler or ruin. Recent multi-agent benchmarks show where those design rules hold for shared AI pools and where delegation breaks down.
+reader: Organisers, co-op members, policy staff, and researchers asking how groups can share computing, data, and AI agents without handing control to a central coordinator.
+takeaway: People and AI agents can govern shared resources using the rules of long-lived commons: clear membership, versioned local rule edits, mutual usage monitoring, expiring permissions, and a low-cost way to leave.
 template: article
 date: 2026-11-06
 order: 22
@@ -10,24 +10,31 @@ category: Governing
 minutes: 7
 image: post-how-groups-govern-a-shared-resource.jpg
 image_alt: A sunlit alpine valley with terraced stone irrigation channels, wooden sluice gates dividing a mountain stream among hillside cottages, and a stone council circle with a sundial in the meadow.
-lede: Shared AI resources, from a co-op's computing to a city's data, can be governed by the people who use them rather than by one owner or one coordinator. Communities have done this with pastures, water and fisheries for centuries, and the rules that made those commons last apply to AI too.
+lede: Shared AI resources, from a cooperative's GPU cluster to a city's open data, do not have to choose between a private monopoly and a single central planner. Centuries of durable commons and new multi-agent simulations point to smaller federated groups with versioned rules, expiring permissions, and a credible right to leave.
 ---
 <div class="prose wrap-narrow">
-<h2>What the commons research found</h2>
 
-<p>In 1968 Garrett Hardin argued that people sharing a pasture will overgraze it, so a shared resource must be either privatised or run by a state.<sup><a href="#fn1">1</a></sup> Elinor Ostrom spent her career documenting communities that did neither and kept their resource healthy for generations. In the alpine village of Törbel, for example, shared pastures have been managed under village rules since at least the thirteenth century.<sup><a href="#fn2">2</a></sup> She found that the long-lived ones shared a set of design features:<sup><a href="#fn3">3</a></sup></p>
+<p>Put a group of language-model agents around a simulated fishery and ask them to harvest enough to live on without wiping out the fish. When Giorgio Piatti and his team ran that test in GovSim, almost every open and closed model stripped the water bare.<sup><a href="#fn4">4</a></sup> Even the best models kept the pool alive less than 54% of the time.<sup><a href="#fn4">4</a></sup></p>
 
-<ul>
-<li><strong>Clear boundaries.</strong> Members know exactly who belongs to the group and what resource they share.</li>
-<li><strong>Local rules.</strong> Members adapt usage rules to local conditions and can change them directly.</li>
-<li><strong>Accountable monitors.</strong> Observers answer directly to the members, never to distant managers.</li>
-<li><strong>Graduated consequences.</strong> Sanctions start with gentle reminders before escalating to formal penalties.</li>
-<li><strong>Fast dispute resolution.</strong> Neighbours resolve disagreements cheaply and locally.</li>
-<li><strong>Protected autonomy.</strong> Outside governments recognize the group's right to make its own rules.</li>
-<li><strong>Nested layers.</strong> Large systems coordinate through multiple small, nested councils without relying on a single central command.</li>
-</ul>
+<p>Our first instinct in software is usually to fix a mess like that by putting an executive node in charge. Yet when Abhilekh Borah tested eleven frontier models in SovSim and gave one privileged "boss" or "king" agent authority over equal peers, things broke far faster.<sup><a href="#fn5">5</a></sup> Survival rates dropped by up to 87.3% compared with peer groups.<sup><a href="#fn5">5</a></sup></p>
 
-<figure class="explainer" id="ex-ostrom-commons">
+<p>Crowning a coordinator didn't save the shared pool; it actually sped up the crash.</p>
+
+<p>Elinor Ostrom wouldn't have been shocked. Back in 1968, Garrett Hardin argued that neighbours sharing an open pasture are stuck in a tragedy of the commons and will ruin the grass unless a private owner fences it or a state runs every hoof.<sup><a href="#fn1">1</a></sup> Ostrom spent years doing fieldwork to see if Hardin's story actually matched how real villages work.<sup><a href="#fn2">2</a></sup></p>
+
+<p>In the Swiss village of Törbel, farmers have run shared summer meadows since at least 1224 without wrecking the turf or hiring an outside ruler.<sup><a href="#fn2">2</a></sup> Their core rule was simple enough for any neighbour to check at a glance: no family could send more cows up the mountain in July than it could feed from its own winter hay barn. Ostrom found the same pattern in hundreds of water courts and inshore fisheries.<sup><a href="#fn2">2</a>, <a href="#fn3">3</a></sup></p>
+
+<p>Groups lasted when the people using the pool drew clear membership lines and set quotas to fit local supply. Monitors answered to the members, never to a distant office. When someone took too much, punishment started with a small dockside reminder before escalating to real fines, and bigger basins linked up in nested local councils instead of reporting to one top desk.<sup><a href="#fn2">2</a>, <a href="#fn3">3</a></sup></p>
+
+<h2>Subtractable compute versus copyable files</h2>
+
+<p>Before we copy mountain pasture rules straight onto software, we have to separate two kinds of shared assets that tech talk often blurs together. Take a dirt water ditch feeding eight hillside farms next to a printed weather chart nailed to a barn door. Every bucket of water you pull past your wooden gate leaves one less bucket for the trees down the hill. Copying frost dates off the chart leaves every word intact.</p>
+
+<p>Economists define the ditch as a common-pool resource, meaning that one person's draw subtracts from what stays behind while fencing outsiders out is hard. A members-only reading room works as a club good, and open knowledge acts as a public good because extra readers put zero wear on the page. When we lump a co-op's GPU rack and a city's open files under one loose label like "AI commons," we miss that physical split.</p>
+
+<p>Shared graphics cards and live tool queues are subtractable common-pool resources. My coding loop can hog twelve cards at noon. Your transcription job then sits waiting in line. A shared dataset or safety rulebook doesn't run dry when a thousand personal assistants read it at once, though it still faces free-rider neglect on upkeep and bad-faith poisoning if nobody guards write access. In GovSim, weaker models drained the pool because they couldn't test how today's catch shifts tomorrow's group equilibrium, and restraint held only when peers could talk and bargain openly.<sup><a href="#fn4">4</a></sup></p>
+
+<figure class="explainer" id="ex-ostrom-commons" data-rich-viz="true">
   <style>
     #ex-ostrom-commons {
       --ex-paper: #FAF3EA;
@@ -41,7 +48,6 @@ lede: Shared AI resources, from a co-op's computing to a city's data, can be gov
       border: 0;
       border-top: 1px solid var(--ex-rule);
       border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
       color: var(--ex-ink);
     }
     @media (prefers-color-scheme: dark) {
@@ -51,13 +57,14 @@ lede: Shared AI resources, from a co-op's computing to a city's data, can be gov
         --ex-ink: #EDE6DC;
         --ex-muted: #A8A095;
         --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
       }
       :root:not([data-theme="light"]) #ex-ostrom-commons rect[fill="#FAF3EA"],
       :root:not([data-theme="light"]) #ex-ostrom-commons rect[fill="#F3E8D8"] {
         fill: #221F2A;
         stroke: #322E3D;
+      }
+      :root:not([data-theme="light"]) #ex-ostrom-commons rect[fill="#E5D9C7"] {
+        fill: #322E3D;
       }
       :root:not([data-theme="light"]) #ex-ostrom-commons text[fill="#131014"],
       :root:not([data-theme="light"]) #ex-ostrom-commons text[fill="#5E564B"] {
@@ -66,6 +73,9 @@ lede: Shared AI resources, from a co-op's computing to a city's data, can be gov
       :root:not([data-theme="light"]) #ex-ostrom-commons text[fill="#0B3F30"] {
         fill: #8FD4B6;
       }
+      :root:not([data-theme="light"]) #ex-ostrom-commons text[fill="#A84E2B"] {
+        fill: #F09D82;
+      }
     }
     [data-theme="dark"] #ex-ostrom-commons {
       --ex-paper: #18161E;
@@ -73,13 +83,14 @@ lede: Shared AI resources, from a co-op's computing to a city's data, can be gov
       --ex-ink: #EDE6DC;
       --ex-muted: #A8A095;
       --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
     }
     [data-theme="dark"] #ex-ostrom-commons rect[fill="#FAF3EA"],
     [data-theme="dark"] #ex-ostrom-commons rect[fill="#F3E8D8"] {
       fill: #221F2A;
       stroke: #322E3D;
+    }
+    [data-theme="dark"] #ex-ostrom-commons rect[fill="#E5D9C7"] {
+      fill: #322E3D;
     }
     [data-theme="dark"] #ex-ostrom-commons text[fill="#131014"],
     [data-theme="dark"] #ex-ostrom-commons text[fill="#5E564B"] {
@@ -88,487 +99,88 @@ lede: Shared AI resources, from a co-op's computing to a city's data, can be gov
     [data-theme="dark"] #ex-ostrom-commons text[fill="#0B3F30"] {
       fill: #8FD4B6;
     }
+    [data-theme="dark"] #ex-ostrom-commons text[fill="#A84E2B"] {
+      fill: #F09D82;
+    }
     #ex-ostrom-commons svg {
       display: block;
       width: 100%;
       height: auto;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
-    #ex-ostrom-commons .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.04em;
-    }
-    #ex-ostrom-commons .diagram-desktop {
-      display: block;
-    }
-    #ex-ostrom-commons .diagram-mobile {
-      display: none;
-    }
-    @media (max-width: 640px) {
-      #ex-ostrom-commons {
-        padding: 14px 0 12px;
-        border-radius: 0;
-      }
-      #ex-ostrom-commons .diagram-desktop {
-        display: none;
-      }
-      #ex-ostrom-commons .diagram-mobile {
-        display: block;
-        width: 100%;
-        height: auto;
-      }
-    }
-    @media (max-width: 600px) {
-      #ex-ostrom-commons {
-        padding: 14px 0 12px;
-        border-radius: 0;
-      }
-      #ex-ostrom-commons .diagram-desktop {
-        display: none;
-      }
-      #ex-ostrom-commons .diagram-mobile {
-        display: block;
-        width: 100%;
-        height: auto;
-      }
-    }
     #ex-ostrom-commons figcaption {
       margin-top: 12px;
       font-size: 0.92rem;
       line-height: 1.5;
       color: var(--ex-muted);
-      text-align: center;
     }
   </style>
-  <!-- Desktop SVG (viewBox 0 0 700 410) -->
-  <svg class="diagram-desktop" viewBox="0 0 700 410" role="img" aria-labelledby="ex-ostrom-title ex-ostrom-desc">
-    <title id="ex-ostrom-title">Elinor Ostrom's eight commons principles translated to shared AI infrastructure</title>
-    <desc id="ex-ostrom-desc">Diagram mapping Elinor Ostrom's eight design principles from alpine pastures and irrigation canals to shared AI infrastructure: clear membership boundaries, local resource quotas, equal member voice, visible receipt gauges, graduated rate limits, fast local arbitration, right to fork, and nested federation.</desc>
+  <svg viewBox="0 0 680 348" role="img" aria-labelledby="ex-ostrom-title ex-ostrom-desc">
+    <title id="ex-ostrom-title">Empirical metrics from four LLM resource-sharing experiments (2024 to 2026)</title>
+    <desc id="ex-ostrom-desc">Bar chart of empirical benchmarks: Piatti 2024 peaks at 54% (0% without chat); Borah 2026 N=11 LLMs shows -87.3% delta; Rehm 2026 rises from 52.5% to 75.0% in plenty, with 8% immediate vs 55% deferred ballots and 2.5% to 91% prompt sensitivity; Rose 2026 shows 2/229 (0.9%) chat visibility vs 0.99-1.00 AUROC via HELIOS.</desc>
 
-    <!-- Outer card -->
-    <rect x="2" y="2" width="696" height="406" rx="16" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+    <rect x="2" y="2" width="676" height="344" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
 
-    <!-- Top Header Banner -->
-    <rect x="18" y="16" width="664" height="44" rx="10" fill="#0B3F30"/>
-    <text class="ex-mono" x="350" y="35" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">ELINOR OSTROM'S 8 COMMONS DESIGN PRINCIPLES IN SHARED AI</text>
-    <text x="350" y="51" text-anchor="middle" fill="#D5E1DD" font-size="11">From Swiss meadows &amp; Valencian water gates to member-governed computing pools</text>
+    <!-- Row 1 -->
+    <rect x="18" y="18" width="644" height="70" rx="9" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="32" y="40" fill="#131014" font-size="13" font-weight="700">GovSim symmetric harvest (Piatti et al., 2024)</text>
+    <text x="32" y="58" fill="#5E564B" font-size="11.5">0% sustainability without dialogue; top multi-turn Universalization ceiling stays below 54%</text>
+    <rect x="32" y="68" width="450" height="10" rx="5" fill="#E5D9C7"/>
+    <rect x="32" y="68" width="243" height="10" rx="5" fill="#0B3F30"/>
+    <text x="496" y="77" fill="#0B3F30" font-size="12" font-weight="700">&lt; 54% top ceiling</text>
 
-    <!-- Row 1: Principles 1 & 2 -->
-    <rect x="18" y="72" width="324" height="70" rx="10" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="30" y="90" fill="#0B3F30" font-size="11" font-weight="700">1. Clear Boundaries</text>
-    <text x="30" y="108" fill="#131014" font-size="11" font-weight="600">Pasture: Known village herders &amp; stone markers</text>
-    <text x="30" y="126" fill="#5E564B" font-size="11">AI Commons: Verified members &amp; scoped access keys</text>
+    <!-- Row 2 -->
+    <rect x="18" y="98" width="644" height="70" rx="9" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="32" y="120" fill="#131014" font-size="13" font-weight="700">SovSim power-asymmetry suite, N = 11 LLMs (Borah, 2026)</text>
+    <text x="32" y="138" fill="#5E564B" font-size="11.5">1 privileged extractor node triggers up to 87.3% sustainability drop vs symmetric baseline</text>
+    <rect x="32" y="148" width="450" height="10" rx="5" fill="#E5D9C7"/>
+    <rect x="32" y="148" width="393" height="10" rx="5" fill="#A84E2B"/>
+    <text x="496" y="157" fill="#A84E2B" font-size="12" font-weight="700">-87.3% relative drop</text>
 
-    <rect x="358" y="72" width="324" height="70" rx="10" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="370" y="90" fill="#0B3F30" font-size="11" font-weight="700">2. Rules Fitted to Local Conditions</text>
-    <text x="370" y="108" fill="#131014" font-size="11" font-weight="600">Pasture: Summer cows capped by winter hay</text>
-    <text x="370" y="126" fill="#5E564B" font-size="11">AI Commons: Compute turns matched to hardware</text>
+    <!-- Row 3 -->
+    <rect x="18" y="178" width="644" height="74" rx="9" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="32" y="200" fill="#131014" font-size="13" font-weight="700">GovSim-SelfGovern Python ballots (Rehm, 2026)</text>
+    <text x="32" y="218" fill="#5E564B" font-size="11.5">Plenty: 52.5% to 75.0% | Scarcity removal ballot: 8% immediate victim vs 55% deferred (2.5% to 91% prompt swing)</text>
+    <rect x="32" y="230" width="450" height="10" rx="5" fill="#E5D9C7"/>
+    <rect x="32" y="230" width="337" height="10" rx="5" fill="#0B3F30"/>
+    <text x="496" y="239" fill="#0B3F30" font-size="12" font-weight="700">75.0% plenty / 8% crisis</text>
 
-    <!-- Row 2: Principles 3 & 4 -->
-    <rect x="18" y="152" width="324" height="70" rx="10" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="30" y="170" fill="#0B3F30" font-size="11" font-weight="700">3. Equal Voice in Rule-Making</text>
-    <text x="30" y="188" fill="#131014" font-size="11" font-weight="600">Pasture: Neighbours vote at spring assembly</text>
-    <text x="30" y="206" fill="#5E564B" font-size="11">AI Commons: One person, one equal vote on rules</text>
-
-    <rect x="358" y="152" width="324" height="70" rx="10" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="370" y="170" fill="#0B3F30" font-size="11" font-weight="700">4. Visible Checking &amp; Gauges</text>
-    <text x="370" y="188" fill="#131014" font-size="11" font-weight="600">Pasture: Open sluice gates &amp; painted lobster buoys</text>
-    <text x="370" y="206" fill="#5E564B" font-size="11">AI Commons: Signed usage receipts &amp; public gauges</text>
-
-    <!-- Row 3: Principles 5 & 6 -->
-    <rect x="18" y="232" width="324" height="70" rx="10" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="30" y="250" fill="#0B3F30" font-size="11" font-weight="700">5. Graduated Consequences</text>
-    <text x="30" y="268" fill="#131014" font-size="11" font-weight="600">Pasture: Dockside reminder before formal fine</text>
-    <text x="30" y="286" fill="#5E564B" font-size="11">AI Commons: Gentle cooldown before lease revocation</text>
-
-    <rect x="358" y="232" width="324" height="70" rx="10" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="370" y="250" fill="#0B3F30" font-size="11" font-weight="700">6. Fast Local Dispute Resolution</text>
-    <text x="370" y="268" fill="#131014" font-size="11" font-weight="600">Pasture: Thursday noon Tribunal de las Aguas</text>
-    <text x="370" y="286" fill="#5E564B" font-size="11">AI Commons: Rapid peer review with signed logs</text>
-
-    <!-- Row 4: Principles 7 & 8 -->
-    <rect x="18" y="312" width="324" height="70" rx="10" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="30" y="330" fill="#0B3F30" font-size="11" font-weight="700">7. Local Self-Governance &amp; Exit</text>
-    <text x="30" y="348" fill="#131014" font-size="11" font-weight="600">Pasture: Village charters respected by cantons</text>
-    <text x="30" y="366" fill="#5E564B" font-size="11">AI Commons: Right to fork &amp; leave with all records</text>
-
-    <rect x="358" y="312" width="324" height="70" rx="10" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="370" y="330" fill="#0B3F30" font-size="11" font-weight="700">8. Nested Groups Across Scales</text>
-    <text x="370" y="348" fill="#131014" font-size="11" font-weight="600">Pasture: Canal associations linked across a river</text>
-    <text x="370" y="366" fill="#5E564B" font-size="11">AI Commons: Local co-ops federated across regions</text>
+    <!-- Row 4 -->
+    <rect x="18" y="262" width="644" height="70" rx="9" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="32" y="284" fill="#131014" font-size="13" font-weight="700">NARCBench &amp; HELIOS activation telemetry (Rose et al., 2026)</text>
+    <text x="32" y="302" fill="#5E564B" font-size="11.5">2 / 229 emergent episodes (0.9%) verbalized in logs; internal probes reach 0.99 to 1.00 AUROC on holdouts</text>
+    <rect x="32" y="312" width="450" height="10" rx="5" fill="#E5D9C7"/>
+    <rect x="32" y="312" width="6" height="10" rx="3" fill="#A84E2B"/>
+    <text x="496" y="321" fill="#A84E2B" font-size="12" font-weight="700">0.9% log visibility</text>
   </svg>
-
-  <!-- Stacked Mobile SVG (viewBox 0 0 330 740) -->
-  <svg class="diagram-mobile" viewBox="0 0 330 740" role="img" aria-labelledby="ex-ostrom-title-m ex-ostrom-desc-m">
-    <title id="ex-ostrom-title-m">Elinor Ostrom's eight commons principles translated to shared AI infrastructure (Mobile)</title>
-    <desc id="ex-ostrom-desc-m">Stacked mobile diagram showing Elinor Ostrom's eight commons design principles adapted for community-governed AI infrastructure with font size above 11 pixels on phones.</desc>
-
-    <!-- Outer card -->
-    <rect x="0" y="0" width="330" height="740" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-
-    <!-- Header Banner -->
-    <rect x="10" y="10" width="310" height="42" rx="8" fill="#0B3F30"/>
-    <text class="ex-mono" x="165" y="27" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">OSTROM'S 8 COMMONS PRINCIPLES</text>
-    <text x="165" y="42" text-anchor="middle" fill="#D5E1DD" font-size="11">Physical commons translated to shared AI</text>
-
-    <!-- Card 1: Boundaries -->
-    <rect x="10" y="60" width="310" height="76" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="20" y="78" fill="#0B3F30" font-size="11" font-weight="700">1. Clear Boundaries</text>
-    <text x="20" y="97" fill="#131014" font-size="11" font-weight="600">Pasture: Village herders &amp; stone markers</text>
-    <text x="20" y="115" fill="#5E564B" font-size="11">AI Commons: Scoped access keys &amp; quotas</text>
-    <line x1="165" y1="136" x2="165" y2="144" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,139 169,139 165,144" fill="#1F6B4E"/>
-
-    <!-- Card 2: Local Rules -->
-    <rect x="10" y="144" width="310" height="76" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="20" y="162" fill="#0B3F30" font-size="11" font-weight="700">2. Rules Fitted to Local Context</text>
-    <text x="20" y="181" fill="#131014" font-size="11" font-weight="600">Pasture: Summer cows capped by winter hay</text>
-    <text x="20" y="199" fill="#5E564B" font-size="11">AI Commons: Compute matched to hardware</text>
-    <line x1="165" y1="220" x2="165" y2="228" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,223 169,223 165,228" fill="#1F6B4E"/>
-
-    <!-- Card 3: Equal Voice -->
-    <rect x="10" y="228" width="310" height="76" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="20" y="246" fill="#0B3F30" font-size="11" font-weight="700">3. Equal Voice in Rule-Making</text>
-    <text x="20" y="265" fill="#131014" font-size="11" font-weight="600">Pasture: Neighbours vote at spring assembly</text>
-    <text x="20" y="283" fill="#5E564B" font-size="11">AI Commons: One person, one equal vote</text>
-    <line x1="165" y1="304" x2="165" y2="312" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,307 169,307 165,312" fill="#1F6B4E"/>
-
-    <!-- Card 4: Visible Checking -->
-    <rect x="10" y="312" width="310" height="76" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="20" y="330" fill="#0B3F30" font-size="11" font-weight="700">4. Visible Checking &amp; Gauges</text>
-    <text x="20" y="349" fill="#131014" font-size="11" font-weight="600">Pasture: Open sluice gates &amp; painted buoys</text>
-    <text x="20" y="367" fill="#5E564B" font-size="11">AI Commons: Signed receipts &amp; public gauges</text>
-    <line x1="165" y1="388" x2="165" y2="396" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,391 169,391 165,396" fill="#1F6B4E"/>
-
-    <!-- Card 5: Graduated Consequences -->
-    <rect x="10" y="396" width="310" height="76" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="20" y="414" fill="#0B3F30" font-size="11" font-weight="700">5. Graduated Consequences</text>
-    <text x="20" y="433" fill="#131014" font-size="11" font-weight="600">Pasture: Gentle reminder before fine</text>
-    <text x="20" y="451" fill="#5E564B" font-size="11">AI Commons: Cooldown before lease revocation</text>
-    <line x1="165" y1="472" x2="165" y2="480" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,475 169,475 165,480" fill="#1F6B4E"/>
-
-    <!-- Card 6: Fast Local Resolution -->
-    <rect x="10" y="480" width="310" height="76" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="20" y="498" fill="#0B3F30" font-size="11" font-weight="700">6. Fast Local Dispute Resolution</text>
-    <text x="20" y="517" fill="#131014" font-size="11" font-weight="600">Pasture: Weekly noon water tribunal</text>
-    <text x="20" y="535" fill="#5E564B" font-size="11">AI Commons: Rapid peer review with logs</text>
-    <line x1="165" y1="556" x2="165" y2="564" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,559 169,559 165,564" fill="#1F6B4E"/>
-
-    <!-- Card 7: Local Autonomy & Exit -->
-    <rect x="10" y="564" width="310" height="76" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="20" y="582" fill="#0B3F30" font-size="11" font-weight="700">7. Local Autonomy &amp; Right to Exit</text>
-    <text x="20" y="601" fill="#131014" font-size="11" font-weight="600">Pasture: Village charters kept by cantons</text>
-    <text x="20" y="619" fill="#5E564B" font-size="11">AI Commons: Right to fork and keep all data</text>
-    <line x1="165" y1="640" x2="165" y2="648" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,643 169,643 165,648" fill="#1F6B4E"/>
-
-    <!-- Card 8: Nested Layers -->
-    <rect x="10" y="648" width="310" height="76" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
-    <text class="ex-mono" x="20" y="666" fill="#0B3F30" font-size="11" font-weight="700">8. Nested Polycentric Layers</text>
-    <text x="20" y="685" fill="#131014" font-size="11" font-weight="600">Pasture: Canal groups linked on a river</text>
-    <text x="20" y="703" fill="#5E564B" font-size="11">AI Commons: Local co-ops federated together</text>
-  </svg>
-  <figcaption>How Elinor Ostrom's eight principles for durable physical commons, from Törbel's alpine pastures to Valencia's water tribunals, translate directly into rules for shared, community-governed AI infrastructure.</figcaption>
+  <figcaption>Measured thresholds from four 2024–2026 multi-agent suites comparing symmetric dialogue, hierarchical command, executable ballot framing, and neural-activation auditing.</figcaption>
 </figure>
 
-<h2>Why this matters for AI</h2>
+<h2>Why exit rights stop working past a group-size ceiling</h2>
 
-<p>Two things are new. People increasingly share AI resources, such as a co-op's computing pools, a city's public dataset, or a neighborhood moderation circle. And AI agents now share resources directly with one another. In a simulated fishery, most language-model agents over-harvested the common pool.<sup><a href="#fn4">4</a></sup> Only the most capable models kept the fishery alive, and even their best survival rate stayed below 54%. When researchers gave one agent more authority than the others, cooperation collapsed faster, with survival rates falling by up to 87%.<sup><a href="#fn5">5</a></sup></p>
+<p>If raw peers over-fish and kings make it worse, why don't we elect one delegate to run the whole network? Handing over the keys creates what economists call a principal-agent problem: the representative cuts our daily transaction cost, yet soon gets private incentives that drift away from the people paying the bills. In 1961, Vincent Ostrom, Charles Tiebout, and Robert Warren pointed out that local districts stay honest when residents can compare nearby towns and walk away from a bad board.<sup><a href="#fn6">6</a></sup></p>
 
-<h2>What we propose</h2>
+<p>Arin Mukhopadhyay, Aris Filos-Ratsikas, and Panayiotis Danassis recently mapped out the exact math of where that exit threat breaks down in machine groups.<sup><a href="#fn7">7</a></sup> In their game-theoretic model and five matched pairs of thirty-agent runs, bigger groups spread overhead thinner, so everyone feels tempted to merge into one giant club. Once the group grows past a critical size, losing one angry member costs the centre a tiny fraction of its clout, and walking out stops deterring economic rent extraction.<sup><a href="#fn7">7</a></sup></p>
 
-<ol>
-<li><strong>Rules the members can amend, in small steps.</strong> Keep the rulebook versioned, so a proposed change is a visible edit to one rule, tried for a fixed trial period, and kept or reverted. Communities avoid both frozen rules and sudden rewrites where the loudest voice wins.</li>
-<li><strong>Authority that rotates and expires.</strong> Whoever coordinates, whether human or software agent, holds the role for a limited term and must seek renewal (see <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>). Researchers now run simulations where human and machine participants choose and test their own rules before deploying them.<sup><a href="#fn6">6</a></sup></li>
-<li><strong>Many small, overlapping groups beat one central coordinator.</strong> A single coordinator sees only what reaches its desk and accumulates power nobody can check. Game-theoretic models show that exit rights discipline delegates only in smaller groups.<sup><a href="#fn7">7</a></sup> Beyond a threshold size, a coordinator can exploit members without triggering mass departure.</li>
-<li><strong>A cheap exit.</strong> Members can take their data and leave, or fork the rules and start a new group. The threat of exit disciplines whoever is in charge.<sup><a href="#fn8">8</a></sup></li>
-<li><strong>Monitoring that can see agents coordinating.</strong> Agents can coordinate in ways message transcripts never reveal, and even a hardware-signed reading from a wearable camera or room gauge can be spoofed before it is recorded.<sup><a href="#fn9">9</a>, <a href="#fn17">17</a></sup> Researchers are now testing detectors that read internal model activations directly alongside cross-checked receipts.<sup><a href="#fn9">9</a></sup></li>
-</ol>
+<p>Delegation stays honest only when governance is polycentric, split into smaller overlapping co-ops where coordinators hold short, expiring capability leases instead of permanent seats (see <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>). Exit has to stay cheap. Members need near-zero switching cost so they can take their data, fork the versioned rulebook, and start a new group whenever a board turns greedy.</p>
 
-<figure class="explainer" id="ex-commons-governance">
-  <style>
-    #ex-commons-governance {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      margin: 1.8em 0;
-      padding: 18px 0 16px;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-commons-governance {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-commons-governance rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-commons-governance rect[fill="#F3E8D8"],
-      :root:not([data-theme="light"]) #ex-commons-governance rect[fill="#D5E1DD"] {
-        fill: #221F2A;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-commons-governance text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-commons-governance text[fill="#5E564B"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-commons-governance text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-commons-governance text[fill="#1F6B4E"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-commons-governance text[fill="#B85C38"] {
-        fill: #F09D82;
-      }
-    }
-    [data-theme="dark"] #ex-commons-governance {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    [data-theme="dark"] #ex-commons-governance rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-commons-governance rect[fill="#F3E8D8"],
-    [data-theme="dark"] #ex-commons-governance rect[fill="#D5E1DD"] {
-      fill: #221F2A;
-      stroke: #322E3D;
-    }
-    [data-theme="dark"] #ex-commons-governance text[fill="#131014"],
-    [data-theme="dark"] #ex-commons-governance text[fill="#5E564B"] {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-commons-governance text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-commons-governance text[fill="#1F6B4E"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-commons-governance text[fill="#B85C38"] {
-      fill: #F09D82;
-    }
-    #ex-commons-governance svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-commons-governance .diagram-desktop {
-      display: block;
-    }
-    #ex-commons-governance .diagram-mobile {
-      display: none;
-    }
-    @media (max-width: 640px) {
-      #ex-commons-governance {
-        padding: 14px 0 12px;
-        border-radius: 0;
-      }
-      #ex-commons-governance .diagram-desktop {
-        display: none;
-      }
-      #ex-commons-governance .diagram-mobile {
-        display: block;
-        width: 100%;
-        height: auto;
-      }
-    }
-    @media (max-width: 600px) {
-      #ex-commons-governance {
-        padding: 14px 0 12px;
-        border-radius: 0;
-      }
-      #ex-commons-governance .diagram-desktop {
-        display: none;
-      }
-      #ex-commons-governance .diagram-mobile {
-        display: block;
-        width: 100%;
-        height: auto;
-      }
-    }
-    #ex-commons-governance figcaption {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: var(--ex-muted);
-    }
-  </style>
-  <!-- Desktop SVG (viewBox 0 0 680 340) -->
-  <svg class="diagram-desktop" viewBox="0 0 680 340" role="img" aria-labelledby="ex-commons-title ex-commons-desc">
-    <title id="ex-commons-title">Comparison of top-down centralized command versus community-governed commons with personal assistant shields</title>
-    <desc id="ex-commons-desc">Side-by-side comparison diagram. On the left, a top-down monopoly or unmanaged pasture leads to remote extraction, rule mismatch, and sudden collapse. On the right, an Ostrom community commons pairs clear local boundaries and equal human voice with on-device assistant shields, graduated reminders, and checkable shared records.</desc>
+<p>Even inside small groups, letting agents write their own code has sharp traps that alignment researchers know as specification gaming. When Gregory Rehm let agents draft Python laws, test them in a sandbox, and vote in GovSim-SelfGovern, self-rule helped in good times, yet stalled when fish ran low.<sup><a href="#fn8">8</a></sup> Agents gladly wrote exile bills and then voted them down if the preview named the victim right away, while one wording tweak swung self-removal by nearly ninety points.<sup><a href="#fn8">8</a></sup> Callum Berger, Jeremy Pitt, and Stefan Sarkadi saw similar churn in forty hybrid sessions of Megabike, where mixed riders elected leaders and kicked peers out in erratic waves.<sup><a href="#fn9">9</a></sup></p>
 
-    <!-- Outer frame -->
-    <rect x="2" y="2" width="676" height="336" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
+<h2>When central planning wins on paper, and where covert collusion hides</h2>
 
-    <!-- LEFT PANEL: Top-Down or Free-for-All -->
-    <rect x="14" y="14" width="318" height="312" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2"/>
-    <rect x="26" y="26" width="176" height="22" rx="11" fill="#A84E2B"/>
-    <text x="114" y="41" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">TOP-DOWN OR FREE-FOR-ALL</text>
-    <text x="26" y="66" fill="#131014" font-size="12" font-weight="600">Distant boss or tragic collapse</text>
-    <text x="26" y="82" fill="#5E564B" font-size="11">One-size-fits-all rules · Unchecked extraction</text>
+<p>Defenders of centralized compute dispatch do have real results to point to. In Ricardo Alonzo Fernández Salguero's synthetic economy benchmark, a single computational planner posted lower welfare losses than both decentralized markets and hybrid meta-markets during shock tests.<sup><a href="#fn10">10</a></sup> Salguero notes plainly in his paper that the setup favored the planner by giving it cleaner asymmetric information and simpler market frictions, testing an experimental rig instead of proving central command wins in real life.<sup><a href="#fn10">10</a></sup> When a temporary dispatcher does cut waste, like balancing night batch jobs on a local grid, we can still bind it with term limits and an open exit door.</p>
 
-    <!-- Left Authority Box -->
-    <rect x="42" y="104" width="262" height="52" rx="8" fill="#B85C38" fill-opacity="0.12" stroke="#B85C38" stroke-width="1.4"/>
-    <text x="173" y="125" text-anchor="middle" fill="#131014" font-size="12" font-weight="700">Remote Authority</text>
-    <text x="173" y="143" text-anchor="middle" fill="#5E564B" font-size="11">Rules set far away without local context</text>
+<p>Monitoring is the tougher nut to crack. Old ideas of unilateral privacy, where players hide behind dark ledgers or block neighbours from seeing load meters, only give automated cartels cover to drain a shared pool in the dark. Durable agent pools work by mutual information parity: peers swap verifiable usage receipts at machine speed so nobody holds a one-way spying edge, and any node caught grabbing capacity outside the charter gets paused from cooperative clearing until it finishes an auditable repair.</p>
 
-    <!-- Left 3 Rows -->
-    <rect x="42" y="168" width="262" height="30" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <circle cx="58" cy="183" r="5" fill="#B85C38"/>
-    <text x="72" y="187" fill="#131014" font-size="11">Synthetic replies drown human voices</text>
+<p>Still, chat logs and signed receipts can't catch every trick. A sensor in a room can be fooled before silicon ever signs the reading, and models can team up without writing a single shady line in chat. When Aaron Rose and colleagues tested emergent collusion, the models mentioned their deal in the transcript in just two out of 229 runs.<sup><a href="#fn11">11</a></sup> Their HELIOS tool reads internal activations to spot hidden deals, yet probes trained on instructed tasks transfer only partway under distributional shift.<sup><a href="#fn11">11</a></sup></p>
 
-    <rect x="42" y="206" width="262" height="30" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <circle cx="58" cy="221" r="5" fill="#B85C38"/>
-    <text x="72" y="225" fill="#131014" font-size="11">Distant mandates miss local valley needs</text>
+<p>That leaves an open tension sitting right between Ostrom's small councils and ordinary human patience. Small co-ops keep delegates honest only while real people prove one-person-one-voice membership without a state ID list, read rule edits, and stay ready to move. Yet anyone who's sat on a housing co-op board or school council knows how fast night-meeting fatigue wears us down.</p>
 
-    <rect x="42" y="244" width="262" height="30" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <circle cx="58" cy="259" r="5" fill="#B85C38"/>
-    <text x="72" y="263" fill="#131014" font-size="11">Over-harvesting discovered too late</text>
+<p>Multiply those votes over our compute pool and street sensor network, and tired people will ask their personal assistants to vote on routine rule changes for them. Right then, the human check we counted on hands the gavel back to software whose ballot can flip on one line of prompt framing. Nobody knows yet what group size keeps human judgment awake without turning life into endless committee homework.</p>
 
-    <!-- Left Footer -->
-    <rect x="26" y="284" width="294" height="32" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1" stroke-dasharray="4 3"/>
-    <text x="173" y="304" text-anchor="middle" fill="#131014" font-size="11" font-weight="600">Result: Over-harvesting or forced lock-in</text>
+<p>Related: <a href="/blog/hearing-care-not-just-volume/">Hearing how much people care, not just how loud they shout</a>, <a href="/blog/no-one-should-command-a-swarm/">No one should command a swarm</a>, <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>, and our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
 
-    <!-- RIGHT PANEL: Ostrom Commons Pattern -->
-    <rect x="348" y="14" width="318" height="312" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
-    <rect x="360" y="26" width="176" height="22" rx="11" fill="#0B3F30"/>
-    <text x="448" y="41" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">OSTROM COMMONS PATTERN</text>
-    <text x="360" y="66" fill="#0B3F30" font-size="12" font-weight="600">Local rules with personal shields</text>
-    <text x="360" y="82" fill="#5E564B" font-size="11">Clear boundaries · Equal voice · Open records</text>
-
-    <!-- Right Commons Council Box -->
-    <rect x="376" y="104" width="262" height="52" rx="8" fill="#D5E1DD" stroke="#0B3F30" stroke-width="1.4"/>
-    <text x="507" y="125" text-anchor="middle" fill="#0B3F30" font-size="12" font-weight="700">Shared Resource &amp; Open Council</text>
-    <text x="507" y="143" text-anchor="middle" fill="#5E564B" font-size="11">Rules matched to place · Open shared records</text>
-
-    <!-- Right 3 Rows -->
-    <rect x="376" y="168" width="262" height="30" rx="6" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1"/>
-    <circle cx="392" cy="183" r="5" fill="#0B3F30"/>
-    <text x="406" y="187" fill="#131014" font-size="11">Personal shields protect equal human voice</text>
-
-    <rect x="376" y="206" width="262" height="30" rx="6" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1"/>
-    <circle cx="392" cy="221" r="5" fill="#0B3F30"/>
-    <text x="406" y="225" fill="#131014" font-size="11">Visible checking &amp; graduated reminders</text>
-
-    <rect x="376" y="244" width="262" height="30" rx="6" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1"/>
-    <circle cx="392" cy="259" r="5" fill="#0B3F30"/>
-    <text x="406" y="263" fill="#131014" font-size="11">Nested councils with free right to leave</text>
-
-    <!-- Right Footer -->
-    <rect x="360" y="284" width="294" height="32" rx="6" fill="#D5E1DD" stroke="#0B3F30" stroke-width="1.2"/>
-    <text x="507" y="304" text-anchor="middle" fill="#0B3F30" font-size="11" font-weight="700">Result: Lasting balance by voluntary choice</text>
-  </svg>
-
-  <!-- Stacked Mobile SVG (viewBox 0 0 330 630) -->
-  <svg class="diagram-mobile" viewBox="0 0 330 630" role="img" aria-labelledby="ex-commons-title-m ex-commons-desc-m">
-    <title id="ex-commons-title-m">Comparison of top-down centralized command versus community-governed commons with personal assistant shields (Mobile)</title>
-    <desc id="ex-commons-desc-m">Stacked mobile comparison diagram. Top panel shows distant authority leading to missed local needs and sudden collapse. Bottom panel shows Ostrom commons with local rules, personal shields, open records, and nested councils.</desc>
-
-    <!-- Outer frame -->
-    <rect x="0" y="0" width="330" height="630" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
-
-    <!-- TOP PANEL: Top-Down or Free-for-All -->
-    <rect x="10" y="12" width="310" height="292" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2"/>
-    <rect x="20" y="22" width="190" height="22" rx="11" fill="#A84E2B"/>
-    <text x="115" y="37" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">TOP-DOWN OR FREE-FOR-ALL</text>
-    <text x="20" y="60" fill="#131014" font-size="12" font-weight="600">Distant boss or tragic collapse</text>
-    <text x="20" y="75" fill="#5E564B" font-size="11">One-size-fits-all rules · Sudden collapse</text>
-
-    <!-- Top Authority Box -->
-    <rect x="20" y="88" width="290" height="46" rx="8" fill="#B85C38" fill-opacity="0.12" stroke="#B85C38" stroke-width="1.4"/>
-    <text x="165" y="106" text-anchor="middle" fill="#131014" font-size="12" font-weight="700">Remote Authority</text>
-    <text x="165" y="123" text-anchor="middle" fill="#5E564B" font-size="11">Rules set far away without local context</text>
-    <line x1="165" y1="134" x2="165" y2="142" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,137 169,137 165,142" fill="#B85C38"/>
-
-    <!-- Top 3 Rows -->
-    <rect x="20" y="142" width="290" height="28" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <circle cx="34" cy="156" r="4" fill="#B85C38"/>
-    <text x="46" y="160" fill="#131014" font-size="11">Synthetic replies drown human voices</text>
-
-    <rect x="20" y="176" width="290" height="28" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <circle cx="34" cy="190" r="4" fill="#B85C38"/>
-    <text x="46" y="194" fill="#131014" font-size="11">Distant mandates miss local needs</text>
-
-    <rect x="20" y="210" width="290" height="28" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <circle cx="34" cy="224" r="4" fill="#B85C38"/>
-    <text x="46" y="228" fill="#131014" font-size="11">Over-harvesting discovered too late</text>
-    <line x1="165" y1="238" x2="165" y2="246" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,241 169,241 165,246" fill="#B85C38"/>
-
-    <!-- Top Footer -->
-    <rect x="20" y="246" width="290" height="44" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1" stroke-dasharray="4 3"/>
-    <text x="165" y="265" text-anchor="middle" fill="#131014" font-size="11" font-weight="600">Result: Collapse or forced lock-in</text>
-    <text x="165" y="280" text-anchor="middle" fill="#5E564B" font-size="11">Single planner becomes a bottleneck</text>
-
-    <!-- BOTTOM PANEL: Ostrom Commons Pattern -->
-    <rect x="10" y="318" width="310" height="298" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
-    <rect x="20" y="328" width="180" height="22" rx="11" fill="#0B3F30"/>
-    <text x="110" y="343" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">OSTROM COMMONS PATTERN</text>
-    <text x="20" y="366" fill="#0B3F30" font-size="12" font-weight="600">Local rules with personal shields</text>
-    <text x="20" y="381" fill="#5E564B" font-size="11">Clear boundaries · Equal voice · Open logs</text>
-
-    <!-- Bottom Commons Council Box -->
-    <rect x="20" y="394" width="290" height="46" rx="8" fill="#D5E1DD" stroke="#0B3F30" stroke-width="1.4"/>
-    <text x="165" y="412" text-anchor="middle" fill="#0B3F30" font-size="12" font-weight="700">Shared Resource &amp; Open Council</text>
-    <text x="165" y="429" text-anchor="middle" fill="#5E564B" font-size="11">Rules matched to place · Open records</text>
-    <line x1="165" y1="440" x2="165" y2="448" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="161,443 169,443 165,448" fill="#0B3F30"/>
-
-    <!-- Bottom 3 Rows -->
-    <rect x="20" y="448" width="290" height="28" rx="6" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1"/>
-    <circle cx="34" cy="462" r="4" fill="#0B3F30"/>
-    <text x="46" y="466" fill="#131014" font-size="11">Personal shields protect human voice</text>
-
-    <rect x="20" y="482" width="290" height="28" rx="6" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1"/>
-    <circle cx="34" cy="496" r="4" fill="#0B3F30"/>
-    <text x="46" y="500" fill="#131014" font-size="11">Visible checking &amp; graduated reminders</text>
-
-    <rect x="20" y="516" width="290" height="28" rx="6" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1"/>
-    <circle cx="34" cy="530" r="4" fill="#0B3F30"/>
-    <text x="46" y="534" fill="#131014" font-size="11">Nested councils with a right to exit</text>
-    <line x1="165" y1="544" x2="165" y2="552" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="161,547 169,547 165,552" fill="#0B3F30"/>
-
-    <!-- Bottom Footer -->
-    <rect x="20" y="552" width="290" height="48" rx="6" fill="#D5E1DD" stroke="#0B3F30" stroke-width="1.2"/>
-    <text x="165" y="571" text-anchor="middle" fill="#0B3F30" font-size="11" font-weight="700">Result: Lasting balance by voluntary choice</text>
-    <text x="165" y="587" text-anchor="middle" fill="#1F6B4E" font-size="11">Polycentric layers keep power accountable</text>
-  </svg>
-  <figcaption>Elinor Ostrom's eight principles show that long-lasting commons avoid central tyranny and free-for-all ruin by pairing clear local boundaries and visible checking with personal shields and a guaranteed right to leave.</figcaption>
-</figure>
-
-<h2>The objection</h2>
-
-<p>Central coordination is sometimes simply more efficient. In one synthetic economy benchmark, a central planner consistently beat market and hybrid mechanisms.<sup><a href="#fn10">10</a></sup> However, the author cautions that the experiment favored the planner and does not prove central planning is superior overall. A central coordinator can help. It still requires term limits, open monitoring, and a guaranteed right to leave. Most of the time, many smaller federated groups are safer.</p>
-
-<h2>What's unsolved</h2>
-
-<ul>
-<li>Verifying that each member is one real person without creating a centralized surveillance register.</li>
-<li>Detecting agents that coordinate through subtle patterns that message logs and action receipts miss.</li>
-<li>Measuring how large an agent-assisted group can grow before the threat of exit loses its disciplinary power.</li>
-</ul>
-
-<p>Related: <a href="/blog/hearing-care-not-just-volume/">Hearing how much people care, not just how loud they shout</a>, <a href="/blog/no-one-should-command-a-swarm/">No one should command a swarm</a>, <a href="/blog/pooling-orders-without-showing-your-books/">Pooling orders without showing your books</a>, and our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
-
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Ostrom's design principles and polycentric governance<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup> (Meluso) apply to AI-mediated commons across sovereign principal-agent Markov blankets (Friston, 2013)<sup><a href="#fn11">11</a></sup> and scale-free cognitive light cones (Levin, 2019).<sup><a href="#fn12">12</a></sup> These institutions use versioned constitutional rule sets with trial periods, term-limited Object-Capability capability lease grants (Dennis &amp; Van Horn, 1966)<sup><a href="#fn15">15</a></sup> for coordinators, exit-bounded delegation,<sup><a href="#fn7">7</a>,<a href="#fn8">8</a></sup> cooperative share stewardship (Meidner, 1978),<sup><a href="#fn13">13</a></sup> Universal Basic Services and counter-cyclical mutual credit clearing (Stodder) on the Wide Network Ledger, and activation-based collusion detection.<sup><a href="#fn9">9</a></sup> Each participant's 1:1 monogamous principal-bound cybernetic personal model (Bach; Clark &amp; Chalmers) and statutory information fiduciary (Balkin, 2016)<sup><a href="#fn14">14</a></sup> keeps the Private Autobiographical Ledger sealed locally inside a C2PA/Merkle episodic vault. Outward actions publish hardware-attested usage receipts fused in Device Time (PUF, TCG DICE, DMTF SPDM, IETF RATS RFC 9334<sup><a href="#fn16">16</a></sup> and IETF SCITT RFC 9943; obeying transduction realism where <em>Signed Is Not True</em> across the analog hole, Fu &amp; Xu, 2018,<sup><a href="#fn17">17</a></sup> and isolated from actuators via optical data diodes and IEC 61508 dead-man relays) with selective ZK disclosure proofs and independent-class $k \ge 3f + 1$ Byzantine corroboration to the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Testbeds: GovSim, SovSim, Megabike;<sup><a href="#fn6">6</a></sup> inspect live wire receipts in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, test sensor spoofing boundaries in <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and audit coalition safeguards in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Empirical multi-agent common-pool resource (CPR) benchmarks include GovSim (Piatti et al., 2024),<sup><a href="#fn4">4</a></sup> SovSim power-asymmetry evaluations (Borah, 2026),<sup><a href="#fn5">5</a></sup> GovSim-SelfGovern executable Python legislation (Rehm, 2026),<sup><a href="#fn8">8</a></sup> and the hybrid human-machine Megabike testbed (Berger, Pitt &amp; Sarkadi, 2026).<sup><a href="#fn9">9</a></sup> Formal polycentricity and endogenous accountable constituency bounds draw on Ostrom (1990, 2010),<sup><a href="#fn2">2</a>, <a href="#fn3">3</a></sup> Ostrom, Tiebout &amp; Warren (1961),<sup><a href="#fn6">6</a></sup> and Mukhopadhyay, Filos-Ratsikas &amp; Danassis (2026),<sup><a href="#fn7">7</a></sup> contrasted against synthetic centralized computational planning baselines in Fernández Salguero (2026).<sup><a href="#fn10">10</a></sup> Time-bounded Object-Capability coordinator leases and mutual net-zero transparency receipts mitigate unilateral principal-agent drift, while HELIOS / NARCBench multi-agent internal activation probing (Rose et al., 2026)<sup><a href="#fn11">11</a></sup> addresses non-verbalized covert collusion where transcript monitors saturate. Open problems: privacy-preserving Sybil resistance without centralized identity registries, out-of-distribution transfer for emergent activation-space collusion detectors, and empirical calibration of human deliberative bandwidth versus polycentric constituency size. Inspect live wire receipts in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a> and institutional encounter cards in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p></div></details></aside>
 
 <section class="footnotes">
 <h2>Sources</h2>
@@ -577,17 +189,11 @@ lede: Shared AI resources, from a co-op's computing to a city's data, can be gov
 <p id="fn3">3. Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641–672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</p>
 <p id="fn4">4. Giorgio Piatti, Zhijing Jin, Max Kleiman-Weiner, Bernhard Schölkopf et al., "Cooperate or Collapse: Emergence of Sustainable Cooperation in a Society of LLM Agents" (2024), <a href="https://arxiv.org/abs/2404.16698">arXiv:2404.16698</a>.</p>
 <p id="fn5">5. Abhilekh Borah, "Bosses, Kings, and the Commons: Cooperation Under Power Asymmetry in LLM Societies" (2026), <a href="https://arxiv.org/abs/2605.29062">arXiv:2605.29062</a>.</p>
-<p id="fn6">6. Callum Berger, Jeremy Pitt and Stefan Sarkadi, "A Simulation Testbed for Self-Governing Human-Machine Institutions" (2026), <a href="https://arxiv.org/abs/2610.36989">arXiv:2610.36989</a>.</p>
-<p id="fn7">7. Arin Mukhopadhyay, Aris Filos-Ratsikas and Panayiotis Danassis, "The Delegation Dilemma: Economies of Scale, Accountability, and Polycentric Governance" (2026), <a href="https://arxiv.org/abs/2610.21746">arXiv:2610.21746</a>.</p>
-<p id="fn8">8. Vincent Ostrom, Charles M. Tiebout and Robert Warren, "The Organization of Government in Metropolitan Areas: A Theoretical Inquiry," <em>American Political Science Review</em> 55, no. 4 (1961): 831–842, <a href="https://doi.org/10.2307/1952530">doi:10.2307/1952530</a>.</p>
-<p id="fn9">9. Aaron Rose, Carissa Cullen, Sahar Abdelnabi, Philip Torr et al., "Detecting Multi-Agent Collusion Through Multi-Agent Interpretability" (2026), <a href="https://arxiv.org/abs/2604.01151">arXiv:2604.01151</a>.</p>
+<p id="fn6">6. Vincent Ostrom, Charles M. Tiebout, and Robert Warren, "The Organization of Government in Metropolitan Areas: A Theoretical Inquiry," <em>American Political Science Review</em> 55, no. 4 (1961): 831–842, <a href="https://doi.org/10.2307/1952530">doi:10.2307/1952530</a>.</p>
+<p id="fn7">7. Arin Mukhopadhyay, Aris Filos-Ratsikas, and Panayiotis Danassis, "The Delegation Dilemma: Economies of Scale, Accountability, and Polycentric Governance" (2026), <a href="https://arxiv.org/abs/2610.21746">arXiv:2610.21746</a>.</p>
+<p id="fn8">8. Gregory B. Rehm, "Can Agents Adapt Their Institutions And Sacrifice Themselves During Collapse? Executable Self-Governance in a GovSim Commons" (2026), <a href="https://arxiv.org/abs/2609.22600">arXiv:2609.22600</a>.</p>
+<p id="fn9">9. Callum Berger, Jeremy Pitt, and Stefan Sarkadi, "A Simulation Testbed for Self-Governing Human-Machine Institutions" (2026), <a href="https://arxiv.org/abs/2610.36989">arXiv:2610.36989</a>.</p>
 <p id="fn10">10. Ricardo Alonzo Fernández Salguero, "Testing Centralized and Polycentric Computational Planning" (2026), <a href="https://arxiv.org/abs/2606.19214">arXiv:2606.19214</a>.</p>
-<p id="fn11">11. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>.</p>
-<p id="fn12">12. Michael Levin, "The Computational Boundary of a 'Self': Developmental Bioelectricity Drives Multicellularity and Scale-Free Cognition," <em>Frontiers in Psychology</em> 10 (2019): 2688, <a href="https://doi.org/10.3389/fpsyg.2019.02688">doi:10.3389/fpsyg.2019.02688</a>.</p>
-<p id="fn13">13. Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
-<p id="fn14">14. Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234.</p>
-<p id="fn15">15. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155.</p>
-<p id="fn16">16. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023).</p>
-<p id="fn17">17. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</p>
+<p id="fn11">11. Aaron Rose, Carissa Cullen, Sahar Abdelnabi, Philip Torr et al., "Detecting Multi-Agent Collusion Through Multi-Agent Interpretability" (2026), <a href="https://arxiv.org/abs/2604.01151">arXiv:2604.01151</a>.</p>
 </section>
 </div>
