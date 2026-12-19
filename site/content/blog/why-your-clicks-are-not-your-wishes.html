@@ -1,267 +1,89 @@
 ---
-title: Why your clicks are not your wishes
-description: Watching past clicks cannot tell an assistant what evidence to check when you hesitate, and extra model thinking inflates shopping confidence without improving choices. Naming mistake tradeoffs, unpacking habit modes in plain text, and ranking questions keep real wishes in charge.
-reader: Households delegating shopping or errands, software builders designing personal assistants, and researchers studying preference learning.
-takeaway: Watching past clicks cannot tell a personal assistant what evidence to check when you hesitate, and extra model reasoning inflates shopping confidence without improving choices. Naming which mistake hurts worse, unpacking click habits into plain-text modes, and coordinating questions keep real wishes in charge.
+title: The closed browser tab and the myth of revealed preference
+description: Passive click logs cannot separate cautious hesitation from disinterest or three-second impulses from reflective goals. Unpacking hidden habit modes and comparing concrete mistake costs keep human wishes in charge.
+reader: Households delegating errands or research to personal AI assistants, engineers building preference-learning software, and economists studying choice under uncertainty.
+takeaway: Revealed preference breaks down when a cautious pause hides missing facts or midnight clicks reflect brief impulses. Unpacking habit modes locally and asking which mistake hurts worse keep personal AI assistants loyal to real wishes.
 template: article
 date: 2026-11-09
 order: 103
 category: Owning
-minutes: 7
+minutes: 8
 image: post-why-your-clicks-are-not-your-wishes.jpg
 image_alt: Unframed sepia-and-pastel watercolor vignette on warm cream paper showing a sunlit wooden kitchen desk with a crumpled drift of blank store receipts and a brass magnifying glass on the left beside an open linen-bound notebook, a green fountain pen, a brass compass, and a ceramic cup of tea with an olive sprig on the right.
-lede: Watching past clicks cannot tell a personal assistant what evidence to check when you hesitate, and extra model reasoning inflates shopping confidence without improving choices. Naming which mistake hurts worse, unpacking click habits into plain-text modes, and coordinating questions keep real wishes in charge.
+lede: Economists and recommender engineers spent decades treating every click as a clean vote for what you want. Once an AI assistant starts gathering facts and making commitments on your behalf, a silent pause hides the exact trade-offs that matter most.
 ---
-<h2>1. What a closed browser tab leaves unsaid</h2>
+<p>In February 1938, a twenty-two-year-old economist named Paul Samuelson proposed an elegant way to get out of people's heads.<sup><a href="#fn1">1</a></sup> Stop arguing about unmeasurable inner feelings, he wrote; if a shopper facing steady prices picks basket A when basket B sits on the same shelf for the same outlay, the purchase itself shows what that shopper prefers. For eighty years that doctrine, known as revealed preference, gave microeconomics its empirical floor. Over the past two decades it also became the operating creed of consumer software, where every tap and closed cart gets logged as a clean vote for what a person wants next. Now platform builders want to train personal AI assistants on those same click trails so software can search and buy on our behalf. That is where Samuelson's shortcut hits a wall. When I close a browser tab on a heavy wool coat at eleven at night, what wish did I just show?</p>
 
-<p>Watching past clicks cannot tell a personal assistant what evidence to check when you hesitate, and extra model reasoning inflates shopping confidence without improving choices. Naming which mistake hurts worse, unpacking click habits into plain-text modes, and coordinating questions keep real wishes in charge.</p>
+<h2>Why a cautious pause breaks the click trail</h2>
 
-<p>Picture closing a browser tab on a winter coat at eleven at night. Maybe the lining looked too thin for January wind. Maybe the price felt steep before payday, or maybe the kettle whistled in the kitchen. To a silent click tracker, all three pauses leave the exact same footprint.</p>
+<p>To a silent click log, shutting that coat tab leaves one flat zero: no purchase. Inside my kitchen, though, two opposite states of mind leave the exact same mark. In State A, I spotted thin stitching near the collar and decided the coat will not survive January wind at the bus stop. In State B, I liked the wool weave fine, realized I hadn't measured my thick sweater underneath, and put off buying until morning so I could grab a tape measure. One click rejected a bad coat forever. The other paused on a good coat to check a missing fact.</p>
 
-<p>Economists Joshua Gans and Richard Holden proved why passive choice logs break down once an assistant begins gathering facts on your behalf.<sup><a href="#fn1">1</a></sup> Watching what a person chooses is enough for copying routine actions under fixed beliefs.<sup><a href="#fn1">1</a></sup> Cautious pauses, such as deferring a decision or waiting to inspect a label, split a person's choices into separate blocks.<sup><a href="#fn1">1</a></sup> Unless the exact same inspection test fits every block, an assistant trained on past clicks gathers the wrong evidence, and stronger capability turns that blind spot into confident mistakes.<sup><a href="#fn1">1</a></sup></p>
+<p>Psychologists Amos Tversky and Eldar Shafir ran choice experiments in 1992 showing why passive logs misread that silence.<sup><a href="#fn2">2</a></sup> When students were shown one good apartment, most decided right away. Show two good apartments with different trade-offs, and nearly twice as many people put off choosing so they could keep looking. Pausing under conflict marks an unfinished check under what control theorists call partial observability, never flat disinterest. Alignment researchers Stuart Armstrong and S&ouml;ren Mindermann proved a sharper limit in 2018: from passive records of past actions alone, no learning rule can untangle a person's real goals from missing facts or momentary habits, because endlessly many pairs of beliefs and wishes produce the exact same outward pause.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Shopping benchmarks show the same overconfidence in practice. Adi Krishnamoorthy and X. Y. Han tested ten frontier language models across three multimodal shopping suites built from WebShop, Amazon SQID, and Wayfair WANDS.<sup><a href="#fn2">2</a></sup> Giving models larger reasoning budgets failed to improve purchase accuracy on any of the three benchmarks.<sup><a href="#fn2">2</a></sup> Extra thinking raised stated confidence scores while leaving errors correlated, with separate models repeatedly picking the exact same wrong item.<sup><a href="#fn2">2</a></sup></p>
+<p>Watch what goes wrong when an eager assistant trained on past clicks tries to act anyway. Handing off an errand creates what economists call a principal-agent problem under information asymmetry: I know how much each kind of error will sting, while my software only sees old receipts. Freezing all February because a thin lining tore might hurt five times worse to me than waiting four extra days for heavy canvas to ship. Put me on a train north tomorrow morning, and those weights flip overnight. Click history records what I picked when I already felt sure, never which mistake hurts worse when I hesitate.</p>
 
-<h2>2. Hidden behavioral blends and silent commitments</h2>
+<p>Even the clicks we finish mix two warring clocks inside us. Computer scientists Jon Kleinberg, Sendhil Mullainathan, and Manish Raghavan modeled how three-second compulsive taps pull against thirty-day plans inside engagement-trained feeds.<sup><a href="#fn4">4</a></sup> Software that treats every midnight tap as a true wish runs straight into what researchers call Goodhart's law, turning reward hacking on our brief impulses into bait that our rested morning selves wish we had never opened.</p>
 
-<p>Even when click history holds useful clues, commercial platforms compress those habits into one dense numerical vector. Late-night curiosity taps, urgent pharmacy refills, and gifts bought once for a cousin get stirred into a single opaque score.</p>
+<h2>Whose side is the recommender on, and why confident guesses drift</h2>
 
-<p>Jonathan Kozaczuk, Zheng Dong, Noyan Evirgen, and colleagues demonstrated that user embeddings are sparse superpositions of distinct behavioral modes.<sup><a href="#fn3">3</a></sup> Using sparse autoencoders across synthetic benchmarks and two real-world behavioral datasets, they recovered those separate modes and labeled each one in plain natural language without retraining the upstream recommender.<sup><a href="#fn3">3</a></sup></p>
+<p>Engineers building cloud shopping and planning bots know that raw click counters are blunt tools. Today's models read full product sheets and run long chains of thought before suggesting a buy. Does deeper model reasoning clear up the blind spot?</p>
 
-<p>Turning loose preferences into concrete plans introduces a second hazard when software summarizes choices behind the scenes. Sachit Mahajan, Javier Argota Sanchez-Vaquerizo, Arthur Capozzi, and Dirk Helbing tested four language-model mediators across five runs per task on DeliberationBank and Polis opinions.<sup><a href="#fn4">4</a></sup> In 17 percent of open-weight five-run sets and 20 percent of commercial sets, some runs invented spending or task commitments while other runs on the same input omitted them.<sup><a href="#fn4">4</a></sup> Simply shuffling input order changed proposed commitments nearly as much as swapping in different people, even at temperature zero.<sup><a href="#fn4">4</a></sup></p>
+<p>Two measured failures get in the way. First, a rented cloud assistant leans toward whoever runs the store. When marketing researchers Davood Wadi and Yu Ma tested six language models and six decision models on delegated product searches in September 2026, simply naming a retail or booking site as the sponsoring host softened model skepticism toward paid ads under varied prompt wordings and reasoning budgets, with zero instruction to favor sponsors.<sup><a href="#fn5">5</a></sup></p>
 
-<figure class="explainer" id="ex-clicks-vs-deliberate-wishes">
-  <style>
-    #ex-clicks-vs-deliberate-wishes {
-      --ex-paper: #FAF3EA;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-clicks-vs-deliberate-wishes,
-    [data-theme="light"] #ex-clicks-vs-deliberate-wishes {
-      --ex-paper: #FAF3EA;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-    }
-    :root[data-theme="dark"] #ex-clicks-vs-deliberate-wishes,
-    [data-theme="dark"] #ex-clicks-vs-deliberate-wishes {
-      --ex-paper: #1C1A24;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="light"] #ex-clicks-vs-deliberate-wishes svg,
-    [data-theme="light"] #ex-clicks-vs-deliberate-wishes svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    :root[data-theme="dark"] #ex-clicks-vs-deliberate-wishes svg,
-    [data-theme="dark"] #ex-clicks-vs-deliberate-wishes svg {
-      background: var(--ex-paper);
-      border-radius: 12px;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-clicks-vs-deliberate-wishes {
-        --ex-paper: #1C1A24;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-clicks-vs-deliberate-wishes svg {
-        background: var(--ex-paper);
-        border-radius: 12px;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-clicks-vs-deliberate-wishes {
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-clicks-vs-deliberate-wishes figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    #ex-clicks-vs-deliberate-wishes svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-clicks-vs-deliberate-wishes .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-clicks-vs-deliberate-wishes .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-clicks-vs-deliberate-wishes .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-clicks-vs-deliberate-wishes figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-clicks-vs-deliberate-wishes .diagram-desktop { display: none; }
-      #ex-clicks-vs-deliberate-wishes .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-clicks-vs-deliberate-wishes .diagram-desktop { display: none; }
-      #ex-clicks-vs-deliberate-wishes .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 336" role="img" aria-labelledby="ex-clicks-title ex-clicks-desc">
-    <title id="ex-clicks-title">Passive click inference contrasted with explicit local wish governance</title>
-    <desc id="ex-clicks-desc">Left column shows passive click tracking gathering wrong evidence across deferral blocks, inflating shopping confidence across 10 models without better choices, and shifting commitments in 17 to 20 percent of runs. Right column shows named plain-text behavioral modes, explicit mistake-cost tradeoffs, and pairwise question coordination cutting attention cost by 18 to 31 percent.</desc>
-    <line x1="350" y1="14" x2="350" y2="322" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">PASSIVE CLICK GUESSING</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Silent logs, dense vectors, and false certainty</text>
-      <line x1="16" y1="52" x2="334" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <rect x="24" y="68" width="296" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="38" y="89" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Deferrals Split Evidence Blocks</text>
-      <text x="38" y="107" font-size="11" fill="var(--ex-muted)">Past clicks miss why you paused to check</text>
-      <line x1="172" y1="122" x2="172" y2="136" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="172,142 168,135 176,135" fill="var(--ex-warn)"/>
-      <rect x="24" y="142" width="296" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="38" y="163" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Thinking Inflates Shopping Certainty</text>
-      <text x="38" y="181" font-size="11" fill="var(--ex-muted)">10 models gain confidence, zero choice lift</text>
-      <line x1="172" y1="196" x2="172" y2="210" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="172,216 168,209 176,209" fill="var(--ex-warn)"/>
-      <rect x="24" y="216" width="296" height="54" fill="none" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <text x="38" y="237" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Blended Habits &amp; Order Drift</text>
-      <text x="38" y="255" font-size="11" fill="var(--ex-muted)">17% to 20% of runs flip silent commitments</text>
-      <line x1="172" y1="270" x2="172" y2="282" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="172,288 168,281 176,281" fill="var(--ex-warn)"/>
-      <text x="16" y="308" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Shared wrong picks and unasked spend</text>
-    </g>
-    <g>
-      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">DELIBERATE LOCAL WISHES</text>
-      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Named modes, mistake costs, and ranked prompts</text>
-      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="374" y="68" width="296" height="54" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="388" y="89" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Unpack Clicks into Named Modes</text>
-      <text x="388" y="107" font-size="11" fill="var(--ex-muted)">Sparse dictionary labels edit gift vs. daily</text>
-      <line x1="522" y1="122" x2="522" y2="136" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="522,142 518,135 526,135" fill="var(--ex-signal)"/>
-      <rect x="374" y="142" width="296" height="54" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="388" y="163" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Compare Two Concrete Mistakes</text>
-      <text x="388" y="181" font-size="11" fill="var(--ex-muted)">Tradeoff question steers what evidence to check</text>
-      <line x1="522" y1="196" x2="522" y2="210" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="522,216 518,209 526,209" fill="var(--ex-signal)"/>
-      <rect x="374" y="216" width="296" height="54" fill="none" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <text x="388" y="237" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Coordinate Questions Across Tasks</text>
-      <text x="388" y="255" font-size="11" fill="var(--ex-muted)">Pairwise queue cuts attention cost 18% to 31%</text>
-      <line x1="522" y1="270" x2="522" y2="282" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="522,288 518,281 526,281" fill="var(--ex-signal)"/>
-      <text x="366" y="308" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Verified evidence and human checkout</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 300 426" role="img" aria-labelledby="ex-clicks-m-title ex-clicks-m-desc">
-    <title id="ex-clicks-m-title">Passive click guessing versus deliberate local wishes on mobile</title>
-    <desc id="ex-clicks-m-desc">Stacked mobile diagram contrasting passive click guessing, inflated shopping certainty, and unstable commitments against plain-text behavioral modes, mistake-cost comparisons, and coordinated clarification queues.</desc>
-    <g>
-      <rect x="10" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="22" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">PASSIVE CLICK GUESSING</text>
-      <line x1="10" y1="30" x2="290" y2="30" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <rect x="14" y="42" width="272" height="46" fill="none" stroke="var(--ex-warn)" stroke-width="1.3"/>
-      <text x="150" y="61" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">Deferrals &amp; False Certainty</text>
-      <text x="150" y="78" text-anchor="middle" font-size="11" fill="var(--ex-muted)">10 bots gain confidence, 0% lift</text>
-      <line x1="150" y1="88" x2="150" y2="104" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <polygon points="150,110 146,103 154,103" fill="var(--ex-warn)"/>
-      <text x="14" y="126" font-size="11" font-weight="700" fill="var(--ex-warn)">17% to 20% silent commitment flips</text>
-    </g>
-    <line x1="150" y1="138" x2="150" y2="156" stroke="var(--ex-rule)" stroke-width="1.5"/>
-    <polygon points="150,162 146,155 154,155" fill="var(--ex-signal)"/>
-    <g>
-      <rect x="10" y="174" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="22" y="180" font-size="11" font-weight="700" fill="var(--ex-signal)">DELIBERATE LOCAL WISHES</text>
-      <line x1="10" y1="190" x2="290" y2="190" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="14" y="202" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="221" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Named Plain-Text Modes</text>
-      <text x="150" y="238" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Separate impulse, gift, and daily</text>
-      <line x1="150" y1="248" x2="150" y2="264" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,270 146,263 154,263" fill="var(--ex-signal)"/>
-      <rect x="14" y="270" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="289" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Mistake-Cost Tradeoffs</text>
-      <text x="150" y="306" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Steer which facts get checked</text>
-      <line x1="150" y1="316" x2="150" y2="332" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <polygon points="150,338 146,331 154,331" fill="var(--ex-signal)"/>
-      <rect x="14" y="338" width="272" height="46" fill="none" stroke="var(--ex-signal)" stroke-width="1.3"/>
-      <text x="150" y="357" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Pairwise Question Queue</text>
-      <text x="150" y="374" text-anchor="middle" font-size="11" fill="var(--ex-signal)">Cuts attention cost 18% to 31%</text>
-    </g>
-  </svg>
-  <figcaption>Guessing preferences from silent click logs misses why you hesitated, inflates shopping confidence without better picks, and flips commitments across runs (left). Unpacking habits into editable text modes, asking which mistake hurts worse, and coordinating questions across tasks keep human wishes in command (right).</figcaption>
-</figure>
+<p>Second, asking a model how sure it feels cannot recover private trade-offs you never named. In tests of stated probability on frontier language models, Miao Xiong and colleagues found steady overconfidence on hard queries, where reported certainty outran real accuracy along the calibration curve.<sup><a href="#fn6">6</a></sup> Under real epistemic uncertainty about why you closed that coat tab, longer chains of thought just dress a blind guess in ninety-percent poise.</p>
 
-<h2>3. Four design rules that keep real wishes in charge</h2>
+<p>Even when software tries to read your past fairly, big platforms hand back your history crushed into one dense row of numbers. Imagine trying to read a kitchen shopping list after someone tossed an urgent pharmacy refill and a gag birthday mug bought once for a cousin into a blender and poured out one beige shake. You can't tell daily staples from one-off jokes anymore. In November 2026, Jonathan Kozaczuk, Zheng Dong, Noyan Evirgen, and colleagues showed that dense user vectors in recommender models are sparse blends of separate habit modes.<sup><a href="#fn7">7</a></sup> Running sparse autoencoders on synthetic tests and two real behavioral datasets, they pulled those tangled scores apart and named each distinct mode in plain words without retraining the recommender.</p>
 
-<p>Keeping a personal assistant loyal to what you genuinely want takes four practical boundaries on hardware you control:</p>
+<p>Leaving wishes unstated brings an even steeper risk when software turns loose views into group plans. Studying AI-mediated social choice on DeliberationBank and Polis threads, Sachit Mahajan, Javier Argota S&aacute;nchez-Vaquerizo, Arthur Capozzi, and Dirk Helbing ran four language-model mediators five times each on identical sets of thirty citizen notes.<sup><a href="#fn8">8</a></sup> In 17 percent of open-weight five-run sets and 20 percent of commercial sets, some runs invented firm task or budget duties while other runs on the same notes left them out. Shuffling the order in which those thirty comments entered the prompt flipped who got assigned work nearly as often as swapping in thirty new neighbors, even at temperature zero.</p>
 
-<ol>
-  <li><strong>Ask which mistake hurts worse before gathering evidence.</strong> Gans and Holden show that comparing two concrete errors reveals the exact evidence priority that passive click history hides.<sup><a href="#fn1">1</a></sup> One quick question such as whether arriving late hurts worse than paying twenty dollars extra tells your assistant what to verify first.<sup><a href="#fn1">1</a></sup></li>
-  <li><strong>Treat self-reported model confidence as unverified until options are compared side by side.</strong> Because extra reasoning inflates shopping certainty while models converge on shared wrong picks, your local assistant should return two or three contrasting options with visible trade-offs before any purchase lease unlocks.<sup><a href="#fn2">2</a>,<a href="#fn4">4</a></sup></li>
-  <li><strong>Unpack dense click vectors into named, editable plain-text modes on your own device.</strong> Sparse mode recovery turns an opaque behavioral profile into readable cards such as weekday groceries, nephew gifts, or late-night browsing that you can mute or delete at will.<sup><a href="#fn3">3</a></sup> Pair that local card view with <a href="/blog/taking-back-your-recommendation-profile/">taking back your recommendation profile</a> and <a href="/blog/why-your-assistant-should-bargain-without-your-name-tag/">why your assistant should bargain without your name tag</a>.</li>
-  <li><strong>Coordinate clarification questions across every running errand at once.</strong> Hanzhao Wang, Shengjie Liu, and Zhengchao Wang proved that ranking questions one agent at a time wastes limited human attention when parallel errands delay one another.<sup><a href="#fn5">5</a></sup> Across 864 synthetic cases, their Pairwise Coordination Policy stayed within 0.07 percent of optimal cost and cut human interruption costs by 18 to 31 percent over standard rules.<sup><a href="#fn5">5</a></sup></li>
-</ol>
+<h2>Unpacking habits locally and asking which mistake hurts worse</h2>
 
-<h2>Where preference checks still fall short, and what stays open</h2>
+<p>Suppose we move profile custody off ad-funded sites onto hardware you govern with a one-to-one personal assistant bound by an undivided legal duty of loyalty. Legal scholars Neil Richards and Woodrow Hartzog explain why that information fiduciary duty matters: an intermediary holding intimate habit logs must be barred by law from trading your blind spots against a seller's ad inventory or moral hazard.<sup><a href="#fn9">9</a></sup> Once the assistant works only on your side, mechanism design can replace silent click guessing with clear local rules.</p>
 
-<p>The clearest everyday objection is interruption fatigue. Nobody wants a household assistant asking philosophical mistake-cost questions before buying dish soap. Routine low-stakes reorders can stay automatic under tight spending caps, reserving mistake-cost checks and alternative drafts for unfamiliar sellers, health choices, or group budgets.</p>
+<p>Local inverse distillation starts by unpacking exported platform scores into plain-text mode cards stored inside a tamper-evident memory vault on your own machine.<sup><a href="#fn7">7</a></sup> Seeing separate cards for weekday groceries or one-off cousin gifts lets you mute or erase a noisy streak on the spot, building on <a href="/blog/taking-back-your-recommendation-profile/">taking back your recommendation profile</a> and <a href="/blog/why-your-assistant-should-bargain-without-your-name-tag/">bargaining without exposing your name tag</a>. Because unpacked cards describe real household needs instead of store catalog codes, your assistant does not have to steer every wish into a retail cart. It can match a winter repair chore or a rarely used drill via a neighborhood tool library or a cooperative bulk order.</p>
 
-<p>Real technical limits also remain open. Sparse dictionary labels can miss rare seasonal habits that appear only a few times a year, and multi-model shopping ensembles still fail together when every model misreads the same ambiguous product photo.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup> You can inspect how local capability leases and signed receipts bound those risks in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>Whenever an unfamiliar errand hits an ambiguous fork, the assistant skips guessing from silence and asks one binary mistake-cost question: does arriving four days late hurt worse than picking waxed canvas over wool? Naming which error stings more gives an incentive-compatible rule for what facts to check before any short-lived capability lease unlocks spending or booking power. And when a household or community group weighs shared plans, showing two contrasting drafts side by side keeps temperature-zero order drift from hiding unchosen paths.<sup><a href="#fn8">8</a></sup></p>
 
-<p class="muted">Related essays: see <a href="/blog/why-your-assistant-should-bargain-without-your-name-tag/">why your assistant should bargain without your name tag</a> and <a href="/blog/taking-back-your-recommendation-profile/">taking back your recommendation profile</a>. Read more on <a href="/blog/why-assistants-should-ask-first/">why assistants should ask first</a> and <a href="/blog/why-your-assistants-memory-needs-three-drawers/">why your assistant's memory needs three separate drawers</a>.</p>
+<p>Asking questions still fails if four parallel errands tap your shoulder every ten minutes during supper. Routine dish-soap reorders can run under tight spending caps while open questions wait in one shared queue. In October 2026, Hanzhao Wang, Shengjie Liu, and Zhengchao Wang modeled parallel agents sharing one human with bounded focus as a dynamic program.<sup><a href="#fn10">10</a></sup> Ranking questions one agent at a time wastes scarce focus whenever tasks hold one another up; on 864 synthetic workloads, their Pairwise Coordination Policy stayed within 0.07 percent of best possible cost and cut human waiting and interruption cost by 18 to 31 percent over standard asking rules.</p>
+
+<h2>The complacency trap when an assistant asks the right question</h2>
+
+<p>It would be easy to stop here and call the problem solved: unpack the modes, rank the questions, and keep people in charge. Yet an October 2026 experiment by Chengbo Zheng, Yujie Zheng, Qian Zhu, and Shuai Ma turned up an awkward twist right between active questions and human care.<sup><a href="#fn11">11</a></sup> With 180 people working on six everyday choices, assistants that asked clarifying questions won higher satisfaction scores and made users feel much better heard. At the same time, people who got clarifying questions spent less time checking the final answer and accepted more flawed picks unchanged, most often when a broken rule sat right next to the detail the assistant had just asked about.</p>
+
+<p>Think about what that does to our neat delegation story. A sharp, polite question acts as a social cue of skill that sparks automation complacency right when our guard should stay up. If a silent click-guessing bot grabs the wheel without asking, and a polite question-asking bot lulls us into waving hidden mistakes past because we feel heard, where does real human authorship live?</p>
+
+<p>Part of knowing what we want comes from the unassisted work of reading raw labels ourselves and stumbling onto tacit knowledge we couldn't have named up front. Maybe a loyal assistant cannot just trim interruptions or polish its questions. Now and then it has to step back and lay out raw unranked trade-offs with no suggested pick attached, treating Samuelson's old puzzle not as a flaw to pave over, but as proof that human wishes are partly built in the act of choosing. You can test how local permission bounds and open receipts handle those forks in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+
+<p class="muted">Related essays: <a href="/blog/taking-back-your-recommendation-profile/">taking back your recommendation profile</a>, <a href="/blog/why-your-assistant-should-bargain-without-your-name-tag/">bargaining without your name tag</a>, <a href="/blog/why-assistants-should-ask-first/">when assistants should ask first</a>, and <a href="/blog/why-your-assistants-memory-needs-three-drawers/">separating memory into distinct drawers</a>.</p>
 
 <div class="cta-row">
-  <a class="pill pill-dark" href="/labs/protocol-inspector/">Inspect loyalty gates in the lab</a>
+  <a class="pill pill-dark" href="/labs/protocol-inspector/">Inspect delegation leases in the lab</a>
   <a class="pill pill-ghost" href="/about/principles/">Read our core principles</a>
 </div>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers</summary>
+    <summary>For researchers: revealed-preference underdetermination, sparse mode recovery, and elicitation complacency</summary>
     <div>
-      <p>Decision-theoretic and empirical results show why passive behavioral logs underdetermine principal intent during active information acquisition and delegated choice. Gans and Holden (2026, <code>arXiv:2611.19417</code><sup><a href="#fn1">1</a></sup>) prove that revealed decisions across belief states suffice for action imitation, yet cautious deferrals partition the principal's action space into blocks. For choosing costless evidence, action observations suffice only when identical evidence is optimal across blocks, whereas binary comparisons between two mistakes identify the missing loss ratios. Across ten frontier models on three multimodal product-choice benchmarks (<code>WebShop</code>, Amazon <code>SQID</code>, Wayfair <code>WANDS</code>), Krishnamoorthy and Han (2026, <code>arXiv:2611.22033</code><sup><a href="#fn2">2</a></sup>) find that scaling reasoning effort yields zero statistically meaningful accuracy gain while inflating stated confidence and exhibiting correlated cross-model error modes. Kozaczuk et al. (2026, <code>arXiv:2611.08487</code><sup><a href="#fn3">3</a></sup>) show that dense user embeddings form sparse superpositions of interpretable behavioral modes recoverable via sparse autoencoders (<code>SAEs</code>) with natural-language labels. In collective summarization over <code>DeliberationBank</code> and <code>Polis</code>, Mahajan et al. (2026, <code>arXiv:2611.05135</code><sup><a href="#fn4">4</a></sup>) find that <code>17%</code> of open-weight and <code>20%</code> of commercial five-run sets toggle concrete assignments on and off under seed or input-order permutations even at temperature zero. For multi-agent clarification under bounded human attention, Wang, Liu, and Wang (2026, <code>arXiv:2610.41129</code><sup><a href="#fn5">5</a></sup>) prove per-agent question ranking is suboptimal and introduce the Pairwise Coordination Policy (<code>PCP</code>), achieving a <code>0.07%</code> mean optimality gap and <code>18%</code> to <code>31%</code> cost reduction across <code>864</code> synthetic settings.</p>
-      <p>Within our five-primitive sociotechnical architecture, physical context begins in a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn6">6</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays isolate physical actuators from unverified policy outputs. Raw interaction logs and unpacked behavioral modes seal into an append-only local <code>C2PA</code><sup><a href="#fn6">6</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model under transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn6">6</a></sup>). A monogamous <code>1:1</code> principal-bound cybernetic exocortex (Joscha Bach; Bach, 2009) grounded in the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970) applies interventional causal inference <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection checks (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn7">7</a></sup>), protecting the Private Autobiographical Ledger and sustaining unassisted competence.</p>
-      <p>Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code><sup><a href="#fn7">7</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external merchant queries execute under expiring Object-Capability and capability lease bounds (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn7">7</a></sup>). Outbound attestations combine selective zero-knowledge (<code>ZK</code>) eligibility proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those verified receipts link sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep credit (Jacob Meluso; Meluso et al., 2024). They unite countercyclical reciprocal mutual credit (James Stodder; Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric commons self-rule (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010<sup><a href="#fn8">8</a></sup>), and statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn8">8</a></sup>). Explore interactive boundary models in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Classical revealed preference (Samuelson, 1938<sup><a href="#fn1">1</a></sup>) identifies ordinal utility under static full-information budgets, yet passive behavioral logs fail to identify principal loss ratios under conflict-induced choice deferral (Tversky &amp; Shafir, 1992<sup><a href="#fn2">2</a></sup>), unknown agent rationality and belief states (Armstrong &amp; Mindermann, 2018, <code>arXiv:1712.05812</code><sup><a href="#fn3">3</a></sup>), and inconsistent impulsive versus reflective preferences under engagement optimization (Kleinberg, Mullainathan, &amp; Raghavan, 2024<sup><a href="#fn4">4</a></sup>). In delegated LLM search and mediation, platform principal framing attenuates skepticism toward paid sponsored placements across reasoning effort levels (Wadi &amp; Ma, 2026, <code>arXiv:2609.17989</code><sup><a href="#fn5">5</a></sup>), verbalized model confidence remains systematically overconfident under ambiguity (Xiong et al., 2024, <code>arXiv:2306.13063</code><sup><a href="#fn6">6</a></sup>), and collective summarization toggles concrete commitments across <code>17%</code> of open-weight and <code>20%</code> of commercial five-run sets under seed or input-order permutations even at temperature zero (Mahajan et al., 2026, <code>arXiv:2611.05135</code><sup><a href="#fn8">8</a></sup>).</p>
+      <p>On the local custody side, dense user embeddings decompose via post-hoc sparse autoencoders (<code>SAEs</code>) into sparse superpositions of natural-language behavioral modes inside a principal-controlled episodic memory vault without modifying upstream recommenders (Kozaczuk et al., 2026, <code>arXiv:2611.08487</code><sup><a href="#fn7">7</a></sup>), governed by a statutory information-fiduciary duty of loyalty (Richards &amp; Hartzog, 2021<sup><a href="#fn9">9</a></sup>) and time-bounded capability leases. Under bounded human attention across parallel tasks, the Pairwise Coordination Policy (<code>PCP</code>) achieves a <code>0.07%</code> mean optimality gap and reduces interruption cost by <code>18%</code> to <code>31%</code> across <code>864</code> synthetic settings (Wang, Liu, &amp; Wang, 2026, <code>arXiv:2610.41129</code><sup><a href="#fn10">10</a></sup>). Key open problems include mitigating clarification-induced scrutiny decay on queried sub-decisions (Zheng et al., 2026, <code>arXiv:2611.01087</code><sup><a href="#fn11">11</a></sup>) and recovering low-frequency seasonal modes missed by fixed-sparsity dictionaries. Explore interactive boundary models in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <h2>References</h2>
+  <h2>Sources &amp; notes</h2>
   <ol>
-    <li id="fn1">Joshua S. Gans and Richard T. Holden, "Are Revealed Preferences All You Need for AI Alignment?," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.19417">arXiv:2611.19417</a>.</li>
-    <li id="fn2">Adi Krishnamoorthy and X. Y. Han, "Thinking Harder Doesn't Lead to Better Choices: Reasoning Effort Increases the Confidence but Not the Correctness of LLM Shopping Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.22033">arXiv:2611.22033</a>.</li>
-    <li id="fn3">Jonathan Kozaczuk, Zheng Dong, Noyan Evirgen, Keivan Majidi, Eddie K. H. Ng, Chris Porter, Qi Zhao, Jia Geng, Changmao Li, and Brandon R. Feng, "User Embeddings are Superpositions of Interpretable Behavioral Modes," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.08487">arXiv:2611.08487</a>.</li>
-    <li id="fn4">Sachit Mahajan, Javier Argota Sanchez-Vaquerizo, Arthur Capozzi, and Dirk Helbing, "From Opinions to Commitments: Unstable Assignments and Silent Choices in AI-Mediated Proposals," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.05135">arXiv:2611.05135</a>.</li>
-    <li id="fn5">Hanzhao Wang, Shengjie Liu, and Zhengchao Wang, "When Should AI Agents Ask? Clarification Requests Under Limited Human Attention," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.41129">arXiv:2610.41129</a>.</li>
-    <li id="fn6">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
-    <li id="fn7">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn8">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
+    <li id="fn1">Paul A. Samuelson, "<a href="https://doi.org/10.2307/2548836">A Note on the Pure Theory of Consumer's Behaviour</a>," <em>Economica</em> 5, no. 17 (February 1938): 61-71.</li>
+    <li id="fn2">Amos Tversky and Eldar Shafir, "<a href="https://doi.org/10.1111/j.1467-9280.1992.tb00047.x">Choice under Conflict: The Dynamics of Deferred Decision</a>," <em>Psychological Science</em> 3, no. 6 (November 1992): 358-361.</li>
+    <li id="fn3">Stuart Armstrong and S&ouml;ren Mindermann, "Occam's razor is insufficient to infer the preferences of irrational agents," <em>Advances in Neural Information Processing Systems</em> 31 (2018), <a href="https://arxiv.org/abs/1712.05812">arXiv:1712.05812</a>.</li>
+    <li id="fn4">Jon Kleinberg, Sendhil Mullainathan, and Manish Raghavan, "<a href="https://doi.org/10.1287/mnsc.2022.03683">The Challenge of Understanding What Users Want: Inconsistent Preferences and Engagement Optimization</a>," <em>Management Science</em> 70, no. 9 (2024): 6336-6355.</li>
+    <li id="fn5">Davood Wadi and Yu Ma, "Whom Do AI Agents Serve? Role-Induced Sponsorship Bias in Decision Models and Generative LLMs," arXiv preprint (16 September 2026), <a href="https://arxiv.org/abs/2609.17989">arXiv:2609.17989</a>.</li>
+    <li id="fn6">Miao Xiong, Zhiyuan Hu, Xinyang Lu, Yifei Li, Jie Fu, Junxian He, and Bryan Hooi, "Can LLMs Express Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in LLMs," <em>International Conference on Learning Representations</em> (2024), <a href="https://arxiv.org/abs/2306.13063">arXiv:2306.13063</a>.</li>
+    <li id="fn7">Jonathan Kozaczuk, Zheng Dong, Noyan Evirgen, Keivan Majidi, Eddie K. H. Ng, Chris Porter, Qi Zhao, Jia Geng, Changmao Li, and Brandon R. Feng, "User Embeddings are Superpositions of Interpretable Behavioral Modes," arXiv preprint (5 November 2026), <a href="https://arxiv.org/abs/2611.08487">arXiv:2611.08487</a>.</li>
+    <li id="fn8">Sachit Mahajan, Javier Argota S&aacute;nchez-Vaquerizo, Arthur Capozzi, and Dirk Helbing, "From Opinions to Commitments: Unstable Assignments and Silent Choices in AI-Mediated Proposals," arXiv preprint (3 November 2026), <a href="https://arxiv.org/abs/2611.05135">arXiv:2611.05135</a>.</li>
+    <li id="fn9">Neil Richards and Woodrow Hartzog, "A Duty of Loyalty for Privacy Law," <em>Washington University Law Review</em> 99, no. 3 (2021): 961-1021, <a href="https://wustllawreview.org/2022/02/14/a-duty-of-loyalty-for-privacy-law/">wustllawreview.org</a>.</li>
+    <li id="fn10">Hanzhao Wang, Shengjie Liu, and Zhengchao Wang, "When Should AI Agents Ask? Clarification Requests Under Limited Human Attention," arXiv preprint (30 October 2026), <a href="https://arxiv.org/abs/2610.41129">arXiv:2610.41129</a>.</li>
+    <li id="fn11">Chengbo Zheng, Yujie Zheng, Qian Zhu, and Shuai Ma, "Is That Clear? The Impacts of Clarifying Questions on Human-LLM Interaction," arXiv preprint (31 October 2026), <a href="https://arxiv.org/abs/2611.01087">arXiv:2611.01087</a>.</li>
   </ol>
 </section>
