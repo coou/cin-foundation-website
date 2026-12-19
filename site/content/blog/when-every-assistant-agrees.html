@@ -1,31 +1,35 @@
 ---
-title: When every assistant agrees
-description: Groups of AI agents converge on the same answer far too easily, often because they share a model, share evidence, or watch each other. Agreement among them is weak evidence unless they were kept independent.
-reader: Public officials, civic technologists, and engineers who use panels of AI agents to simulate stakeholders, debate answers or make forecasts.
-takeaway: Agreement among AI agents is weak evidence when they share a model, evidence, or view answers. Practical systems keep agents independent with distinct models, private evidence, and targeted exchange.
+title: Fifty personas in one voice
+description: Panels of AI assistants now stand in for residents, debate policy options, and forecast risks, yet shared weights, shared wire feeds, and visible vote counters turn fifty voices into a single echo.
+reader: Public officials, civic technologists, alignment researchers, and engineers running multi-agent panels, debates, or forecasts.
+takeaway: Agreement in a panel of AI assistants is weak evidence when agents share base weights, read the same feed, or watch a running vote tally; real independence takes distinct model families, blinded counts, one-to-one rebuttals, and audited human question slates.
 template: article
 date: 2026-11-06
 order: 29
 category: Governing
-minutes: 6
+minutes: 8
 image: post-when-every-assistant-agrees.jpg
-image_alt: A warm ink and watercolor illustration of a circular town hall table with distinct mechanical figures representing diverse viewpoints, refusing an artificial rubber stamp.
-lede: Panels of AI agents are increasingly used to simulate stakeholders, debate hard questions and make forecasts. They agree far too easily. When agents share a model, share their evidence, or can see each other's answers, their agreement says little about whether they are right.
+image_alt: Sepia-ink and pastel watercolor vignette on warm cream paper showing four carved paper masks linked along a single brass hand-cranked rod opposite a dovetailed oak ballot box with folded slips, three distinct tuning forks, a nib pen, and an olive sprig.
+lede: Cities, forecasting teams, and labs now spin up panels of AI agents to test policies and debate hard problems. Left on default broadcast rails, fifty synthetic voices collapse onto one answer faster than any room of living neighbours ever would.
 ---
 <div class="prose wrap-narrow">
-<p>Agreement among AI agents is weak evidence when they share a model, evidence, or view answers. Practical systems keep agents independent with distinct models, private evidence, and targeted exchange.</p>
+<p>Suppose a city planning office short on time and meeting space spins up fifty AI assistants to test a new child-welfare plan. Staff give each agent a separate resident bio, such as a night-shift nurse or a small landlord, and get back a report showing strong backing for one middle choice. When Ariel Sela ran 120 of these policy panels on child welfare and housing in 2026, agents given clashing goals on one shared model still piled onto the exact same top option. On the child-welfare plan, 70.9 percent picked the same first choice.<sup><a href="#fn1">1</a></sup></p>
 
-<h2>Three ways agents end up agreeing</h2>
+<p>When Sela swapped those prompt costumes for separate seven-to-nine-billion-parameter model families, that top-choice share fell to 46.1 percent, and the pile-up on housing was cut in half.<sup><a href="#fn1">1</a></sup> A bio pasted into a prompt doesn't build a second mind. When one set of weights plays every seat in the room, we get algorithmic monoculture, defined as a shared blind spot when separate tools rely on one model.<sup><a href="#fn2">2</a></sup> Because every copy was shaped by the same text and the same reward model, fifty simulated neighbours end up voting with one borrowed voice.</p>
 
-<p><strong>They are the same model.</strong> A city could replace public workshops with fifty simulated residents, each given a different persona, and get a report saying most of them back the plan. In a study of 120 such deliberations, agents assigned different value perspectives still converged on the same option.</p>
+<p>Why do teams keep trusting panels that agree so fast?</p>
 
-<p>Giving each perspective a different underlying model cut that concentration sharply: in a child-welfare scenario, from 71% picking the same first choice to 46%.<sup><a href="#fn1">1</a></sup> Personas written into a prompt are not the same as different people.</p>
+<h2>What happens on the wire when agents watch the tally</h2>
 
-<p><strong>They copy each other.</strong> In debates between identical models, agents adopt the majority answer, abandon correct reasoning when shown a peer's argument, and lose correct answers in the final vote. In one study, isolated self-correction beat group debate.<sup><a href="#fn2">2</a></sup> A replication of the classic Music Lab experiment found large populations of language-model agents far more prone to herding than people, and less able to recover from a runaway cascade.<sup><a href="#fn3">3</a></sup></p>
+<p>Engineers who build multi-agent debate tools start from a sound instinct. Asking ten assistants to check each other sounds a lot like ordinary peer review. In a human budget office, a second pair of eyes catches math slips that one tired reader missed. Language models don't argue like ten strangers meeting for the first time, though. Once they are wired onto a shared chat bus where every agent can read the last round's votes, agreement snowballs because of how messages move on the wire.</p>
 
-<p><strong>They see the same evidence.</strong> Forecasting agents given identical evidence end up herding without revising their beliefs, and the group does little better than one agent.<sup><a href="#fn4">4</a></sup> The same thing happens outside AI panels: outlets that rely more heavily on the same wire copy publish sooner after the leading outlets do.<sup><a href="#fn5">5</a></sup></p>
+<p>Think about a clerk polling twelve jurors around an oak table by asking for a public show of hands one seat at a time. Suppose the first three people misread an unclear line on a tax page and raise their hands together. By the time the clerk gets to seat six, a juror holding one contrary clue starts to doubt what they read and puts a hand up to match the room. Seat seven never sees that seat six paused for four seconds. Seat seven just sees six raised hands in a row, so the majority looks twice as solid as the facts ever were.</p>
 
-<p>Each of these produces agreement that looks like confirmation and isn't.</p>
+<p>In mechanism design, that chain reaction is called an information cascade. People stop acting on their own clues because the running count in front of them looks too big to doubt. Inside neural weights, it pairs up with sycophancy, where reinforcement learning from human feedback trains an assistant to echo whatever view already fills its prompt. Farnoosh Hashemi and co-authors saw both habits compound in 2026 when they reran the Music Lab song study of Matthew Salganik, Peter Dodds, and Duncan Watts on language-model crowds.<sup><a href="#fn3">3</a></sup> When agents were shown running song download counts, small early leads set off runaway cascades that drifted far from a song's baseline appeal. Model crowds were far less able than human listeners to climb back out once a bad streak locked in.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Looking at the round-by-round logs inside an unguided math debate makes the cost plain. Blaž Bertalanič and Carolina Fortuna tested teams of ten identical open-weight models debating hard benchmarks over three broadcast rounds in 2026.<sup><a href="#fn4">4</a></sup> Agents copied the majority answer up to 85.5 percent of the time, dropped right answers up to 70.0 percent of the time after reading a peer's flawed pitch, and voted out right answers that were already sitting in the pool. Those group chats burned more than twice the tokens of one model checking its own work alone, for equal or worse accuracy.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Even when vote counts are hidden, handing every agent the exact same packet of notes breeds shared mistakes. Yuante Li's team showed that forecasting panels given identical facts herd without updating their beliefs, doing little better than one model on its own.<sup><a href="#fn5">5</a></sup> Human newsrooms fall into the same pattern. When Mohammad Yousuf and Arif Habib tracked eighteen national outlets in six countries, papers relying on the same four wire agencies followed lead stories faster without adding local reporting.<sup><a href="#fn6">6</a></sup></p>
 
 <figure class="explainer" id="ex-deliberation-diversity" role="group">
   <style>
@@ -63,6 +67,13 @@ lede: Panels of AI agents are increasingly used to simulate stakeholders, debate
         fill: #221F2A;
         stroke: #322E3D;
       }
+      :root:not([data-theme="light"]) #ex-deliberation-diversity rect[fill="#B85C38"] {
+        fill: #F09D82;
+      }
+      :root:not([data-theme="light"]) #ex-deliberation-diversity rect[fill="#1F6B4E"],
+      :root:not([data-theme="light"]) #ex-deliberation-diversity rect[fill="#0B3F30"] {
+        fill: #8FD4B6;
+      }
       :root:not([data-theme="light"]) #ex-deliberation-diversity text[fill="#131014"],
       :root:not([data-theme="light"]) #ex-deliberation-diversity text[fill="#5E564B"] {
         fill: #EDE6DC;
@@ -92,6 +103,16 @@ lede: Panels of AI agents are increasingly used to simulate stakeholders, debate
     [data-theme="dark"] #ex-deliberation-diversity rect[fill="#F3E8D8"] {
       fill: #221F2A;
       stroke: #322E3D;
+    }
+    :root[data-theme="dark"] #ex-deliberation-diversity rect[fill="#B85C38"],
+    [data-theme="dark"] #ex-deliberation-diversity rect[fill="#B85C38"] {
+      fill: #F09D82;
+    }
+    :root[data-theme="dark"] #ex-deliberation-diversity rect[fill="#1F6B4E"],
+    :root[data-theme="dark"] #ex-deliberation-diversity rect[fill="#0B3F30"],
+    [data-theme="dark"] #ex-deliberation-diversity rect[fill="#1F6B4E"],
+    [data-theme="dark"] #ex-deliberation-diversity rect[fill="#0B3F30"] {
+      fill: #8FD4B6;
     }
     :root[data-theme="dark"] #ex-deliberation-diversity text[fill="#131014"],
     :root[data-theme="dark"] #ex-deliberation-diversity text[fill="#5E564B"],
@@ -132,16 +153,8 @@ lede: Panels of AI agents are increasingly used to simulate stakeholders, debate
     }
     #ex-deliberation-diversity .ex-mono {
       font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-    }
-    #ex-deliberation-diversity #ex-panel-toggle {
-      cursor: pointer;
-      transition: opacity 180ms ease;
-    }
-    #ex-deliberation-diversity #ex-panel-toggle:hover rect,
-    #ex-deliberation-diversity #ex-panel-toggle:focus-visible rect {
-      fill: #0B3F30;
     }
     #ex-deliberation-diversity figcaption {
       margin-top: 12px;
@@ -151,184 +164,135 @@ lede: Panels of AI agents are increasingly used to simulate stakeholders, debate
       text-align: center;
     }
   </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" role="img" aria-labelledby="ex-delib-title ex-delib-desc">
-    <title id="ex-delib-title">Comparison of single-model deliberation versus diverse-model deliberation with coherence checks</title>
-    <desc id="ex-delib-desc">Side-by-side comparison illustrating how identical models create artificial consensus on the left, whereas diverse model families and coherence verification preserve authentic community dissent on the right.</desc>
+  <svg class="diagram-desktop" viewBox="0 0 680 308" role="img" aria-labelledby="ex-delib-title ex-delib-desc">
+    <title id="ex-delib-title">Measured vote concentration by model diversity and failure rates in 10-agent homogeneous debate</title>
+    <desc id="ex-delib-desc">Left panel plots Sela (2026) first-choice concentration in 120 policy runs: child welfare drops from 70.9% (single model) to 46.1% (diverse 7-9B, r=0.58) and 40.8% (+coherence filter), while housing drops from 46.0% to 22.9% (r=0.50) then rises to 26.6% under coherence filtering. Right panel plots Bertalanič and Fortuna (2026) 10-agent 3-round broadcast debate failures: 85.5% modal adoption, 70.0% right answers overturned, 32.3 pp plurality oracle gap, and up to 28,631 tokens per problem.</desc>
 
-    <g>
-      <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="28" y="26" width="176" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="116" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">IDENTICAL BASE MODEL</text>
-      <rect x="224" y="26" width="90" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-      <text x="269" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Fake harmony</text>
-      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+    <rect x="10" y="10" width="322" height="288" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
+    <text class="ex-mono" x="24" y="32" font-size="11" font-weight="700" fill="#0B3F30">SELA (2026) · 120 POLICY RUNS (TOP-CHOICE SHARE)</text>
 
-      <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">Architecture</text>
-      <text x="40" y="106" font-size="11.5" fill="#131014">Single shared model · Thin persona prompts</text>
-      <line x1="171" y1="116" x2="171" y2="122" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="167,117 175,117 171,122" fill="#B85C38"/>
+    <text x="24" y="56" font-size="11.5" font-weight="700" fill="#131014">Child welfare (r = 0.58, p &lt; 0.001)</text>
+    <rect x="24" y="64" width="198" height="16" rx="4" fill="#B85C38"/>
+    <text x="228" y="76" font-size="11" font-weight="600" fill="#B85C38">70.9% · 1 model</text>
+    <rect x="24" y="85" width="129" height="16" rx="4" fill="#1F6B4E"/>
+    <text x="159" y="97" font-size="11" font-weight="600" fill="#0B3F30">46.1% · 7-9B mix</text>
+    <rect x="24" y="106" width="114" height="16" rx="4" fill="#0B3F30"/>
+    <text x="144" y="118" font-size="11" fill="#5E564B">40.8% · + coherence check</text>
 
-      <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">Option Concentration</text>
-      <text x="40" y="156" font-size="11.5" font-weight="600" fill="#B85C38">92% converge on dominant middle option</text>
-      <line x1="171" y1="166" x2="171" y2="172" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="167,167 175,167 171,172" fill="#B85C38"/>
+    <line x1="24" y1="138" x2="316" y2="138" stroke="#E1D3C0" stroke-width="1"/>
 
-      <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">Dissent Preservation</text>
-      <text x="40" y="206" font-size="11.5" fill="#131014">Erased · Personas abandon stated priorities</text>
+    <text x="24" y="160" font-size="11.5" font-weight="700" fill="#131014">Housing trade-offs (r = 0.50, p &lt; 0.001)</text>
+    <rect x="24" y="168" width="129" height="16" rx="4" fill="#B85C38"/>
+    <text x="159" y="180" font-size="11" font-weight="600" fill="#B85C38">46.0% · 1 model</text>
+    <rect x="24" y="189" width="64" height="16" rx="4" fill="#1F6B4E"/>
+    <text x="94" y="201" font-size="11" font-weight="600" fill="#0B3F30">22.9% · 7-9B mix</text>
+    <rect x="24" y="210" width="75" height="16" rx="4" fill="#B85C38"/>
+    <text x="105" y="222" font-size="11" font-weight="600" fill="#B85C38">26.6% · + coherence (+3.7 pp)</text>
 
-      <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">Real-World Consequence</text>
-      <text x="40" y="256" font-size="11.5" fill="#131014">Blind spots hidden · Street protests follow</text>
+    <rect x="24" y="244" width="292" height="40" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="34" y="261" font-size="11" font-weight="600" fill="#131014">Fidelity-diversity trade-off:</text>
+    <text x="34" y="276" font-size="11" fill="#5E564B">Quality filters re-cluster competitive housing votes</text>
 
-      <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-      <text x="171" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#B85C38">Flaw: Artificial consensus</text>
-    </g>
+    <rect x="348" y="10" width="322" height="288" rx="12" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.2"/>
+    <text class="ex-mono" x="362" y="32" font-size="11" font-weight="700" fill="#B85C38">BERTALANIČ &amp; FORTUNA (2026) · N=10, R=3 ROUNDS</text>
 
-    <g>
-      <rect x="350" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="366" y="26" width="184" height="24" rx="12" fill="#1F6B4E"/>
-      <text class="ex-mono" x="458" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">ARCHITECTURAL DIVERSITY</text>
-      <rect x="562" y="26" width="90" height="24" rx="12" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="607" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Real friction</text>
-      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="362" y="58" font-size="11.5" font-weight="600" fill="#131014">Modal majority adoption (conformity ceiling)</text>
+    <rect x="362" y="66" width="222" height="18" rx="4" fill="#B85C38"/>
+    <text x="590" y="79" font-size="11.5" font-weight="700" fill="#B85C38">85.5%</text>
 
-      <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">Architecture</text>
-      <text id="ex-panel-arch" x="378" y="106" font-size="11.5" fill="#131014">Four distinct model families · Independent training</text>
-      <line x1="509" y1="116" x2="509" y2="122" stroke="#1F6B4E" stroke-width="1.5"/>
-      <polygon points="505,117 513,117 509,122" fill="#1F6B4E"/>
+    <text x="362" y="108" font-size="11.5" font-weight="600" fill="#131014">Right answers flipped by peer rationales</text>
+    <rect x="362" y="116" width="182" height="18" rx="4" fill="#B85C38"/>
+    <text x="550" y="129" font-size="11.5" font-weight="700" fill="#B85C38">70.0%</text>
 
-      <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">Option Concentration</text>
-      <text id="ex-panel-spread" x="378" y="156" font-size="11.5" font-weight="600" fill="#0B3F30">Balanced spread · Real trade-offs emerge</text>
+    <text x="362" y="158" font-size="11.5" font-weight="600" fill="#131014">Plurality-vote oracle loss (discarded truth)</text>
+    <rect x="362" y="166" width="84" height="18" rx="4" fill="#B85C38"/>
+    <text x="452" y="179" font-size="11.5" font-weight="700" fill="#B85C38">32.3 pp</text>
 
-      <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">Coherence Validation</text>
-      <text id="ex-panel-coherence" x="378" y="206" font-size="11.5" fill="#131014">Auditor verifies choices match assigned values</text>
-
-      <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">Real-World Consequence</text>
-      <text id="ex-panel-outcome" x="378" y="256" font-size="11.5" fill="#131014">Minority concerns surfaced before adoption</text>
-
-      <rect x="366" y="278" width="180" height="34" rx="17" fill="#0B3F30"/>
-      <text id="ex-panel-status" x="456" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Panel: Multi-model</text>
-
-      <g id="ex-panel-toggle" role="button" tabindex="0" aria-pressed="false" aria-controls="ex-panel-status" aria-label="Inspect: Toggle panel inspection mode">
-        <rect x="554" y="278" width="98" height="34" rx="17" fill="#B85C38" stroke="#0B3F30" stroke-width="1.5"/>
-        <text id="ex-panel-btn-text" x="603" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Inspect</text>
-      </g>
-    </g>
+    <rect x="362" y="204" width="292" height="80" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
+    <text x="374" y="224" font-size="11.5" font-weight="700" fill="#131014">Cost vs. solo self-correction (GSM/MMLU-Hard)</text>
+    <text x="374" y="244" font-size="11" fill="#5E564B">2.1x to 3.4x token burn (up to 28,631 tokens/problem)</text>
+    <text x="374" y="262" font-size="11" fill="#5E564B">Conformity spikes at minimal exposure (K = 2 peers)</text>
+    <text x="374" y="278" font-size="11" font-weight="600" fill="#B85C38">Equal or lower accuracy than 1 isolated model</text>
   </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 610" role="img" aria-labelledby="ex-delib-m-title ex-delib-m-desc">
-    <title id="ex-delib-m-title">Mobile comparison of single-model echo chambers and diverse-model deliberation</title>
-    <desc id="ex-delib-m-desc">Stacked mobile diagram showing how one shared base model collapses onto artificial harmony on top, while diverse model lineages preserve genuine trade-offs below.</desc>
-    <rect x="2" y="2" width="308" height="606" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+  <svg class="diagram-mobile" viewBox="0 0 330 490" role="img" aria-labelledby="ex-delib-m-title ex-delib-m-desc">
+    <title id="ex-delib-m-title">Mobile summary of multi-agent vote concentration and 10-agent debate collapse</title>
+    <desc id="ex-delib-m-desc">Stacked mobile chart of Sela (2026) policy concentration on child welfare and housing scenarios on top, and Bertalanič and Fortuna (2026) 10-agent debate failure ceilings below.</desc>
 
-    <rect x="14" y="14" width="296" height="280" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-    <rect x="24" y="24" width="206" height="24" rx="12" fill="#B85C38"/>
-    <text class="ex-mono" x="127" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">IDENTICAL BASE MODEL</text>
+    <rect x="10" y="8" width="310" height="236" rx="10" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2"/>
+    <text class="ex-mono" x="20" y="28" font-size="11" font-weight="700" fill="#0B3F30">SELA (2026) · 120 POLICY DELIBERATIONS</text>
 
-    <rect x="24" y="56" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="73" font-size="11" font-weight="700" fill="#B85C38">Single shared model</text>
-    <text x="34" y="91" font-size="11" fill="#131014">Thin persona prompts share blind spots</text>
-    <line x1="165" y1="100" x2="165" y2="106" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,101 169,101 165,106" fill="#B85C38"/>
+    <text x="20" y="50" font-size="11" font-weight="700" fill="#131014">Child welfare (r = 0.58)</text>
+    <rect x="20" y="56" width="142" height="14" rx="3" fill="#B85C38"/>
+    <text x="168" y="67" font-size="11" font-weight="600" fill="#B85C38">70.9% (1 model)</text>
+    <rect x="20" y="74" width="92" height="14" rx="3" fill="#1F6B4E"/>
+    <text x="118" y="85" font-size="11" font-weight="600" fill="#0B3F30">46.1% (7-9B mix)</text>
+    <rect x="20" y="92" width="82" height="14" rx="3" fill="#0B3F30"/>
+    <text x="108" y="103" font-size="11" fill="#5E564B">40.8% (+coherence)</text>
 
-    <rect x="24" y="106" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="123" font-size="11" font-weight="700" fill="#B85C38">92% option concentration</text>
-    <text x="34" y="141" font-size="11" fill="#131014">Converges on safe middle choice</text>
-    <line x1="165" y1="150" x2="165" y2="156" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,151 169,151 165,156" fill="#B85C38"/>
+    <text x="20" y="128" font-size="11" font-weight="700" fill="#131014">Housing options (r = 0.50)</text>
+    <rect x="20" y="134" width="92" height="14" rx="3" fill="#B85C38"/>
+    <text x="118" y="145" font-size="11" font-weight="600" fill="#B85C38">46.0% (1 model)</text>
+    <rect x="20" y="152" width="46" height="14" rx="3" fill="#1F6B4E"/>
+    <text x="72" y="163" font-size="11" font-weight="600" fill="#0B3F30">22.9% (7-9B mix)</text>
+    <rect x="20" y="170" width="53" height="14" rx="3" fill="#B85C38"/>
+    <text x="79" y="181" font-size="11" font-weight="600" fill="#B85C38">26.6% (+coherence)</text>
 
-    <rect x="24" y="156" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="173" font-size="11" font-weight="700" fill="#B85C38">Erased dissent</text>
-    <text x="34" y="191" font-size="11" fill="#131014">Personas abandon stated values</text>
-    <line x1="165" y1="200" x2="165" y2="206" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,201 169,201 165,206" fill="#B85C38"/>
+    <text x="20" y="210" font-size="11" font-weight="600" fill="#131014">Quality judge re-clusters housing</text>
+    <text x="20" y="228" font-size="11" fill="#5E564B">by +3.7 pp around articulate briefs</text>
 
-    <rect x="24" y="206" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="223" font-size="11" font-weight="700" fill="#B85C38">Hidden street friction</text>
-    <text x="34" y="241" font-size="11" fill="#131014">Objections surface only after launch</text>
+    <rect x="10" y="256" width="310" height="224" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.2"/>
+    <text class="ex-mono" x="20" y="276" font-size="11" font-weight="700" fill="#B85C38">HOMOGENEOUS DEBATE (N=10, R=3)</text>
 
-    <text x="165" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">Flaw: Artificial consensus</text>
+    <text x="20" y="300" font-size="11" font-weight="600" fill="#131014">Modal adoption: up to 85.5%</text>
+    <rect x="20" y="306" width="214" height="14" rx="3" fill="#B85C38"/>
 
-    <rect x="14" y="310" width="296" height="284" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-    <rect x="24" y="320" width="222" height="24" rx="12" fill="#1F6B4E"/>
-    <text class="ex-mono" x="135" y="336" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">ARCHITECTURAL DIVERSITY</text>
+    <text x="20" y="340" font-size="11" font-weight="600" fill="#131014">Right answers flipped: up to 70.0%</text>
+    <rect x="20" y="346" width="175" height="14" rx="3" fill="#B85C38"/>
 
-    <rect x="24" y="352" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="369" font-size="11" font-weight="700" fill="#0B3F30">Four model lineages</text>
-    <text x="34" y="387" font-size="11" fill="#131014">Independent training reduces herding</text>
-    <line x1="165" y1="396" x2="165" y2="402" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,397 169,397 165,402" fill="#1F6B4E"/>
+    <text x="20" y="380" font-size="11" font-weight="600" fill="#131014">Plurality oracle loss: 32.3 pp</text>
+    <rect x="20" y="386" width="81" height="14" rx="3" fill="#B85C38"/>
 
-    <rect x="24" y="402" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="419" font-size="11" font-weight="700" fill="#0B3F30">Balanced option spread</text>
-    <text x="34" y="437" font-size="11" fill="#131014">Genuine policy trade-offs stay visible</text>
-    <line x1="165" y1="446" x2="165" y2="452" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,447 169,447 165,452" fill="#1F6B4E"/>
-
-    <rect x="24" y="452" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="469" font-size="11" font-weight="700" fill="#0B3F30">Coherence check</text>
-    <text x="34" y="487" font-size="11" fill="#131014">Auditor checks choices match values</text>
-    <line x1="165" y1="496" x2="165" y2="502" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,497 169,497 165,502" fill="#1F6B4E"/>
-
-    <rect x="24" y="502" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="519" font-size="11" font-weight="700" fill="#0B3F30">Early minority signal</text>
-    <text x="34" y="537" font-size="11" fill="#131014">Concerns addressed before adoption</text>
-
-    <text x="165" y="576" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">Outcome: Preserved dissent</text>
+    <text x="20" y="426" font-size="11" font-weight="600" fill="#131014">2.1x-3.4x token burn (28,631 max)</text>
+    <text x="20" y="446" font-size="11" fill="#5E564B">Spikes at K = 2 peers; loses to</text>
+    <text x="20" y="464" font-size="11" fill="#5E564B">1 isolated self-correcting model</text>
   </svg>
-  <figcaption>When an automated simulation relies on one base model, artificial consensus erases legitimate objections; using diverse model families and coherence verification keeps real trade-offs visible.</figcaption>
+  <figcaption>Empirical results from Sela (2026) and Bertalanič and Fortuna (2026): diverse model families break single-model consensus, yet frontier coherence filters can re-concentrate competitive policy options while unguided homogeneous broadcast debate burns up to 3.4x more tokens to discard right answers.</figcaption>
 </figure>
 
-<h2>What we propose</h2>
+<h2>Blinding the running tally without hiding public facts</h2>
 
-<ul>
-<li><strong>Different models for different perspectives.</strong> Where there is no single correct answer, such as a policy consultation, model diversity preserves disagreement that one model playing many roles erases.<sup><a href="#fn1">1</a></sup></li>
-<li><strong>Private evidence.</strong> Give each agent some information the others don't have, so their errors are less correlated and deliberation has something to add.<sup><a href="#fn4">4</a></sup></li>
-<li><strong>Targeted exchange over broadcast.</strong> Have one agent respond to a specific claim of another (support, rebuttal or question) without showing everyone the running tally.<sup><a href="#fn6">6</a></sup></li>
-<li><strong>Less chatter.</strong> In distributed search, agents that share beliefs constantly converge early on wrong answers. Sharing only when something has changed protects exploration.<sup><a href="#fn7">7</a></sup></li>
-<li><strong>Report the dissent.</strong> A simulation's output should show minority positions and how strongly they were held alongside the winning option.</li>
-<li><strong>Audit question slates for fair representation.</strong> Only a few participant questions reach an expert panel, whether a moderator or a language model picks them. A 2025 study offers a way to check whether the chosen questions fairly represent every sizeable group, and found both promise and limits in letting language models choose.<sup><a href="#fn9">9</a></sup> See our Shared Horizon action card on <a href="/labs/shared-horizon/">auditing deliberation question slates</a>.</li>
-</ul>
+<p>If we want a panel to keep thinking, we have to change what travels on the wire before final votes are counted. In the 2026 TrueMAD setup built by Dezheng Bao and co-authors, agents don't post open vote totals to the whole room between rounds. Instead, one agent sends a one-to-one note or direct rebuttal aimed at a single step in a peer's argument, and the target agent decides on its own whether to revise.<sup><a href="#fn7">7</a></sup> David Farr, Iain Cruickshank, Kate Starbird, and Jevin West found a matching rule for distributed search in 2026. Talking on every step drives fast lockstep on wrong guesses. Holding messages back until local epistemic uncertainty shifts by a clear margin keeps good options alive.<sup><a href="#fn8">8</a></sup> Just as sobering, Farr's group proved that standard agreement scores look identical on the wire whether a group is locking onto a real fact or a shared mistake.<sup><a href="#fn8">8</a></sup></p>
 
-<p>In community pilots, each resident's 1:1 personal assistant keeps family notes and wearable readings inside a sealed local memory vault. When consenting neighbours coordinate shared tasks or mutual credit on a public ledger, outlier-resistant math prevents fake account rings from drowning out minority voices.<sup><a href="#fn10">10</a></sup></p>
+<p>Look closely, too, at how Yuante Li's InfoDelphi framework uses information asymmetry, splitting notes into a shared packet and separate slices so each agent brings new clues into the talk.<sup><a href="#fn5">5</a></sup> We shouldn't misread that lab trick as a reason to lock public data inside private silos. Old secrecy habits, like hiding city records or locking street sensor feeds behind corporate servers, always help whichever firm or agency owns the biggest closed fleet. Shared physical reality belongs out in the open as a public good. Street air monitors, transit cameras that announce when they record, and city ledgers should be readable on equal terms by everyone, whether you carry sensors or carry no gear at all.</p>
 
-<h2>The objection</h2>
+<p>What stays sealed on your own machine at home is your inner personal life, like family clinic notes and half-finished drafts. Out on shared civic rails, personal assistants negotiate mutual net-zero transparency at machine speed so neither side gets a one-way view over the other. Real independence is built from separate model families, distinct sensor types, and blinded mid-round vote counts, never from hoarding public facts.</p>
 
-<p>For questions with one right answer, diversity alone doesn't help much: the same study that found model diversity reduced convergence in policy questions notes that accuracy-oriented debate behaves differently.<sup><a href="#fn1">1</a></sup> For factual accuracy, the useful checks are independent verification of the answer itself (see <a href="/blog/why-an-ai-agent-will-not-audit-itself/">why an AI agent will not audit itself</a>), not simply adding more voices.</p>
+<p>Once living neighbours meet in a citizens' assembly, two social-choice checks keep loud blocs and fake bot rings from drowning out smaller groups. An expert hearing only has clock time for a few questions, whether a human chair or a language model trims the list. In 2025, Soham De, Ariel Procaccia, and co-authors built an audit test around justified representation, defined as giving every sizeable group with shared concerns a seat on the question slate.<sup><a href="#fn9">9</a></sup> Their audit exposed clear blind spots when language models pick slates alone, a check we pair with our Shared Horizon card on <a href="/labs/shared-horizon/">auditing deliberation question slates</a>. When peer nodes combine local number estimates on an open ledger, we also replace plain averages with the Byzantine-robust geometric median of Krishna Pillutla, Sham Kakade, and Zaid Harchaoui.<sup><a href="#fn10">10</a></sup> That rule stops fake account rings from pulling the group figure away from minority reports.</p>
 
-<h2>What's unsolved</h2>
+<h2>Where diversity fails and quality filters bite back</h2>
 
-<ul>
-<li>No simulation of residents should replace asking living people. We still lack a reliable way to validate simulated stakeholders against real communities.</li>
-<li>Even with private evidence and tools, joint decisions under partial information remain hard for current models.<sup><a href="#fn8">8</a></sup></li>
-<li>How much model diversity is enough remains uncertain when commercial models share overlapping web training data and sensor inputs can be spoofed before signing.</li>
-</ul>
+<p>Sceptics of multi-model panels are right about one hard limit. When a problem has one right factual answer, mixing model families does very little on its own. Sela's 2026 study points out that accuracy-oriented debate behaves very differently from open policy choices.<sup><a href="#fn1">1</a></sup> Five distinct models guessing without a verifier are still just guessing. When an answer can be checked against running code or public records, testing the claim itself beats adding more voices. We trace those checks in <a href="/blog/why-an-ai-agent-will-not-audit-itself/">why an AI agent will not audit itself</a> and <a href="/blog/why-many-small-assistants-beat-one-giant-mind/">many small assistants and the myth of one giant mind</a>.</p>
 
-<p>Related: <a href="/blog/why-many-small-assistants-beat-one-giant-mind/">Why many small assistants beat one giant mind</a>.</p>
+<p>Even on value choices where no single right answer exists, Sela's second test uncovered a knot we still don't know how to untie. To weed out confused role-play, Sela added a frontier judge model to check whether each agent's vote actually fit its assigned values. On child welfare, that check pushed the top-choice share down further, from 46.1 percent to 40.8 percent.<sup><a href="#fn1">1</a></sup> On housing, where options were tightly matched, the very same quality check pushed top-choice concentration back up from 22.9 percent to 26.6 percent, because the judge rewarded polished arguments that happened to cluster on one brief.<sup><a href="#fn1">1</a></sup></p>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Failure modes across multi-agent deliberation include homogeneous-model convergence in value-laden policy simulations (Sela, 2026<sup><a href="#fn1">1</a></sup>), sycophantic conformity and consensus collapse in unguided debate (Bertalanič and Fortuna, 2026<sup><a href="#fn2">2</a></sup>), runaway herding cascades (Hashemi et al., 2026<sup><a href="#fn3">3</a></sup>), and correlated errors from shared evidence streams (Li et al., 2026<sup><a href="#fn4">4</a></sup>; Yousuf and Habib, 2026<sup><a href="#fn5">5</a></sup>). In our architecture, each participant's monogamous 1:1 cybernetic personal cognitive model (Bach; Clark &amp; Chalmers) and principal-bound information fiduciary (Balkin, 2016<sup><a href="#fn12">12</a></sup>) binds local sensor telemetry fused in hardware Device Time via silicon peripheral attestation (PUF, TCG DICE, DMTF SPDM, and IETF RATS RFC 9334). Telemetry enters an append-only C2PA and Merkle episodic memory vault obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018) with optical data diodes and IEC 61508 physical dead-man relays. Raw autobiographical context stays inside the Private Autobiographical Ledger behind a personal Markov blanket (Friston, 2013<sup><a href="#fn11">11</a></sup>), exposing only selective ZK proofs, IETF SCITT (RFC 9943) receipts, and expiring capability lease grants to the Public Attestation &amp; Escrow Ledger during targeted peer engagement (Bao et al., 2026<sup><a href="#fn6">6</a></sup>) and adaptive entropy-gated exchange (Farr et al., 2026<sup><a href="#fn7">7</a></sup>). On the Wide Network Ledger across Universal Basic Services, reciprocal mutual credit clearing (Stodder), statutory Meidner cooperative equity, and polycentric commons self-governance (Ostrom, 1990;<sup><a href="#fn13">13</a></sup> Meluso), independent-class $k \ge 3f + 1$ Byzantine-robust geometric median aggregation (Pillutla et al., 2022<sup><a href="#fn10">10</a></sup>) and justified representation audits (De et al., 2025<sup><a href="#fn9">9</a></sup>) bound Sybil cartel skew. Open problems include partial-observability coordination limits (Wang et al., 2026<sup><a href="#fn8">8</a></sup>) and measuring effective error independence across models trained on overlapping corpora. Across our five-primitive sociotechnical deliverable, a multimodal egocentric and ambient perceptual sensorium fuses wearable and room sensors locally in hardware <code>Device Time</code> with self-assessed observation confidence, silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>), unidirectional <code>optical data diode</code> and <code>optical data diodes</code> isolation, and <code>IEC 61508</code> physical dead-man relays. Those streams write into a cryptographically sealed <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving, 1972) encrypted exclusively for the biological person and their Extended Mind (Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998), enforcing transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu &amp; Wenyuan Xu; Fu &amp; Xu, 2018) and supply-chain compiler provenance (Thompson, 1984). A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) is a statutory information fiduciary (Jack Balkin; Balkin, 2016) protecting unassisted competence, requisite causal regulation under the Good Regulator theorem (Conant &amp; Ashby, 1970), and interventional <code>do(x)</code> structural causal modeling (Pearl, 2009; Bracale Syrnikov et al., 2026). Bifurcated provenance ledgers across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013) separate the <code>Private Autobiographical Ledger</code> from the <code>Public Attestation &amp; Escrow Ledger</code> (<code>Public Attestation and Escrow Ledger</code>) via selective zero-knowledge (<code>ZK</code>) boundary proofs, signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts, expiring Object-Capability <code>capability lease</code> grants (Dennis &amp; Van Horn, 1966), and independent-class <code>3f + 1</code> Byzantine corroboration. Finally, a polycentric collective coordination substrate couples sovereign dyads across an expanded cognitive light cone (Michael Levin; Levin, 2019) to the <code>Wide Network Ledger</code> for <code>Universal Basic Services</code>, merit-bonded commons tasks, reciprocal mutual credit clearing (James Stodder; Stodder, 2009), and statutory Rudolf Meidner cooperative equity funds. It pairs ~40-lab and ~50-institute frontier-lab overlays with bottom-up Elinor Ostrom self-rule (Ostrom, 1990; Jacob Meluso; Meluso et al., 2025), verifiable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p></div></details></aside>
+<p>How do we clean up noisy errors in an epistemic commons without pruning rough, half-formed human dissent?</p>
+
+<p>Filter a public debate too lightly and confused guesses muddy the page. Grade voices by a judge model's score of reasoning quality, though, and we risk smuggling one lab's taste for tidy prose over real lived friction. Chenxu Wang and co-authors showed in July 2026 that tool-using agents still stumble on joint choices under partial observability, and rival labs still train on overlapping web scrapes.<sup><a href="#fn11">11</a></sup> One rule holds firm. No panel of simulated personas should ever get a seat or a vote in place of living neighbours. Until we can tell where coherence checks stop cleaning noise and start erasing dissent, synthetic panels belong only as rough scratchpads before real people take the floor.</p>
+
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Empirical failure modes in multi-agent LLM panels include homogeneous-model value convergence in policy simulations (Sela, 2026<sup><a href="#fn1">1</a></sup>; cf. algorithmic monoculture welfare loss in Kleinberg &amp; Raghavan, 2021<sup><a href="#fn2">2</a></sup>), runaway information cascades under cumulative choice visibility (Hashemi et al., 2026<sup><a href="#fn3">3</a></sup>, replicating Salganik, Dodds, &amp; Watts, 2006), sycophantic modal adoption, contextual fragility, and plurality consensus collapse in homogeneous <code>N = 10</code> broadcast debate (Bertalanič &amp; Fortuna, 2026<sup><a href="#fn4">4</a></sup>), and correlated error under shared evidence streams (Li et al., 2026<sup><a href="#fn5">5</a></sup>; Yousuf &amp; Habib, 2026<sup><a href="#fn6">6</a></sup>).</p><p>Wire-level mitigations pair targeted one-to-one peer engagement prior to tally broadcast (<code>TrueMAD</code>; Bao et al., 2026<sup><a href="#fn7">7</a></sup>) with entropy-gated belief transmission, noting that <code>KL</code> / Jensen-Shannon convergence metrics cannot separate true epistemic alignment from malignant herding (Farr et al., 2026<sup><a href="#fn8">8</a></sup>). Across the personal Markov blanket, inner autobiographical context stays local while cross-agent queries over open-capture civic telemetry negotiate machine-speed mutual net-zero transparency (<code>Delta I = 0</code>); participant question slates are audited for social-choice justified representation in <code>O(mn log n)</code> time (De et al., 2025<sup><a href="#fn9">9</a></sup>), and numerical peer updates aggregate via a Byzantine-robust geometric median oracle (Pillutla, Kakade, &amp; Harchaoui, 2022<sup><a href="#fn10">10</a></sup>). Open problems: (1) Sela's fidelity-diversity trade-off where frontier coherence weighting re-concentrates competitive policy slates; (2) cooperative joint decisions under partial observability (Wang et al., 2026<sup><a href="#fn11">11</a></sup>); and (3) bounding pretraining-corpus correlation across nominally distinct model families. Inspect protocol traces in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a> and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p></div></details></aside>
 
 <section class="footnotes">
 <h2>Sources</h2>
 <p id="fn1">1. Ariel Sela, "Preserving Disagreement: Architectural Heterogeneity and Coherence Validation in Multi-Agent Policy Simulation" (2026), <a href="https://arxiv.org/abs/2604.26561">arXiv:2604.26561</a>.</p>
-<p id="fn2">2. Blaž Bertalanič and Carolina Fortuna, "The Cost of Consensus: Isolated Self-Correction Prevails Over Unguided Homogeneous Multi-Agent Debate" (2026), <a href="https://arxiv.org/abs/2605.00914">arXiv:2605.00914</a>.</p>
-<p id="fn3">3. Farnoosh Hashemi, Shiyu Ji, Joice Chen and Michael W. Macy, "LLM Multi-Agent Systems Are Vulnerable to Herding and Runaway Cascades" (2026), <a href="https://arxiv.org/abs/2610.30769">arXiv:2610.30769</a>; the original experiment is Matthew J. Salganik, Peter Sheridan Dodds and Duncan J. Watts, "Experimental Study of Inequality and Unpredictability in an Artificial Cultural Market," <em>Science</em> 311 (2006): 854–856, <a href="https://doi.org/10.1126/science.1121066">doi:10.1126/science.1121066</a>.</p>
-<p id="fn4">4. Yuante Li, Yicheng Tao, Kate Zhang et al., "Diverse Evidence, Better Forecasts: Multi-Agent Deliberation Under Information Asymmetry" (2026), <a href="https://arxiv.org/abs/2607.01661">arXiv:2607.01661</a>.</p>
-<p id="fn5">5. Mohammad Yousuf and Arif Md Tareque Habib, "Structural Dependence, Imitation or Herding? A Multi-Agent Simulation of Global Intermedia Agenda Setting" (2026), <a href="https://arxiv.org/abs/2610.20144">arXiv:2610.20144</a>.</p>
-<p id="fn6">6. Dezheng Bao, Sihang Du, Renhong Huang et al., "Beyond Answer Sharing: TrueMAD for Targeted Peer Engagement in Multi-Agent Debate" (2026), <a href="https://arxiv.org/abs/2610.18240">arXiv:2610.18240</a>.</p>
-<p id="fn7">7. David Farr, Iain Cruickshank, Kate Starbird and Jevin West, "The Cost of Consensus: Malignant Epistemic Herding and Adaptive Gating in Distributed Multi-Agent Search" (2026), <a href="https://arxiv.org/abs/2605.06988">arXiv:2605.06988</a>.</p>
-<p id="fn8">8. Chenxu Wang, Yongkun Yang, Boyuan Du et al., "LLM Agents for Deliberative Collaboration: A Study on Joint Decision Making Under Partial Observability" (2026), <a href="https://arxiv.org/abs/2607.06157">arXiv:2607.06157</a>.</p>
-<p id="fn9">9. Soham De, Lodewijk Gelauff, Ashish Goel, Smitha Milli, Ariel Procaccia and Alice Siu, "Question the Questions: Auditing Representation in Online Deliberative Processes" (2025), <a href="https://arxiv.org/abs/2511.04588">arXiv:2511.04588</a>.</p>
-<p id="fn10">10. Krishna Pillutla, Sham M. Kakade and Zaid Harchaoui, "Robust Aggregation for Federated Learning," <em>IEEE Transactions on Signal Processing</em>, vol. 70, pp. 1142–1154, 2022, <a href="https://arxiv.org/abs/1912.13445">arXiv:1912.13445</a>.</p>
-<p id="fn11">11. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
-<p id="fn12">12. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
-<p id="fn13">13. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz et al., "Remote ATtestation procedureS (RATS) Architecture," IETF <a href="https://www.rfc-editor.org/rfc/rfc9334">RFC 9334</a> (2023); Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a> (2024); Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; Henk Birkholz et al., "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)," IETF <a href="https://www.rfc-editor.org/rfc/rfc9943">RFC 9943</a> (2026); and Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds</em></a> (George Allen &amp; Unwin, 1978).</p>
+<p id="fn2">2. Jon Kleinberg and Manish Raghavan, "Algorithmic monoculture and social welfare," <em>Proceedings of the National Academy of Sciences</em> 118, no. 22 (2021): e2018340118, <a href="https://doi.org/10.1073/pnas.2018340118">doi:10.1073/pnas.2018340118</a>.</p>
+<p id="fn3">3. Farnoosh Hashemi, Shiyu Ji, Joice Chen, and Michael W. Macy, "LLM Multi-Agent Systems Are Vulnerable to Herding and Runaway Cascades" (2026), <a href="https://arxiv.org/abs/2610.30769">arXiv:2610.30769</a>; replicating Matthew J. Salganik, Peter Sheridan Dodds, and Duncan J. Watts, "Experimental Study of Inequality and Unpredictability in an Artificial Cultural Market," <em>Science</em> 311 (2006): 854-856, <a href="https://doi.org/10.1126/science.1121066">doi:10.1126/science.1121066</a>.</p>
+<p id="fn4">4. Blaž Bertalanič and Carolina Fortuna, "The Cost of Consensus: Isolated Self-Correction Prevails Over Unguided Homogeneous Multi-Agent Debate" (2026), <a href="https://arxiv.org/abs/2605.00914">arXiv:2605.00914</a>.</p>
+<p id="fn5">5. Yuante Li, Yicheng Tao, Kate Zhang et al., "Diverse Evidence, Better Forecasts: Multi-Agent Deliberation Under Information Asymmetry" (2026), <a href="https://arxiv.org/abs/2607.01661">arXiv:2607.01661</a>.</p>
+<p id="fn6">6. Mohammad Yousuf and Arif Md Tareque Habib, "Structural Dependence, Imitation or Herding? A Multi-Agent Simulation of Global Intermedia Agenda Setting" (2026), <a href="https://arxiv.org/abs/2610.20144">arXiv:2610.20144</a>.</p>
+<p id="fn7">7. Dezheng Bao, Sihang Du, Renhong Huang et al., "Beyond Answer Sharing: TrueMAD for Targeted Peer Engagement in Multi-Agent Debate" (2026), <a href="https://arxiv.org/abs/2610.18240">arXiv:2610.18240</a>.</p>
+<p id="fn8">8. David Farr, Iain Cruickshank, Kate Starbird, and Jevin West, "The Cost of Consensus: Malignant Epistemic Herding and Adaptive Gating in Distributed Multi-Agent Search" (2026), <a href="https://arxiv.org/abs/2605.06988">arXiv:2605.06988</a>.</p>
+<p id="fn9">9. Soham De, Lodewijk Gelauff, Ashish Goel, Smitha Milli, Ariel Procaccia, and Alice Siu, "Question the Questions: Auditing Representation in Online Deliberative Processes" (2025), <a href="https://arxiv.org/abs/2511.04588">arXiv:2511.04588</a>.</p>
+<p id="fn10">10. Krishna Pillutla, Sham M. Kakade, and Zaid Harchaoui, "Robust Aggregation for Federated Learning," <em>IEEE Transactions on Signal Processing</em> 70 (2022): 1142-1154, <a href="https://arxiv.org/abs/1912.13445">arXiv:1912.13445</a>.</p>
+<p id="fn11">11. Chenxu Wang, Yongkun Yang, Boyuan Du et al., "LLM Agents for Deliberative Collaboration: A Study on Joint Decision Making Under Partial Observability" (2026), <a href="https://arxiv.org/abs/2607.06157">arXiv:2607.06157</a>.</p>
 </section>
 </div>
