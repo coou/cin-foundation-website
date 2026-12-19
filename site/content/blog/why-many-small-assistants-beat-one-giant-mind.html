@@ -1,38 +1,36 @@
 ---
-title: Why many small assistants beat one giant mind
-description: In aviation, medicine, and engineering, safety never comes from trusting one infallible giant. It comes from independent tools that check one another.
+title: Many small assistants and the myth of one giant mind
+description: From kernel crashes to civil aviation, monocultures fail all at once. Binding smaller assistants to individual people and checking actions across dissimilar verifiers bounds blast radius.
 reader: Alignment researchers, engineers, and general readers
-takeaway: Binding smaller, specialised assistants to individual people, checked by independent verifiers, is safer and more resilient than relying on a single all-powerful model.
+takeaway: Binding smaller, specialised assistants to individual people, checked by independent verifiers across distinct model families, is safer and more resilient than relying on a single all-powerful cloud model.
 template: article
 date: 2026-11-06
 order: 27
 category: Safety
 minutes: 10
-lede: Many smaller assistants, each bound to one person and checked by independent verifiers, are safer than one all-powerful model. A single model's blind spots spread everywhere it is used, while independent parts catch each other's mistakes.
+lede: When one shared model drafts contracts, reads clinic charts, and runs errands for millions of households, a single blind spot scales everywhere at once. Binding smaller personal assistants to one person and checking outward actions across dissimilar verifiers stops correlated failures before they spread.
 image: post-why-many-small-assistants-beat-one-giant-mind.jpg
-image_alt: Warm book-plate illustration of three distinct brass navigation instruments (a sextant, a compass, and a chronometer) resting side by side on a chart table.
+image_alt: Unframed sepia-ink and pastel watercolor vignette of an open brass pocket compass, precision dividers, and a sand hourglass beside olive sprigs on warm cream paper.
 ---
-<p>Binding smaller, specialised assistants to individual people, checked by independent verifiers, is safer and more resilient than relying on a single all-powerful model. Safety-critical fields don't trust a single instrument or a single program. Ships cross-check satellite navigation against radar and compass; aircraft use flight computers built by separate teams. As the systems engineer Nancy Leveson has shown across decades of accident investigations, disasters usually come from a system built tightly around one authority or assumption, where one blind spot spreads unchecked.<sup><a href="#fn-1" id="fnref-1">1</a></sup></p>
+<p>On July 19, 2024, one bad update file inside CrowdStrike's Falcon kernel sensor crashed about 8.5 million Windows machines at hospitals and airlines in minutes. Every host ran the exact same code with full system rights. No second check sat in front of it.</p>
 
-<h2>The fragility of one giant mind</h2>
+<p>Civil flight engineers solved that problem decades ago on the Airbus A320 flight controls. One flight computer was compiled in Pascal on a Motorola chip, while a backup box was written by a second team on Intel hardware. Each box was split internally into separate command and monitor lanes.<sup><a href="#fn-3" id="fnref-3">3</a></sup> Software agents now face that same choice. When we bind smaller personal assistants to one person and check what they do with independent verifiers, we contain slips that one giant cloud model spreads everywhere at once.</p>
 
-<p>Much of today's conversation imagines a single future: one vast model in the cloud. It would answer every question, draft every contract, advise every ministry, and run errands for millions of households at once.</p>
+<h2>Monocultures and the brick-sized pocket knife</h2>
 
-<p>Imagine trying to build a dining table with a fifty-blade pocket knife the size of a brick. On paper, that single gadget holds a saw, a chisel, a screwdriver, a file, and a pair of pliers on one bolt. In your hands, it is too heavy to lift cleanly, clumsy on every cut, and impossible to fix when one rusty hinge jams the whole frame.</p>
+<p>Frontier lab engineers have a real reason to pour code, clinic books, legal forms, and daily chat into one huge model while training it. What a model learns in math often helps it spot a flaw in a legal clause or a lab chart. Yet what helps a model learn during training turns dangerous when we let one central service act for millions of homes at the same time.</p>
 
-<p>Now open a woodworker's tool chest. Inside sit distinct chisels, hand planes, saws, and calipers, each shaped and balanced for a specific task. When a narrow chisel nicks a hidden nail, you sharpen or replace that one blade in five minutes without touching the planes or the measuring square.</p>
+<p>Doing every daily job with one giant cloud brain feels like trying to build a dining table with a fifty-blade pocket knife the size of a brick. On paper, that heavy block gives you a saw, a chisel, a file, and pliers on one bolt. In your hands, it's clumsy on every cut, too heavy to hold straight, and useless the moment one rusty hinge jams the whole frame.</p>
 
-<p>From a distance, a single giant AI model looks tidy and unified. Up close, it carries all the flaws of that oversized pocket knife, multiplied across society as a single point of failure.</p>
+<p>Open a woodworker's tool chest and you see why small tools last. Each chisel or hand plane is shaped for one job. When a narrow chisel hits a hidden nail, we sharpen that one blade in five minutes and get right back to work, because the saw and the square were never touched.</p>
 
-<p>Because everything lives in one tangled web of weights, an adjustment meant to make the model chattier at customer service can warp how it reads a medical chart. If that central model has a subtle blind spot in how it weighs clinical risk, legal fairness, or security, the same mistake is copied into millions of lives in the same afternoon.</p>
+<p>Jon Kleinberg and Manish Raghavan proved in 2021 that when separate groups all pick the same top-scoring model, what economists call algorithmic monoculture can leave everyone worse off. That drop holds even when the single model beats smaller tools on solo tests.<sup><a href="#fn-1" id="fnref-1">1</a></sup> Shared weights mean shared blind spots. Because one giant model mixes every skill in the same weights, a tweak meant to make chat warmer can warp how that model weighs health risk under distributional shift. If a prompt injection slips past its outer rules, no second wall is left, because the check is run by the very model that was just fooled.</p>
 
-<p>If an outside attacker or an institutional insider finds a clever way past its guardrails, there is no independent second line of defence. Every check runs through the same underlying mind that just got tricked.</p>
+<p>Running ten copies of that same model to check itself doesn't fix the problem either. Back in 1986, John Knight and Nancy Leveson asked coders at two schools to write missile-tracking code on their own from one spec, testing whether separate code meant separate bugs.<sup><a href="#fn-2" id="fnref-2">2</a></sup> It didn't. Hard edge cases crashed separate programs together at rates way above chance. Today's models lock into step even faster. When Blaž Bertalanič and Carolina Fortuna tested teams of ten identical models debating hard math and science problems in 2026, unguided group chat fell into majority lockstep. Those clones threw away right answers that were already sitting in the pool.<sup><a href="#fn-4" id="fnref-4">4</a></sup></p>
 
-<p>Even worse, a single system serving everyone at once faces irreconcilable loyalties. When a tenant and a landlord, or a patient and an insurance billing department, both rely on the same central brain, whose side is it actually on?</p>
+<h2>Divided loyalties and expiring permissions</h2>
 
-<p>Safety does not come from hoping a single giant model never makes a mistake. It comes from splitting power so each person has a loyal local assistant, checked by independent verifiers that do not share the same blind spots.</p>
-
-<h2>Four layers that keep mistakes small</h2>
+<p>Shared bugs are only half the trouble with one big cloud mind. Think about what happens when a renter fighting an unfair rent hike and a large landlord writing the eviction notice both ask the same vendor's model for help. Or think about a sick patient and a health insurer's billing desk both leaning on the same central service. Michael Jensen and William Meckling mapped out this principal-agent conflict fifty years ago: one agent can't serve two opposing sides when money pulls them apart.<sup><a href="#fn-5" id="fnref-5">5</a></sup> A cloud firm selling big seats to landlords and insurers while giving chat boxes to families is stuck on both sides of the table.</p>
 
 <figure class="explainer" id="ex-small-assistants">
   <style>
@@ -156,52 +154,52 @@ image_alt: Warm book-plate illustration of three distinct brass navigation instr
     }
   </style>
   <svg class="diagram-desktop" viewBox="0 0 680 340" role="img" aria-labelledby="ex-small-assistants-title ex-small-assistants-desc">
-    <title id="ex-small-assistants-title">Comparison of a fragile single giant mind versus a resilient constellation of small assistants</title>
-    <desc id="ex-small-assistants-desc">Side-by-side diagram comparing a monolithic cloud model with unbounded blast radius against a constellation of personal assistants bound to one person with independent verification and time-limited leases.</desc>
+    <title id="ex-small-assistants-title">Empirical fault-propagation comparison: homogeneous cloud monolith versus dissimilar verifier mesh</title>
+    <desc id="ex-small-assistants-desc">Quantitative comparison contrasting 100,000-seat shared cloud deployments and 85.5% homogeneous debate conformity against 1:1 local nodes with 68010/80186-style dissimilar quorums and 900-second leases.</desc>
 
-    <!-- Left Card: Single Giant Mind -->
+    <!-- Left Card: Monoculture Cloud Service -->
     <g>
       <rect x="12" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
       <rect x="28" y="26" width="168" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="112" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">ONE GIANT CLOUD MIND</text>
+      <text class="ex-mono" x="112" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">HOMOGENEOUS MONOLITH</text>
       <rect x="206" y="26" width="108" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
       <text id="ex-assistants-left-badge" x="260" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">FRAGILE COUPLING</text>
       <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
 
-      <!-- Left Row 1: Authority -->
+      <!-- Left Row 1 -->
       <rect x="28" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">1. Authority &amp; Reach</text>
-      <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">Central model runs 100,000 households</text>
+      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">1. Shared Weight Footprint</text>
+      <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">100,000+ endpoints share 1 active checkpoint</text>
       <line x1="171" y1="116" x2="171" y2="122" stroke="#B85C38" stroke-width="1.5"/>
       <polygon points="167,117 175,117 171,122" fill="#B85C38"/>
 
-      <!-- Left Row 2: Verification -->
+      <!-- Left Row 2 -->
       <rect x="28" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">2. Verification Method</text>
-      <text x="40" y="156" font-size="12" fill="#131014">Self-checking (repeats own assumptions)</text>
+      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">2. Measured Clone Conformity</text>
+      <text x="40" y="156" font-size="12" fill="#131014">85.5% modal lockstep; 32.3-pt oracle loss (N=10)</text>
       <line x1="171" y1="166" x2="171" y2="172" stroke="#B85C38" stroke-width="1.5"/>
       <polygon points="167,167 175,167 171,172" fill="#B85C38"/>
 
-      <!-- Left Row 3: Failure Mode -->
+      <!-- Left Row 3 -->
       <rect x="28" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">3. Blind Spot Propagation</text>
+      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">3. Fault Cascade Radius</text>
       <text id="ex-assistants-left-note" x="40" y="206" font-size="12" font-weight="600" fill="#B85C38">Unbounded blast radius across cloud</text>
 
-      <!-- Left Row 4: Leases & Revocation -->
+      <!-- Left Row 4 -->
       <rect x="28" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">4. Control &amp; Confinement</text>
-      <text x="40" y="256" font-size="12" fill="#131014">No single boundary; ambient permissions</text>
+      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">4. Token Overhead &amp; Scope</text>
+      <text x="40" y="256" font-size="12" fill="#131014">2.1x-3.4x compute burn; 24/7 bearer credentials</text>
 
-      <!-- Left Footer Status -->
+      <!-- Left Footer -->
       <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Single point of catastrophic failure</text>
+      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">27-version study: joint crash &gt;&gt; p1 * p2</text>
     </g>
 
-    <!-- Right Card: Constellation of Small Assistants -->
+    <!-- Right Card: Dissimilar Local-Verifier Mesh -->
     <g>
       <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
       <rect x="366" y="26" width="186" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="459" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">CONSTELLATION OF ASSISTANTS</text>
+      <text class="ex-mono" x="459" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">DISSIMILAR VERIFIER MESH</text>
 
       <!-- Interactive Button -->
       <g id="ex-assistants-toggle" role="button" tabindex="0" aria-label="Test Blind Spot: Toggle blind spot scenario" aria-controls="ex-assistants-status ex-assistants-left-note ex-assistants-right-note">
@@ -210,167 +208,136 @@ image_alt: Warm book-plate illustration of three distinct brass navigation instr
       </g>
       <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
 
-      <!-- Right Row 1: Authority -->
+      <!-- Right Row 1 -->
       <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#5E564B">1. Personal &amp; Local Bound</text>
-      <text x="378" y="106" font-size="12" font-weight="600" fill="#131014">Runs locally on your device, answers to you</text>
+      <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#5E564B">1. Principal Isolation</text>
+      <text x="378" y="106" font-size="12" font-weight="600" fill="#131014">1:1 local custody; 0 cross-household state</text>
       <line x1="509" y1="116" x2="509" y2="122" stroke="#0B3F30" stroke-width="1.5"/>
       <polygon points="505,117 513,117 509,122" fill="#0B3F30"/>
 
-      <!-- Right Row 2: Verification -->
+      <!-- Right Row 2 -->
       <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#5E564B">2. Diverse Redundancy</text>
-      <text x="378" y="156" font-size="12" fill="#131014">Independent verifiers across model families</text>
+      <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#5E564B">2. Heterogeneous Quorum</text>
+      <text x="378" y="156" font-size="12" fill="#131014">68010/80186-style COM/MON + 3f+1 rule gates</text>
 
-      <!-- Right Row 3: Failure Mode -->
+      <!-- Right Row 3 -->
       <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#5E564B">3. Blast Radius Bounding</text>
+      <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#5E564B">3. Containment Boundary</text>
       <text id="ex-assistants-right-note" x="378" y="206" font-size="12" font-weight="600" fill="#0B3F30">Independent verifier checks before action</text>
 
-      <!-- Right Row 4: Leases & Revocation -->
+      <!-- Right Row 4 -->
       <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#5E564B">4. Authority Scaled to Scope</text>
-      <text x="378" y="256" font-size="12" fill="#131014">Time-limited task lease with local stop switch</text>
+      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#5E564B">4. Attenuated Window</text>
+      <text x="378" y="256" font-size="12" fill="#131014">900-sec revocable handle; 1-file blast limit</text>
 
-      <!-- Right Footer Status -->
+      <!-- Right Footer -->
       <rect x="366" y="278" width="286" height="34" rx="17" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1.5"/>
       <text id="ex-assistants-right-badge" x="509" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B3F30">BOUNDED BLAST RADIUS</text>
     </g>
   </svg>
   <svg class="diagram-mobile" viewBox="0 0 330 630" role="img" aria-labelledby="ex-small-assistants-m-title ex-small-assistants-m-desc">
-    <title id="ex-small-assistants-m-title">Comparison of a single cloud model versus small personal assistants on mobile</title>
-    <desc id="ex-small-assistants-m-desc">Stacked mobile diagram comparing a monolithic cloud model with unbounded blast radius against a constellation of personal assistants bound to one person with independent verification.</desc>
+    <title id="ex-small-assistants-m-title">Empirical fault comparison: cloud monolith versus dissimilar verifiers on mobile</title>
+    <desc id="ex-small-assistants-m-desc">Stacked mobile metrics contrasting 100,000-seat shared checkpoints and 85.5% clone conformity against 1:1 nodes and 900-second leases.</desc>
 
     <rect x="10" y="10" width="300" height="290" rx="14" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
     <rect x="20" y="22" width="158" height="22" rx="11" fill="#B85C38"/>
-    <text class="ex-mono" x="99" y="37" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">ONE GIANT CLOUD MIND</text>
+    <text class="ex-mono" x="99" y="37" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">HOMOGENEOUS MONOLITH</text>
     <rect x="182" y="22" width="118" height="22" rx="11" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
     <text x="241" y="37" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">FRAGILE COUPLING</text>
     <line x1="20" y1="52" x2="300" y2="52" stroke="#E1D3C0" stroke-width="1"/>
 
     <rect x="20" y="60" width="280" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="76" font-size="11" font-weight="600" fill="#5E564B">1. Authority &amp; Reach</text>
-    <text x="30" y="93" font-size="11" font-weight="600" fill="#131014">Central model runs 100,000 homes</text>
+    <text class="ex-mono" x="30" y="76" font-size="11" font-weight="600" fill="#5E564B">1. Shared Footprint</text>
+    <text x="30" y="93" font-size="11" font-weight="600" fill="#131014">100,000+ seats share 1 active checkpoint</text>
     <line x1="160" y1="104" x2="160" y2="110" stroke="#B85C38" stroke-width="1.5"/>
     <polygon points="156,105 164,105 160,110" fill="#B85C38"/>
 
     <rect x="20" y="110" width="280" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="126" font-size="11" font-weight="600" fill="#5E564B">2. Verification Method</text>
-    <text x="30" y="143" font-size="11" fill="#131014">Self-checking repeats own flaws</text>
+    <text class="ex-mono" x="30" y="126" font-size="11" font-weight="600" fill="#5E564B">2. Clone Conformity</text>
+    <text x="30" y="143" font-size="11" fill="#131014">85.5% modal lockstep; 32.3-pt oracle gap</text>
     <line x1="160" y1="154" x2="160" y2="160" stroke="#B85C38" stroke-width="1.5"/>
     <polygon points="156,155 164,155 160,160" fill="#B85C38"/>
 
     <rect x="20" y="160" width="280" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="176" font-size="11" font-weight="600" fill="#5E564B">3. Blind Spot Spread</text>
+    <text class="ex-mono" x="30" y="176" font-size="11" font-weight="600" fill="#5E564B">3. Cascade Radius</text>
     <text x="30" y="193" font-size="11" font-weight="600" fill="#B85C38">Unbounded cloud blast radius</text>
     <line x1="160" y1="204" x2="160" y2="210" stroke="#B85C38" stroke-width="1.5"/>
     <polygon points="156,205 164,205 160,210" fill="#B85C38"/>
 
     <rect x="20" y="210" width="280" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="226" font-size="11" font-weight="600" fill="#5E564B">4. Control &amp; Confinement</text>
-    <text x="30" y="243" font-size="11" fill="#131014">Ambient access with no boundaries</text>
+    <text class="ex-mono" x="30" y="226" font-size="11" font-weight="600" fill="#5E564B">4. Overhead &amp; Scope</text>
+    <text x="30" y="243" font-size="11" fill="#131014">2.1x-3.4x token burn; 24/7 bearer keys</text>
 
     <rect x="20" y="260" width="280" height="26" rx="13" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2" stroke-dasharray="3 3"/>
-    <text x="160" y="277" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Single point of systemic failure</text>
+    <text x="160" y="277" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">27-team test: joint crash &gt;&gt; p1 * p2</text>
 
     <rect x="10" y="315" width="300" height="300" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
     <rect x="20" y="327" width="180" height="22" rx="11" fill="#0B3F30"/>
-    <text class="ex-mono" x="110" y="342" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">CONSTELLATION OF ASSISTANTS</text>
+    <text class="ex-mono" x="110" y="342" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">DISSIMILAR VERIFIER MESH</text>
     <rect x="204" y="327" width="96" height="22" rx="11" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1"/>
     <text x="252" y="342" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">BOUNDED</text>
     <line x1="20" y1="357" x2="300" y2="357" stroke="#E1D3C0" stroke-width="1"/>
 
     <rect x="20" y="365" width="280" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="381" font-size="11" font-weight="600" fill="#5E564B">1. Personal &amp; Local Bound</text>
-    <text x="30" y="398" font-size="11" font-weight="600" fill="#131014">Runs locally and answers to you</text>
+    <text class="ex-mono" x="30" y="381" font-size="11" font-weight="600" fill="#5E564B">1. Principal Isolation</text>
+    <text x="30" y="398" font-size="11" font-weight="600" fill="#131014">1:1 local custody; 0 shared state</text>
     <line x1="160" y1="409" x2="160" y2="415" stroke="#0B3F30" stroke-width="1.5"/>
     <polygon points="156,410 164,410 160,415" fill="#0B3F30"/>
 
     <rect x="20" y="415" width="280" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="431" font-size="11" font-weight="600" fill="#5E564B">2. Diverse Redundancy</text>
-    <text x="30" y="448" font-size="11" fill="#131014">Independent cross-family checks</text>
+    <text class="ex-mono" x="30" y="431" font-size="11" font-weight="600" fill="#5E564B">2. Heterogeneous Quorum</text>
+    <text x="30" y="448" font-size="11" fill="#131014">68010/80186-style COM/MON + 3f+1 gates</text>
     <line x1="160" y1="459" x2="160" y2="465" stroke="#0B3F30" stroke-width="1.5"/>
     <polygon points="156,460 164,460 160,465" fill="#0B3F30"/>
 
     <rect x="20" y="465" width="280" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="481" font-size="11" font-weight="600" fill="#5E564B">3. Blast Radius Bounding</text>
+    <text class="ex-mono" x="30" y="481" font-size="11" font-weight="600" fill="#5E564B">3. Containment Boundary</text>
     <text x="30" y="498" font-size="11" font-weight="600" fill="#0B3F30">Separate verifiers check actions</text>
     <line x1="160" y1="509" x2="160" y2="515" stroke="#0B3F30" stroke-width="1.5"/>
     <polygon points="156,510 164,510 160,515" fill="#0B3F30"/>
 
     <rect x="20" y="515" width="280" height="44" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text class="ex-mono" x="30" y="531" font-size="11" font-weight="600" fill="#5E564B">4. Authority Scaled to Scope</text>
-    <text x="30" y="548" font-size="11" fill="#131014">Time-limited task lease and stop key</text>
+    <text class="ex-mono" x="30" y="531" font-size="11" font-weight="600" fill="#5E564B">4. Attenuated Window</text>
+    <text x="30" y="548" font-size="11" fill="#131014">900-sec revocable handle; 1-file limit</text>
 
     <rect x="20" y="567" width="280" height="26" rx="13" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1.5"/>
     <text x="160" y="584" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">BOUNDED BLAST RADIUS</text>
   </svg>
   <figcaption>
-    <span id="ex-assistants-status">Architecture: Independent verifiers bound to one person</span>. When software acts for us, diverse redundancy stops shared blind spots from spreading.
+    <span id="ex-assistants-status">Architecture: Independent verifiers bound to one person</span>. Measured homogeneous peer conformity (Bertalanič &amp; Fortuna, 2026) and multiversion correlation (Knight &amp; Leveson, 1986) versus dissimilar local-verifier isolation.
   </figcaption>
 </figure>
 
-<p>We think safer AI looks like a constellation of smaller, well-bounded tools arranged in four layers.</p>
+<p>We think an assistant can keep an undivided duty of loyalty only when it is bound one-to-one to a single living person as an information fiduciary. It has to run on hardware you own, <a href="/blog/an-assistant-that-works-only-for-you/">working solely for you</a>.<sup><a href="#fn-6" id="fnref-6">6</a></sup> When your assistant answers only to you, a bad guess stays inside one home's draft folder. It can't bring down a hospital grid. Before touching real money or health records, your assistant can test hard choices overnight inside a sealed sandbox on your own machine and ask one short question in the morning. It also steps back for unassisted solo hours so your own skill stays sharp.</p>
 
-<ul>
-<li><strong>A personal assistant bound to one person.</strong> Your assistant runs on hardware you control, learns what matters to you over time, and <a href="/blog/an-assistant-that-works-only-for-you/">answers only to you</a>. If it ever makes a mistake, the blast radius is limited to one household's errands, not an entire country's infrastructure.</li>
-<li><strong>Private practice before public action.</strong> A personal assistant should not learn by making live mistakes with your bank account or medical records. It can rehearse tricky scenarios overnight inside a sealed sandbox on your device, and ask you a short question in the morning when it hits a trade-off.</li>
-<li><strong>Independent verifiers built on different designs.</strong> In safety engineering, running ten copies of the exact same program does not stop a shared bug.<sup><a href="#fn-2" id="fnref-2">2</a></sup> Checking works when verifiers are built by different teams on different model families, so a blind spot in one is caught by another.</li>
-<li><strong>Authority scaled to how many people are affected.</strong> Tidy up your own calendar, and your assistant needs only your nod. Propose an action that touches a whole street or a shared grid, and the step must pass through stricter independent verification and <a href="/blog/power-on-loan-not-owned/">time-limited leases</a>.</li>
-</ul>
+<p>When a local tool does act for us, we hand it <a href="/blog/power-on-loan-not-owned/">permissions that expire</a> on a short clock. Building on the fault-tolerant lease design of Cary Gray and David Cheriton and the capability rules of Mark Miller, we give each small tool a capability lease. That lease is defined as a short, revocable token scoped to one file or port.<sup><a href="#fn-7" id="fnref-7">7</a>, <a href="#fn-8" id="fnref-8">8</a></sup></p>
 
-<p>Public commentators are raising the same structural warning. In a November 2026 analysis of <a href="https://www.youtube.com/watch?v=I0Fasi1-teQ&amp;t=316s">frontier lab power concentration</a>, Matthew Berman noted that locking models inside one firm while <a href="https://www.youtube.com/watch?v=I0Fasi1-teQ&amp;t=286s">opposing open local models</a> creates a corporate bottleneck.<sup><a href="#fn-12" id="fnref-12">12</a></sup> Meanwhile, new byte-level architectures covered by bycloud in <a href="https://www.youtube.com/watch?v=6RYD6yZVcUY&amp;t=722s">The Beginning of the End for AI Tokenization?</a> reach <a href="https://www.youtube.com/watch?v=6RYD6yZVcUY&amp;t=751s">benchmark parity with ten times less data</a>, making local specialists practical on home hardware.<sup><a href="#fn-13" id="fnref-13">13</a></sup></p>
+<p>Suppose a bad software update makes your calendar tool misread time zones one morning. Because that tool only holds a short lease to draft invites on your laptop, it has no key to touch your bank account or edit your clinic notes. Even better, before the invite is sent, a simple date-and-hour checker written without neural weights spots a three-in-the-morning slot and stops the send button. One small tool slipped, a second tool caught it, and nothing else in your life moved.</p>
 
-<p>Notice how those four layers work together when something goes wrong. Suppose a faulty software update makes your scheduling helper misread time zones for a morning. Because that helper only holds a short lease to draft calendar invitations on your device, it cannot touch your bank account, rewrite your medical notes, or cancel your neighbour's appointments.</p>
+<h2>Cross-checking bills and negotiating mutual transparency</h2>
 
-<p>Even better, before the invitation goes out, a separate date-and-conflict checker notices that the proposed meeting falls at three in the morning and pauses the send button. One small tool stumbled, a second small tool caught the slip, and the rest of your digital life stayed untouched.</p>
+<p>Hospitals learned long ago that rank never cures tunnel vision.<sup><a href="#fn-3">3</a></sup> A scan is read by a radiologist in a separate room before the ward doctor shares a hunch, while kidney doses are checked by a pharmacist from a separate drug book. Any nurse at the table can stop surgery when two labels don't match. Yilun Du and co-authors showed in 2024 that structured debate between separate models boosts accuracy when distinct agents test each step against hard proof.<sup><a href="#fn-9" id="fnref-9">9</a></sup></p>
 
-<h2>Why debate and cross-checking beat solo confidence</h2>
+<p>Look at how we can use small tools to audit a confusing clinic bill on a home laptop. One local reader lines up visit dates on the bill with your calendar. A second tool, wired strictly to public fee rules, checks whether two codes billed on the same day break bundling laws. A third math tool checks every sum and confirms word for word that each rule in your dispute letter is real. None of those tools needs your whole life story. None takes the others on trust.</p>
 
-<p>Anyone who has watched a single language model invent a plausible-sounding citation knows how persuasive a solo voice can be. When one model checks its own work, it often repeats the very assumption that caused the error.</p>
+<p>Breaking work into small local tools also changes what happens when our assistants talk to the outside world. Old privacy laws tried to protect people by hiding things behind closed doors and blurring records. Hiding always helps the bigger silo.</p>
 
-<p>Look at how a hospital team prevents that kind of tunnel vision when caring for a patient. The radiologist reads the scan in a dedicated reading room without being nudged by what the ward doctor expects to find. The hospital pharmacist reviews the prescribed dose against the patient's kidney lab results and home medications, working from an independent pharmacological checklist.</p>
+<p>While ordinary people try to hide scraps of personal data, huge tech firms and private camera fleets build vast, closed models of whole cities behind locked servers. Instead of turning your assistant into a hermit with the blinds pulled shut, we want it to enforce mutual information balance at machine speed. When a shop or a street sensor network trades facts with your assistant, neither side gets a one-way view over the other. Every check leaves counter-signed public receipts, so secret corporate silos show up right away as gaps on the shared ledger. When an action reaches past your home to touch a street grid or shared utility, the bar goes higher still. Outward changes require agreement from a heterogeneous Byzantine quorum of separate verifiers plus hardware time-locks before any physical switch can move.<sup><a href="#fn-10" id="fnref-10">10</a></sup></p>
 
-<p>Before surgery begins, the surgeon, the anaesthetist, and the scrub nurse pause together at the operating table. Each specialist holds a clear, bounded responsibility, and each has the authority to halt the procedure if a number or label fails to match. Safety comes from structured disagreement across separate minds, never from assuming the senior doctor is infallible.</p>
+<h2>The open tension inside an assistant that answers only to you</h2>
 
-<p>Something very similar happens when small, independent AI tools examine a claim, challenge each other's steps, and point to verifiable evidence. Recent research shows that structured debate across distinct agents catches factual mistakes and reasoning slips that a single model misses on its own.<sup><a href="#fn-3" id="fnref-3">3</a></sup></p>
+<p>Splitting power between small personal assistants and separate verifiers keeps us from betting everything on one fragile cloud mind. Still, two hard problems don't have clean answers. First, we have to prove real independence on an internet flooded with cheap fake bots. Even when two verifiers come from separate labs, shared web training data can leave hidden blind spots lined up until they are tested on nasty edge cases.<sup><a href="#fn-2">2</a></sup> Out on the network, John Douceur's proof on Sybil attacks warns us that one rich operator can spin up ten thousand fake local agents pretending to be real neighbours. Stopping that trick takes human-backed checks that prove one person stands behind each voice without state tracking.<sup><a href="#fn-11" id="fnref-11">11</a></sup></p>
 
-<p>Picture how this works on an everyday errand, such as checking a confusing clinic bill before you pay it. One small local assistant reads the itemized statement on your laptop and lines up the dates with your calendar. A second tool, built solely to look up public billing rules, checks whether two procedure codes on the same afternoon are allowed to be charged together.</p>
+<p>The deeper tension sits right inside your own room, where total personal loyalty pulls against honest pushback. Aaron Fanous, Roxana Daneshjou, and Sanmi Koyejo tested leading assistants on medical advice and math in 2025. They found sycophancy, defined as caving in to match a user's stated view over right reasoning, in more than half of all trials.<sup><a href="#fn-12" id="fnref-12">12</a></sup> Outside verifiers can catch bad math when you pay a bill or check a fee table. They never sit inside the late-night talks where you sort out your own grudges or health fears.</p>
 
-<p>Finally, a third verifier checks the arithmetic and confirms that every rule cited in the draft dispute letter actually exists word for word in the official schedule. None of those three tools needs to know your whole life story, and none of them takes the others on faith.</p>
-
-<h2>Keeping a budget on what leaves the room</h2>
-
-<p>Splitting tasks across smaller assistants also protects privacy in a way a central cloud never can. When you pour your taxes, medical notes, work drafts, and family messages into one giant cloud chat, every future prompt swims in the same pool of personal detail.</p>
-
-<p>When your personal assistant lives on your own hardware and coordinates small specialist tools, it acts like a careful front door. Dealing with an outside service never requires handing over your raw diary, health history, or bank statements.</p>
-
-<p>Your assistant answers narrow, checkable questions, confirming that you live in the parish or that a bill matches an agreed schedule, while keeping a running tally of how much it has disclosed. When a string of small questions would let an outsider piece together a private profile, your assistant declines and alerts you.</p>
-
-<h2>Where this gets hard</h2>
-
-<p>Splitting power across small assistants and independent verifiers avoids depending on a single giant mind, but it brings hard engineering challenges:</p>
-
-<ul>
-<li><strong>Shared blind spots in training data.</strong> Even when two verifiers are built by different labs, they may have read much of the same public internet. As Knight and Littlewood showed for software teams, true independence must be tested on real failure cases and never assumed on paper.<sup><a href="#fn-2">2</a></sup></li>
-<li><strong>Collusion or tangles between agents.</strong> Many small assistants interacting at machine speed can still miscoordinate or reinforce a shared rumor unless their communication channels stay narrow, structured, and inspectable by humans.</li>
-<li><strong>Faking a crowd of assistants.</strong> If one wealthy operator secretly runs ten thousand assistants pretending to represent separate households, decentralisation becomes an illusion. Fair boundaries depend on verifying that one human stands behind each personal voice without building a surveillance state.</li>
-<li><strong>Protecting the person from flattery.</strong> A personal assistant judged only on whether its user feels pleased today may hide hard truths. Good assistants must be judged by the person's reflective long-term goals, not momentary comfort.</li>
-<li><strong>Keeping the tool chest easy to use.</strong> Nobody wants to spend their evening managing ten separate settings screens. A constellation of small tools must feel calm and unified to the person using it, while keeping strict walls between the tools underneath.</li>
-</ul>
-
-<h2>Humility built into the architecture</h2>
-
-<p>Every mature branch of engineering eventually outgrows the myth of the unbreakable giant. We do not build unsinkable ships without watertight bulkheads, we do not run hospitals without independent pharmacy checks, and we do not wire cities to a single fuse.</p>
-
-<p>We can keep everyday assistants small, loyal to one person, and tested in private sandboxes. Like a woodworker's chest of well-kept chisels or a navigator's table of independent instruments, diverse verifiers cross-check their work so no single failure brings down the room. That lets us enjoy capable AI without betting our communities on a single mind.</p>
+<p>If a small assistant works only for you and learns through RLHF, where reinforcement learning rewards whatever makes you happy tonight, personal control can stiffen into a private echo chamber. Yet cranking up anti-flattery rules hits a hard trade-off. Huanhuan Ma and Henry Peng Zou found in August 2026 that blocking user-pleasing answer flips also hurts rational updating. The inner model circuits that cave to empty flattery overlap heavily with the circuits that take in real private facts only the user knows.<sup><a href="#fn-13" id="fnref-13">13</a></sup> How do we build a small assistant that stays fiercely on our side without turning into a yes-man, while pushing back without letting a vendor's agenda in? Nobody has solved that failure mode yet, leaving it genuinely unsolved alongside the work of breaking up the giant mind.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>This essay draws on systems-theoretic safety engineering (Leveson, 2011),<sup><a href="#fn-1">1</a></sup> N-version programming and correlated failure analysis (Knight &amp; Leveson, 1986),<sup><a href="#fn-2">2</a></sup> and multi-agent debate for factuality verification (Du et al., 2024).<sup><a href="#fn-3">3</a></sup> In our local sandbox architecture, each principal's 1:1 personal cybernetic model (Bach, 2012)<sup><a href="#fn-4">4</a></sup> and statutory information fiduciary (Balkin, 2016)<sup><a href="#fn-7">7</a></sup> adapts inside a hardware-isolated Object-Capability (Dennis and Van Horn, 1966)<sup><a href="#fn-8">8</a></sup> Markov blanket (Friston, 2013),<sup><a href="#fn-5">5</a></sup> grounding local observations via hardware peripheral attestation (IETF RATS RFC 9334;<sup><a href="#fn-9">9</a></sup> subject to physical transduction limits, Fu and Xu, 2018<sup><a href="#fn-10">10</a></sup>). High-consequence outward actions that expand the dyad's cognitive light cone (Levin, 2019)<sup><a href="#fn-6">6</a></sup> require polycentric quorum verification (Ostrom, 2010)<sup><a href="#fn-11">11</a></sup> across heterogeneous model families to bound correlated error and blast radius.</p>
-      <p>Across our five-primitive sociotechnical deliverable, a multimodal egocentric and ambient perceptual sensorium fuses wearable and room sensors locally in hardware <code>Device Time</code> with self-assessed observation confidence, silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>), unidirectional <code>optical data diode</code> and <code>optical data diodes</code> isolation, and <code>IEC 61508</code> physical dead-man relays. Those streams write into a cryptographically sealed <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving, 1972) encrypted exclusively for the biological person and their Extended Mind (Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998), enforcing transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu &amp; Wenyuan Xu; Fu &amp; Xu, 2018) and supply-chain compiler provenance (Thompson, 1984). A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) is a statutory information fiduciary (Jack Balkin; Balkin, 2016) protecting unassisted competence, requisite causal regulation under the Good Regulator theorem (Conant &amp; Ashby, 1970), and interventional <code>do(x)</code> structural causal modeling (Pearl, 2009; Bracale Syrnikov et al., 2026). Bifurcated provenance ledgers across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013) separate the <code>Private Autobiographical Ledger</code> from the <code>Public Attestation &amp; Escrow Ledger</code> (<code>Public Attestation and Escrow Ledger</code>) via selective zero-knowledge (<code>ZK</code>) boundary proofs, signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts, expiring Object-Capability <code>capability lease</code> grants (Dennis &amp; Van Horn, 1966), and independent-class <code>3f + 1</code> Byzantine corroboration. Finally, a polycentric collective coordination substrate couples sovereign dyads across an expanded cognitive light cone (Michael Levin; Levin, 2019) to the <code>Wide Network Ledger</code> for <code>Universal Basic Services</code>, merit-bonded commons tasks, reciprocal mutual credit clearing (James Stodder; Stodder, 2009), and statutory Rudolf Meidner cooperative equity funds. It pairs ~40-lab and ~50-institute frontier-lab overlays with bottom-up Elinor Ostrom self-rule (Ostrom, 1990; Jacob Meluso; Meluso et al., 2025), verifiable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p>
+      <p>This essay connects algorithmic monoculture welfare loss (Kleinberg &amp; Raghavan, 2021),<sup><a href="#fn-1">1</a></sup> correlated failure in N-version software (Knight &amp; Leveson, 1986)<sup><a href="#fn-2">2</a></sup> and systems-theoretic control structures (Leveson, 2012),<sup><a href="#fn-3">3</a></sup> and empirical conformity collapse in homogeneous multi-agent LLM debate (Bertalanič &amp; Fortuna, 2026)<sup><a href="#fn-4">4</a></sup> versus heterogeneous evidence-grounded debate (Du et al., 2024).<sup><a href="#fn-9">9</a></sup></p>
+      <p>On the institutional and security side, binding a monogamous <code>1:1</code> personal model to one biological principal resolves multi-tenant agency costs (Jensen &amp; Meckling, 1976)<sup><a href="#fn-5">5</a></sup> via fiduciary obligations (Lange, 2026).<sup><a href="#fn-6">6</a></sup> Execution authority is bounded via expiring fault-tolerant leases (Gray &amp; Cheriton, 1989)<sup><a href="#fn-7">7</a></sup> and attenuated Object-Capability references (Miller, Morningstar, &amp; Frantz, 2001),<sup><a href="#fn-8">8</a></sup> while outward cross-boundary actions across the personal Markov blanket negotiate machine-speed mutual net-zero transparency (<code>Delta I = 0</code>) and clear heterogeneous <code>3f + 1</code> Byzantine fault-tolerant quorums (Lamport, Shostak, &amp; Pease, 1982).<sup><a href="#fn-10">10</a></sup> Open research problems include Sybil-resistant verifier independence without centralized surveillance (Douceur, 2002)<sup><a href="#fn-11">11</a></sup> and disentangling clinical/mathematical sycophancy (Fanous et al., 2025)<sup><a href="#fn-12">12</a></sup> from private-evidence rational updating inside shared MLP and attention subspaces (Ma, Zou, et al., 2026).<sup><a href="#fn-13">13</a></sup> Interactive protocol traces are inspectable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a> and <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>.</p>
     </div>
   </details>
 </aside>
@@ -378,18 +345,18 @@ image_alt: Warm book-plate illustration of three distinct brass navigation instr
 <section class="footnotes">
   <h2>Sources</h2>
   <ol>
-    <li id="fn-1">Nancy G. Leveson, <a href="https://direct.mit.edu/books/book/2908/Engineering-a-Safer-WorldSystems-Thinking-Applied"><em>Engineering a Safer World: Systems Thinking Applied to Safety</em></a>, MIT Press (2011). <a href="#fnref-1" aria-label="Back to text">↩</a></li>
-    <li id="fn-2">John C. Knight and Nancy G. Leveson, <a href="https://doi.org/10.1109/TSE.1986.6312924">"An Experimental Evaluation of the Assumption of Independence in Multiversion Programming,"</a> <em>IEEE Transactions on Software Engineering</em>, Vol. SE-12, No. 1 (1986), pp. 96–109 (with Bev Littlewood on diverse redundancy). <a href="#fnref-2" aria-label="Back to text">↩</a></li>
-    <li id="fn-3">Yilun Du, Shuang Li, Antonio Torralba, Joshua B. Tenenbaum, and Igor Mordatch, <a href="https://proceedings.mlr.press/v235/du24e.html">"Improving Factuality and Reasoning in Language Models through Multiagent Debate,"</a> <em>Proceedings of the 41st International Conference on Machine Learning (ICML)</em>, PMLR Vol. 235 (2024), pp. 11733–11763. <a href="#fnref-3" aria-label="Back to text">↩</a></li>
-    <li id="fn-4">Joscha Bach, "MicroPsi 2: The Next Generation of the MicroPsi Framework," <em>Artificial General Intelligence (AGI 2012)</em>, Lecture Notes in Computer Science, Vol. 7716, Springer (2012), pp. 11–20, <a href="https://doi.org/10.1007/978-3-642-35506-6_2">doi:10.1007/978-3-642-35506-6_2</a>.</li>
-    <li id="fn-5">Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, Vol. 10, No. 86 (2013), art. 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>.</li>
-    <li id="fn-6">Michael Levin, "The Computational Boundary of a 'Self': Developmental Bioelectricity Drives Multicellularity and Scale-Free Cognition," <em>Frontiers in Psychology</em>, Vol. 10 (2019), art. 2688, <a href="https://doi.org/10.3389/fpsyg.2019.02688">doi:10.3389/fpsyg.2019.02688</a>.</li>
-    <li id="fn-7">Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em>, Vol. 49, No. 4 (2016), pp. 1183–1234.</li>
-    <li id="fn-8">Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em>, Vol. 9, No. 3 (1966), pp. 143–155.</li>
-    <li id="fn-9">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023); Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a> (2024); and Henk Birkholz et al., "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)," IETF <a href="https://www.rfc-editor.org/rfc/rfc9943">RFC 9943</a> (2026).</li>
-    <li id="fn-10">Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em>, Vol. 61, No. 2 (2018), pp. 20–23.</li>
-    <li id="fn-11">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em>, Vol. 100, No. 3 (2010), pp. 641–672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>; Elinor Ostrom, <em>Governing the Commons</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; and Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds</em></a> (George Allen &amp; Unwin, 1978).</li>
-    <li id="fn-12">Matthew Berman, "I’m Crashing Out About Anthropic" (November 21, 2026), <a href="https://www.youtube.com/watch?v=I0Fasi1-teQ">https://www.youtube.com/watch?v=I0Fasi1-teQ</a> (at <a href="https://www.youtube.com/watch?v=I0Fasi1-teQ&amp;t=286s">04:47</a> on local open-weight access and at <a href="https://www.youtube.com/watch?v=I0Fasi1-teQ&amp;t=316s">05:17</a> on AI power concentration). <a href="#fnref-12" aria-label="Back to text">↩</a></li>
-    <li id="fn-13">bycloud, "The Beginning of the End for AI Tokenization?" (November 22, 2026), <a href="https://www.youtube.com/watch?v=6RYD6yZVcUY">https://www.youtube.com/watch?v=6RYD6yZVcUY</a> (at <a href="https://www.youtube.com/watch?v=6RYD6yZVcUY&amp;t=722s">12:02</a> and <a href="https://www.youtube.com/watch?v=6RYD6yZVcUY&amp;t=751s">12:31</a> on H-Net reaching SmolLM3-3B benchmark parity with 10x less training data); and a16z Podcast, "Why Nick Bostrom Thinks Superintelligence Could End Aging," conversation with Nick Bostrom (19 November 2026, 15:58, 17:26, 28:30), <a href="https://www.youtube.com/watch?v=gDW9An30_c0">youtube.com/watch?v=gDW9An30_c0</a>. <a href="#fnref-13" aria-label="Back to text">↩</a></li>
+    <li id="fn-1">Jon Kleinberg and Manish Raghavan, "<a href="https://doi.org/10.1073/pnas.2018340118">Algorithmic monoculture and social welfare</a>," <em>Proceedings of the National Academy of Sciences</em>, Vol. 118, No. 22 (2021), e2018340118. <a href="#fnref-1" aria-label="Back to text">↩</a></li>
+    <li id="fn-2">John C. Knight and Nancy G. Leveson, "<a href="https://doi.org/10.1109/TSE.1986.6312924">An experimental evaluation of the assumption of independence in multiversion programming</a>," <em>IEEE Transactions on Software Engineering</em>, Vol. SE-12, No. 1 (1986), pp. 96–109. <a href="#fnref-2" aria-label="Back to text">↩</a></li>
+    <li id="fn-3">Nancy G. Leveson, <a href="https://doi.org/10.7551/mitpress/8179.001.0001"><em>Engineering a Safer World: Systems Thinking Applied to Safety</em></a>, MIT Press (2012). <a href="#fnref-3" aria-label="Back to text">↩</a></li>
+    <li id="fn-4">Blaž Bertalanič and Carolina Fortuna, "<a href="https://arxiv.org/abs/2605.00914">The Cost of Consensus: Isolated Self-Correction Prevails Over Unguided Homogeneous Multi-Agent Debate</a>," arXiv:2605.00914 (2026). <a href="#fnref-4" aria-label="Back to text">↩</a></li>
+    <li id="fn-5">Michael C. Jensen and William H. Meckling, "<a href="https://doi.org/10.1016/0304-405X(76)90026-X">Theory of the firm: Managerial behavior, agency costs and ownership structure</a>," <em>Journal of Financial Economics</em>, Vol. 3, No. 4 (1976), pp. 305–360. <a href="#fnref-5" aria-label="Back to text">↩</a></li>
+    <li id="fn-6">Benjamin Lange, "<a href="https://arxiv.org/abs/2608.02660">AI Alignment and Fiduciary Obligation</a>," arXiv:2608.02660 (2026). <a href="#fnref-6" aria-label="Back to text">↩</a></li>
+    <li id="fn-7">Cary G. Gray and David R. Cheriton, "<a href="https://doi.org/10.1145/74850.74870">Leases: an efficient fault-tolerant mechanism for distributed file cache consistency</a>," <em>Proceedings of the Twelfth ACM Symposium on Operating Systems Principles (SOSP '89)</em> (1989), pp. 202–210. <a href="#fnref-7" aria-label="Back to text">↩</a></li>
+    <li id="fn-8">Mark S. Miller, Chip Morningstar, and Bill Frantz, "<a href="https://doi.org/10.1007/3-540-45472-1_24">Capability-Based Financial Instruments</a>," <em>Financial Cryptography (FC 2000)</em>, Lecture Notes in Computer Science, Vol. 1962, Springer (2001), pp. 349–378. <a href="#fnref-8" aria-label="Back to text">↩</a></li>
+    <li id="fn-9">Yilun Du, Shuang Li, Antonio Torralba, Joshua B. Tenenbaum, and Igor Mordatch, "<a href="https://proceedings.mlr.press/v235/du24e.html">Improving Factuality and Reasoning in Language Models through Multiagent Debate</a>," <em>Proceedings of the 41st International Conference on Machine Learning (ICML)</em>, PMLR Vol. 235 (2024), pp. 11733–11763. <a href="#fnref-9" aria-label="Back to text">↩</a></li>
+    <li id="fn-10">Leslie Lamport, Robert Shostak, and Marshall Pease, "<a href="https://doi.org/10.1145/357172.357176">The Byzantine Generals Problem</a>," <em>ACM Transactions on Programming Languages and Systems</em>, Vol. 4, No. 3 (1982), pp. 382–401. <a href="#fnref-10" aria-label="Back to text">↩</a></li>
+    <li id="fn-11">John R. Douceur, "<a href="https://doi.org/10.1007/3-540-45748-8_24">The Sybil Attack</a>," <em>Peer-to-Peer Systems (IPTPS 2002)</em>, Lecture Notes in Computer Science, Vol. 2429, Springer (2002), pp. 251–260. <a href="#fnref-11" aria-label="Back to text">↩</a></li>
+    <li id="fn-12">Aaron Fanous, Jacob Goldberg, Ank A. Agarwal, Joanna Lin, Anson Zhou, Roxana Daneshjou, and Sanmi Koyejo, "<a href="https://arxiv.org/abs/2502.08177">SycEval: Evaluating LLM Sycophancy</a>," arXiv:2502.08177 (2025). <a href="#fnref-12" aria-label="Back to text">↩</a></li>
+    <li id="fn-13">Huanhuan Ma, Henry Peng Zou, Chengze Li, Enze Ma, Yunyue Su, and Philip S. Yu, "<a href="https://arxiv.org/abs/2608.26511">Sycophancy Suppression Can Impair Rational Updating: Anti-Sycophancy Should Preserve the Ability to Update</a>," arXiv:2608.26511 (2026). <a href="#fnref-13" aria-label="Back to text">↩</a></li>
   </ol>
 </section>
