@@ -1,276 +1,79 @@
 ---
-title: When an assistant reads the rules
-description: Automated agents deployed to check regulations or approve public benefits cannot simply predict the next fluent word. Grounding compliance in verified statutes and human caseworker escalation protects real people from polite mistakes.
-reader: Public servants, municipal administrators, compliance officers and citizens navigating automated public decisions.
-takeaway: Language models predict fluent sentences, not legal truth. When public agencies deploy AI agents to check permits, benefits, or regulatory filings, they must anchor every decision in authoritative statutory texts and guarantee automatic escalation to human caseworkers whenever rules conflict.
+title: The assistant at the permit counter
+description: City chatbots and automated benefit tools fail when they confuse fluent civil-service phrasing with the dated law in force. Pairing hash-pinned statutory retrieval with calibrated abstention and citizen-side receipt checks keeps public rules accountable.
+reader: Public servants, municipal administrators, legal-aid advocates, and residents dealing with automated permit or benefit decisions.
+takeaway: Language models predict fluent wording rather than legal truth; public agencies deploying AI agents for permits or benefits need version-hashed statutory retrieval, calibrated abstention to human caseworkers, and symmetric receipts residents can check with their own assistants.
 template: article
 date: 2026-11-07
 order: 42
 category: Governing
-minutes: 8
+minutes: 7
 image: post-when-an-assistant-reads-the-rules.jpg
 image_alt: A delicate pastel watercolor vignette of a municipal clerk at a sunlit wooden desk with rolled blueprints and an open rulebook, fading into warm cream paper.
-lede: Language models predict fluent wording instead of legal truth. When public agencies use AI agents to check permits, benefits, or filings, every decision must cite the exact statute it relied on. Whenever two rules conflict or confidence drops, the file must go to a human caseworker.
+lede: Public agencies are putting language models in front of permit rules and benefit forms. Because fluent administrative prose often hides fabricated or outdated clauses, public compliance tools must pin every check to a dated statutory text, abstain when rules clash, and hand residents a verifiable receipt.
 ---
-<p>An agent asked whether an applicant qualifies for a heating grant can produce a paragraph that sounds like the regulation without being grounded in it. A human inspector checks the measurement against the exact clause and, when two bylaws disagree, hands the file to someone with authority. Agents that decide public matters need the same discipline.</p>
+<p>In March 2024, reporter Colin Lecher tested MyCity, the official AI chatbot that was launched by New York City a few months earlier to help small shop owners and landlords follow local rules.<sup><a href="#fn1">1</a></sup> Answering in calm, polite civil-service prose, the bot told bosses they could take a cut of workers' tips. It told shops they could refuse paper cash, breaking a 2020 city law, and assured landlords they could turn away tenants who pay rent with Section 8 housing vouchers.<sup><a href="#fn1">1</a></sup> Every answer sounded like a patient clerk reading straight from the city code, and every one broke the law.</p>
 
-<h2>Fluent guessing</h2>
+<p>Public offices had already seen what happens when unchecked software decides benefits with no language model in the loop at all. Between 2013 and 2015, an automated state unemployment system in Michigan (MiDAS) matched claimant forms against rigid fraud rules without human review. Roughly 40,000 people were accused of fraud, triggering garnished pay and fourfold fines.<sup><a href="#fn2">2</a></sup> When the state auditor later checked those files, 93% of the fraud rulings were wrong.<sup><a href="#fn2">2</a></sup></p>
 
-<p>When a modern language model reads an official application, it does not consult a physical rulebook. It calculates probabilities across words. It predicts which phrases usually follow one another in government reports.</p>
+<p>Put Michigan's rigid rule script next to New York's smooth chat bot and we can see why city offices keep getting burned. Brittle code snaps on ordinary human edge cases, while modern chat models wrap bad law in smooth sentences that look ready for city letterhead.</p>
 
-<p>Most of the time, this produces answers that sound astonishingly polished. The assistant quotes administrative phrases with flawless grammar. It drafts formal denial letters that read like they came from a seasoned legal clerk. It cites section numbers with total confidence.</p>
+<p>Anyone who has waited three hours on plastic chairs at a permit counter or watched winter heating forms pile up past January knows why public managers want help. We shouldn't mock them for trying to clear a backlog. The trouble starts when buyers mistake smooth wording for legal truth.</p>
 
-<p>Yet under the hood, the model is guessing. If a regional statute changed three months ago, or if two clauses contain a delicate exception, a general language model often invents a plausible-sounding compromise. In public administration, this is dangerous. A machine does not need to sound angry to harm a family. A polite, fluent hallucination can deny a winter heating subsidy or block an accessible wheelchair ramp just as effectively as a broken furnace.</p>
+<p>In 2024, Matthew Dahl, Varun Magesh, Mirac Suzgun, and Daniel Ho tested big language models on real federal court cases.<sup><a href="#fn3">3</a></sup> They found made-up holdings or false facts on 58% of runs in ChatGPT-4 and up to 88% in Llama 2.<sup><a href="#fn3">3</a></sup> Worse for a city counter, the models tracked their own epistemic uncertainty poorly on any calibration curve. When a prompt held a false legal guess, the bots went right along with it, a failure known in machine learning as sycophancy.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Fluency does not equal legal accuracy. A software assistant that writes like a lawyer is still guessing unless every determination is mechanically anchored to an official legal text.</p>
+<p>Think about how a real building clerk checks a wheelchair ramp drawing at a city desk. If a builder asks whether a steeper ramp can pass on a tight brick lot, she doesn't make up a rule from memory of what building codes usually sound like. She pulls the current binder off the shelf, checks the council date stamped at the top, and lays her ruler on the slope limit. Then she writes the clause number on a carbon slip so the builder can read the exact same line at home. When the fire-exit rule and the old-brick bylaw clash, she doesn't guess. She flags the clash and sends the file up to the zoning board. A chat model trained to sound helpful does the reverse when distributional shift hits after a fresh law change, blending old clauses into a neat fake rule.</p>
 
-<h2>Grounding decisions in the statute</h2>
+<h2>Pinning every check to the law in force</h2>
 
-<figure class="explainer" id="ex-statutory-vs-probabilistic">
-  <style>
-    #ex-statutory-vs-probabilistic {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-statutory-vs-probabilistic,
-    [data-theme="light"] #ex-statutory-vs-probabilistic {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-    }
-    :root[data-theme="light"] #ex-statutory-vs-probabilistic svg,
-    [data-theme="light"] #ex-statutory-vs-probabilistic svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-statutory-vs-probabilistic {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #F0B87A;
-        border-color: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-statutory-vs-probabilistic figcaption {
-        color: #C2B8AC;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-statutory-vs-probabilistic {
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-statutory-vs-probabilistic figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    :root[data-theme="dark"] #ex-statutory-vs-probabilistic,
-    [data-theme="dark"] #ex-statutory-vs-probabilistic {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #F0B87A;
-      border-color: #322E3D;
-    }
-    #ex-statutory-vs-probabilistic svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-statutory-vs-probabilistic .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.04em;
-    }
-    #ex-statutory-vs-probabilistic .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-statutory-vs-probabilistic .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-statutory-vs-probabilistic figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-statutory-vs-probabilistic .diagram-desktop { display: none; }
-      #ex-statutory-vs-probabilistic .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-statutory-vs-probabilistic .diagram-desktop { display: none; }
-      #ex-statutory-vs-probabilistic .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 350" role="img" aria-labelledby="ex-stat-title ex-stat-desc">
-    <title id="ex-stat-title">Probabilistic guessing versus statutory grounding and human escalation</title>
-    <desc id="ex-stat-desc">Left panel shows an ungrounded language model guessing legal wording from training weights and issuing an unaccountable denial. Right panel shows an agent bound to a verified statutory corpus that cites exact sections and escalates ambiguous files to a human caseworker.</desc>
-    <line x1="350" y1="14" x2="350" y2="336" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Ungrounded: Probabilistic word guess</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Generates replies from training weights</text>
-      <line x1="16" y1="52" x2="338" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="25" y1="68" x2="25" y2="234" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Citizen benefit or permit filing</text>
-      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Heating grant or zoning form enters chat prompt</text>
-      <line x1="38" y1="136" x2="338" y2="136" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="147" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="154" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Statistical next-word prediction</text>
-      <text x="38" y="171" font-size="11" fill="var(--ex-muted)">Invents phantom clauses and smooths exceptions</text>
-      <line x1="38" y1="216" x2="338" y2="216" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="227" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="234" font-size="12" font-weight="700" fill="var(--ex-ink)">3. No escalation when rules conflict</text>
-      <text x="38" y="251" font-size="11" fill="var(--ex-muted)">Outputs confident denial without caseworker review</text>
-      <line x1="16" y1="308" x2="338" y2="308" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="16" y="317" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="28" y="322" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Fluent but unaccountable denial</text>
-    </g>
-    <g>
-      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Grounded: Statutory corpus &amp; escalation</text>
-      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Bound to verified law and human caseworker review</text>
-      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="375" y1="68" x2="375" y2="234" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="372" y="67" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="388" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Authenticated statutory corpus</text>
-      <text x="388" y="91" font-size="11" fill="var(--ex-muted)">Retrieves verbatim clauses from verified law</text>
-      <line x1="388" y1="136" x2="684" y2="136" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="372" y="147" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="388" y="154" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Deterministic clause check</text>
-      <text x="388" y="171" font-size="11" fill="var(--ex-muted)">Attaches exact section citation and version hash</text>
-      <line x1="388" y1="216" x2="684" y2="216" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="372" y="227" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="388" y="234" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Mandatory caseworker escalation</text>
-      <text x="388" y="251" font-size="11" fill="var(--ex-muted)">Conflicting rules or denials route to human staff</text>
-      <line x1="366" y1="308" x2="684" y2="308" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="366" y="317" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="378" y="322" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Auditable citation or human review</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 430" role="img" aria-labelledby="ex-stat-mobile-title ex-stat-mobile-desc">
-    <title id="ex-stat-mobile-title">Mobile comparison of probabilistic word guessing versus statutory grounding</title>
-    <desc id="ex-stat-mobile-desc">Top panel shows ungrounded statistical prediction inventing phantom legal clauses. Bottom panel shows statutory corpus grounding with mandatory human caseworker escalation.</desc>
-    <g>
-      <rect x="12" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="24" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">Ungrounded: Word guessing</text>
-      <line x1="12" y1="32" x2="308" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="12" y="54" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Citizen benefit or permit filing</text>
-      <text x="12" y="70" font-size="11" fill="var(--ex-muted)">Application judged from training weights</text>
-      <text x="12" y="98" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Statistical next-word guess</text>
-      <text x="12" y="114" font-size="11" fill="var(--ex-muted)">Invents clauses and smooths exceptions</text>
-      <text x="12" y="142" font-size="12" font-weight="700" fill="var(--ex-ink)">3. No conflict escalation</text>
-      <text x="12" y="158" font-size="11" fill="var(--ex-muted)">Denies benefit without human review</text>
-      <text x="12" y="186" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Fluent, unaccountable denial</text>
-    </g>
-    <line x1="12" y1="212" x2="308" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="12" y="232" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="24" y="238" font-size="11" font-weight="700" fill="var(--ex-signal)">Grounded: Statutory corpus</text>
-      <line x1="12" y1="248" x2="308" y2="248" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="12" y="272" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Authenticated legal corpus</text>
-      <text x="12" y="288" font-size="11" fill="var(--ex-muted)">Retrieves verbatim statutory sections</text>
-      <text x="12" y="316" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Deterministic clause citation</text>
-      <text x="12" y="332" font-size="11" fill="var(--ex-muted)">Logs exact section and version hash</text>
-      <text x="12" y="360" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Mandatory caseworker handoff</text>
-      <text x="12" y="376" font-size="11" fill="var(--ex-muted)">Conflicting rules escalate to human staff</text>
-      <text x="12" y="404" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Auditable citation or review</text>
-    </g>
-  </svg>
-  <figcaption>Ungrounded language models fabricate legal justifications from probabilistic memory. Statutory grounding ties every assessment to authoritative law and escalates complex edge cases to human caseworkers.</figcaption>
-</figure>
+<p>What happens when we stop an agent from guessing out of its weights and tie it straight to the real law book? In October 2026, Soukaina Alaoui Ismaili and Jean-Sebastien Dessureault built a compliance agent for federal, Quebec, and City of Trois-Rivières rules.<sup><a href="#fn4">4</a></sup> They locked the tool to thirteen legal texts and scored each file on a fixed sheet. Whenever a score dropped too low, a handoff chain wrote an explanation and called in a human clerk.<sup><a href="#fn4">4</a></sup></p>
 
-<p>To prevent these harms, public bodies cannot deploy raw commercial chatbots as legal decision-makers. They need two concrete engineering boundaries.</p>
+<p>On their hand-checked test set, that agent split every passing text from every failing one and gave steady scores on repeat runs.<sup><a href="#fn4">4</a></sup> Still, we shouldn't claim more than the study actually did. Their gold test set had fifteen texts over thirteen laws.<sup><a href="#fn4">4</a></sup> Going from fifteen clean test files in one Quebec city to a big city's live code means tracking thousands of edited clauses, fee tables, and winter rules that change mid-month.</p>
 
-<p>First, the assistant must be bound to an authoritative statutory corpus.<sup><a href="#fn1">1</a></sup> When a municipal agent evaluates a permit, it cannot pull legal interpretations from its training weights. It must retrieve the official text of the relevant bylaws directly from an authenticated public repository. Every conclusion must include an exact section citation, a verbatim excerpt, and a verifiable hash proving which version of the law was in effect that morning.</p>
+<p>Doing that job safely takes two clear ideas. First is content provenance: each time an agency bot checks a permit or heating grant, it must pull the exact words from a checked public archive. It also has to stamp its reply with a Merkle tree hash showing which dated copy of the bylaw was used that morning. Second is selective classification, set out for deep networks by Yonatan Geifman and Ran El-Yaniv.<sup><a href="#fn5">5</a></sup> Under that rule, a model trades broad coverage for lower risk and refuses to decide when confidence falls below a set bar.<sup><a href="#fn5">5</a></sup> In a casual chat app, saying "I don't know" feels rude. At a benefit desk, error costs lean hard to one side. Waiting two days while a clerk reads an odd pay stub is a small nuisance, while a fast wrong "no" can cut off a family's heat in January.</p>
 
-<p>In one small evaluation, a compliance agent built this way separated every conforming text from every non-conforming one in a 15-text test set.<sup><a href="#fn1">1</a></sup> When models are restricted to retrieving and comparing verified legal paragraphs, they stop hallucinating imaginary exemptions. The software acts less like an unguided author and more like the building inspector's scale ruler.</p>
+<h2>Why a busy clerk still clicks approve</h2>
 
-<h2>When the algorithm must hand the file back</h2>
+<p>Public rules are starting to ask for these brakes. Canada's 2024 Directive on Automated Decision-Making requires human review tiers for high-stakes federal calls, and Articles 14 and 27 of the European AI Act require rights checks and human override switches.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup> Yet anyone who has worked in a busy city office has to ask an awkward question. Does sending hard files to a human clerk really protect people when two hundred red-flagged claims land on one desk before lunch?</p>
 
-<p>The second safeguard is even more important: mandatory human escalation.</p>
+<p>In sociology, scholars have watched this squeeze for forty years. Building on Michael Lipsky's work on frontline offices, Ali Alkhatib and Michael Bernstein called these systems street-level algorithms to show why rigid code breaks where written rules meet messy lives.<sup><a href="#fn8">8</a></sup> A counter clerk does far more than route forms. Her real job is using judgment in the gaps a council never wrote down, like a parent working two split farm jobs or a hall built across two lot lines.<sup><a href="#fn8">8</a></sup></p>
 
-<p>No statutory code covers every human situation. Life is messy. A family applying for childcare relief might have a non-standard employment contract. A community centre renovating its roof might sit across two zoning boundaries.</p>
+<p>Suppose an office lets a bot clear the easy ninety percent of forms and dumps only knotted edge cases onto fewer staff. If those clerks are still graded on daily file counts, Goodhart's law and metric fixation kick in fast. Tired clerks slip into automation bias and slow deskilling. They back the machine's red flag because overruling it takes twenty minutes of notes they don't have time to write.</p>
 
-<p>In standard commercial software, an agent is rewarded for giving a final answer quickly. But in public administration, giving a fast answer is far less important than giving a fair one. When a compliance agent encounters conflicting bylaws or uncertainty above a defined threshold, it must not guess. It must stop immediately and hand the complete file to a human caseworker.<sup><a href="#fn1">1</a></sup></p>
+<p>Lab tests show how hard it is to break that habit. Ben Green and Yiling Chen tested people making pretrial and loan calls with an algorithm's risk score on screen.<sup><a href="#fn9">9</a></sup> Reviewers couldn't tell when the score was wrong and failed to tune how much they trusted it.<sup><a href="#fn9">9</a></sup> Putting a person in the loop on paper didn't save the call when workload and screen design pushed them to rubber-stamp the queue.</p>
 
-<p>This escalation cannot be optional. Public procurement rules should require automated systems to include deterministic stop switches. Whenever an applicant would be denied a vital public service, a human officer must personally review the evidence and sign the determination.<sup><a href="#fn2">2</a></sup></p>
+<p>Look at why that setup stays so uneven in economics. The agency owns the bot, the scoring sheet, and the rushed clerk, while the resident faces deep information asymmetry and gets a two-line refusal note. That principal-agent gap shifts once we require mutual net-zero transparency across both sides of the desk. Every city check can hand the resident a signed receipt with the exact bylaw lines, the rubric trace, and the version hash used that day. Costly verification then drops near zero for the resident too.</p>
 
-<p>This principle is already entering public policy. Guidelines from international standards bodies and public directives now mandate that automated systems provide clear human override controls and meaningful explanations for adverse decisions.<sup><a href="#fn3">3</a></sup></p>
+<p>With that receipt in hand, your own personal agent, bound to you as an information fiduciary, can pull the same public law book in seconds. Neighbours who carry no phone or computer at all can use a shared community agent at a local legal-aid desk to run the exact same check. It can spot a stale clause or missed exception right away and file an appeal before heat or rent aid stops. And for basic needs like winter heat or neighborhood clinics, Universal Basic Services give us a cleaner fix still, cutting out mean little poverty tests instead of buying fancier bots to police forms.</p>
 
-<h2>Honest limits</h2>
+<h2>When exact code hardens a bad rule</h2>
 
-<p>We should be realistic about what technology can and cannot do. Binding an assistant to a statutory corpus prevents hallucinations, but it does not make bad laws fair.</p>
+<p>Suppose we build every piece of this well. Every city agent pulls from an open, hash-stamped law book and hands off cleanly when two rules clash. Every resident gets a receipt their own personal or clinic agent can check in a blink. Does that settle how software should read public law?</p>
 
-<p>If a city bylaw is written ambiguously, or if an administrative rule unfairly excludes migrant workers, software will simply enforce that injustice with mechanical precision. Maintaining verified digital repositories of municipal codes across thousands of jurisdictions is also an enormous civic challenge.</p>
+<p>I don't think it does, because full legal legibility opens up a tough pull inside local self-rule that code alone can't fix. Real city codes grow as piles of fifty-year-old compromises, fuzzy residence tests, and ugly cutoffs that nobody repealed because human clerks used common sense when a strict reading did something cruel. Suppose an old bylaw shuts out migrant farm hands or three families sharing one gas meter. A loose chat bot fails at random, while a hash-pinned agent will enforce that bad line every single time.</p>
 
-<p>Technology cannot replace political accountability. It cannot relieve citizens of the duty to attend council meetings, question procurement budgets, and demand fair rules. Demanding statutory grounding and human caseworker escalation keeps public algorithms acting as accountable tools instead of unreviewed judges.</p>
-
-<p>You can explore how community leaders and public officials bind compliance agents to statutory texts and caseworker escalation in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.<sup><a href="#fn4">4</a></sup></p>
+<p>Making every clause and receipt crystal clear on both sides of the counter wipes out secret favours and unwritten mercy together. Dragging every harsh rule into open light could help our epistemic commons by pushing city councils to repeal bad laws once legal-aid agents chart every unfair cutoff for the evening news. Yet councils vote on a slow yearly clock while rent and frost show up every week. Keeping room for fair human grace alive during the slow months after software exposes a broken bylaw, without letting back-room deals return, is a political duty no retrieval tool can carry for us.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers: formal mechanisms and grounding</summary>
+    <summary>For researchers: statutory retrieval, selective prediction, and symmetric receipts</summary>
     <div>
-      <p>This article builds on empirical research into legal compliance agents, administrative law safeguards, and capability-bounded system architecture:</p>
-      <ul>
-        <li><strong>Statutory Corpus Grounding:</strong> Alaoui Ismaili and Dessureault (arXiv:2610.27347, 2026<sup><a href="#fn1">1</a></sup>) describe a compliance agent that grounds its judgement in a fixed corpus of thirteen federal, Quebec, and municipal instruments, escalating to a human reviewer when its score falls below a threshold. On a hand-annotated set of fifteen texts it separated every conforming text from every non-conforming one.</li>
-        <li><strong>Public Administration Directives &amp; EU AI Act:</strong> The Treasury Board of Canada <em>Directive on Automated Decision-Making</em> (2024<sup><a href="#fn2">2</a></sup>) establishes mandatory human review tiers for high-impact decisions, while Regulation (EU) 2024/1689<sup><a href="#fn3">3</a></sup> mandates fundamental rights impact assessments (Article 27) and operational human oversight switches (Article 14).</li>
-        <li><strong>Fiduciary Loyalty, Capability Leases &amp; Provenance Receipts:</strong> Within our five-primitive architecture, wearable and ambient sensors synchronize in hardware <code>Device Time</code> via <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> (RFC 9334, Birkholz et al., 2023<sup><a href="#fn7">7</a></sup>). Sensor streams pass through optical data diodes and <code>IEC 61508</code> dead-man relays into a local <code>C2PA</code> episodic vault while respecting transduction realism across the analog hole (Fu &amp; Xu, 2018). A <code>1:1</code> personal model acts as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn4">4</a></sup>) across the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>), partitioning the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger. Outward compliance checks execute inside an Object-Capability sandbox (Dennis and Van Horn, 1966<sup><a href="#fn6">6</a></sup>) and emit <code>IETF SCITT</code> receipts to the Wide Network Ledger for Universal Basic Services, polycentric commons rules (Ostrom, 1990<sup><a href="#fn4">4</a></sup>), and cooperative capital participation (Meidner, 1978<sup><a href="#fn4">4</a></sup>). Test these boundaries in the <a href="/labs/protocol-inspector/">Protocol Inspector</a> and the <a href="/labs/sensor-boundary/">Sensor &amp; Ledger Red-Team Sandbox</a>.</li>
-      </ul>
+      <p>Empirical evaluations document high legal confabulation and weak epistemic self-monitoring in ungrounded language models (58%–88% across federal court queries in Dahl et al., 2024<sup><a href="#fn3">3</a></sup>; municipal statutory violations in NYC's MyCity chatbot, Lecher, 2024<sup><a href="#fn1">1</a></sup>), while rigid deterministic benefit automation without caseworker review produces severe false-positive cascades (93% error rate across ~40,000 fraud flags in Michigan's MiDAS, Calo &amp; Citron, 2021<sup><a href="#fn2">2</a></sup>).</p>
+      <p>Alaoui Ismaili and Dessureault (arXiv:2610.27347, 2026<sup><a href="#fn4">4</a></sup>) bind compliance checks to 13 federal, Quebec, and Trois-Rivières municipal legal texts with threshold-triggered explainability reports and human escalation (15-text annotated benchmark). Scaling safely requires formal selective classification risk-coverage bounds (Geifman &amp; El-Yaniv, arXiv:1705.08500<sup><a href="#fn5">5</a></sup>), accounting for street-level discretion gaps (Alkhatib &amp; Bernstein, CHI 2019<sup><a href="#fn8">8</a></sup>) and human-in-the-loop miscalibration (Green &amp; Chen, CSCW 2019<sup><a href="#fn9">9</a></sup>), and executing agency checks inside narrow <code>Object-Capability</code> sandboxes that emit Merkle version-pinned statutory receipts for counter-auditing by a resident's principal-bound personal or community model under machine-speed mutual net-zero transparency (Treasury Board of Canada, 2024<sup><a href="#fn6">6</a></sup>; Regulation (EU) 2024/1689 Articles 14 and 27<sup><a href="#fn7">7</a></sup>). Inspect provenance envelopes in the <a href="/labs/protocol-inspector/">Protocol Inspector</a> and municipal procurement cards in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
   <ol>
-    <li id="fn1">Soukaina Alaoui Ismaili and Jean-Sebastien Dessureault, <a href="https://arxiv.org/abs/2610.27347">"An LLM-Based Agent for Legal Compliance Assessment: Architecture, Memory, and Evaluation in a Canadian and Quebec Context,"</a> <em>arXiv preprint arXiv:2610.27347</em> (2026).</li>
-    <li id="fn2">Treasury Board of Canada Secretariat, <a href="https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592">"Directive on Automated Decision-Making"</a> (2024).</li>
-    <li id="fn3">European Parliament and Council, <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">"Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act),"</a> <em>Official Journal of the European Union</em> (2024).</li>
-    <li id="fn4">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; Henk Birkholz et al., "An Architecture for Trustworthy and Transparent Digital Supply Chains," IETF SCITT Architecture, <em>draft-ietf-scitt-architecture</em> (2025), <a href="https://datatracker.ietf.org/doc/html/draft-ietf-scitt-architecture">datatracker.ietf.org</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">https://doi.org/10.1017/CBO9780511807763</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
-    <li id="fn5">Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">https://doi.org/10.1098/rsif.2013.0475</a></li>
-    <li id="fn6">Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, vol. 9, no. 3, pp. 143–155, March 1966. <a href="https://doi.org/10.1145/365230.365252">https://doi.org/10.1145/365230.365252</a></li>
-    <li id="fn7">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334, January 2023. <a href="https://www.rfc-editor.org/rfc/rfc9334">https://www.rfc-editor.org/rfc/rfc9334</a></li>
+    <li id="fn1">Colin Lecher, <a href="https://themarkup.org/news/2024/03/29/nycs-ai-chatbot-tells-businesses-to-break-the-law">"NYC's AI Chatbot Tells Businesses to Break the Law,"</a> <em>The Markup</em> (March 29, 2024).</li>
+    <li id="fn2">Ryan Calo and Danielle Keats Citron, <a href="https://scholarlycommons.law.emory.edu/elj/vol70/iss4/1/">"The Automated Administrative State: A Crisis of Legitimacy,"</a> <em>Emory Law Journal</em> 70, no. 4 (2021): 797–845.</li>
+    <li id="fn3">Matthew Dahl, Varun Magesh, Mirac Suzgun, and Daniel E. Ho, <a href="https://doi.org/10.1093/jla/laae003">"Large Legal Fictions: Profiling Legal Hallucinations in Large Language Models,"</a> <em>Journal of Legal Analysis</em> 16, no. 1 (2024): 64–93.</li>
+    <li id="fn4">Soukaina Alaoui Ismaili and Jean-Sebastien Dessureault, <a href="https://arxiv.org/abs/2610.27347">"An LLM-Based Agent for Legal Compliance Assessment: Architecture, Memory, and Evaluation in a Canadian and Quebec Context,"</a> <em>arXiv preprint arXiv:2610.27347</em> (October 2026).</li>
+    <li id="fn5">Yonatan Geifman and Ran El-Yaniv, <a href="https://arxiv.org/abs/1705.08500">"Selective Classification for Deep Neural Networks,"</a> <em>arXiv preprint arXiv:1705.08500</em> (2017).</li>
+    <li id="fn6">Treasury Board of Canada Secretariat, <a href="https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592">"Directive on Automated Decision-Making"</a> (2024).</li>
+    <li id="fn7">European Parliament and Council, <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">"Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act),"</a> <em>Official Journal of the European Union</em> (2024).</li>
+    <li id="fn8">Ali Alkhatib and Michael Bernstein, <a href="https://doi.org/10.1145/3290605.3300760">"Street-Level Algorithms,"</a> <em>Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems (CHI '19)</em> (2019): Paper 530, 1–13.</li>
+    <li id="fn9">Ben Green and Yiling Chen, <a href="https://doi.org/10.1145/3359152">"The Principles and Limits of Algorithm-in-the-Loop Decision Making,"</a> <em>Proceedings of the ACM on Human-Computer Interaction</em> 3, no. CSCW (2019): Article 50, 1–24.</li>
   </ol>
 </section>
