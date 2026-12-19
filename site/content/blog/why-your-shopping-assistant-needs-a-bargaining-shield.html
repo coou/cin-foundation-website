@@ -1,397 +1,87 @@
 ---
-title: Why your shopping assistant needs a bargaining shield
-description: When you send an assistant to buy or negotiate, vendor bots use private forecasting tools to squeeze every dollar. Here is how collective buyer shields level the field.
-reader: Anyone who uses, or will soon use, an AI assistant to buy goods, book travel, or renew contracts.
-takeaway: Isolated buyer assistants lose out to seller algorithms equipped with forecasting models. Pooling demand behind a collective shield restores fair terms and keeps your private reservation price secret.
+title: Bargaining shields for solo shopping agents
+description: When personal AI agents haggle one-on-one, biased seller demand models and urgency leaks drain buyer value. Member-paid buying pools and open cost books flip the game.
+reader: Anyone who uses, or plans to use, a personal AI assistant to buy home goods, book services, or order supplies for a small clinic or shop.
+takeaway: Solo buyer assistants lose to seller bots armed with biased demand forecasts and urgency tracking. Pooling orders inside member-paid batch proxies masks personal price caps today and pushes sellers toward open cost books.
 template: article
 date: 2026-11-09
 order: 1
 category: Protecting
-minutes: 8
+minutes: 7
 image: post-why-your-shopping-assistant-needs-a-bargaining-shield.jpg
-image_alt: A pastel watercolor vignette of a woven olive-branch shield protecting small household baskets from sharp metallic vendor needles on warm cream paper.
-lede: When an AI assistant negotiates for you, it faces sellers' systems you can't see. We propose letting buyers' assistants pool demand behind shared terms, so individuals don't bargain alone and don't reveal how much they would pay.
+image_alt: A pastel watercolor vignette of four woven household baskets gathered inside a circular olive-branch wreath that deflects sharp metallic probing needles on warm cream paper.
+lede: When a personal AI assistant haggles for a purchase alone, it faces seller bots tuned to spot urgency and steer discounts. Pooling orders inside member-paid batch proxies masks personal price caps and presses sellers to open their cost books too.
 ---
-<p>A buyer negotiating alone against a seller who knows how urgent the purchase is usually pays more. A group of buyers who agree a ceiling in advance, and walk away together if it isn't met, does better. Co-ops and purchasing groups have always worked this way.</p>
+<p>Suppose we hand our personal AI assistant a chore most of us hate: haggling over winter heating oil or ordering boxes of sterile gloves for a small dental clinic. Skipping the phone wait feels like pure relief. Who sits on the seller's end of that web socket, though? Big stores don't put neutral helpers at the table. They run pricing bots wired into demand tools trained on millions of past sales.</p>
 
-<p>As assistants start negotiating for people, the same choice applies to software: each assistant can bargain alone, or many can bargain behind a shared shield.</p>
+<p>Late in October 2026, Charin Polpanumas built a test arena called Vendster to see what happens when two AI agents haggle over a wholesale discount and the seller's agent is given a demand forecast.<sup><a href="#fn1">1</a></sup> Across Claude Opus 4.6, GPT-5.6 Sol, DeepSeek-V3.2, and Qwen3-235B-A22B on real retail series, those forecasts pushed the seller's rate of hitting sales targets up by as much as 17 percentage points. Standard error scores like MASE and relWQL didn't predict who came out ahead at all.</p>
 
-<h2>When algorithms sit across the table</h2>
+<p>Why did textbook accuracy miss the winner? When Polpanumas fed the bots synthetic forecasts with controlled slant, lowball demand bias shifted deals for agents that trusted the tool, while wider error bars at zero bias changed almost nothing. A forecast inside a live deal doesn't sit back and read the weather outside. Acting on the number nudges the other side's walk-away guess toward the stance the tool set up. In machine learning, that loop is called performative prediction: using a model shifts the very outcome it tries to measure.<sup><a href="#fn2">2</a></sup> Alignment folks will spot Goodhart's law running in reverse, because grading a seller's tool by past fit misses how slant steers a live bargain.</p>
 
-<p>Today, millions of people rely on digital assistants to compare prices, book train seats, or renew home services. Soon, those assistants will do more than search. They will actively negotiate deals, counter bids, and sign purchase agreements on our behalf.</p>
+<h2>Two 1980s buying pools and one split in loyalty</h2>
 
-<p>It sounds liberating. You skip hours of phone haggling while your personal assistant handles the negotiation. That optimism overlooks who sits on the other side of the screen.</p>
+<p>To see why a lone shopping bot loses against that rig, let's step away from chat screens and put two real buying pools from the 1980s side by side. One kept buyers in charge for four decades. The other turned into a fee machine that left small clinics paying top list prices.</p>
 
-<p>Commercial sellers do not send friendly helpers to the bargaining table. They deploy specialised vendor systems backed by massive forecasting tools. These tools model customer patience, estimate urgent demand, and test price resistance in real time.</p>
+<p>Back in 1982, families in Boston started the Massachusetts Energy Consumers Alliance (now the Green Energy Consumers Alliance) to buy home heating oil as a group. One homeowner calling an oil dealer during a November freeze has zero clout; the shop sees a cold house and quotes peak winter retail. By collecting small yearly dues from thousands of homes in Massachusetts and Rhode Island, the co-op hired buyers who put bulk truck routes out to bid with local full-service oil dealers months before the frost. Dealers took thinner margins per gallon because tight street drops cut empty truck miles, and not one cent of seller kickback was taken by the co-op.</p>
 
-<p>Early tests show that the tools behind each side change the result. In Vendster, an October 2026 benchmark, two AI agents negotiate a discount, and the vendor's agent is given a demand forecast. Model-generated forecasts raised the vendor's sales-target attainment by up to 17 percentage points, and the direction of the forecast's bias moved the outcome. Standard forecast-accuracy scores did not predict who came out ahead.<sup><a href="#fn1">1</a></sup></p>
+<p>Compare that member-paid oil group with how big US hospitals pooled medical supplies after Congress passed the Medicare and Medicaid Patient and Program Protection Act of 1987. A legal safe harbor was carved out from federal anti-kickback law so hospital Group Purchasing Organizations could take admin fees straight from medical makers, often up to 3 percent of sales. When Qiaohai Hu, Leroy Schwarz, and Nelson Uhan modeled those supply chains, they found that maker-paid fees shift profit between factories and brokers without cutting what hospitals pay.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Vendster did not measure how much a seller can take from a lone buyer. It does show that a buyer's assistant is negotiating against tools it cannot see, tuned in ways it cannot check. We think buyers should not face that alone.</p>
+<p>Who pays the broker? That one rule split the two pools apart.</p>
 
-<h2>The solitary shopper versus the collective shield</h2>
+<p>Once medical makers paid the broker, a textbook principal-agent split set in and opened the door to moral hazard whenever big suppliers bundled lines to shut out lean rivals. Worse yet, three-chair dental shops and small vet clinics didn't buy enough volume to get top rebate tiers, so they were left outside the big contracts to pay high list rates on their own.</p>
 
-<figure class="explainer" id="ex-bargaining-shield">
-  <style>
-    #ex-bargaining-shield {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5B6B63;
-      --ex-rule: #E1D3C0;
-      --ex-accent: #0B3F30;
-      --ex-signal: #B85C38;
-      margin: 1.8em 0 2em;
-      padding: 18px 0 14px;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-bargaining-shield {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-accent: #8FD4B6;
-        --ex-signal: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-bargaining-shield rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-bargaining-shield rect[fill="#FFFFFF"],
-      :root:not([data-theme="light"]) #ex-bargaining-shield rect[fill="#FDF7F2"],
-      :root:not([data-theme="light"]) #ex-bargaining-shield rect[fill="#E8F1EC"],
-      :root:not([data-theme="light"]) #ex-bargaining-shield rect[fill="#F2F7F4"] {
-        fill: #18161E;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-bargaining-shield .ex-label,
-      :root:not([data-theme="light"]) #ex-bargaining-shield .ex-sub {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-bargaining-shield .ex-title,
-      :root:not([data-theme="light"]) #ex-bargaining-shield .ex-badge-green,
-      :root:not([data-theme="light"]) #ex-bargaining-shield text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-bargaining-shield text[fill="#1F6B4E"],
-      :root:not([data-theme="light"]) #ex-bargaining-shield polygon[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-bargaining-shield polygon[fill="#1F6B4E"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-bargaining-shield line[stroke="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-bargaining-shield line[stroke="#1F6B4E"] {
-        stroke: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-bargaining-shield .ex-badge-red,
-      :root:not([data-theme="light"]) #ex-bargaining-shield text[fill="#B85C38"],
-      :root:not([data-theme="light"]) #ex-bargaining-shield polygon[fill="#B85C38"] {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-bargaining-shield line[stroke="#B85C38"] {
-        stroke: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-bargaining-shield figcaption {
-        color: #A8A095;
-      }
-    }
-    :root[data-theme="dark"] #ex-bargaining-shield,
-    [data-theme="dark"] #ex-bargaining-shield {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-accent: #8FD4B6;
-      --ex-signal: #F09D82;
-    }
-    [data-theme="dark"] #ex-bargaining-shield rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-bargaining-shield rect[fill="#FFFFFF"],
-    [data-theme="dark"] #ex-bargaining-shield rect[fill="#FDF7F2"],
-    [data-theme="dark"] #ex-bargaining-shield rect[fill="#E8F1EC"],
-    [data-theme="dark"] #ex-bargaining-shield rect[fill="#F2F7F4"] {
-      fill: #18161E;
-      stroke: #322E3D;
-    }
-    [data-theme="dark"] #ex-bargaining-shield .ex-label,
-    [data-theme="dark"] #ex-bargaining-shield .ex-sub {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-bargaining-shield .ex-title,
-    [data-theme="dark"] #ex-bargaining-shield .ex-badge-green,
-    [data-theme="dark"] #ex-bargaining-shield text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-bargaining-shield text[fill="#1F6B4E"],
-    [data-theme="dark"] #ex-bargaining-shield polygon[fill="#0B3F30"],
-    [data-theme="dark"] #ex-bargaining-shield polygon[fill="#1F6B4E"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-bargaining-shield line[stroke="#0B3F30"],
-    [data-theme="dark"] #ex-bargaining-shield line[stroke="#1F6B4E"] {
-      stroke: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-bargaining-shield .ex-badge-red,
-    [data-theme="dark"] #ex-bargaining-shield text[fill="#B85C38"],
-    [data-theme="dark"] #ex-bargaining-shield polygon[fill="#B85C38"] {
-      fill: #F09D82;
-    }
-    [data-theme="dark"] #ex-bargaining-shield line[stroke="#B85C38"] {
-      stroke: #F09D82;
-    }
-    [data-theme="dark"] #ex-bargaining-shield figcaption {
-      color: #A8A095;
-    }
-    #ex-bargaining-shield svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-bargaining-shield .ex-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      fill: #0B3F30;
-      letter-spacing: 0.02em;
-    }
-    #ex-bargaining-shield .ex-label {
-      font-size: 11px;
-      font-weight: 600;
-      fill: #2C3531;
-    }
-    #ex-bargaining-shield .ex-sub {
-      font-size: 11px;
-      fill: #5B6B63;
-    }
-    #ex-bargaining-shield .ex-badge-red {
-      fill: #B85C38;
-      font-weight: 700;
-      font-size: 11px;
-    }
-    #ex-bargaining-shield .ex-badge-green {
-      fill: #1F6B4E;
-      font-weight: 700;
-      font-size: 11px;
-    }
-    #ex-bargaining-shield figcaption {
-      margin-top: 12px;
-      font-size: 13px;
-      line-height: 1.45;
-      color: #5B6B63;
-      text-align: center;
-    }
-    #ex-bargaining-shield .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-bargaining-shield .diagram-mobile { display: none; width: 100%; height: auto; }
-    @media (max-width: 640px) {
-      #ex-bargaining-shield .diagram-desktop { display: none; }
-      #ex-bargaining-shield .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-bargaining-shield .diagram-desktop { display: none; }
-      #ex-bargaining-shield .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 760 310" role="img" aria-labelledby="ex-shield-title ex-shield-desc">
-    <title id="ex-shield-title">Isolated buyer assistant versus cooperative bargaining shield</title>
-    <desc id="ex-shield-desc">A side-by-side comparison illustrating how isolated buyer agents face severe information asymmetry from vendor algorithms, whereas a cooperative shield aggregates demand behind an unbreakable reservation ceiling.</desc>
-    
-    <!-- Left Panel: Solitary Negotiation -->
-    <rect x="10" y="10" width="355" height="280" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-    <text x="30" y="38" class="ex-title">Solitary assistant (asymmetric extraction)</text>
-    <text x="30" y="56" class="ex-sub">Each buyer assistant negotiates in isolation against a vendor model.</text>
-    
-    <!-- Isolated Buyer Box -->
-    <rect x="30" y="80" width="130" height="70" rx="10" fill="#FFFFFF" stroke="#D8C3A5" stroke-width="1.2"/>
-    <text x="42" y="105" class="ex-label">Personal assistant</text>
-    <text x="42" y="122" class="ex-sub">Wants 1 item urgently</text>
-    <text x="42" y="137" class="ex-badge-red">Leaks max budget</text>
-    
-    <!-- Arrow with Vendor Pressure -->
-    <path d="M 165 115 L 210 115" stroke="#B85C38" stroke-width="2" stroke-dasharray="4,3"/>
-    <polygon points="215,115 208,111 208,119" fill="#B85C38"/>
-    
-    <!-- Vendor Box -->
-    <rect x="220" y="80" width="130" height="70" rx="10" fill="#FFFFFF" stroke="#B85C38" stroke-width="1.5"/>
-    <text x="232" y="105" class="ex-label">Vendor pricing bot</text>
-    <text x="232" y="122" class="ex-sub">Forecasting engine</text>
-    <text x="232" y="137" class="ex-badge-red">Extracts full surplus</text>
-    
-    <!-- Outcome callout -->
-    <rect x="30" y="170" width="315" height="100" rx="8" fill="#FDF7F2" stroke="#E8C9BD" stroke-width="1"/>
-    <text x="44" y="195" class="ex-label" fill="#B85C38">The solitary trap:</text>
-    <text x="44" y="215" class="ex-sub">1. Vendor predicts your exact urgency from past clicks.</text>
-    <text x="44" y="233" class="ex-sub">2. Offers take-it-or-leave-it price just below walk-away.</text>
-    <text x="44" y="251" class="ex-sub">3. Shopper is segmented and pays maximum monopoly rate.</text>
+<h2>How urgency leaks trap a lone bot</h2>
 
-    <!-- Right Panel: Cooperative Shield -->
-    <rect x="395" y="10" width="355" height="280" rx="14" fill="#FAF3EA" stroke="#A7B8C2" stroke-width="1.5"/>
-    <text x="415" y="38" class="ex-title">Cooperative shield (collective boundary)</text>
-    <text x="415" y="56" class="ex-sub">Demand aggregates behind a private reservation ceiling.</text>
-    
-    <!-- Bundled Buyers Box -->
-    <rect x="415" y="80" width="115" height="70" rx="10" fill="#FFFFFF" stroke="#7A9A86" stroke-width="1.2"/>
-    <text x="425" y="102" class="ex-label">Pooled buyers</text>
-    <text x="425" y="119" class="ex-sub">40 households</text>
-    <text x="425" y="134" class="ex-badge-green">Budgets masked</text>
-    
-    <!-- Shield Proxy Box -->
-    <rect x="545" y="75" width="85" height="80" rx="12" fill="#E8F1EC" stroke="#1F6B4E" stroke-width="2"/>
-    <text x="555" y="105" class="ex-label" fill="#0B3F30">Shield</text>
-    <text x="555" y="122" class="ex-sub">Group cap</text>
-    <text x="555" y="137" class="ex-badge-green">No leaks</text>
+<p>When we send a personal assistant into an automated shop alone, we replay that empty-oil-tank squeeze in milliseconds. Think of a driver with a blown tire rolling into the lone open garage off a desert exit ten minutes before dark, next to a town van fleet putting its yearly tire deal out to bid in July while three shops compete for the work. Both buyers want rubber on steel. Only one has shown the clerk that walking away tonight isn't an option.</p>
 
-    <!-- Vendor Box -->
-    <rect x="645" y="80" width="95" height="70" rx="10" fill="#FFFFFF" stroke="#A7B8C2" stroke-width="1.2"/>
-    <text x="653" y="102" class="ex-label">Vendor bot</text>
-    <text x="653" y="119" class="ex-sub">Bulk tender</text>
-    <text x="653" y="134" class="ex-badge-green">Fair terms</text>
-    
-    <!-- Outcome callout -->
-    <rect x="415" y="170" width="315" height="100" rx="8" fill="#F2F7F4" stroke="#BCD6C8" stroke-width="1"/>
-    <text x="429" y="195" class="ex-label" fill="#1F6B4E">The shield advantage:</text>
-    <text x="429" y="215" class="ex-sub">1. Aggregates demand without revealing individual budgets.</text>
-    <text x="429" y="233" class="ex-sub">2. Enforces a strict collective reservation ceiling.</text>
-    <text x="429" y="251" class="ex-sub">3. Sellers compete for bulk order volume on fair terms.</text>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 600" role="img" aria-labelledby="ex-shield-m-title ex-shield-m-desc">
-    <title id="ex-shield-m-title">Isolated buyer assistant versus cooperative bargaining shield on mobile</title>
-    <desc id="ex-shield-m-desc">Stacked mobile diagram illustrating how isolated buyer agents face severe information asymmetry from vendor algorithms, whereas a cooperative shield aggregates demand behind an unbreakable reservation ceiling.</desc>
+<p>Every small clue our solo bot leaks during a chat helps the seller spot that blown tire. Repeat stock checks, a tight slot pulled from our calendar, or a rule saying the order must close before five o'clock hands the store deep information asymmetry. With those urgency hints in hand, the seller's bot runs sharp price discrimination and quotes a firm rate sitting right below our guessed walk-away cap.</p>
 
-    <!-- Top Panel: Solitary Negotiation -->
-    <rect x="10" y="10" width="310" height="280" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-    <text x="24" y="34" font-size="11.5" font-weight="700" fill="#B85C38">Solitary assistant (asymmetric)</text>
-    <text x="24" y="50" class="ex-sub">Buyers negotiate alone against bots.</text>
+<p>In October 2026, economist Irfan Tekdir proved how much damage that split does to shoppers.<sup><a href="#fn4">4</a></sup> Mapping consumer and seller gains in a two-firm market with both trapped buyers and free comparison shoppers, Tekdir showed that at every level of industry profit, buyers do worst when trapped shoppers are cleanly separated from free ones. Even when two stores mix random sales between full price wars and monopoly pricing, the price spread still leaves buyers worse off than one flat shelf tag bringing in the exact same store profit.</p>
 
-    <!-- Isolated Buyer Box -->
-    <rect x="24" y="65" width="125" height="66" rx="8" fill="#FFFFFF" stroke="#D8C3A5" stroke-width="1.2"/>
-    <text x="34" y="87" class="ex-label">Personal agent</text>
-    <text x="34" y="104" class="ex-sub">1 item urgently</text>
-    <text x="34" y="120" class="ex-badge-red">Leaks max budget</text>
+<p>Builders of today's agent tools raise a fair point here. Why can't our personal bot open twenty tabs at once and pit twenty sellers against each other? Running parallel chats helps up to a point, yet Xiaolin Xu and Donghao Zhu proved in October 2026 that solo speed hits a wall.<sup><a href="#fn5">5</a></sup> When a buyer agent forks extra threads under one deadline while holding each thread's target steady, the gain from one more chat drops fast while the risk of double-buying spikes. Parallel threads beat back high prices only when they share a hard price cap.</p>
 
-    <!-- Arrow -->
-    <line x1="152" y1="98" x2="175" y2="98" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,2"/>
-    <polygon points="179,98 174,95 174,101" fill="#B85C38"/>
+<h2>What keeps a software buying pool honest</h2>
 
-    <!-- Vendor Box -->
-    <rect x="183" y="65" width="123" height="66" rx="8" fill="#FFFFFF" stroke="#B85C38" stroke-width="1.2"/>
-    <text x="193" y="87" class="ex-label">Vendor bot</text>
-    <text x="193" y="106" class="ex-sub">Forecasting engine</text>
-    <text x="193" y="122" class="ex-badge-red">Extracts surplus</text>
+<p>If forty homes or twenty small clinics pool their assistants behind one shared proxy, they can set that hard cap as a block. Anyone who has watched a street buying club fall apart knows the snag right away, though. We don't want our private bank cap sitting in clear text on a neighbour's server, and we don't want people gaming the group.</p>
 
-    <!-- Outcome callout -->
-    <rect x="24" y="142" width="282" height="136" rx="8" fill="#FDF7F2" stroke="#E8C9BD" stroke-width="1"/>
-    <text x="36" y="164" class="ex-label" fill="#B85C38">The solitary trap:</text>
-    <text x="36" y="190" class="ex-sub">1. Vendor predicts urgency from clicks.</text>
-    <text x="36" y="216" class="ex-sub">2. Take-it-or-leave-it monopoly quote.</text>
-    <text x="36" y="252" font-size="11" font-weight="700" fill="#B85C38">Result: Higher markup &amp; zero leverage</text>
+<p>Roger Myerson proved in 1979 that group deals break down unless the rules keep incentive compatibility, which means no member gains by lying about their true walk-away price.<sup><a href="#fn6">6</a></sup> If faking high rush wins a faster drop, or lowballing a budget lets a free-rider coast on neighbours' bids, honest numbers dry up fast. New threshold math solves the privacy half cleanly. With traceable over-threshold multi-party private set intersection, our local bots can check that at least thirty members want the exact same oil grade or software seat under one shared price cap, while nobody's personal ceiling is shown to the pool host or the store.<sup><a href="#fn7">7</a></sup></p>
 
-    <!-- Bottom Panel: Cooperative Shield -->
-    <rect x="10" y="305" width="310" height="285" rx="14" fill="#FAF3EA" stroke="#A7B8C2" stroke-width="1.5"/>
-    <text x="24" y="329" font-size="11.5" font-weight="700" fill="#0B3F30">Cooperative shield (collective)</text>
-    <text x="24" y="345" class="ex-sub">Demand pools behind a private ceiling.</text>
+<p>Timing rules stop the store's rush tricks too. Online retention bots love ten-minute flash clocks built to peel tense buyers off one by one. When our group proxy clears seller bids in set rounds (the frequent batch auction rule Eric Budish, Peter Cramton, and John Shim built to stop millisecond sniping on stock markets), fake countdown clocks lose their teeth.<sup><a href="#fn8">8</a></sup> Every store has to bid for the full forty-order block at the same bell.</p>
 
-    <!-- Bundled Buyers Box -->
-    <rect x="24" y="360" width="85" height="66" rx="8" fill="#FFFFFF" stroke="#7A9A86" stroke-width="1.2"/>
-    <text x="32" y="382" class="ex-label">40 buyers</text>
-    <text x="32" y="399" class="ex-sub">Pooled need</text>
-    <text x="32" y="415" class="ex-badge-green">No leaks</text>
+<p>What keeps that proxy loyal ten years down the road? Two hard rules come straight out of the 1982 Boston oil co-op and the 1987 hospital GPO split. By law, the pool host must carry a strict fiduciary duty as a member-paid information fiduciary, barred from taking seller rebates or order-flow kickbacks. On our own hardware, our personal assistant never hands the pool an open wallet. Under the digital contract rules Mark Miller, Chip Morningstar, and Bill Frantz laid out, our box mints a narrow capability lease tied to one item code, one count, one price cap, and a short clock.<sup><a href="#fn8">8</a></sup> If no store beats the group cap by Friday at noon, that lease dies on our device.</p>
 
-    <!-- Arrow -->
-    <line x1="112" y1="393" x2="123" y2="393" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="127,393 122,390 122,396" fill="#1F6B4E"/>
+<h2>Past budget hiding: open cost books and the small-maker snag</h2>
 
-    <!-- Shield Proxy Box -->
-    <rect x="130" y="356" width="76" height="72" rx="8" fill="#E8F1EC" stroke="#1F6B4E" stroke-width="1.5"/>
-    <text x="140" y="379" class="ex-label" fill="#0B3F30">Shield</text>
-    <text x="140" y="396" class="ex-sub">Group cap</text>
-    <text x="140" y="412" class="ex-badge-green">Fair terms</text>
+<p>Stopping at hidden budgets still leaves half the board broken. If we treat dark seller demand bots as a fixed law of trade and only build shields to hide home caps, shopping turns into a costly bot-versus-bot bluffing war. One-way secrecy shields giant markups far more often than it helps families.</p>
 
-    <!-- Arrow -->
-    <line x1="209" y1="393" x2="220" y2="393" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="224,393 219,390 219,396" fill="#1F6B4E"/>
+<p>Look at what changes when a buyer pool asks for two-way openness instead. Firm early orders from fifty homes or twenty clinics save real work in the physical world, because an oil dealer or glove maker can plan bulk pickups, cut stock waste, and roll full trucks. Under two-way net-zero openness, a seller's bot gets that pooled early demand schedule only when it posts checkable wholesale cost floors and margin records on shared public receipts in return. Once both sides swap real spare capacity and real upcoming need on even terms, and clear repeat local runs over zero-interest mutual credit or direct supply deals, demand models stop acting as a crowbar to pry loose extra cash.</p>
 
-    <!-- Vendor Box -->
-    <rect x="227" y="360" width="79" height="66" rx="8" fill="#FFFFFF" stroke="#A7B8C2" stroke-width="1.2"/>
-    <text x="235" y="382" class="ex-label">Vendor</text>
-    <text x="235" y="399" class="ex-sub">Bulk tender</text>
-    <text x="235" y="415" class="ex-badge-green">Wholesale</text>
+<p>Sceptics of buyer pools are right about two hard limits where group software can't save us on its own. First, a buying shield can't invent rivals inside a real monopoly. If one drug patent locks up a vital treatment or one cargo plane flies to a remote town, public rate laws still have to set the floor.</p>
 
-    <!-- Outcome callout -->
-    <rect x="24" y="438" width="282" height="140" rx="8" fill="#F2F7F4" stroke="#BCD6C8" stroke-width="1"/>
-    <text x="36" y="460" class="ex-label" fill="#1F6B4E">The shield advantage:</text>
-    <text x="36" y="486" class="ex-sub">1. Pools demand without budget leaks.</text>
-    <text x="36" y="512" class="ex-sub">2. Enforces strict group reservation cap.</text>
-    <text x="36" y="550" font-size="11" font-weight="700" fill="#0B3F30">Result: Fair bulk terms, private budget</text>
-  </svg>
-  <figcaption>Figure 1: Isolated buyer assistants face algorithmic surplus extraction, while a cooperative bargaining shield unites demand behind a protected ceiling.</figcaption>
-</figure>
+<p>Second, strong pools open up an unresolved tension inside cooperative governance when we buy from small makers instead of big factories. Flat batch tenders work great for standard goods like home heating oil or cloud seats. What happens when our buyer pools grow strong enough to bargain with local tool shops or small farms whose cash buffers run thin and whose unit costs rise with repair life? Push raw monopsony buyer clout too hard around one lowest-price rule and a shopper co-op can starve good small makers, handing the whole order to one giant warehouse that can eat a short loss to kill local rivals. Teaching buyer proxies to weigh repair life and local spare capacity next to unit price, without letting a broker play favourites in the dark, is the next hard problem sitting on our bench.</p>
 
-<h2>Captive segmentation</h2>
-
-<p>To understand why solo assistants lose, consider how online markets have evolved. Decades ago, stores posted a single printed price on the shelf. Every customer saw the same tag. Later, websites started testing dynamic pricing based on cookies and browsing history.</p>
-
-<p>Today, automated pricing algorithms go much further. When a vendor algorithm interacts with your personal assistant, it may be placing you in a market segment of one.</p>
-
-<p>In economic terms, this is known as captive segmentation.<sup><a href="#fn2">2</a></sup> A seller separates customers into tiny pockets where comparison shopping is difficult or time-consuming. Once an assistant shows urgency to complete a task, the vendor treats that customer as captive.</p>
-
-<p>A 2026 economics paper shows that in a market with captive and contested buyers, consumers do worst when the two groups are fully separated.<sup><a href="#fn2">2</a></sup> An assistant that reveals its urgency helps the seller do that separating.</p>
-
-<p>Even if you instruct your assistant to drive a hard bargain, it cannot overcome that structural trap alone. The seller knows that your assistant must report back with a completed task before the day ends.</p>
-
-<p>Physical markets show the same squeeze whenever buyers are trapped behind one gate. Investigations by More Perfect Union documented <a href="https://www.youtube.com/watch?v=35ypZJ3Zc0Y&amp;t=548s">captive-terminal airport markups far above New York's 15 percent cap</a> and <a href="https://www.youtube.com/watch?v=_ftZJlpOsYY&amp;t=536s">private-equity cash deals pressuring community-owned clubs</a>.<sup><a href="#fn2">2</a></sup></p>
-
-<h2>Three pillars of a bargaining shield</h2>
-
-<p>To restore balance, communities need software built for collective bargaining, where a shared shield acts as a protective buffer between your personal assistant and commercial vendors.</p>
-
-<p>A cooperative bargaining shield relies on three practical mechanisms:</p>
-
-<p><strong>1. Aggregating demand without exposing private budgets.</strong> You tell your personal assistant what you need and the most you can afford. Your assistant submits that demand into a local cooperative shield. The shield combines your order with dozens of similar requests from your neighbourhood or professional guild. The vendor never sees individual order details, browsing habits, or personal budgets.</p>
-
-<p><strong>2. Enforcing a collective reservation ceiling.</strong> When an isolated assistant negotiates, a vendor bot can probe until it finds the user's breaking point. A bargaining shield sets an immovable group ceiling. The shield informs vendors that forty units will be purchased immediately, but only if the unit price falls below the guild threshold. Vendors must compete against that clear ceiling or lose the entire bundle.</p>
-
-<p><strong>3. Preventing concurrency divide-and-conquer tactics.</strong> Commercial platforms often flood buyer assistants with conflicting counter-offers and artificial expiration timers. A cooperative shield buffers these tactics. It processes vendor bids in batched rounds, ignoring artificial urgency and preventing sellers from peeling off individual buyers one by one.</p>
-
-<p>Thirty automated assistants no longer haggle alone or leak their budgets; one collective shield sets the terms. Sellers compete on fair bulk volume with zero room to probe personal vulnerability.</p>
-
-<h2>Everyday moments where shields change the outcome</h2>
-
-<p>This is not an abstract economic theory. It applies directly to everyday expenses where families and small businesses face rising automated pressure.</p>
-
-<p><strong>Heating oil and utility renewals.</strong> In many rural and suburban communities, homeowners buy heating oil or propane each autumn. Today, supplier algorithms monitor regional weather forecasts and tank delivery schedules to raise prices as winter nears. When fifty households coordinate through a collective buyer shield, they tender a single bulk fuel contract in late summer, securing reliable terms long before cold weather arrives.</p>
-
-<p><strong>Independent clinic and veterinary supplies.</strong> Small dental clinics and family practices often pay far higher prices for surgical gloves and sterilising solutions than giant hospital chains. An independent clinic assistant cannot bargain effectively on its own. By connecting through a regional health cooperative shield, twenty local practices pool recurring supply orders, matching the wholesale bargaining leverage of a hospital network.</p>
-
-<p><strong>Freelancer equipment and software licensing.</strong> Independent tradespeople, designers, and carpenters routinely pay steep monthly fees for professional software tools. Platform vendors deploy automated retention bots that offer steep discounts only to users who threaten to cancel. A cooperative freelance guild shield automates group licensing, giving individual sole proprietors institutional rates without endless personal haggling.</p>
-
-<h2>Honest limits and open questions</h2>
-
-<p>A bargaining shield is a helpful civic tool, but it is not magic. We should be candid about what collective shields cannot do.</p>
-
-<p>First, a shield cannot fix an absolute monopoly. If only one specialised carrier flies to a remote airstrip, or if a patent leaves only a single manufacturer for a necessary medicine, pooling demand cannot create missing competition. Regulatory oversight and public utility rules remain basic safeguards.</p>
-
-<p>Second, dominant platforms may try to block collective buyer proxies. They may change application interfaces, ban automated bidding clubs, or demand individual identity verifications. Protecting the right of consumers to pool purchasing power through collective software is an urgent policy priority.</p>
-
-<p>Finally, building trustworthy cooperative software requires rigorous governance. A shield must be strictly accountable to the consumers it represents. If a shield operator secretly accepts kickbacks from vendors, it simply becomes another untrustworthy middleman. We explore how to audit digital cooperatives in <a href="/blog/when-the-middleman-pads-the-meter/">When the middleman pads the meter</a>.</p>
-
-<h2>Where this leaves you</h2>
-
-<p>Sending an automated assistant out to shop for you feels modern and efficient. But sending an assistant into an algorithmic market alone is like sending an unarmed scout into a fortified castle.</p>
-
-<p>You do not have to accept one-sided markets. As artificial intelligence changes how commerce happens, our collective institutions must evolve too. Cooperatives, unions, and buying clubs have balanced markets for centuries. Today, we need those same institutions built into the software we run.</p>
-
-<p>Before you hand your assistant full authority to negotiate on your behalf, ask whether it is bargaining alone or standing behind a collective shield. You can inspect verified civic action cards and bargaining encounters in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+<p class="muted"><strong>Related essays:</strong> <a href="/blog/when-the-middleman-pads-the-meter/">The padded meter inside commercial AI relays</a> · <a href="/blog/why-pricing-bots-learn-not-to-compete/">Why pricing bots learn not to compete</a> · <a href="/blog/why-your-assistant-should-bargain-without-your-name-tag/">Why your assistant should bargain without your name tag</a> · <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers</summary>
+    <summary>For researchers: performative forecast bias, captive segmentation, and batch buyer proxies</summary>
     <div>
-      <p>Polpanumas (2026, <code>arXiv:2610.38292</code>) measures how a forecaster's bias and prediction-interval width change the outcome of an LLM buyer-vendor discount negotiation. Under-prediction bias improved outcomes for agents that leaned on the forecast; interval width had no significant effect at zero bias; relWQL and MASE did not predict negotiation outcomes.</p>
-      <p>Tekdir (2026, <code>arXiv:2610.39139</code>) characterises the consumer and producer surplus reachable under public segmentation in a duopoly with captive and contested consumers; at any industry profit, consumers do worst under perfect separation of the two groups. Margolin (2026, <code>arXiv:2611.17515</code>) further shows how framing effects and internal state perturbations shift collusive and stop-loss behavior in long-horizon market agents. Within our five-primitive sociotechnical architecture, household peripherals are attested in monotonic hardware <code>Device Time</code> with self-assessed observation confidence and silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334), optical data diodes, and <code>IEC 61508</code> dead-man relays. They feed a local, append-only <code>C2PA</code> v2.1 / Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted for the biological person under transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach) and extended-mind partner (Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) acts as a statutory information fiduciary (Jack Balkin; Balkin, 2016) protecting unassisted competence, keeping individual reservation prices sealed inside the Private Autobiographical Ledger across the personal Markov blanket (Karl Friston; Friston, 2013).</p>
-      <p>Cooperative buyer negotiation proxies governed under polycentric commons rules (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010) mitigate captive segmentation through multi-party private set intersection and aggregation protocols (Freedman, Nissim, and Pinkas, 2004), selective <code>ZK</code> proofs, and expiring Object-Capability / capability lease bounds (Dennis &amp; Van Horn, 1966). They enforce exogenous reservation thresholds, eliminate individual willingness-to-pay signals, verify independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and record verifiable settlement receipts to the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger) via <code>IETF SCITT</code> (<code>RFC 9943</code>). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, Jacob Meluso invisible-labor upkeep estimation, countercyclical reciprocal mutual credit (James Stodder; Stodder, 2009), statutory Rudolf Meidner cooperative equity (Meidner, 1978), and Ostrom self-rule. Inspect interactive walkthroughs in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <ul>
+        <li><strong>Performative Forecast Bias in Agent Negotiation:</strong> Polpanumas (<code>arXiv:2610.38292</code>, 2026<sup><a href="#fn1">1</a></sup>) evaluates Claude Opus 4.6, GPT-5.6 Sol, DeepSeek-V3.2, and Qwen3-235B-A22B on <code>Vendster-M5</code>. Vendor demand forecasts raised sales-target attainment by up to <code>+17</code> percentage points (<code>p &lt; 0.001</code>), while <code>relWQL</code> and <code>MASE</code> failed to predict outcomes; controlled under-prediction bias drove dose-response slopes of <code>-0.387</code> and <code>-0.416</code> (<code>p &lt; 0.001</code>), illustrating performative prediction (Perdomo et al., <code>arXiv:2002.06673</code><sup><a href="#fn2">2</a></sup>).</li>
+        <li><strong>Captive Segmentation &amp; Concurrency Limits:</strong> Tekdir (<code>arXiv:2610.39139</code>, 2026<sup><a href="#fn4">4</a></sup>) proves consumer surplus is minimized at every industry profit level when captive and contested buyers are perfectly separated. Xu and Zhu (<code>arXiv:2610.06017</code>, 2026<sup><a href="#fn5">5</a></sup>) show parallel buyer threads suffer geometric marginal-value decay without a joint procurement price cap (<code>CANO</code>), while Hu, Schwarz, and Uhan (2012<sup><a href="#fn3">3</a></sup>) model vendor-paid GPO contract administration fees under <code>42 C.F.R. § 1001.952(j)</code>.</li>
+        <li><strong>Threshold PSI, Batch Clearing &amp; Capability Leases:</strong> Cooperative buyer proxies enforce incentive compatibility (Myerson, 1979<sup><a href="#fn6">6</a></sup>) via traceable over-threshold multi-party private set intersection (Yang et al., <code>arXiv:2512.24652</code>; Freedman, Nissim &amp; Pinkas, 2004<sup><a href="#fn7">7</a></sup>), discrete frequent batch auctions (Budish, Cramton &amp; Shim, 2015<sup><a href="#fn8">8</a></sup>), and turn-scoped Object-Capability financial leases (Miller, Morningstar &amp; Frantz, 2001<sup><a href="#fn8">8</a></sup>). Open problem: multi-attribute scoring rules balancing unit price caps against supplier working-capital resilience without reintroducing broker discretion.</li>
+      </ul>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <p id="fn1">1. Charin Polpanumas, <a href="https://arxiv.org/abs/2610.38292">Vendster: An Evaluation Arena to Investigate How Forecasting Tool Quality Affects LLM Agent Behaviors in Buyer-Vendor Negotiation</a>, arXiv:2610.38292 (October 2026); see also verified cooperative buyer shield action cards and timeline encounters in <a href="/labs/shared-horizon/">Shared Horizon</a>, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a>, and IETF <a href="https://www.rfc-editor.org/rfc/rfc9943">RFC 9943: Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</a> (2026).</p>
-  <p id="fn2">2. Irfan Tekdir, <a href="https://arxiv.org/abs/2610.39139">The Welfare Limits of Market Segmentation with Captive Consumers</a>, arXiv:2610.39139 (October 2026); Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>, UC Davis Law Review 49(4):1183-1234 (2016); Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>, Journal of the Royal Society Interface 10(86):20130475 (2013); Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763">Governing the Commons: The Evolution of Institutions for Collective Action</a> (Cambridge University Press, 1990); and Michael J. Freedman, Kobbi Nissim, and Benny Pinkas, <a href="https://doi.org/10.1007/978-3-540-24676-3_1">Efficient Private Matching and Set Intersection</a>, in Advances in Cryptology: EUROCRYPT 2004, Lecture Notes in Computer Science 3027:1-19 (2004); More Perfect Union, "I Confronted the Authorities Behind Airport Price Gouging," YouTube report on captive-audience markups above New York's 15 percent cap (13 November 2026, 09:09, 10:08), <a href="https://www.youtube.com/watch?v=35ypZJ3Zc0Y">youtube.com/watch?v=35ypZJ3Zc0Y</a>; and More Perfect Union, "Could This New NFL Rule Kill The Packers?," YouTube report on private-equity stake infusions pressuring community-owned governance (10 November 2026, 08:56, 09:57), <a href="https://www.youtube.com/watch?v=_ftZJlpOsYY">youtube.com/watch?v=_ftZJlpOsYY</a>.</p>
+  <p id="fn1">1. Charin Polpanumas, <a href="https://arxiv.org/abs/2610.38292">"Vendster: An Evaluation Arena to Investigate How Forecasting Tool Quality Affects LLM Agent Behaviors in Buyer-Vendor Negotiation,"</a> <em>arXiv preprint arXiv:2610.38292</em> (October 2026).</p>
+  <p id="fn2">2. Juan C. Perdomo, Tijana Zrnic, Celestine Mendler-Dünner, and Moritz Hardt, <a href="https://arxiv.org/abs/2002.06673">"Performative Prediction,"</a> <em>Proceedings of the 37th International Conference on Machine Learning (ICML)</em>, arXiv:2002.06673 (2020).</p>
+  <p id="fn3">3. Qiaohai Hu, Leroy B. Schwarz, and Nelson A. Uhan, <a href="https://doi.org/10.1287/msom.1110.0355">"The Impact of Group Purchasing Organizations on Healthcare-Product Supply Chains,"</a> <em>Manufacturing &amp; Service Operations Management</em> 14, no. 1 (2012): 7-23.</p>
+  <p id="fn4">4. Irfan Tekdir, <a href="https://arxiv.org/abs/2610.39139">"The Welfare Limits of Market Segmentation with Captive Consumers,"</a> <em>arXiv preprint arXiv:2610.39139</em> (October 2026).</p>
+  <p id="fn5">5. Xiaolin Xu and Donghao Zhu, <a href="https://arxiv.org/abs/2610.06017">"Parallelism or Concession? Concurrency-Aware Procurement Negotiation for Agentic Commerce,"</a> <em>arXiv preprint arXiv:2610.06017</em> (October 2026).</p>
+  <p id="fn6">6. Roger B. Myerson, <a href="https://doi.org/10.2307/1912346">"Incentive Compatibility and the Bargaining Problem,"</a> <em>Econometrica</em> 47, no. 1 (January 1979): 61-73.</p>
+  <p id="fn7">7. Le Yang, Weijing You, Huiyang He, Kailiang Ji, and Jingqiang Lin, <a href="https://arxiv.org/abs/2512.24652">"Practical Traceable Over-Threshold Multi-Party Private Set Intersection,"</a> <em>arXiv preprint arXiv:2512.24652</em> (December 2025); and Michael J. Freedman, Kobbi Nissim, and Benny Pinkas, <a href="https://doi.org/10.1007/978-3-540-24676-3_1">"Efficient Private Matching and Set Intersection,"</a> in <em>Advances in Cryptology - EUROCRYPT 2004</em>, Lecture Notes in Computer Science, vol. 3027 (Springer, 2004): 1-19.</p>
+  <p id="fn8">8. Eric Budish, Peter Cramton, and John Shim, <a href="https://doi.org/10.1093/qje/qjv027">"The High-Frequency Trading Arms Race: Frequent Batch Auctions as a Market Design Response,"</a> <em>The Quarterly Journal of Economics</em> 130, no. 4 (November 2015): 1547-1621; and Mark S. Miller, Chip Morningstar, and Bill Frantz, <a href="https://doi.org/10.1007/3-540-45472-1_24">"Capability-Based Financial Instruments,"</a> in <em>Financial Cryptography (FC 2000)</em>, Lecture Notes in Computer Science, vol. 1962 (Springer, 2001): 349-378.</p>
 </section>
