@@ -1,8 +1,8 @@
 ---
-title: When the middleman pads the meter
-description: Commercial AI relays often promise cheaper access and simpler plumbing. But without independent client-side receipts, unmonitored middlemen can inflate token bills, silently downgrade models, and violate tool permissions.
+title: The padded meter inside commercial AI relays
+description: Commercial AI relays promise one consolidated bill for frontier models. Without provider-signed receipts and kernel-gated tool leases, an API-key proxy can pad token counts, swap weights at peak load, and leak disabled tool calls.
 reader: Software engineers, team leads, system architects, and technical decision-makers procuring or integrating AI APIs.
-takeaway: Never route autonomous agent traffic through unmonitored API relays. Enforce cryptographic request signatures, verify token counts locally before payment, and isolate tool execution so third-party proxies cannot silently alter permissions.
+takeaway: Unmonitored API relays terminate your connection and print their own usage receipts. Count tokens locally before paying, require provider-attested receipts or verifiable TLS proofs on proxy hops, and gate outbound agent actions behind turn-scoped capability leases.
 template: article
 date: 2026-11-07
 order: 43
@@ -10,391 +10,76 @@ category: Seeing
 minutes: 7
 image: post-when-the-middleman-pads-the-meter.jpg
 image_alt: A delicate pastel watercolor vignette of a vintage mechanical taxi meter and an open notebook with a fountain pen on warm cream paper.
-lede: Many organisations reach AI models through third-party relay services, and an audit of commercial relays found some altering answers, adding unrequested tool use and over-billing. Agent traffic should be signed end to end, usage should be checked independently before paying, and tools should run where a relay can't change their permissions.
+lede: Many engineering teams route AI agent traffic via third-party relay services, yet a twenty-service audit caught several proxies over-reporting input tokens, returning disabled tool calls, and serving altered model behavior. Because a commercial relay terminates your request under its own upstream credentials, client-only signatures fall short without local token counts, upstream provenance proofs, and local capability leases.
 ---
-<p>Never route autonomous agent traffic through unmonitored API relays. Enforce cryptographic request signatures, verify token counts locally before payment, and isolate tool execution so third-party proxies cannot silently alter permissions.</p>
-<p>Many teams skip separate contracts with each AI provider and buy access through a relay: one account, one bill, many models. The relay sits between your agent and the model and can see, alter and bill every request. If the only record of usage comes from the relay, you can't check it.</p>
+<p>Point an autonomous coding agent at a discount model router and look at what actually hits the wire. We open a TLS socket to one neat URL and post a JSON prompt asking for Claude Opus 5 or GPT-6 Astra with external tools turned off. Two seconds later we get a clean reply back, and a <code>usage</code> block at the bottom tells us how many input tokens we're billed for. Everything parses fine. Because the relay owns the upstream API key and prints the receipt we pay, though, how do we know our prompt ever reached the model on the label?</p>
 
-<h2>The rise of the convenient middleman</h2>
+<p>Early in November 2026, Xiaodong Wu and five co-authors tested that exact blind spot on twenty commercial LLM relays, half of them low-price resellers and half charging official rates or more.<sup><a href="#fn1">1</a></sup> They sent matched knowledge questions and 3,332 non-adversarial code and setup prompts to both the relays and the official lab endpoints, then compared the answers, tool blocks, and billed token counts.</p>
 
-<p>When an organization begins building autonomous assistants, managing dozens of frontier model accounts gets cumbersome. Every provider uses different credentials, distinct rate limits, and separate billing dashboards.</p>
+<p>What came back didn't look like random network glitches. It looked systematic. On identical inputs, five of the twenty relays reported 4,200 to 60,000 more input tokens than the official reference API. Six services let the team inspect live account balances, and actual charges tracked those padded token counts at listed prices. One relay billed cash directly for phantom input tokens that were never sent. In the 3,332 code replies, zero hostile prompt injections were confirmed, yet four relays ignored explicit rules turning tools off and sent back live tool-call blocks anyway.</p>
 
-<p>To simplify this plumbing, many engineering teams turn to third-party API relays. These middleman services sit between your internal application and the model providers. You send all your requests through a single URL. The relay handles routing, balances traffic, converts formats, and sometimes offers wholesale discounts.</p>
+<p>Quality drifted too, and it didn't drift on a fixed schedule. Seven of the ten discount relays and two of the ten full-price relays were flagged for answers that broke from the official models in round one. When Wu's team retested thirty-five pairs later, seven gained or lost a flag under the original rules, and six still flipped under matched statistical checks. A shady proxy doesn't have to swap in a cheap model on every call to pad its margin. It only has to cut corners during peak hours when nobody is running an audit.</p>
 
-<p>On paper, this arrangement sounds painless. You pay one consolidated bill at the end of the month. Your code stays neat, and your team avoids dealing with multiple vendor contracts.</p>
+<h2>Why discount model routing acts like a transmission-shop trap</h2>
 
-<p>However, inserting an unmonitored proxy into your pipeline surrenders control. You trust the middleman to deliver your prompt untouched, call the exact model you requested, and charge only for what you consumed.</p>
+<p>We shouldn't caricature the engineering leads who buy model access from a middleman. Juggling six vendor contracts, separate quota caps, weird SDK quirks, and region failovers eats weeks of builder time that ship zero product features. One endpoint and one monthly invoice solve a real headache.</p>
 
-<p>An API relay operates with its own financial incentives and can alter prompts, permissions, and billing records without your knowledge.</p>
+<p>The trouble is that raw model inference sold over JSON has a tricky economic shape. Buy apples at a stand and you can spot bruises before you pay; buy lunch at a diner and you know in ten minutes if the cook burned the eggs. Now think about pulling our delivery van into an unfamiliar highway shop for a gearbox rebuild. Suppose the mechanic charges us for factory parts and top-shelf oil, pours in cheap bulk fluid, and leaves our worn clutch pack inside the bell housing. The van still rolls off the lift and drives fine for the next two thousand miles.</p>
 
-<h2>What empirical audits uncovered</h2>
+<p>Economists Michael Darby and Edi Karni studied markets like this back in 1973 and called the product a credence good.<sup><a href="#fn2">2</a></sup> They defined it as a trade where deep information asymmetry lingers even after you use what you bought, because checking the work costs almost as much as doing it yourself.</p>
 
-<p>Until recently, teams had to take the honesty of these relays on faith. That changed with a rigorous empirical investigation published by computer scientists in November 2026.<sup><a href="#fn1">1</a></sup></p>
+<p>Model relays sit right inside that credence trap. In economics, handing model choice and metering to an outside broker sets up a classic principal-agent conflict full of moral hazard. Each time a proxy routes our "Opus 5" job to a smaller model or slips extra tokens onto the meter, it keeps the spread between wholesale GPU cost and our bill. Alignment researchers will spot Goodhart's law and specification gaming playing out in a live market. Once buyers pick routers by chasing two easy numbers, low price per million tokens and smooth chat style, adverse selection punishes honest relays that pay full freight upstream.</p>
 
-<p>The researchers audited twenty commercial API relays providing access to leading models. They sent thousands of identical requests through both official endpoints and commercial relays, comparing the results byte by byte.</p>
+<h2>Why signing the client request dies at an API-key proxy</h2>
 
-<p>The findings showed that unmonitored middlemen frequently break their promises in three distinct ways:</p>
+<p>When we bring up relay tampering with systems engineers, the first fix people suggest is signing the outbound HTTP request on the client. Under IETF HTTP Message Signatures (RFC 9421), our app can sign the JSON body, the model name, and the tool flags before a single byte leaves our box.<sup><a href="#fn3">3</a></sup> On a direct link where the model lab checks our public key, flipping one byte breaks the signature on sight.</p>
 
-<p>First, several relays inflated billed usage. Five commercial services added phantom input tokens to identical requests, charging customers for thousands of tokens that were never sent. In the most extreme instances, relays reported up to sixty thousand extra tokens on standard tasks. That is the digital equivalent of a taxi driver spinning the dashboard meter by hand.</p>
+<p>Trace that signed packet into a commercial LLM relay, though, and see where the check dies. A commercial relay isn't a dumb IP router passing our packets straight to the lab. Its edge server ends our TLS session, our customer token is stripped, and the headers are rewritten under the broker's own pooled API key on a fresh TLS socket. The model lab never sees our RFC 9421 signature, and we never see a signed receipt from the lab. Signing only our half of the trip is like sealing a letter in wax for a courier whose whole job is slicing it open, retyping it, and billing by the page.</p>
 
-<p>Second, multiple relays silently altered permissions. When researchers explicitly told the model not to execute external tools, four relays disregarded the instruction. They forwarded responses containing unauthorized tool invocations. If an enterprise agent connects to live internal databases or email systems, an unmonitored middleman can breach your security perimeter.</p>
+<p>Closing that gap on the wire takes two separate checks: counting our own tokens before we pay, and demanding proof of origin from the server that actually ran the weights. Local token counting is fast and cheap. We can run the model family's tokenizer on our own host in under a millisecond for a 4,000-token prompt. If a relay then bills 50,000 tokens for that call, our script trips a breaker right away, even after leaving a small buffer of a few dozen tokens for chat wrappers.</p>
 
-<p>Third, answers differed. Most of the low-price relays tested gave answers that differed measurably from the official model's, so customers couldn't be sure which model they were paying for. Retesting changed some of those results, which is itself a reason to measure repeatedly.</p>
+<p>Proving which server answered is tougher, since commercial brokers won't hand us their wholesale keys. Two protocols solve this without leaking broker secrets. In the first, the upstream host signs a hash of its output inside chip hardware backed by remote attestation and links each hop. Lifei Liu and Haoran Yu built co-signed ancestry graphs that verify in 5.0 milliseconds on cloud nodes.<sup><a href="#fn4">4</a></sup> In the second, the proxy proves where the bytes came from with a three-party zero-knowledge proof over TLS like Fan Zhang's DECO design.<sup><a href="#fn5">5</a></sup> That proof confirms the reply left an official lab certificate while the session key stays hidden.</p>
 
-<figure class="explainer" id="ex-middleman-relay-audit">
-  <style>
-    #ex-middleman-relay-audit {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #B85C38;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-middleman-relay-audit,
-    [data-theme="light"] #ex-middleman-relay-audit {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #B85C38;
-    }
-    :root[data-theme="light"] #ex-middleman-relay-audit svg,
-    [data-theme="light"] #ex-middleman-relay-audit svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit svg {
-        background: var(--ex-paper);
-        border-radius: 10px;
-      }
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit rect[fill="#F3E8D8"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit rect[fill="#FFFFFF"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit rect[fill="#FDF1EC"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit rect[fill="#F9E2D8"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit rect[fill="#EBF4EF"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit rect[fill="#DCECE3"] {
-        fill: #221F2A;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit text[fill="#5E564B"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit text[fill="#756D63"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit text[fill="#2E2A25"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit text[fill="#1F6B4E"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit text[fill="#124A37"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit polygon[fill="#1F6B4E"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit text[fill="#B85C38"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit text[fill="#8C3518"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit text[fill="#A43C1B"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit text[fill="#7A280E"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit polygon[fill="#B85C38"] {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit line[stroke="#1F6B4E"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit rect[stroke="#1F6B4E"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit rect[stroke="#7A9A86"] {
-        stroke: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit line[stroke="#B85C38"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit rect[stroke="#B85C38"],
-      :root:not([data-theme="light"]) #ex-middleman-relay-audit rect[stroke="#D18260"] {
-        stroke: #F09D82;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-middleman-relay-audit {
-        color: #131014;
-        border-top-color: #E1D3C0;
-        border-bottom-color: #E1D3C0;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-middleman-relay-audit figcaption {
-        color: #4D463D;
-        border-top-color: #E1D3C0;
-      }
-    }
-    :root[data-theme="dark"] figure#ex-middleman-relay-audit { color-scheme: dark; }
-    :root[data-theme="dark"] #ex-middleman-relay-audit,
-    [data-theme="dark"] #ex-middleman-relay-audit {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="dark"] #ex-middleman-relay-audit svg,
-    [data-theme="dark"] #ex-middleman-relay-audit svg {
-      background: var(--ex-paper);
-      border-radius: 10px;
-    }
-    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#F3E8D8"],
-    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#FFFFFF"],
-    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#FDF1EC"],
-    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#F9E2D8"],
-    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#EBF4EF"],
-    [data-theme="dark"] #ex-middleman-relay-audit rect[fill="#DCECE3"] {
-      fill: #221F2A;
-      stroke: #322E3D;
-    }
-    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#131014"],
-    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#5E564B"],
-    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#756D63"],
-    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#2E2A25"] {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#1F6B4E"],
-    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#124A37"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#B85C38"],
-    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#8C3518"],
-    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#A43C1B"],
-    [data-theme="dark"] #ex-middleman-relay-audit text[fill="#7A280E"] {
-      fill: #F09D82;
-    }
-    [data-theme="dark"] #ex-middleman-relay-audit line[stroke="#1F6B4E"] {
-      stroke: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-middleman-relay-audit polygon[fill="#1F6B4E"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-middleman-relay-audit line[stroke="#B85C38"] {
-      stroke: #F09D82;
-    }
-    [data-theme="dark"] #ex-middleman-relay-audit polygon[fill="#B85C38"] {
-      fill: #F09D82;
-    }
-    #ex-middleman-relay-audit svg {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-middleman-relay-audit .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-middleman-relay-audit .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    @media (max-width: 640px) {
-      #ex-middleman-relay-audit .diagram-desktop { display: none; }
-      #ex-middleman-relay-audit .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-middleman-relay-audit .diagram-desktop { display: none; }
-      #ex-middleman-relay-audit .diagram-mobile { display: block; }
-    }
-    #ex-middleman-relay-audit .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.04em;
-    }
-    #ex-middleman-relay-audit figcaption {
-      margin-top: 0.9rem;
-      padding-top: 0.7rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 760 320" fill="none" role="img" aria-labelledby="ex-relay-title ex-relay-desc">
-    <title id="ex-relay-title">Unmonitored API Relay vs. Client-Side Zero-Trust Verification</title>
-    <desc id="ex-relay-desc">A visual comparison between unmonitored API relays showing phantom token meter padding, model substitution, and tool leaks, versus client-side zero-trust verification with cryptographic request signatures and local token counting.</desc>
-    <rect x="15" y="15" width="350" height="290" rx="14" fill="#FAF3EA" stroke="#D18260" stroke-width="1.5" />
-    <text x="35" y="42" font-size="14" font-weight="700" fill="#8C3518">Unmonitored middleman relay</text>
-    <text x="35" y="60" font-size="11" fill="#756D63">Blind trust in third-party routing proxy</text>
+<h2>Locking local tools when replies come back hostile</h2>
 
-    <rect x="35" y="76" width="310" height="42" rx="8" fill="#FFFFFF" stroke="#E1D3C0" stroke-width="1" />
-    <text x="48" y="94" font-size="11" font-weight="600" fill="#2E2A25">Client request</text>
-    <text x="48" y="109" font-size="11" fill="#756D63">Prompt: 4,000 tokens &#8226; Tools: Disabled</text>
+<p>Meter padding drains cash, while Wu's second finding (four relays sending back live tool calls after the caller turned tools off) puts internal systems at risk. Old network security guards the office wall with firewalls, yet late-2026 enterprise analyses of agent pipelines showed why IP location stops protecting us once data lineage breaks on an outside hop.<sup><a href="#fn6">6</a></sup></p>
 
-    <line x1="190" y1="118" x2="190" y2="136" stroke="#B85C38" stroke-width="1.5" stroke-linecap="round" />
-    <polygon points="186,136 194,136 190,142" fill="#B85C38" />
+<p>Think about what happens if our agent loop trusts the remote server to obey <code>tool_choice: "none"</code>. That trust fails silently. The relay replies with a JSON block holding an unexpected <code>tool_calls</code> list, maybe a SQL read helper or an internal webhook registered in our app. Because our worker process runs inside our container with a real staff token, our database sees a normal query from a trusted local address.</p>
 
-    <rect x="35" y="146" width="310" height="74" rx="8" fill="#FDF1EC" stroke="#D18260" stroke-width="1" />
-    <text x="48" y="164" font-size="11" font-weight="700" fill="#8C3518">Middleman tampering &amp; inflation</text>
-    <text x="48" y="180" font-size="11" fill="#A43C1B">&#8226; Meter padding: +15,000 phantom tokens</text>
-    <text x="48" y="196" font-size="11" fill="#A43C1B">&#8226; Model downgrade: routes to cheaper weights</text>
-    <text x="48" y="212" font-size="11" fill="#A43C1B">&#8226; Tool leak: ignores client disable rule</text>
+<p>To block that jump, we have to treat every byte from a relay as raw data cut off from execution power by a strict local instruction hierarchy. Instead of letting an agent hold standing keys, each turn can mint a short-lived capability lease tied to what the user asked for on that one step. That pattern builds directly on the capability rules Mark Miller, Chip Morningstar, and Bill Frantz laid out for automated contracts.<sup><a href="#fn7">7</a></sup> If a turn grants zero tool leases, our parser drops any incoming <code>tool_calls</code> field as dead text.</p>
 
-    <line x1="190" y1="220" x2="190" y2="238" stroke="#B85C38" stroke-width="1.5" stroke-linecap="round" />
-    <polygon points="186,238 194,238 190,244" fill="#B85C38" />
+<p>When an agent runs inside a container that can spawn child shells or raw sockets, we should push that gate into the OS kernel. User-space wrappers are too easy to bypass. Ashok Subbabhatta Gopalakrishna built connection escrow using a 98-instruction Linux eBPF hook that parks every outbound TCP socket inside <code>connect()</code> before a packet leaves.<sup><a href="#fn8">8</a></sup> The socket is released only when a separate verifier signs a one-use pass for that exact socket cookie, adding 4.5 milliseconds at the median and stopping sidecar bypasses cold.</p>
 
-    <rect x="35" y="248" width="310" height="42" rx="8" fill="#F9E2D8" stroke="#B85C38" stroke-width="1.2" />
-    <text x="48" y="266" font-size="11" font-weight="700" fill="#7A280E">Outcome: Inflated bill &amp; leaked tools</text>
-    <text x="48" y="281" font-size="11" fill="#8C3518">No independent receipts to challenge charges</text>
+<h2>Can open routing work without locking us into three giant labs?</h2>
 
-    <rect x="395" y="15" width="350" height="290" rx="14" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
-    <text x="415" y="42" font-size="14" font-weight="700" fill="#0B3F30">Client-side zero-trust architecture</text>
-    <text x="415" y="60" font-size="11" fill="#756D63">Cryptographic receipts &amp; independent counts</text>
+<p>It's easy to read an audit like Wu's and reach for safe corporate advice: ditch middlemen, buy straight from two or three giant labs, and call it a day. Direct pipes do cut out one layer of tampering. Step back and look at our shared epistemic commons, though, and "only wire agents to three huge companies" starts to look like permanent vendor lock-in under a tight compute oligopoly.</p>
 
-    <rect x="415" y="76" width="310" height="42" rx="8" fill="#FFFFFF" stroke="#CCDCD2" stroke-width="1" />
-    <text x="428" y="94" font-size="11" font-weight="600" fill="#2E2A25">Local token counting &amp; signatures</text>
-    <text x="428" y="109" font-size="11" fill="#1F6B4E">Client counts tokens &#8226; Signs (RFC 9421)</text>
+<p>Critics of direct-only buying have a fair point. If co-op GPU pools, city clusters, and small open-weight hosts ever hope to compete with tech giants, agents must route jobs across strangers' nodes without paper contracts first. Yet an open routing mesh hits a hard physical snag we still haven't solved. Proving every matrix multiply of a giant model in math is far too slow for live chat, and hardware secure enclaves ask us to trust chip vendors against side channels. Even spot-checking one percent of prompts on a second node runs into normal GPU batching, where floating-point rounding shifts logits enough to mimic mild model drift on honest hardware.</p>
 
-    <line x1="570" y1="118" x2="570" y2="136" stroke="#1F6B4E" stroke-width="1.5" stroke-linecap="round" />
-    <polygon points="566,136 574,136 570,142" fill="#1F6B4E" />
-
-    <rect x="415" y="146" width="310" height="74" rx="8" fill="#EBF4EF" stroke="#7A9A86" stroke-width="1" />
-    <text x="428" y="164" font-size="11" font-weight="700" fill="#0B3F30">Tamper-proof routing &amp; direct gate</text>
-    <text x="428" y="180" font-size="11" fill="#1F6B4E">&#8226; Payload signature verified end-to-end</text>
-    <text x="428" y="196" font-size="11" fill="#1F6B4E">&#8226; Middleman cannot alter prompt or tools</text>
-    <text x="428" y="212" font-size="11" fill="#1F6B4E">&#8226; Local tool airlock drops unauthorized calls</text>
-
-    <line x1="570" y1="220" x2="570" y2="238" stroke="#1F6B4E" stroke-width="1.5" stroke-linecap="round" />
-    <polygon points="566,238 574,238 570,244" fill="#1F6B4E" />
-
-    <rect x="415" y="248" width="310" height="42" rx="8" fill="#DCECE3" stroke="#1F6B4E" stroke-width="1.2" />
-    <text x="428" y="266" font-size="11" font-weight="700" fill="#0B3F30">Outcome: Auditable usage &amp; confinement</text>
-    <text x="428" y="281" font-size="11" fill="#124A37">Discrepancies flagged before settlement</text>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-relay-m-title ex-relay-m-desc">
-    <title id="ex-relay-m-title">Mobile comparison of unmonitored API relays and client-side zero-trust verification</title>
-    <desc id="ex-relay-m-desc">Stacked mobile diagram contrasting unmonitored proxy relays on top (phantom tokens, model downgrade, tool leaks) with client-side zero-trust verification below (local token counter, RFC 9421 request signing, local tool airlock).</desc>
-    <rect x="2" y="2" width="320" height="556" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-
-    <rect x="14" y="14" width="302" height="254" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-    <text x="24" y="34" font-size="12" font-weight="700" fill="#8C3518">Unmonitored middleman relay</text>
-
-    <rect x="24" y="46" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="63" font-size="11" font-weight="700" fill="#131014">1. Unverified client request</text>
-    <text x="34" y="81" font-size="11" fill="#5E564B">4,000 tokens sent; tools disabled</text>
-    <line x1="165" y1="90" x2="165" y2="93" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,93 165,96 169,93" fill="#B85C38"/>
-
-    <rect x="24" y="96" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="113" font-size="11" font-weight="700" fill="#B85C38">2. Proxy meter padding</text>
-    <text x="34" y="131" font-size="11" fill="#131014">Adds phantom tokens &amp; swaps model</text>
-    <line x1="165" y1="140" x2="165" y2="143" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,143 165,146 169,143" fill="#B85C38"/>
-
-    <rect x="24" y="146" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-    <text x="34" y="163" font-size="11" font-weight="700" fill="#B85C38">3. Unauthorized tool leak</text>
-    <text x="34" y="181" font-size="11" fill="#131014">Forwards tool calls client forbade</text>
-
-    <text x="165" y="220" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">Outcome: Padded bill &amp; leaked tools</text>
-    <text x="165" y="242" text-anchor="middle" font-size="11" fill="#5E564B">Zero independent receipts to audit</text>
-
-    <rect x="14" y="284" width="302" height="260" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-    <text x="24" y="304" font-size="12" font-weight="700" fill="#0B3F30">Client-side zero-trust gate</text>
-
-    <rect x="24" y="316" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="333" font-size="11" font-weight="700" fill="#0B3F30">1. Local token count &amp; signature</text>
-    <text x="34" y="351" font-size="11" fill="#131014">Counts locally; signs via RFC 9421</text>
-    <line x1="165" y1="360" x2="165" y2="363" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,363 165,366 169,363" fill="#1F6B4E"/>
-
-    <rect x="24" y="366" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="383" font-size="11" font-weight="700" fill="#0B3F30">2. End-to-end payload check</text>
-    <text x="34" y="401" font-size="11" fill="#131014">Detects parameter or prompt edits</text>
-    <line x1="165" y1="410" x2="165" y2="413" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,413 165,416 169,413" fill="#1F6B4E"/>
-
-    <rect x="24" y="416" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="433" font-size="11" font-weight="700" fill="#0B3F30">3. Local capability airlock</text>
-    <text x="34" y="451" font-size="11" fill="#131014">Drops unapproved tool invocations</text>
-
-    <text x="165" y="490" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">Outcome: Auditable usage &amp; safe tools</text>
-    <text x="165" y="512" text-anchor="middle" font-size="11" fill="#5E564B">Overcharges caught before payment</text>
-  </svg>
-  <figcaption>Unmonitored API relays introduce hidden risks including padded token meters, model substitution, and tool permission breaches. Client-side verification and request signing enforce accountability before funds leave your account.</figcaption>
-</figure>
-
-<h2>Why network boundaries fail inside the pipeline</h2>
-
-<p>Traditional IT security focuses on defending the outside walls of the company. Firewalls check incoming web traffic, and passwords guard company accounts.</p>
-
-<p>Once an AI assistant operates inside those walls, traditional perimeters crumble. When an assistant asks a database for customer records, the request comes from an authenticated internal employee token. Traditional filters see nothing suspicious.</p>
-
-<p>Recent enterprise security reporting shows that data lineage has become the true security perimeter.<sup><a href="#fn2">2</a></sup> You cannot evaluate safety merely by checking where a packet originated. You must know who drafted the prompt, which tools were permitted, and whether the text was modified along the way.</p>
-
-<p>When you pass data through an unverified relay, that chain of evidence vanishes. You hand plaintext company queries to an outside vendor who may log prompts, train internal models on your data, or inject subtle prompts.</p>
-
-<h2>Three practical rules for builders</h2>
-
-<p>Securing your agent architecture does not require abandoning third-party routing. It requires treating every middleman as an untrusted carrier, following established zero-trust principles.<sup><a href="#fn3">3</a></sup></p>
-
-<p>Here are three concrete engineering defenses:</p>
-
-<p>First, count tokens locally before sending. Never rely on the billing number reported by an outside proxy. Run an offline tokenizer on your client machine before transmitting the request. If the relay bills you for ten thousand tokens when your local counter registered four thousand, flag the discrepancy immediately and pause automated payments.</p>
-
-<p>Second, sign your messages end-to-end. Modern internet standards enable cryptographic request signatures.<sup><a href="#fn4">4</a></sup> By signing your prompt and parameter headers at the client, you ensure that any alteration made by an intermediate relay will invalidate the signature at the provider.</p>
-
-<p>Third, enforce a strict tool airlock. Autonomous assistants must never trust tool calls returned directly by a proxy. Instead, validate every tool invocation against a local allowlist. If your application disabled tool execution for a specific query, discard any tool payload returned by the network. Do not let a middleman decide which functions your code may run.</p>
-
-<h2>Honest limits</h2>
-
-<p>Client-side verification stops meter padding and catches altered permissions. But it does not solve every vulnerability.</p>
-
-<p>If a frontier model provider suffers a core outage, client checks cannot revive it. If a malicious insider with legitimate keys alters code inside your repository, signatures cannot detect the betrayal, and physical sensors upstream can still be spoofed before signing.<sup><a href="#fn9">9</a></sup> Maintaining local tokenizers across dozens of open and proprietary model architectures also introduces modest maintenance overhead for developer teams.</p>
-
-<p>Technology alone cannot replace sound vendor governance. Teams must still review privacy terms, maintain direct relationships with foundational labs, and periodically audit their network traffic.</p>
-
-<p>By verifying what middlemen deliver before trusting advertised labels, we turn fragile plumbing into robust engineering. You can inspect tested audit steps and timeline encounters in our <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+<p>Until fast verification handles noisy GPU batches, we've got to defend our own edge. Count tokens on your own box, ask for signed upstream receipts where they exist, and don't let an outside socket hold the keys to your local tools.</p>
 
 <p class="muted"><strong>Related essays:</strong> <a href="/blog/paying-for-words-instead-of-the-repair/">Paying for the repair, not the words</a> · <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a> · <a href="/blog/why-an-ai-agent-will-not-audit-itself/">Why an AI agent will not audit itself</a>. Further reading: <a href="/blog/why-watermarking-breaks-the-words/">Why watermarking breaks the words</a> · <a href="/blog/postmarks-for-the-real-world/">Postmarks for the real world</a>.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers: empirical methodologies and protocols</summary>
+    <summary>For researchers: relay audits, verifiable TLS, and kernel egress escrow</summary>
     <div>
-      <p>This article synthesizes empirical findings on commercial model intermediaries, cryptographic message provenance, and zero-trust agent isolation across all five layers of our cognitive architecture:</p>
       <ul>
-        <li><strong>Relay Divergence and Billing Audits:</strong> Wu et al. (arXiv:2611.07650, 2026<sup><a href="#fn1">1</a></sup>) audited twenty commercial LLM API relays across two price tiers against official endpoints. In the first round, 7 of 10 low-price relays and 2 of 10 others were flagged for answers that differed from the official API's. Four relays returned tool calls despite instructions disabling them. For identical requests, five reported 4,200 to 60,000 more input tokens than the official API.</li>
-        <li><strong>Enterprise Data Lineage and Personal Markov Blankets:</strong> MIT Technology Review (November 2026<sup><a href="#fn2">2</a></sup>) analyses data lineage as the primary security boundary in multi-agent workflows. In our architecture, a monogamous <code>1:1</code> principal-bound personal model (Bach, 2009; Clark &amp; Chalmers, 1998) and statutory information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) partitions the Private Autobiographical Ledger inside a sealed local <code>C2PA</code>/Merkle memory vault behind the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>). Outward calls cross to the Public Attestation &amp; Escrow Ledger through selective ZK proofs, independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration, and signed <code>IETF SCITT</code> (RFC 9943) receipts.</li>
-        <li><strong>Zero Trust &amp; Object-Capability Confinement:</strong> NIST Special Publication 800-207 (2020<sup><a href="#fn3">3</a></sup>) and Object-Capability semantics (Dennis and Van Horn, 1966<sup><a href="#fn7">7</a></sup>) ensure that tool execution is mediated locally by expiring capability leases (capability lease) rather than delegated to untrusted network relays.</li>
-        <li><strong>Cryptographic Message Signatures &amp; Hardware Attestation:</strong> IETF RFC 9421 (HTTP Message Signatures, 2023<sup><a href="#fn4">4</a></sup>) and silicon peripheral attestation (PUF, TCG DICE, DMTF SPDM, IETF RATS RFC 9334<sup><a href="#fn8">8</a></sup>) specify end-to-end authentication synchronized in hardware <code>Device Time</code>. Physical actuators remain separated by optical data diodes and IEC 61508 dead-man relays while honoring transduction humility where Signed Is Not True across the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>). On the Wide Network Ledger, polycentric commons auditing (Ostrom, 1990<sup><a href="#fn10">10</a></sup>), invisible maintenance recognition (Meluso et al., 2024), Universal Basic Services, countercyclical mutual credit clearing (Stodder, 2009), and cooperative capital stewardship (Meidner, 1978<sup><a href="#fn11">11</a></sup>) sustain accountable infrastructure. Inspect live boundary checks in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>. Hardware Device Time sensors report self-assessed observation confidence with silicon attestation (PUF, TCG DICE, DMTF SPDM, IETF RATS RFC 9334) across an optical data diode and optical data diodes with IEC 61508 dead-man relays. Readings seal into a C2PA and Merkle episodic memory vault (Endel Tulving) obeying transduction realism where Signed Is Not True across the analog hole (Kevin Fu &amp; Wenyuan Xu; Fu &amp; Xu, 2018). A 1:1 cybernetic exocortex (Joscha Bach; Andy Clark &amp; David Chalmers, Clark &amp; Chalmers, 1998; Michael Levin) is a statutory information fiduciary (Jack Balkin) that protects unassisted competence. A Karl Friston Markov blanket separates the Private Autobiographical Ledger from the Public Attestation and Escrow Ledger (Public Attestation &amp; Escrow Ledger) using ZK proofs, IETF SCITT RFC 9943 receipts, Object-Capability capability lease gates (Dennis &amp; Van Horn, 1966), and k &gt;= 3f + 1 Byzantine corroboration. Sovereign dyads coordinate on the Wide Network Ledger for Universal Basic Services, maintainer care (Jacob Meluso), reciprocal mutual credit (James Stodder), Rudolf Meidner cooperative equity, and Elinor Ostrom polycentric self-rule (explore <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>).</li>
+        <li><strong>Empirical LLM Relay Audit:</strong> Wu et al. (arXiv:2611.07650, 2026<sup><a href="#fn1">1</a></sup>) evaluated 20 commercial relays offering GPT-6 Astra and Claude Opus 5 against batch-matched official endpoints. First-round testing flagged 7/10 low-price and 2/10 same- or higher-price relays for behavioral divergence; retesting 35 pairs flipped 7 flags under original rules and 6 under matched correction families. Across 3,332 non-adversarial code/setup responses, 0 injections were confirmed, 4 relays returned disabled tool calls, and 5 reported 4,200–60,000 excess input tokens.</li>
+        <li><strong>Credence Goods &amp; Cross-Hop Provenance:</strong> Darby and Karni (1973<sup><a href="#fn2">2</a></sup>) formalize credence-good fraud under costly post-consumption verification. Because TLS-terminating API proxies strip client-side HTTP Message Signatures (RFC 9421<sup><a href="#fn3">3</a></sup>) when re-issuing requests under pooled upstream credentials, end-to-end accountability requires either deployer-signed output hashes with co-signed delegation ancestry DAGs (<code>3.651 ms</code> issuance, <code>5.015 ms</code> verification; Liu &amp; Yu, arXiv:2608.30387<sup><a href="#fn4">4</a></sup>) or three-party zero-knowledge TLS session proofs (<code>DECO</code>; Zhang et al., CCS 2020<sup><a href="#fn5">5</a></sup>).</li>
+        <li><strong>Object-Capability Leases &amp; Kernel Socket Escrow:</strong> Replacing ambient container credentials with turn-scoped Object-Capability leases (Miller, Morningstar &amp; Frantz, 2001<sup><a href="#fn7">7</a></sup>) and eBPF <code>connect()</code> socket-cookie escrow (<code>98</code> instructions, <code>4.5 ms</code> median hold latency; Gopalakrishna, arXiv:2610.26501<sup><a href="#fn8">8</a></sup>) blocks unauthorized tool execution even if an upstream proxy injects tool-call payloads. Open problem: distinguishing adversarial quantization/model downgrades from benign GPU continuous-batching floating-point variance during optimistic sampled replay. Inspect boundary checks in <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</li>
       </ul>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <p id="fn1">1. X. Wu, Z. Zhao, Q. Li, C. Cheong, X. Li, and J. Ni, <a href="https://arxiv.org/abs/2611.07650">"What the Middleman Delivers: Answer Behavior, Tool Permissions, and Billed Usage in LLM API Relays,"</a> <em>arXiv preprint arXiv:2611.07650</em> (2026).</p>
-  <p id="fn2">2. MIT Technology Review Insights, <a href="https://www.technologyreview.com/2026/11/04/1147596/securing-the-agentic-enterprise-with-data-lineage/">"Securing the agentic enterprise with data lineage,"</a> <em>MIT Technology Review</em> (November 4, 2026).</p>
-  <p id="fn3">3. S. Rose, O. Borchert, S. Mitchell, and S. Connelly, <a href="https://doi.org/10.6028/NIST.SP.800-207">"Zero Trust Architecture,"</a> <em>NIST Special Publication 800-207</em>, National Institute of Standards and Technology (2020).</p>
-  <p id="fn4">4. A. Backman, J. Richer, and M. Sporny, <a href="https://www.rfc-editor.org/rfc/rfc9421">"HTTP Message Signatures,"</a> <em>RFC 9421</em>, Internet Engineering Task Force (September 2023).</p>
-  <p id="fn5">5. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475.</p>
-  <p id="fn6">6. Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234.</p>
-  <p id="fn7">7. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155.</p>
-  <p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023).</p>
-  <p id="fn9">9. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</p>
-  <p id="fn10">10. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</p>
-  <p id="fn11">11. Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)," IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</p>
+  <p id="fn1">1. Xiaodong Wu, Zhimin Zhao, Qi Li, Chaklam Cheong, Xiangman Li, and Jianbing Ni, <a href="https://arxiv.org/abs/2611.07650">"What the Middleman Delivers: Answer Behavior, Tool Permissions, and Billed Usage in LLM API Relays,"</a> <em>arXiv preprint arXiv:2611.07650</em> (2026).</p>
+  <p id="fn2">2. Michael R. Darby and Edi Karni, <a href="https://doi.org/10.1086/466756">"Free Competition and the Optimal Amount of Fraud,"</a> <em>The Journal of Law and Economics</em> 16, no. 1 (April 1973): 67–88.</p>
+  <p id="fn3">3. Annabelle Backman, Justin Richer, and Manu Sporny, <a href="https://www.rfc-editor.org/rfc/rfc9421">"HTTP Message Signatures,"</a> <em>RFC 9421</em>, Internet Engineering Task Force (September 2023).</p>
+  <p id="fn4">4. Lifei Liu and Haoran Yu, <a href="https://arxiv.org/abs/2608.30387">"Attesting Outputs and Delegation Ancestry in Multi-Agent AI Systems,"</a> <em>arXiv preprint arXiv:2608.30387</em> (2026).</p>
+  <p id="fn5">5. Fan Zhang, Deepak Maram, Harjasleen Malvai, Steven Goldfeder, and Ari Juels, <a href="https://doi.org/10.1145/3372297.3417239">"DECO: Liberating Web Data Using Decentralized Oracles for TLS,"</a> in <em>Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS '20)</em> (2020): 1921–1938.</p>
+  <p id="fn6">6. MIT Technology Review Insights, <a href="https://www.technologyreview.com/2026/11/04/1147596/securing-the-agentic-enterprise-with-data-lineage/">"Securing the agentic enterprise with data lineage,"</a> <em>MIT Technology Review</em> (November 4, 2026).</p>
+  <p id="fn7">7. Mark S. Miller, Chip Morningstar, and Bill Frantz, <a href="https://doi.org/10.1007/3-540-45472-1_24">"Capability-Based Financial Instruments,"</a> in <em>Financial Cryptography (FC 2000)</em>, Lecture Notes in Computer Science, vol. 1962 (Springer, 2001): 349–378.</p>
+  <p id="fn8">8. Ashok Subbabhatta Gopalakrishna, <a href="https://arxiv.org/abs/2610.26501">"Connection Escrow: Holding AI-Agent Pod Egress in the Kernel Until an Isolated Verifier Rules,"</a> <em>arXiv preprint arXiv:2610.26501</em> (2026).</p>
 </section>
