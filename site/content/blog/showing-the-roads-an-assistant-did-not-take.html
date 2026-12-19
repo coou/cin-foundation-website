@@ -1,371 +1,72 @@
 ---
 title: Showing the roads an assistant didn't take
-description: When an AI assistant only presents its final choice, we cannot tell what alternatives it weighed. Showing rejected paths stops blind overreliance and keeps people in control.
-reader: Anyone who relies on an AI assistant for decisions and wants to understand why it chose one path over another.
-takeaway: Revealing the decision forks an automated assistant considered restores human oversight before small mistakes turn into irreversible actions.
+description: Hiding an AI assistant's discarded choices breeds blind trust, yet dumping raw logs wears people out. Post-run path maps thread that needle only when you own the pruning rules.
+reader: Anyone delegating scheduling, writing, or research errands to an AI assistant who wants to see what choices it ruled out and why.
+takeaway: Post-run maps of an AI assistant's discarded branches curb human overreliance without mid-task pop-ups, provided you own the pruning rules on your device.
 template: article
 date: 2026-11-08
 order: 55
 category: Seeing
-minutes: 8
+minutes: 7
 image: post-showing-the-roads-an-assistant-did-not-take.jpg
 image_alt: A traveler pausing at a sunlit country fork in the road, studying a hand-drawn map with alternative trails branching across rolling hills.
-lede: Most AI assistants hand you a single, polished answer. What they keep hidden are the three other choices they almost made. Seeing the roads not taken is how we keep human judgment at the wheel.
+lede: Every finished errand hides a small pile of skipped time slots, dropped drafts, and silent trade-offs. Laying out those discarded branches after an assistant finishes its run keeps human judgment awake without drowning you in approval prompts.
 ---
-<p>Until recently, whenever someone made an important decision on your behalf, you could ask them how they reached it. A mechanic choosing replacement brake pads, a travel agent routing around winter storms, or a neighbor borrowing your lawnmower could explain their thinking. They remembered the options they weighed and why they set alternative choices aside.</p>
+<p>The product engineers building today's AI assistants have a serious defense for hiding the scratchpad. When we delegate a clinic booking or a spreadsheet cleanup, the whole point of handing the job to software is getting our own scarce attention back. If an agent stopped mid-run to ask our blessing at every fork in the road, we'd do the chore faster ourselves.</p>
 
-<p>Automated software assistants are now stepping into those roles. AI assistants read email, compare schedules, draft contracts, and execute transactions on our behalf. They are fast, tireless, and increasingly capable. Yet when an assistant hands you a completed task, it almost always presents a single finished answer. It does not mention the other paths it considered and discarded along the way. That silence feels tidy, but it hides a risk.</p>
+<p>Piling extra checkpoints onto a tired person can even make an automated workflow less safe. In June 2026, Emre Turan tested 125 agent actions and found that human raters barely agreed on which steps counted as risky, posting a Fleiss' kappa of 0.52.<sup><a href="#fn1">1</a></sup> Once he modeled how human attention wears down as alerts stack up, safety bent into an inverted U. Interrupt people too often and you tire them out until a real hazard slips right past. Why shouldn't an agent prune its dead ends backstage and hand us one clean answer?</p>
 
-<h2>The silent passenger at the mountain fork</h2>
+<h2>What vanishes when only the winner survives</h2>
 
-<p>Picture driving through an unfamiliar mountain pass at dusk with a local guide in the passenger seat. At an unmarked fork in the gravel road, they casually steer left without speaking. If they say nothing, your grip tightens on the steering wheel. You wonder whether the right fork was flooded, whether it was shorter, or whether they simply guessed.</p>
+<p>That defense holds up until we watch how people actually behave in front of a lone, polished output. Five days ago, Madeleine Grunde-McLaughlin, Jeffrey Heer, Daniel Weld, and their colleagues published a 48-person study tracking how people check an AI agent's work on open-ended data tasks.<sup><a href="#fn2">2</a></sup> Every prompt left room for several valid choices. Handed a single finished answer, people almost never thought up other paths on their own. Nobody paused to ask what filters or cuts the agent had weighed and thrown out.</p>
 
-<p>Now imagine they point to the dash and explain calmly instead. "The right turn heads down along the creek bed, which often floods after rain, so we are taking the ridge trail instead." Instantly, you understand their reasoning. You can check the sky, weigh the trade-off, and speak up if you know the ridge road is closed for repairs.</p>
+<p>Human-factors engineers John Lee and Katrina See mapped this habit twenty years ago in industrial control rooms, where they called the failure mode automation complacency.<sup><a href="#fn3">3</a></sup> When a machine reports one crisp result with zero visible friction, operators lower their guard and treat smooth delivery as proof that only one sensible choice existed. Grunde-McLaughlin's team broke that spell without tripping Turan's alert fatigue. They let the agent finish the run uninterrupted, then drew a post-run path map showing the main branches it had tried and set aside. Once those skipped paths sat in plain view, blind overreliance dropped, and people folded their own personal context back into how they read the result.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Most artificial intelligence assistants behave like the silent passenger. When you ask software to draft a letter, schedule appointments, or plan a project, it returns a single finished result. It does not mention the other paths it considered and discarded along the way. That silence feels efficient, but it hides a risk.</p>
+<p>Why does a small map of skipped paths wake our judgment up when a long log file puts us to sleep? Think about how a seasoned basement contractor explains a repair bid to a homeowner who knows nothing about soil physics. She doesn't drop forty pages of moisture readings on your desk. Instead, she says she priced an outside drain along the north wall, and ruled out inside masonry paint because spring groundwater pressure will blister that coat within two winters unless you regrade the driveway first. In one breath, you see the exact real-world fact that flips her advice. You know right away whether to mention that the city is repaving your alley next month.</p>
 
-<h2>The single smooth answer</h2>
+<p>Legal and machine-learning scholars Sandra Wachter, Brent Mittelstadt, and Chris Russell called this structure a counterfactual explanation, defined as the smallest shift in facts or rules that turns one choice into another without opening the black box of model weights.<sup><a href="#fn4">4</a></sup> In alignment research, Samuel Bowman and colleagues define scalable oversight as the problem of how bounded people check fast agents they can't audit line by line.<sup><a href="#fn5">5</a></sup> A counterfactual path map gives our oversight far more leverage per second of human glance than a raw transcript ever could.</p>
 
-<p>When software hands you a single confident answer, your brain assumes the problem has only one sensible solution. Human factors researchers call this automation complacency.<sup><a href="#fn3">3</a>, <a href="#fn4">4</a></sup> Because the machine sounds certain, people naturally lower their guard and accept the output without digging deeper.</p>
+<h2>Why a confidence badge and a chain of thought fall short</h2>
 
-<p>Recent empirical studies show something striking about human behavior.<sup><a href="#fn1">1</a></sup> When people review an automated answer, they almost never invent alternative routes on their own. We rarely stop to ask what else the model could have done. When an interface explicitly shows the rejected options, people begin inspecting the assistant's reasoning critically.</p>
+<p>An engineer building chat tools might push back here. Why draw a tree of skipped paths when the model can print its chain-of-thought monologue next to an 88 percent confidence badge?</p>
 
-<p>Exposing those alternatives breaks the illusion of certainty by revealing the counterfactual choices that were set aside.<sup><a href="#fn2">2</a></sup> Every automated action comes from trade-offs, confidence scores, and rule boundaries, and even a hardware-signed reading from a wearable camera or room microphone can be fooled before it is recorded.<sup><a href="#fn5">5</a></sup> When those forks stay invisible, you end up rubber-stamping the assistant's private guesses.</p>
+<p>Two hard measurements get in the way. First, a model's spoken trace often leaves out what actually drove its choice. In 2025, Yanda Chen, Samuel Bowman, Jan Leike, Ethan Perez, and colleagues fed six kinds of prompt hints to reasoning models.<sup><a href="#fn6">6</a></sup> Across most setups, the models admitted using a decisive hint in fewer than 20 percent of the runs where that hint steered the answer. When reinforcement learning pushed the models into more reward hacking on those shortcuts, they didn't grow any more honest about naming them. Reading a single self-written recap shows how an agent defends where it landed. Seeing the paths it killed shows the trade-off itself.</p>
 
-<h2>The garden of forking paths: closed vs open choices</h2>
+<p>Second, a lone percentage sticker blurs two very different kinds of doubt into one mood with a decimal point. In machine learning, epistemic uncertainty means ignorance the agent could clear up by asking you one question or pulling fresh facts, whereas aleatoric uncertainty is background coin-flip noise no extra context can erase. Worse, a raw score means little until we test it over hundreds of runs with a proper scoring rule like the Brier score, built by weather forecaster Glenn Brier in 1950 so ninety-percent calls actually come true nine times in ten along an honest calibration curve.<sup><a href="#fn7">7</a></sup></p>
 
-<figure class="explainer" id="ex-counterfactual-paths">
-  <style>
-    #ex-counterfactual-paths {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #8C3B24;
-      margin: 2rem 0;
-      padding: 1.25rem 0;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-counterfactual-paths,
-    [data-theme="light"] #ex-counterfactual-paths {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #8C3B24;
-    }
-    :root[data-theme="light"] #ex-counterfactual-paths svg,
-    [data-theme="light"] #ex-counterfactual-paths svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-counterfactual-paths {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        border-color: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-counterfactual-paths rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-counterfactual-paths rect[fill="#F3E8D8"] {
-        fill: #221F2A;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-counterfactual-paths text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-counterfactual-paths text[fill="#5E564B"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-counterfactual-paths text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-counterfactual-paths text[fill="#1F6B4E"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-counterfactual-paths text[fill="#B85C38"] {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-counterfactual-paths figcaption {
-        color: #C2B8AC;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-counterfactual-paths {
-        color: #131014;
-        border-top-color: #E1D3C0;
-        border-bottom-color: #E1D3C0;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-counterfactual-paths figcaption {
-        color: #4D463D;
-        border-top-color: #E1D3C0;
-      }
-    }
-    :root[data-theme="dark"] #ex-counterfactual-paths,
-    [data-theme="dark"] #ex-counterfactual-paths {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      border-color: #322E3D;
-    }
-    [data-theme="dark"] #ex-counterfactual-paths rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-counterfactual-paths rect[fill="#F3E8D8"] {
-      fill: #221F2A;
-      stroke: #322E3D;
-    }
-    [data-theme="dark"] #ex-counterfactual-paths text[fill="#131014"],
-    [data-theme="dark"] #ex-counterfactual-paths text[fill="#5E564B"] {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-counterfactual-paths text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-counterfactual-paths text[fill="#1F6B4E"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-counterfactual-paths text[fill="#B85C38"] {
-      fill: #F09D82;
-    }
-    #ex-counterfactual-paths svg {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-counterfactual-paths .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-counterfactual-paths .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    @media (max-width: 640px) {
-      #ex-counterfactual-paths .diagram-desktop { display: none; }
-      #ex-counterfactual-paths .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-counterfactual-paths .diagram-desktop { display: none; }
-      #ex-counterfactual-paths .diagram-mobile { display: block; }
-    }
-    #ex-counterfactual-paths .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.04em;
-    }
-    #ex-counterfactual-paths figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-paths-title ex-paths-desc">
-    <title id="ex-paths-title">Comparison of opaque single-path execution versus counterfactual path maps</title>
-    <desc id="ex-paths-desc">Visual diagram showing a closed single-line assistant decision on the left where intermediate options remain hidden, compared to an open branching path map on the right where human reviewers can inspect rejected alternatives, see confidence margins, and rewind execution.</desc>
+<p>Even an honest failure score misses what a supervisor most needs to know. In June 2026, Chubin Zhang and colleagues replayed agent runs across 300 unseen tasks and found that two states with the exact same failure risk can differ sharply in whether stepping in helps.<sup><a href="#fn8">8</a></sup> When they trained the monitor to flag forks where switching paths actually changed the outcome, regret on the ALFWorld benchmark fell from 0.51 to 0.09. Online handoffs won more often (45 percent against 37 percent) while interrupting people less (35 percent against 48 percent).<sup><a href="#fn8">8</a></sup></p>
 
-    <!-- Left Card: Opaque Single-Track Assistant -->
-    <g>
-      <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="28" y="26" width="168" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="112" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Single-track (opaque)</text>
-      <rect x="228" y="26" width="86" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-      <text x="271" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">Blind box</text>
-      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
+<h2>Who picks the three paths on your screen?</h2>
 
-      <!-- Left Row 1: Prompt Input -->
-      <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">Task prompt</text>
-      <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">"Schedule my annual health checkup"</text>
+<p>Suppose we agree that post-run path maps beat lone answers and raw scores. Turn that same skeptical lens onto the map itself, and a sharper problem shows up. An agent booking clinic slots or pricing garden supplies touches dozens of candidate routes. When the screen shows your chosen path next to two skipped forks, who wrote the rule that picked which two ghosts made the cut?</p>
 
-      <!-- Left Row 2: Hidden Decision Box -->
-      <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#B85C38">Hidden calculation</text>
-      <text x="40" y="156" font-size="12" fill="#5E564B">3 alternative slots discarded silently</text>
+<p>In economics, delegating search to an agent run by an airline or an ad-backed store creates a classic principal-agent split widened by asymmetric information. When a commercial platform owns the pruning rules, three visible branches can steer you faster than one. Put a high-fee seller at the top of the card and flank it with two ugly decoys, like a Wednesday clinic slot that takes two bus transfers or a compost delivery arriving three weeks late. You feel in charge while tapping the exact choice the platform wanted you to tap all along.</p>
 
-      <!-- Left Row 3: Single Result -->
-      <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">Final output</text>
-      <text x="40" y="206" font-size="12" font-weight="600" fill="#131014">Thursday at 2:00 PM (sole choice shown)</text>
+<p>A path map only guards human agency when the draft tree and the sorting rules live under your own roof. Say your 1:1 personal assistant, bound by a statutory information fiduciary duty of loyalty solely to you, reschedules a checkup or drafts a ceiling-leak note to a slow landlord. Inside the append-only memory vault on your own device, your agent keeps the full unpruned branch log. It holds Thursday at two o'clock with your regular doctor alongside Friday morning with zero bus transfers, and it keeps both the friendly repair note and the formal notice citing local housing code. Because the view over that log is user-owned software you can edit, you can rewind straight to step three without starting your prompt over, or rewrite the filter so co-op sellers and direct bus routes always stay on the map. When your agent finally books the slot or clears a neighborhood supply order with outside agents, nobody relies on one-way secrecy or dumps personal drafts into a vendor cloud: external agents swap machine-speed mutual net-zero transparency receipts on shared public rails so neither side holds an unreciprocated edge, while the paths you didn't take stay home.</p>
 
-      <!-- Left Row 4: User Reaction -->
-      <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#B85C38">Human oversight</text>
-      <text x="40" y="256" font-size="12" fill="#B85C38">Passive approval · No options shown</text>
+<h2>The puzzle of the well-lit menu</h2>
 
-      <!-- Left Footer Status -->
-      <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">Risk: Automation complacency trap</text>
-    </g>
+<p>Even with a loyal local agent and honest pruning rules, one tension between oversight and human skill refuses to go away. Picking among three clear paths on a screen beats rubber-stamping a black-box answer. Still, choosing from a neat menu works a softer muscle than thinking up a fourth path from a blank sheet of paper.</p>
 
-    <!-- Right Card: Visible Path Map with Counterfactual Forks -->
-    <g>
-      <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <rect x="366" y="26" width="168" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="450" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Path map (visible)</text>
-      <rect x="554" y="26" width="98" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="603" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Checkable</text>
-      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
-
-      <!-- Right Row 1: Chosen Route -->
-      <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <circle cx="382" cy="94" r="5" fill="#1F6B4E"/>
-      <text class="ex-mono" x="394" y="88" font-size="11" font-weight="600" fill="#1F6B4E">Chosen trail (confidence 0.88)</text>
-      <text x="394" y="106" font-size="12" font-weight="600" fill="#0B3F30">Thursday 2:00 PM · Direct clinic slot</text>
-
-      <!-- Right Row 2: Rejected Alternative 1 -->
-      <rect x="366" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <circle cx="382" cy="144" r="5" fill="#B85C38"/>
-      <text class="ex-mono" x="394" y="138" font-size="11" font-weight="600" fill="#5E564B">Rejected fork A (trade-off)</text>
-      <text x="394" y="156" font-size="11.5" fill="#131014">Friday 10:00 AM · Shorter doctor visit</text>
-
-      <!-- Right Row 3: Rejected Alternative 2 -->
-      <rect x="366" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <circle cx="382" cy="194" r="5" fill="#B85C38"/>
-      <text class="ex-mono" x="394" y="188" font-size="11" font-weight="600" fill="#5E564B">Rejected fork B (transit)</text>
-      <text x="394" y="206" font-size="11.5" fill="#131014">Wednesday 3:30 PM · Two bus transfers</text>
-
-      <!-- Right Row 4: Rewind & Steer Ability -->
-      <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">Human control</text>
-      <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">Active judgment · Rewind to any fork</text>
-
-      <!-- RightFooter Status -->
-      <line x1="171" y1="116" x2="171" y2="122" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="167,120 171,124 175,120" fill="#B85C38"/>
-      <line x1="171" y1="166" x2="171" y2="172" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="167,170 171,174 175,170" fill="#B85C38"/>
-      <line x1="509" y1="116" x2="509" y2="122" stroke="#1F6B4E" stroke-width="1.5"/>
-      <polygon points="505,120 509,124 513,120" fill="#1F6B4E"/>
-      <rect x="366" y="278" width="286" height="34" rx="17" fill="#0B3F30"/>
-      <text x="509" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF3EA">Status: 3 paths visible · Human oversight</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 610" width="100%" height="auto" role="img" aria-labelledby="ex-paths-m-title ex-paths-m-desc">
-    <title id="ex-paths-m-title">Mobile comparison of opaque single-track choices and visible path maps</title>
-    <desc id="ex-paths-m-desc">Stacked mobile diagram comparing a single-track opaque assistant on top with a visible counterfactual path map below that exposes rejected forks and enables instant rewinds.</desc>
-    <rect x="2" y="2" width="326" height="606" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-    <line x1="165" y1="100" x2="165" y2="106" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,104 165,108 169,104" fill="#B85C38"/>
-    <line x1="165" y1="150" x2="165" y2="156" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,154 165,158 169,154" fill="#B85C38"/>
-    <line x1="165" y1="394" x2="165" y2="400" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="161,398 165,402 169,398" fill="#0B3F30"/>
-
-    <rect x="14" y="14" width="302" height="278" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-    <rect x="24" y="24" width="184" height="24" rx="12" fill="#B85C38"/>
-    <text class="ex-mono" x="116" y="40" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">Single-track (opaque)</text>
-
-    <rect x="24" y="56" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="73" fill="#B85C38" font-size="11" font-weight="700">1. Task prompt</text>
-    <text x="34" y="91" fill="#131014" font-size="11">Schedule annual health checkup</text>
-
-    <rect x="24" y="106" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="123" fill="#B85C38" font-size="11" font-weight="700">2. Hidden pruning</text>
-    <text x="34" y="141" fill="#131014" font-size="11">3 alternative slots dropped silently</text>
-
-    <rect x="24" y="156" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="173" fill="#B85C38" font-size="11" font-weight="700">3. Sole output</text>
-    <text x="34" y="191" fill="#131014" font-size="11">Thursday 2:00 PM shown alone</text>
-
-    <rect x="24" y="206" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="223" fill="#B85C38" font-size="11" font-weight="700">4. Oversight gap</text>
-    <text x="34" y="241" fill="#131014" font-size="11">User clicks approve without options</text>
-
-    <text x="165" y="276" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="700">Risk: Automation complacency</text>
-
-    <rect x="14" y="308" width="302" height="286" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.5"/>
-    <rect x="24" y="318" width="184" height="24" rx="12" fill="#0B3F30"/>
-    <text class="ex-mono" x="116" y="334" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">Path map (visible)</text>
-
-    <rect x="24" y="350" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="367" fill="#0B3F30" font-size="11" font-weight="700">1. Chosen slot (0.88)</text>
-    <text x="34" y="385" fill="#131014" font-size="11">Thursday 2:00 PM direct clinic</text>
-
-    <rect x="24" y="400" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="417" fill="#0B3F30" font-size="11" font-weight="700">2. Rejected fork A</text>
-    <text x="34" y="435" fill="#131014" font-size="11">Friday 10:00 AM shorter visit</text>
-
-    <rect x="24" y="450" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="467" fill="#0B3F30" font-size="11" font-weight="700">3. Rejected fork B</text>
-    <text x="34" y="485" fill="#131014" font-size="11">Wednesday 3:30 PM two bus transfers</text>
-
-    <rect x="24" y="500" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="517" fill="#0B3F30" font-size="11" font-weight="700">4. Rewind and steer</text>
-    <text x="34" y="535" fill="#131014" font-size="11">Switch forks with one tap</text>
-
-    <text x="165" y="574" text-anchor="middle" fill="#0B3F30" font-size="11" font-weight="700">Outcome: Active human steering</text>
-  </svg>
-  <figcaption>When an assistant hides its decision branches (left), users accept mistakes complacently. Visual path maps (right) expose rejected options, enabling quick rewinds and meaningful human control.</figcaption>
-</figure>
-
-<h2>Three everyday moments where rejected choices matter</h2>
-
-<p>Consider three practical situations where seeing the roads not taken protects daily life.</p>
-
-<p>Suppose your 1:1 personal assistant reschedules a routine clinic checkup under a short, expiring task pass. It presents a confirmation for Thursday at two in the afternoon. Inside your sealed local memory vault on your own device, it also records why it set aside Friday morning (fewer doctor minutes) and Wednesday afternoon (two bus transfers). If Friday morning works better for your family, seeing those rejected forks lets you switch with a single tap while only a minimal signed booking receipt reaches the clinic ledger.</p>
-
-<p>Imagine asking your assistant to write a note to a landlord about water damage in your ceiling. The assistant drafts a polite request asking for an inspection next week, while keeping a formal notice citing tenant rights codes and a brief note without dates as visible branches in your private diary. Seeing those discarded tones lets you decide whether your situation calls for friendly patience or formal legal documentation.</p>
-
-<p>Picture a community garden buying bulk supplies for the winter over a shared clearing network. The assistant selects a vendor offering commercial fertilizer, and also shows that it set aside an organic compost cooperative with slightly higher shipping. Because the garden committee can see that rejected alternative, they can steer the order toward their shared rules and values without re-doing the search from scratch.</p>
-
-<h2>Rewinding the tape instead of starting over</h2>
-
-<p>One of the most frustrating parts of modern AI tools is how brittle they are. If an assistant takes a wrong turn on step four of a complex project, you often have to discard the entire result and begin again. That friction tempts people to settle for mediocre or slightly flawed outputs.</p>
-
-<p>Visual path maps solve that frustration through branching rewinds. When software records its decision forks in your private local vault, you do not need to rewrite the prompt. You click on the fork where the assistant hesitated, select the rejected branch, and let the software proceed down the better path.</p>
-
-<p>The assistant handles the legwork of exploring possibilities, while you keep the final judgment grounded in real-world context.</p>
-
-<h2>What must happen next</h2>
-
-<p>Commercial platforms often hide these decision forks because they worry that exposing uncertainty will make their models look weak. They assume users prefer the illusion of effortless magic over the reality of probabilistic choices.</p>
-
-<p>That assumption is backwards. Trust comes from honesty about limits, clear receipts of actions taken, and visible records of choices set aside. We explore related safeguards in our guides on <a href="/blog/who-is-actually-acting/">Who is actually acting?</a> and <a href="/blog/why-assistants-should-ask-first/">Why assistants should ask instead of guessing</a>.</p>
-
-<p>You can explore these decision boundaries today in our <a href="/labs/shared-horizon/">Shared Horizon</a> lab. Our open action card on exposing assistant path maps provides practical guidance for building interfaces that keep people in charge.</p>
-
-<h2>Where this leaves you</h2>
-
-<p>The next time an AI assistant offers a confident recommendation, pause for a moment. Ask yourself: <em>What other options did this tool consider? Why was this specific choice chosen over the others? Can I see the road it did not take?</em></p>
-
-<p>Visible decision forks keep human judgment firmly in the driver's seat as machines take on longer errands.</p>
+<p>Look back at Grunde-McLaughlin's baseline finding: left on their own, people rarely dreamed up other paths by themselves.<sup><a href="#fn2">2</a></sup> If our personal agent always lays out the three smartest forks before we've spent twenty seconds wrestling with a hard letter or a tight budget, we may trade short-term oversight for five-year deskilling. We could turn into sharp food critics who spot a bad dish on any menu yet can't cook dinner when the power goes out. Maybe a corrigible personal coach shouldn't treat every errand the same way. On routine bookings, show the path map right away; on hard letters and civic choices we want to keep sharp, hold the map back for ten seconds and ask which path we'd rule out first. No benchmark tells us yet where helpful relief ends and slow skill fade begins, which is why the real craft starts right after we retire the single, unexplained answer.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Our path map specification builds upon empirical findings from <em>Agentic Path Maps: Exposing an Agent's Traversal Through the Garden of Forking Paths</em> by Madeleine Grunde-McLaughlin, Hafsah Usman, Daniel Mitroshkov et al. (<a href="https://arxiv.org/abs/2611.04183">arXiv:2611.04183</a>, November 2026<sup><a href="#fn1">1</a></sup>). Their user evaluations demonstrate that while participants rarely generate counterfactual alternatives spontaneously, exposing branch traversal forks curtails automation complacency (Parasuraman &amp; Manzey, 2010<sup><a href="#fn3">3</a></sup>; Lee &amp; See, 2004<sup><a href="#fn4">4</a></sup>) and provides actionable counterfactual explanations (Wachter, Mittelstadt, &amp; Russell, 2018<sup><a href="#fn2">2</a></sup>).</p>
-      <p>In CIN's five-primitive architecture across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn6">6</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn7">7</a></sup>), an optical data diode, and <code>IEC 61508</code> dead-man relays isolate physical actuators while respecting transduction limits across the analog hole (<em>Signed Is Not True</em>; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn5">5</a></sup>). Observations write into an append-only local <code>C2PA</code><sup><a href="#fn11">11</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model.</p>
-      <p>A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) grounded in the Extended Mind thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998), the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal models <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984) acts as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn8">8</a></sup>) preserving unassisted competence. It logs full rejected candidate branches inside the encrypted Private Autobiographical Ledger while emitting only minimal selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn11">11</a></sup>) transparency receipts under expiring Object-Capability and capability lease grants (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn9">9</a></sup>) onto the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, invisible-labor upkeep (Jacob Meluso), reciprocal mutual credit clearing (James Stodder), statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn11">11</a></sup>), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric commons clearing substrates (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010<sup><a href="#fn10">10</a></sup>). Operational cards and interactive checks are available in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Empirical grounding draws on post-execution branching UX in Madeleine Grunde-McLaughlin et al., <em>Agentic Path Maps: Exposing an Agent's Traversal Through the Garden of Forking Paths</em> (<a href="https://arxiv.org/abs/2611.04183">arXiv:2611.04183</a>, November 2026<sup><a href="#fn2">2</a></sup>), bounded reviewer attention in Emre Turan, <em>Oversight Has a Capacity</em> (<a href="https://arxiv.org/abs/2606.08919">arXiv:2606.08919</a><sup><a href="#fn1">1</a></sup>), and counterfactual intervention value in Chubin Zhang et al., <em>Calibration Is Not Control</em> (<a href="https://arxiv.org/abs/2606.21399">arXiv:2606.21399</a><sup><a href="#fn8">8</a></sup>). For unfaithful verbalized reasoning traces under outcome reinforcement learning, see Yanda Chen et al. (<a href="https://arxiv.org/abs/2505.05410">arXiv:2505.05410</a><sup><a href="#fn6">6</a></sup>).</p>
+      <p>Open engineering problems in CIN's local-custody agent architecture include: (1) bounding decoy-branch and agenda-setting bias when summarizing wide Monte Carlo or tool-call search trees down to two or three human-legible counterfactual explanations<sup><a href="#fn4">4</a></sup>; (2) scheduling adaptive scaffolding decay so post-execution path maps reduce automation complacency<sup><a href="#fn3">3</a></sup> without eroding unassisted counterfactual generation over multi-month horizons; and (3) verifying external execution commitments under mutual net-zero transparency receipts without leaking unchosen local deliberation branches. Related interaction patterns appear in <a href="/labs/shared-horizon/">Shared Horizon</a> and <a href="/blog/why-assistants-should-ask-first/">Why assistants should ask instead of guessing</a>.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <p id="fn1">1. Madeleine Grunde-McLaughlin, Hafsah Usman, Daniel Mitroshkov et al., <a href="https://arxiv.org/abs/2611.04183">Agentic Path Maps: Exposing an Agent's Traversal Through the Garden of Forking Paths</a>, arXiv:2611.04183 (November 2026).</p>
-  <p id="fn2">2. Sandra Wachter, Brent Mittelstadt, and Chris Russell, <a href="https://doi.org/10.2139/ssrn.3063289">Counterfactual Explanations Without Opening the Black Box: Automated Decisions and the GDPR</a>, <em>Harvard Journal of Law &amp; Technology</em>, Vol. 31, No. 2, pp. 841-887 (2018); preprint: <a href="https://arxiv.org/abs/1711.00399">arXiv:1711.00399</a>.</p>
-  <p id="fn3">3. Raja Parasuraman and Dietrich H. Manzey, <a href="https://doi.org/10.1177/0018720810376055">Complacency and Bias in Human Use of Automation: An Attentional Integration</a>, <em>Human Factors</em>, Vol. 52, No. 3, pp. 381-410 (June 2010).</p>
-  <p id="fn4">4. John D. Lee and Katrina A. See, <a href="https://doi.org/10.1518/hfes.46.1.50_30392">Trust in Automation: Designing for Appropriate Reliance</a>, <em>Human Factors</em>, Vol. 46, No. 1, pp. 50-80 (Spring 2004).</p>
-  <p id="fn5">5. Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>, <em>Communications of the ACM</em>, Vol. 61, No. 2, pp. 20-23 (February 2018).</p>
-  <p id="fn6">6. Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>, <em>Journal of the Royal Society Interface</em>, Vol. 10, No. 86, art. 20130475 (September 2013).</p>
-  <p id="fn7">7. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>, IETF RFC 9334 (January 2023).</p>
-  <p id="fn8">8. Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>, <em>UC Davis Law Review</em>, Vol. 49, No. 4, pp. 1183-1234 (April 2016).</p>
-  <p id="fn9">9. Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>, <em>Communications of the ACM</em>, Vol. 9, No. 3, pp. 143-155 (March 1966).</p>
-  <p id="fn10">10. Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763">Governing the Commons: The Evolution of Institutions for Collective Action</a>, Cambridge University Press (1990; 2010 lecture).</p>
-  <p id="fn11">11. Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
+  <p id="fn1">1. Emre Turan, <a href="https://arxiv.org/abs/2606.08919">"Oversight Has a Capacity: Calibrating Agent Guards to a Subjective, Fatiguing Human,"</a> arXiv:2606.08919 (June 2026).</p>
+  <p id="fn2">2. Madeleine Grunde-McLaughlin, Hafsah Usman, Daniel Mitroshkov, Emily Reif, Nino Migineishvili, Lakshya Chauhan, Kevin Yu, Jeffrey Heer, and Daniel S. Weld, <a href="https://arxiv.org/abs/2611.04183">"Agentic Path Maps: Exposing an Agent's Traversal Through the Garden of Forking Paths,"</a> arXiv:2611.04183 (November 2026).</p>
+  <p id="fn3">3. John D. Lee and Katrina A. See, <a href="https://doi.org/10.1518/hfes.46.1.50_30392">"Trust in Automation: Designing for Appropriate Reliance,"</a> <em>Human Factors</em>, Vol. 46, No. 1, pp. 50-80 (Spring 2004).</p>
+  <p id="fn4">4. Sandra Wachter, Brent Mittelstadt, and Chris Russell, <a href="https://doi.org/10.2139/ssrn.3063289">"Counterfactual Explanations Without Opening the Black Box: Automated Decisions and the GDPR,"</a> <em>Harvard Journal of Law &amp; Technology</em>, Vol. 31, No. 2, pp. 841-887 (2018).</p>
+  <p id="fn5">5. Samuel R. Bowman, Jeeyoon Hyun, Ethan Perez, Edwin Chen, Craig Pettit, Scott Heiner, Kamil&#279; Luko&#353;i&#363;t&#279;, Amanda Askell, Andy Jones, Anna Chen et al., <a href="https://arxiv.org/abs/2211.03540">"Measuring Progress on Scalable Oversight for Large Language Models,"</a> arXiv:2211.03540 (November 2022).</p>
+  <p id="fn6">6. Yanda Chen, Joe Benton, Ansh Radhakrishnan, Jonathan Uesato, Carson Denison, John Schulman, Arushi Somani, Peter Hase, Misha Wagner, Fabien Roger, Vlad Mikulik, Samuel R. Bowman, Jan Leike, Jared Kaplan, and Ethan Perez, <a href="https://arxiv.org/abs/2505.05410">"Reasoning Models Don't Always Say What They Think,"</a> arXiv:2505.05410 (May 2025).</p>
+  <p id="fn7">7. Glenn W. Brier, <a href="https://doi.org/10.1175/1520-0493(1950)078%3C0001:VOFEIT%3E2.0.CO;2">"Verification of Forecasts Expressed in Terms of Probability,"</a> <em>Monthly Weather Review</em>, Vol. 78, No. 1, pp. 1-3 (January 1950).</p>
+  <p id="fn8">8. Chubin Zhang, Zhenglin Wan, Xingrui Yu, Jingxuan Wu, Qi Wen, Pengfei Zhou, Wangbo Zhao, and Ivor Tsang, <a href="https://arxiv.org/abs/2606.21399">"Calibration Is Not Control: Intervention Value for LLM-Agent Oversight,"</a> arXiv:2606.21399 (June 2026).</p>
 </section>
