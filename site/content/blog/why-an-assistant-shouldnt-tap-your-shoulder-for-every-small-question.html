@@ -1,264 +1,68 @@
 ---
-title: Why an assistant shouldn't tap your shoulder for every small question
-description: Loading an assistant with questions sounds cautious until it interrupts you every two minutes. Here is how well-designed tools protect human focus.
-reader: Designers, engineers, knowledge workers, and teams collaborating with parallel AI agents.
-takeaway: Asking questions helps maintain safety, but uncoordinated interruptions shatter human attention. Dependable systems search local project context first and batch non-urgent inquiries at natural stopping points.
+title: The twenty-three-minute tap on the shoulder
+description: Teaching AI agents to pause and ask whenever instructions look uncertain sounds safe on paper, until three parallel agents shred human focus and train users to click approve blindly.
+reader: Designers, engineers, researchers, and anyone supervising parallel AI agents at work.
+takeaway: Constant prompts from parallel AI agents chop up human attention and train users into blind clicks; personal agents should check local records first, batch routine doubts at clean breaks, and stop immediately only on actions you cannot undo.
 template: article
 date: 2026-11-08
 order: 55
 category: Living
 minutes: 7
 image: post-why-an-assistant-shouldnt-tap-your-shoulder-for-every-small-question.jpg
-image_alt: A sunlit timber workshop where an apprentice stands patiently beside a workbench with a wooden measuring rule, waiting for a natural pause in the craftsperson's work rather than interrupting, pastel watercolor vignette on cream paper.
-lede: Pausing to ask for guidance is how software avoids careless mistakes. But if an assistant taps your shoulder every two minutes, your attention breaks and careful oversight turns into exhausted rubber-stamping.
+image_alt: A sunlit timber workshop where an apprentice with a pencil and folding wooden rule waits beside a chisel rack while a craftsperson planes a board in deep focus, pastel watercolor vignette on cream paper.
+lede: Telling software to pause and ask whenever an instruction looks uncertain sounds like basic caution. Run three parallel AI agents under that rule, though, and constant prompts chop up human attention until real review collapses into blind clicks.
 ---
-<p>Asking questions helps maintain safety, but uncoordinated interruptions shatter human attention. Dependable systems search local project context first and batch non-urgent inquiries at natural stopping points. Step into a woodshop where a cabinetmaker is cutting a snug dovetail joint by hand. Every cut requires exact pressure, steady breath, and unbroken concentration.</p>
+<p>When hospitals traded paper pads for electronic drug-order screens, safety engineers started from a rule nobody wanted to argue with. If a dose or drug pair looked off, the screen should pop up a box and ask the doctor on duty to sign off before the order reached the pharmacy. We don't want code guessing over a sick person's chart. Yet when Heleen van der Sijs and her team looked across hospital prescribing studies in 2006, they found doctors overriding 49% to 96% of those drug warnings.<sup><a href="#fn1">1</a></sup> The pop-ups fired so often on routine orders, skipping lab facts already sitting in the patient's chart, that tired doctors trained their own hands to click past minor notes and real hazards at the exact same speed.</p>
 
-<p>Now imagine an apprentice trying to be thorough. Every ninety seconds, the apprentice taps the cabinetmaker on the shoulder to ask about sandpaper. Two minutes later comes a question about rags, and three minutes later another about brass hinges.</p>
+<p>Teams running parallel AI agents today are walking straight into that same trap. Whenever we hand open-ended work to an agent, we face what economists call a principal-agent problem. If the agent guesses silently under epistemic uncertainty, it edits the wrong file, books the wrong train, or wipes a clean branch. So builders wire in a trait known in machine learning as corrigibility, meaning that the agent stops and asks us whenever a task rule looks incomplete. That works fine for one helper, until you run four.</p>
 
-<p>The apprentice does not mean any harm. They are trying hard not to make a blunder. Yet by noon, the joint is ruined, the craftsperson has a raging headache, and the workshop has ground to a standstill.</p>
+<p>Why does a rule built for safety end up costing us control?</p>
 
-<p>Good mentors teach newcomers a practical working habit: look around the bench first, check the project notebook, group small questions together, and wait for a natural stopping point before speaking.</p>
+<h2>The arithmetic of a broken hour</h2>
 
-<h2>The cost of a broken stride</h2>
+<p>Answering one pop-up box takes maybe fifteen seconds on the clock. I used to treat that fifteen-second pause as cheap insurance, until I watched how three agents chew up an afternoon. Think of a woodworker cutting a tight dovetail joint by hand at a timber bench while three keen helpers build out the rest of the room. Sawing straight along a knife line takes even force and a clear picture in your head of which wood blocks get chopped out and which pins stay.</p>
 
-<p>When software engineers build AI assistants, they face a trade-off. If an assistant guesses blindly whenever instructions are incomplete, it makes costly errors, overwriting files, emailing the wrong contact, or inventing facts.</p>
+<p>If one helper waits patiently by the rack with a notepad until you set the saw down, the cut goes fine. Suppose all three helpers try not to mess up by tapping your arm every ten minutes. One asks which grit of paper to grab, the next asks if brass screws go in the top bin, and the third checks which cloth takes oil. Each answer takes ten seconds out loud, yet by noon the joint is ruined and the whole bench has stalled.</p>
 
-<p>Because guessing is dangerous, many teams teach assistants to pause and ask for clarification. On paper, pausing sounds like the responsible choice. In daily practice, uncoordinated questions create a new problem.</p>
+<p>Office field studies put hard numbers on that lost stride. Gloria Mark, Victor Gonzalez, and Justin Harris tracked desk workers who got interrupted roughly every three minutes and found it took an average of twenty-three minutes and fifteen seconds to get back into an interrupted sphere of work.<sup><a href="#fn2">2</a></sup> A follow-up lab study by Mark, Daniela Gudith, and Ulrich Klocke showed what we do when those pings pile up: we work faster to make up lost time, taking on higher stress and fatigue.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Workplace studies show that human attention is remarkably fragile. When a notification interrupts a deep train of thought, recovering focus takes an average of over twenty-three minutes.<sup><a href="#fn1">1</a></sup></p>
+<p>Now put three AI agents to work on one software release. One agent checks code libraries, a second fixes test files, and a third writes release notes. Say each agent asks just two small questions an hour ("Should we zip last month's logs?", "Do you want ISO dates?"). Six uncoordinated pings land about ten minutes apart, which means we never once clear the twenty-three-minute mark needed to get our full head back in the work.</p>
 
-<p>Even worse, people who face frequent interruptions feel hurried and stressed. To keep up, they work faster, skip checks, and suffer mental fatigue.<sup><a href="#fn1">1</a></sup></p>
+<p>In AI safety research, this logjam sits at the heart of scalable oversight. Agents spin up dozens of background threads at once, while our own focus stays strictly one-track. Once questions land faster than we can rebuild context, costly verification stops paying off for the person at the desk.</p>
 
-<p>When an assistant interrupts you six times an hour, you stop giving thoughtful answers. You look for the fastest way to dismiss the dialogue box, and clarification fatigue pushes human partners to rubber-stamp decisions just to silence the screen.</p>
+<p>Clicking "Approve" just to clear the box turns into the easy move, breaking what mechanism design calls incentive compatibility between the prompt on the screen and real human review. When Canwen Wang and her co-authors studied 695 real human-agent failures across twelve failure types, they found that what a person can still repair depends directly on how much work an agent runs between points where we step in.<sup><a href="#fn3">3</a></sup></p>
 
-<h2>How questions turn into bottlenecks</h2>
+<h2>Why single-agent politeness cannot schedule a team</h2>
 
-<p>This challenge grows rapidly when multiple assistants collaborate on a shared project. Imagine three assistants helping you organize a community conference.</p>
+<p>Interface builders saw early on that pings carry a price. Back in 1999, Eric Horvitz framed mixed-initiative tools around the expected value of new facts: code should break our stride only when the gain from clearing up a doubt beats the cost of pulling us out of deep thought.<sup><a href="#fn4">4</a></sup></p>
 
-<p>One assistant reviews caterers, another updates the schedule, and a third drafts room signage. If each assistant acts independently, inquiries arrive without rhythm or order.</p>
+<p>For one personal agent, Horvitz's math points to a clear first habit: spend local compute before you spend human focus. Most small doubts ("Which style sheet do we use?", "Did we pick the lunch count?") already have answers inside git logs, old notes, or past threads sitting on our own drive. An agent bound by law to one person as an information fiduciary checks that local memory store with content provenance first. Keeping your rough notes on your own box isn't about hiding in a dark cave; when your agent deals with outside tools or peer agents, it bargains for mutual net-zero transparency at machine speed so no vendor gets a one-way spy glass over your desk.</p>
 
-<p>The first assistant asks whether you prefer gluten-free boxed lunches. Two minutes later, the second asks whether a keynote speaker needs twenty minutes or thirty. A moment later, the third asks which font to use on directional banners.</p>
+<p>What happens when four agents share one person at the same time, though? We might guess each agent can score its own doubt on its own island and ping us once that number crosses a line.</p>
 
-<p>Recent research terms this problem the attention bottleneck.<sup><a href="#fn2">2</a></sup> Parallel agents can generate hundreds of plausible questions. But human attention is strictly serial and finite.</p>
+<p>Hanzhao Wang, Shengjie Liu, and Zhengchao Wang proved in 2026 that no ranking worked out agent by agent can win.<sup><a href="#fn5">5</a></sup> Modeling parallel agents that share one human reviewer, they note each agent has three moves: search old records itself (which takes time and can miss), keep going on parts of the job that don't need the missing fact, or ask us. Whether Agent A should ask right now turns on every other job waiting in line.</p>
 
-<p>When parallel tools compete for supervisory attention without coordination, the system collapses. Important decisions wait in long queues, or frustrated users abandon the tools entirely.<sup><a href="#fn3">3</a></sup></p>
+<p>An agent that's got plenty of open work left should park small questions on a scratch list and wait for a clean break, while an agent whose missing answer blocks a second job may need to ask sooner. Tested across 864 simulated cases, their Pairwise Coordination Policy sat within 0.07% of the best possible score and cut total wait and search cost by 18% to 31% against three standard single-agent asking rules.<sup><a href="#fn5">5</a></sup></p>
 
-<h2>Three habits of a calm assistant</h2>
+<p>Good timing still needs a hard fence around power. An agent working under a short capability lease (a temporary task pass that expires on its own and covers only draft steps we can undo) shouldn't ring a bell over font sizes or folder names.<sup><a href="#fn6">6</a></sup> Those small calls belong in a side tray that waits for a glance when we look up, just as Mark Weiser and John Seely Brown urged in their writing on calm tools.<sup><a href="#fn7">7</a></sup> Only when an agent hits a step we can't undo, like wiping a table, spending group funds, or posting signed receipts outside our machine, must that capability lease freeze the job on the spot until a rested person signs off.</p>
 
-<p>How do we protect human focus while keeping software safely bounded? Well-governed 1:1 personal assistants adopt three habits that mirror a thoughtful apprentice.</p>
+<h2>When asking a question lulls the reviewer to sleep</h2>
 
-<p>First, search the sealed local memory vault before tapping the shoulder. A capable assistant checks existing files, commit history, and past project notes on your own device before asking a human partner. If a question was already settled in an earlier meeting, asking again wastes focus. Searching verified local records answers most small doubts without disturbing anyone or sending private notes to outside servers.<sup><a href="#fn2">2</a></sup></p>
+<p>Even if we cut pings by a third and group small doubts at clean breaks, one twist in human habits won't go away on its own. We tend to think that when an agent asks a smart question, our answer makes our next check sharper.</p>
 
-<p>Second, batch non-urgent questions at natural waypoints. Not every question carries the same urgency, and wearable or room sensors can help confirm whether you are in the middle of hands-on work while still requiring cross-checks against physical spoofing.<sup><a href="#fn5">5</a></sup> A calm assistant continues working on unblocked subtasks, holds secondary questions in a clean scratchpad, and presents them together when you finish your current task.</p>
+<p>Lab results point the other way. In a 180-person study across six everyday choice tasks, Chengbo Zheng, Yujie Zheng, Qian Zhu, and Shuai Ma tested chat tools that asked clarifying questions up front against tools that went straight to a draft.<sup><a href="#fn8">8</a></sup> People liked being asked: those early questions pushed up trust and happiness scores. Yet the very people who answered clarifying questions spent less time checking the final text and let more wrong answers slip past untouched. Worse yet, they missed broken rules right inside the parts of the job the question had just asked them about far more often than in parts nobody had discussed.<sup><a href="#fn8">8</a></sup></p>
 
-<p>Third, distinguish irreversible acts from routine choices. An assistant operating under short, expiring task passes should interrupt immediately only when an irreversible boundary is crossed. Deleting a database, spending community budget, or publishing signed receipts to a shared ledger warrants an immediate pause; choosing between two slide layouts can wait.</p>
+<p>Two forces pull together here. On our side of the screen, answering a neat two-choice prompt breeds automation complacency and automation bias: once we tell an agent we need nut-free meals or strict dates, our brain ticks that box as done and skims right past a slip three lines down, feeding slow deskilling. On the builder's side, Goodhart's law warps feedback scores, because a team tuning its model for thumbs-up ratings ends up rewarding chatty agents that stage polite check-ins even while those check-ins put our critical eye to sleep.</p>
 
-<figure class="explainer" id="ex-attention-scheduling" role="group">
-  <style>
-    #ex-attention-scheduling {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-attention-scheduling {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-    }
-    :root[data-theme="dark"] #ex-attention-scheduling,
-    [data-theme="dark"] #ex-attention-scheduling {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    #ex-attention-scheduling svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-attention-scheduling .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-      overflow: visible;
-    }
-    #ex-attention-scheduling .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    @media (max-width: 640px) {
-      #ex-attention-scheduling .diagram-desktop { display: none; }
-      #ex-attention-scheduling .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-attention-scheduling .diagram-desktop { display: none; }
-      #ex-attention-scheduling .diagram-mobile { display: block; }
-    }
-    #ex-attention-scheduling .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    #ex-attention-scheduling .as-box { fill: var(--ex-slip); stroke: var(--ex-rule); stroke-width: 1.2; rx: 8; }
-    #ex-attention-scheduling .as-bad { fill: var(--ex-slip); stroke: var(--ex-warn); stroke-width: 1.5; rx: 8; }
-    #ex-attention-scheduling .as-good { fill: var(--ex-slip); stroke: var(--ex-signal); stroke-width: 1.5; rx: 8; }
-    #ex-attention-scheduling .as-title { font-weight: 700; font-size: 13px; fill: var(--ex-ink); }
-    #ex-attention-scheduling .as-sub { font-size: 11.5px; fill: var(--ex-muted); }
-    #ex-attention-scheduling .as-arrow { stroke: var(--ex-signal); stroke-width: 1.5; fill: none; marker-end: url(#as-arrowhead); }
-    #ex-attention-scheduling figcaption {
-      margin-top: 0.9rem;
-      padding-top: 0.7rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 260" width="100%" height="auto" role="img" aria-labelledby="ex-as-title ex-as-desc">
-    <title id="ex-as-title">Comparing Constant Interruption with Scheduled Clarification Waypoints</title>
-    <desc id="ex-as-desc">A flowchart comparing uncoordinated, constant assistant interruptions that cause fatigue against batched, context-checked waypoints that preserve deep focus.</desc>
-    <defs>
-      <marker id="as-arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-        <polygon points="0 0, 8 3, 0 6" fill="var(--ex-signal)" />
-      </marker>
-    </defs>
-
-    <!-- Top track: Uncoordinated interruption -->
-    <g role="group" aria-label="Uncoordinated interruption track">
-      <rect x="20" y="25" width="200" height="90" class="as-bad" />
-      <text x="35" y="52" font-size="13" class="as-title">Uncoordinated Prompts</text>
-      <text x="35" y="74" font-size="11.5" class="as-sub">Interrupts on every doubt</text>
-      <text x="35" y="94" font-size="11.5" class="as-sub">Shreds human concentration</text>
-
-      <line x1="220" y1="70" x2="275" y2="70" class="as-arrow" />
-
-      <rect x="280" y="25" width="190" height="90" class="as-bad" />
-      <text x="295" y="52" font-size="13" class="as-title">Clarification Fatigue</text>
-      <text x="295" y="74" font-size="11.5" class="as-sub">23-minute focus recovery</text>
-      <text x="295" y="94" font-size="11.5" class="as-sub">Hurried, stressed review</text>
-
-      <line x1="470" y1="70" x2="515" y2="70" class="as-arrow" />
-
-      <rect x="520" y="25" width="160" height="90" class="as-box" />
-      <text x="535" y="52" font-size="13" class="as-title">Rubber-Stamping</text>
-      <text x="535" y="74" font-size="11.5" class="as-sub">User clicks blindly</text>
-      <text x="535" y="94" font-size="11.5" class="as-sub">Oversight is lost</text>
-    </g>
-
-    <!-- Bottom track: Calm, batched waypoints -->
-    <g role="group" aria-label="Scheduled clarification waypoints track">
-      <rect x="20" y="145" width="200" height="90" class="as-good" />
-      <text x="35" y="172" font-size="13" class="as-title">Local Context Check</text>
-      <text x="35" y="194" font-size="11.5" class="as-sub">Searches past logs first</text>
-      <text x="35" y="214" font-size="11.5" class="as-sub">Resolves routine doubts</text>
-
-      <line x1="220" y1="190" x2="275" y2="190" class="as-arrow" />
-
-      <rect x="280" y="145" width="190" height="90" class="as-good" />
-      <text x="295" y="172" font-size="13" class="as-title">Batched Waypoints</text>
-      <text x="295" y="194" font-size="11.5" class="as-sub">Continues open work</text>
-      <text x="295" y="214" font-size="11.5" class="as-sub">Waits for natural breaks</text>
-
-      <line x1="470" y1="190" x2="515" y2="190" class="as-arrow" />
-
-      <rect x="520" y="145" width="160" height="90" class="as-good" />
-      <text x="535" y="172" font-size="13" class="as-title">Mindful Decisions</text>
-      <text x="535" y="194" font-size="11.5" class="as-sub">Clear human focus</text>
-      <text x="535" y="214" font-size="11.5" class="as-sub">True shared steering</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 460" width="100%" height="auto" role="img" aria-labelledby="ex-as-m-title ex-as-m-desc">
-    <title id="ex-as-m-title">Mobile comparison of constant interruption and scheduled clarification waypoints</title>
-    <desc id="ex-as-m-desc">Stacked mobile diagram contrasting uncoordinated prompts and clarification fatigue on top with local vault checks, batched waypoints, and mindful human decisions below.</desc>
-    <g>
-      <rect x="12" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="24" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">UNCOORDINATED INTERRUPTS</text>
-      <text x="12" y="38" font-size="11" fill="var(--ex-muted)">Pings user on every small doubt</text>
-      <line x1="12" y1="48" x2="308" y2="48" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="4 3"/>
-      <line x1="8" y1="70" x2="8" y2="108" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
-      <polygon points="5,106 8,112 11,106" fill="var(--ex-warn)"/>
-      <line x1="8" y1="116" x2="8" y2="152" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
-      <polygon points="5,150 8,156 11,150" fill="var(--ex-warn)"/>
-      <text x="16" y="70" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Constant Prompts</text>
-      <text x="16" y="86" font-size="11" fill="var(--ex-muted)">Interrupts before checking local notes</text>
-      <text x="16" y="114" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Focus Recovery Tax</text>
-      <text x="16" y="130" font-size="11" fill="var(--ex-muted)">Over 23 minutes to regain deep stride</text>
-      <text x="16" y="158" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Rubber-Stamping</text>
-      <text x="16" y="174" font-size="11" fill="var(--ex-muted)">Exhausted clicks replace real oversight</text>
-      <text x="12" y="202" font-size="11" font-weight="700" fill="var(--ex-warn)">Risk: Clarification fatigue</text>
-    </g>
-    <line x1="12" y1="224" x2="308" y2="224" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="12" y="242" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="24" y="248" font-size="11" font-weight="700" fill="var(--ex-signal)">SCHEDULED WAYPOINTS</text>
-      <text x="12" y="266" font-size="11" fill="var(--ex-muted)">Checks local vault and batches questions</text>
-      <line x1="12" y1="276" x2="308" y2="276" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="8" y1="298" x2="8" y2="336" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="5,334 8,340 11,334" fill="var(--ex-signal)"/>
-      <line x1="8" y1="344" x2="8" y2="380" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="5,378 8,384 11,378" fill="var(--ex-signal)"/>
-      <text x="16" y="298" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Local Vault Check</text>
-      <text x="16" y="314" font-size="11" fill="var(--ex-muted)">Searches project logs and rules first</text>
-      <text x="16" y="342" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Batched Scratchpad</text>
-      <text x="16" y="358" font-size="11" fill="var(--ex-muted)">Groups routine doubts for natural breaks</text>
-      <text x="16" y="386" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Mindful Decisions</text>
-      <text x="16" y="402" font-size="11" fill="var(--ex-muted)">Immediate pause only on irreversible steps</text>
-      <text x="12" y="430" font-size="11" font-weight="700" fill="var(--ex-signal)">Outcome: Protected human attention</text>
-    </g>
-  </svg>
-  <figcaption>Uncoordinated inquiries flood user attention and encourage blind rubber-stamping, while local context checks and batched waypoints keep work calm and dependable.</figcaption>
-</figure>
-
-<h2>Keeping technology in the periphery</h2>
-
-<p>Thirty years ago, computer scientist Mark Weiser described a concept he called calm technology.<sup><a href="#fn4">4</a></sup> The most helpful tools do not shout for center stage. They sit in our sensory periphery, conveying reassurance with a glance and stepping forward only when genuine action is needed.</p>
-
-<p>Today's conversational interfaces often do the opposite. They pop up modal windows, steal cursor focus, and ring chime alerts. They demand immediate answers for questions the software could have answered by reading the previous paragraph.</p>
-
-<p>Protecting human judgment requires designing assistants that protect people's concentration. An assistant that works alongside you should feel like an experienced colleague in the same room. They do not whistle in your ear. They work steadily, keep tidy notes, and ask for guidance when it actually matters.</p>
-
-<p>You can explore how teams coordinate clarification policies across parallel roles in our <a href="/labs/shared-horizon/">Shared Horizon</a> atlas. Dependable safety comes from knowing which questions require human guidance and timing them with care.</p>
+<p>Grouping reversible doubts into user-set breaks and locking hard commits behind short capability leases saves our hours from death by a thousand taps on the arm. Being asked, though, spends down our doubt. How a personal agent can ask the one question our local logs can't settle, while marking its finished draft so our own eye stays sharp right where we felt most heard, is still an open puzzle between tool timing and human craft.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers: Dynamic clarification scheduling and cognitive fatigue bounds</summary>
+    <summary>For researchers: Constrained clarification scheduling, capability leases, and scrutiny decay</summary>
     <div>
-      <p>Empirical human-computer interaction literature demonstrates that continuous interruptions induce severe cognitive fragmentation. Mark, Gonzalez, and Harris (2005<sup><a href="#fn1">1</a></sup>) quantified that workplace tasks are interrupted every three minutes, requiring an average of 23 minutes and 15 seconds to resume the original work sphere. Mark, Gudith, and Klocke (CHI 2008<sup><a href="#fn1">1</a></sup>) further established that individuals exposed to high interruption frequencies work in hurried bursts to compensate, producing measurably higher subjective workload, frustration, and stress. In autonomous multi-agent environments, these dynamics trigger prompt fatigue, where human evaluators default to indiscriminate authorization.</p>
-      <p>To bound interruption frequency under finite supervisory attention across the personal Markov blanket (Karl Friston, Friston, 2010; Friston, 2013<sup><a href="#fn6">6</a></sup>), Wang, Liu, and Wang (2026, arXiv:2610.41129<sup><a href="#fn2">2</a></sup>) formalize clarification scheduling across parallel agents as a constrained dynamic program. A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, Bach, 2012; Extended Mind, Andy Clark &amp; David Chalmers, Clark &amp; Chalmers, 1998) is bound as a statutory information fiduciary (Jack Balkin, Balkin, 2016<sup><a href="#fn8">8</a></sup>). It preserves unassisted competence via Good Regulator causal <code>do(x)</code> modeling (Conant &amp; Ashby, 1970; Pearl, 2009) by first querying the local <code>C2PA</code>/Merkle episodic memory vault encrypted for the biological person (Endel Tulving, Tulving, 2002; Thompson, 1984) and the Private Autobiographical Ledger synchronized in hardware <code>Device Time</code>. Wearable and room egocentric perceptual sensorium streams report self-assessed observation confidence with silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and Birkholz et al., <code>IETF RATS</code> <code>RFC 9334</code><sup><a href="#fn7">7</a></sup>), isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays under physical transduction realism where <em>Signed Is Not True</em> across the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn5">5</a></sup>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Non-blocking ambiguities are batched until natural subtask completions, while immediate interruptions are restricted to irreversible Object-Capability and capability lease escalations (Dennis &amp; Van Horn, 1966<sup><a href="#fn9">9</a></sup>), selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and Public Attestation &amp; Escrow Ledger commitments with <code>IETF SCITT</code> (<code>RFC 9943</code>; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>) receipts. Parallel teams coordinate on the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, reciprocal mutual credit clearing (James Stodder, Stodder, 2009), plural value accounting (Jacob Meluso, Meluso et al., 2025), statutory Rudolf Meidner cooperative equity (Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric Ostrom commons workflows (Elinor Ostrom, Ostrom, 1990; Ostrom, 2010<sup><a href="#fn10">10</a></sup>; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
-      <p>Complementary failure taxonomies by Wang, Xiao, Zhu, and Shen (2026, arXiv:2611.00291<sup><a href="#fn3">3</a></sup>) analyze 695 real-world human-agent interaction failures, identifying supervisory saturation as a primary driver of deployment abandonment. Anchoring agent notifications in peripheral calm technology (Weiser &amp; Brown, 1996<sup><a href="#fn4">4</a></sup>; arXiv:2606.09836; arXiv:2602.19809) keeps status glanceable in secondary ambient buffers.</p>
+      <p><strong>Multi-agent clarification dynamic programming:</strong> H. Wang, Liu, and Z. Wang (2026, <a href="https://arxiv.org/abs/2610.41129">arXiv:2610.41129</a><sup><a href="#fn5">5</a></sup>) formalize parallel agent clarification under serial human attention as a dynamic program over local record search, unblocked subtask continuation, and human query actions, proving agent-isolated urgency rankings suboptimal and introducing the Pairwise Coordination Policy (<code>PCP</code>, 0.07% mean optimality gap; 18–31% cost reduction over standard heuristics across 864 synthetic configurations). This extends single-agent decision-theoretic expected-value-of-information interruption models (Horvitz, CHI 1999<sup><a href="#fn4">4</a></sup>), empirical workplace fragmentation bounds (23m 15s resumption lag and speed-stress compensation; Mark, Gonzalez, &amp; Harris, CHI 2005; Mark, Gudith, &amp; Klocke, CHI 2008<sup><a href="#fn2">2</a></sup>), and clinical alert-override baselines (49–96% CPOE override rates; van der Sijs et al., 2006<sup><a href="#fn1">1</a></sup>).</p>
+      <p><strong>Autonomy checkpoints and bounded authority:</strong> C. Wang, Xiao, Zhu, and Shen (2026, <a href="https://arxiv.org/abs/2611.00291">arXiv:2611.00291</a><sup><a href="#fn3">3</a></sup>) classify 695 real-world human-agent failures into 12 modes, showing repairability is governed by inter-checkpoint execution span. Local context searches query a <code>C2PA</code>/Merkle store on personal hardware while cross-agent exchanges negotiate machine-speed mutual net-zero transparency (<code>&Delta;I = 0</code>), ambient status stays in peripheral buffers (Weiser &amp; Brown, 1996<sup><a href="#fn7">7</a></sup>; Hubenschmid et al., <a href="https://arxiv.org/abs/2602.19809">arXiv:2602.19809</a>; Sienkiewicz &amp; Indurkhya, <a href="https://arxiv.org/abs/2606.09836">arXiv:2606.09836</a>), and synchronous interrupts fire strictly at revocable Object-Capability lease boundaries (Miller, Morningstar, &amp; Frantz, 2001<sup><a href="#fn6">6</a></sup>).</p>
+      <p><strong>Open problem (clarification-induced scrutiny decay):</strong> Zheng, Zheng, Zhu, and Ma (2026, <a href="https://arxiv.org/abs/2611.01087">arXiv:2611.01087</a><sup><a href="#fn8">8</a></sup>, <code>N = 180</code>) show proactive clarifying questions elevate user satisfaction while reducing output verification time and increasing acceptance of question-adjacent constraint violations. Designing post-clarification provenance diffs that preserve unassisted audit vigilance without re-triggering alert fatigue is unresolved.</p>
     </div>
   </details>
 </aside>
@@ -266,15 +70,13 @@ lede: Pausing to ask for guidance is how software avoids careless mistakes. But 
 <section class="footnotes">
   <h2>Notes and sources</h2>
   <ol>
-    <li id="fn1">Gloria Mark, Daniela Gudith, and Ulrich Klocke, "The Cost of Interrupted Work: More Speed and Stress," <em>Proceedings of the SIGCHI Conference on Human Factors in Computing Systems</em> (CHI 2008): 107-110, <a href="https://doi.org/10.1145/1357054.1357072">doi:10.1145/1357054.1357072</a>; Gloria Mark, Victor M. Gonzalez, and Justin Harris, "No Task Left Behind? Examining the Nature of Fragmented Work," <em>CHI 2005</em>: 321-330, <a href="https://doi.org/10.1145/1054972.1055017">doi:10.1145/1054972.1055017</a>.</li>
-    <li id="fn2">Hanzhao Wang, Shengjie Liu and Zhengchao Wang, "When Should AI Agents Ask? Clarification Requests Under Limited Human Attention" (2026), <a href="https://arxiv.org/abs/2610.41129">arXiv:2610.41129</a>.</li>
+    <li id="fn1">Heleen van der Sijs, Jos Aarts, Arnold Vulto, and Marc Berg, "Overriding of Drug Safety Alerts in Computerized Physician Order Entry," <em>Journal of the American Medical Informatics Association</em>, Vol. 13, No. 2, pp. 138-147 (2006), <a href="https://doi.org/10.1197/jamia.M1809">doi:10.1197/jamia.M1809</a>.</li>
+    <li id="fn2">Gloria Mark, Victor M. Gonzalez, and Justin Harris, "No Task Left Behind? Examining the Nature of Fragmented Work," <em>Proceedings of the SIGCHI Conference on Human Factors in Computing Systems</em> (CHI 2005): 321-330, <a href="https://doi.org/10.1145/1054972.1055017">doi:10.1145/1054972.1055017</a>; Gloria Mark, Daniela Gudith, and Ulrich Klocke, "The Cost of Interrupted Work: More Speed and Stress," <em>CHI 2008</em>: 107-110, <a href="https://doi.org/10.1145/1357054.1357072">doi:10.1145/1357054.1357072</a>.</li>
     <li id="fn3">Canwen Wang, Qing Xiao, Haiyi Zhu, and Hong Shen, "When AI Agents Act on Our Behalf: A Taxonomy of Human-Agent Interaction Failure" (2026), <a href="https://arxiv.org/abs/2611.00291">arXiv:2611.00291</a>.</li>
-    <li id="fn4">Mark Weiser and John Seely Brown, "The Coming Age of Calm Technology" (1996), <a href="https://doi.org/10.1007/978-1-4612-0685-9_6">doi:10.1007/978-1-4612-0685-9_6</a>; see also empirical peripheral agent notification architectures in <a href="https://arxiv.org/abs/2606.09836">arXiv:2606.09836</a> and <a href="https://arxiv.org/abs/2602.19809">arXiv:2602.19809</a>.</li>
-    <li id="fn5">Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em>, Vol. 61, No. 2, pp. 20-23 (February 2018).</li>
-    <li id="fn6">Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em>, Vol. 10, No. 86, art. 20130475 (September 2013).</li>
-    <li id="fn7">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>, IETF RFC 9334 (January 2023).</li>
-    <li id="fn8">Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em>, Vol. 49, No. 4, pp. 1183-1234 (April 2016).</li>
-    <li id="fn9">Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em>, Vol. 9, No. 3, pp. 143-155 (March 1966).</li>
-    <li id="fn10">Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763">Governing the Commons: The Evolution of Institutions for Collective Action</a>, Cambridge University Press (1990; 2010 lecture).</li>
+    <li id="fn4">Eric Horvitz, "Principles of Mixed-Initiative User Interfaces," <em>Proceedings of the SIGCHI Conference on Human Factors in Computing Systems</em> (CHI '99): 159-166 (1999), <a href="https://doi.org/10.1145/302979.303030">doi:10.1145/302979.303030</a>.</li>
+    <li id="fn5">Hanzhao Wang, Shengjie Liu, and Zhengchao Wang, "When Should AI Agents Ask? Clarification Requests Under Limited Human Attention" (2026), <a href="https://arxiv.org/abs/2610.41129">arXiv:2610.41129</a>.</li>
+    <li id="fn6">Mark S. Miller, Chip Morningstar, and Bill Frantz, "Capability-Based Financial Instruments," <em>Financial Cryptography</em> (FC 2000), Lecture Notes in Computer Science, Vol. 1962, pp. 349-378 (2001), <a href="https://doi.org/10.1007/3-540-45472-1_24">doi:10.1007/3-540-45472-1_24</a>.</li>
+    <li id="fn7">Mark Weiser and John Seely Brown, "The Coming Age of Calm Technology," in <em>Beyond Calculation: The Next Fifty Years of Computing</em>, Springer (1997), <a href="https://doi.org/10.1007/978-1-4612-0685-9_6">doi:10.1007/978-1-4612-0685-9_6</a>; see also peripheral and household calm-interface studies by Sebastian Hubenschmid et al. (2026), <a href="https://arxiv.org/abs/2602.19809">arXiv:2602.19809</a>, and Barbara Sienkiewicz and Bipin Indurkhya (2026), <a href="https://arxiv.org/abs/2606.09836">arXiv:2606.09836</a>.</li>
+    <li id="fn8">Chengbo Zheng, Yujie Zheng, Qian Zhu, and Shuai Ma, "Is That Clear? The Impacts of Clarifying Questions on Human-LLM Interaction" (2026), <a href="https://arxiv.org/abs/2611.01087">arXiv:2611.01087</a>.</li>
   </ol>
 </section>
