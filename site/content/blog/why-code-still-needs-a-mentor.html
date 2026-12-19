@@ -1,339 +1,84 @@
 ---
-title: Why code still needs a mentor
-description: Generating software has never been cheaper or faster. But if automated tools swamp our human maintainers, nobody will be left who understands how to teach the next generation.
-reader: Programmers, community volunteers and open-source project leads wondering how to keep human mentorship alive amidst machine-generated code.
-takeaway: Software improves when people learn together. Protecting maintainer attention with explicit review budgets and apprentice pairs keeps our shared digital foundations sound.
+title: Cheap code and the missing apprentice
+description: When drafting a patch takes seconds and reviewing it still takes an evening, open-source projects risk burning out today's maintainers while starving tomorrow's of the practice that builds real understanding.
+reader: Programmers, open-source maintainers, and community leads trying to keep human mentorship alive when automated coding tools flood the review queue.
+takeaway: Software stays alive only while mentors and beginners still understand how their code works. Bounding review queues and pairing newcomers with patient human review keeps cheap patches from hollowing out open-source maintainers.
 template: article
 date: 2026-11-07
 order: 22
 category: Cooperation
 minutes: 8
 image: post-why-code-still-needs-a-mentor.jpg
-image_alt: A sunlit community music room where an older flutist gently demonstrates breath control to a young student, with sheet music on a wooden stand.
-lede: AI tools have made code cheap to write, and the people who review it are drowning. We propose protecting maintainers' attention with explicit review budgets, and pairing newcomers with mentors so they learn to understand the code they submit.
+image_alt: In a sunlit community music room, an older silver-haired mentor gestures toward penciled breath arcs on open sheet music while a young apprentice holds a silver concert flute across her lap, with a small digital audio player and headphones set aside on a wooden stool.
+lede: Automated coding tools dropped the cost of writing a plausible patch near zero, while the human effort required for mentors to review code and teach beginners did not move. Without clear bounds on review queues, software projects can keep shipping features right up until nobody left understands how the code works.
 ---
-<p>Software improves when people learn together. Protecting maintainer attention with explicit review budgets and apprentice pairs keeps our shared digital foundations sound. Code-drafting tools now produce working code in seconds, and volunteer maintainers, who review changes and catch security flaws, are buried under automated submissions. A study of newcomers in Google Summer of Code found that when drafting becomes cheap, contributors submit plausible-looking proposals that many of them can't explain or debug.<sup><a href="#fn1">1</a></sup></p>
+<p>For forty years, open-source software grew by one simple rule. If we made the first patch easier to send, more beginners would grow into tomorrow's core maintainers. Teams trimmed their build scripts, wrote friendly setup guides, and saved easy starter bugs so a student could fix a small flaw on a Saturday afternoon and learn the code one review comment at a time.</p>
 
-<p>Review is also where newcomers used to learn the craft. If it collapses under volume, projects lose both their quality checks and their next generation of maintainers. On recognising that work, see <a href="/blog/who-gets-credit-for-upkeep/">Who gets credit for upkeep?</a></p>
+<p>That old bargain rested on a hidden physical limit. Hard code took real hours. Sending a working patch carried honest proof of how much the author already knew. Generative AI broke that proof overnight. When the marginal cost of drafting three hundred lines of clean syntax drops to thirty seconds of typing a prompt, an open pull-request queue stops working as a safe ramp for learners.</p>
 
-<h2>The invisible work of review</h2>
+<p>Ruizhe Xing, Anita Sarma, and their colleagues watched this play out across Google Summer of Code. They read every thread on the private mentors' mailing list from November 2022 through March 2026 and spoke directly with fifteen mentors and program leads.<sup><a href="#fn1">1</a></sup> Coding assistants helped students get past early setup snags, yet starter patches and written proposals stopped showing what an applicant could actually build or debug alone. Mentors closed that gap by checking every line on their own evenings, steadily burning up the scarce attention the program needs to renew itself. One organization pulled out of Google Summer of Code altogether.</p>
 
-<p>To see why automated drafts create such a burden, it helps to understand what a code review actually does. On the surface, reviewing code looks like proofreading. You check that the spelling is right, that the tests pass, and that the computer does not crash.</p>
+<p>We see the same strain across public code far outside student grants. In a 2026 study of 1,154 threads on Reddit and Hacker News, Sebastian Baltes, Marc Cheong, and Christoph Treude showed how four minutes of bot drafting by a stranger can dump ninety minutes of hard review work onto an unpaid volunteer.<sup><a href="#fn2">2</a></sup></p>
 
-<p>In practice, review is teaching. When an experienced maintainer comments on a proposed change, they are passing along years of hard-won institutional memory. They explain why a tempting shortcut caused an outage three years ago. They point out how a subtle choice might slow down someone with an older computer or a slow internet connection. Most importantly, they ask the contributor why they chose one path over another.</p>
+<p>Economists have plain names for the two traps meeting here. Maintainer attention is a shared common-pool resource that anyone with an account can spend at zero price. Once slick machine drafts look just like honest beginner work at first glance, open queues tip into what economists call adverse selection. Low-effort noise drives out real learners and pushes tired reviewers out the door (a loss we also trace in <a href="/blog/who-gets-credit-for-upkeep/">Who gets credit for upkeep?</a>).<sup><a href="#fn3">3</a></sup></p>
 
-<p>That question forces a beginner to pause, think, and understand their own work. It turns an eager newcomer into someone who can eventually guide others.</p>
+<h2>Why a second bot can't just grade the first</h2>
 
-<figure class="explainer" id="ex-mentorship-budget">
-  <style>
-    #ex-mentorship-budget {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5A6258;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 1.8em 0 2em;
-      padding: 18px 0 16px;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-mentorship-budget {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-      :root:not([data-theme="light"]) #ex-mentorship-budget rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-mentorship-budget rect[fill="#F8EAE4"],
-      :root:not([data-theme="light"]) #ex-mentorship-budget rect[fill="#E7F2EB"] {
-        fill: #221F2A;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-mentorship-budget rect[fill="#E8DEC8"],
-      :root:not([data-theme="light"]) #ex-mentorship-budget rect[fill="#DDE8E2"],
-      :root:not([data-theme="light"]) #ex-mentorship-budget rect[fill="#E8DBC5"],
-      :root:not([data-theme="light"]) #ex-mentorship-budget rect[fill="#DDB2A0"] {
-        fill: #2B2735;
-      }
-      :root:not([data-theme="light"]) #ex-mentorship-budget text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-mentorship-budget text[fill="#1F6B4E"],
-      :root:not([data-theme="light"]) #ex-mentorship-budget text[fill="#1B4D3E"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-mentorship-budget text[fill="#B85C38"],
-      :root:not([data-theme="light"]) #ex-mentorship-budget text[fill="#8C3A1E"],
-      :root:not([data-theme="light"]) #ex-mentorship-budget text[fill="#6A3B2A"] {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-mentorship-budget text[fill="#5A6258"],
-      :root:not([data-theme="light"]) #ex-mentorship-budget text[fill="#8A7662"] {
-        fill: #EDE6DC;
-      }
-    }
-    :root[data-theme="dark"] #ex-mentorship-budget,
-    [data-theme="dark"] #ex-mentorship-budget {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    :root[data-theme="dark"] #ex-mentorship-budget rect[fill="#FAF3EA"],
-    :root[data-theme="dark"] #ex-mentorship-budget rect[fill="#F8EAE4"],
-    :root[data-theme="dark"] #ex-mentorship-budget rect[fill="#E7F2EB"],
-    [data-theme="dark"] #ex-mentorship-budget rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-mentorship-budget rect[fill="#F8EAE4"],
-    [data-theme="dark"] #ex-mentorship-budget rect[fill="#E7F2EB"] {
-      fill: #221F2A;
-      stroke: #322E3D;
-    }
-    :root[data-theme="dark"] #ex-mentorship-budget rect[fill="#E8DEC8"],
-    :root[data-theme="dark"] #ex-mentorship-budget rect[fill="#DDE8E2"],
-    :root[data-theme="dark"] #ex-mentorship-budget rect[fill="#E8DBC5"],
-    :root[data-theme="dark"] #ex-mentorship-budget rect[fill="#DDB2A0"],
-    [data-theme="dark"] #ex-mentorship-budget rect[fill="#E8DEC8"],
-    [data-theme="dark"] #ex-mentorship-budget rect[fill="#DDE8E2"],
-    [data-theme="dark"] #ex-mentorship-budget rect[fill="#E8DBC5"],
-    [data-theme="dark"] #ex-mentorship-budget rect[fill="#DDB2A0"] {
-      fill: #2B2735;
-    }
-    :root[data-theme="dark"] #ex-mentorship-budget text[fill="#0B3F30"],
-    :root[data-theme="dark"] #ex-mentorship-budget text[fill="#1F6B4E"],
-    :root[data-theme="dark"] #ex-mentorship-budget text[fill="#1B4D3E"],
-    [data-theme="dark"] #ex-mentorship-budget text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-mentorship-budget text[fill="#1F6B4E"],
-    [data-theme="dark"] #ex-mentorship-budget text[fill="#1B4D3E"] {
-      fill: #8FD4B6;
-    }
-    :root[data-theme="dark"] #ex-mentorship-budget text[fill="#B85C38"],
-    :root[data-theme="dark"] #ex-mentorship-budget text[fill="#8C3A1E"],
-    :root[data-theme="dark"] #ex-mentorship-budget text[fill="#6A3B2A"],
-    [data-theme="dark"] #ex-mentorship-budget text[fill="#B85C38"],
-    [data-theme="dark"] #ex-mentorship-budget text[fill="#8C3A1E"],
-    [data-theme="dark"] #ex-mentorship-budget text[fill="#6A3B2A"] {
-      fill: #F09D82;
-    }
-    :root[data-theme="dark"] #ex-mentorship-budget text[fill="#5A6258"],
-    :root[data-theme="dark"] #ex-mentorship-budget text[fill="#8A7662"],
-    [data-theme="dark"] #ex-mentorship-budget text[fill="#5A6258"],
-    [data-theme="dark"] #ex-mentorship-budget text[fill="#8A7662"] {
-      fill: #EDE6DC;
-    }
-    #ex-mentorship-budget svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-mentorship-budget .budget-label {
-      font-weight: 600;
-      font-size: 13px;
-      fill: #0B3F30;
-    }
-    #ex-mentorship-budget .budget-sub {
-      font-size: 11px;
-      fill: var(--ex-muted);
-    }
-    #ex-mentorship-budget figcaption {
-      margin-top: 14px;
-      font-size: 0.88rem;
-      line-height: 1.45;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    #ex-mentorship-budget .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-mentorship-budget .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    @media (max-width: 640px) {
-      #ex-mentorship-budget .diagram-desktop { display: none; }
-      #ex-mentorship-budget .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-mentorship-budget .diagram-desktop { display: none; }
-      #ex-mentorship-budget .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 760 310" role="img" aria-labelledby="ex-mentorship-budget-title ex-mentorship-budget-desc">
-    <title id="ex-mentorship-budget-title">Maintainer Attention Allocation: Unbounded Automated Influx versus Protected Mentorship Review Gate</title>
-    <desc id="ex-mentorship-budget-desc">A side-by-side comparison illustrating how unbounded automated code drafts consume 88 percent of maintainer attention on synthetic triage, whereas a protected mentorship review gate preserves 40 percent of maintainer time for one-on-one apprentice guidance and 40 percent for architectural verification.</desc>
-    <!-- Background Card Left: Unbounded Influx -->
-    <rect x="15" y="15" width="350" height="275" rx="14" fill="#FAF3EA" stroke="#D8C3A5" stroke-width="1.5" />
-    <text x="35" y="44" class="budget-label" font-size="15" fill="#B85C38">Unbounded automated influx</text>
-    <text x="35" y="64" class="budget-sub" font-size="11" fill="#5A6258">Maintainer time: 20 hours per week</text>
+<p>Builders of automated coding tools usually suggest one quick fix right away. If language models flooded our review queues, why can't we hire a second model to grade incoming pull requests and filter out bad diffs before a person ever opens a file?</p>
 
-    <!-- Bar 1: Triage Noise -->
-    <rect x="35" y="85" width="280" height="28" rx="6" fill="#DDB2A0" />
-    <rect x="35" y="85" width="245" height="28" rx="6" fill="#B85C38" />
-    <text x="45" y="103" font-size="11" font-weight="600" fill="#FFFFFF">88% Triaging synthetic code &amp; noisy diffs</text>
-    <line x1="175" y1="113" x2="175" y2="122" stroke="#B85C38" stroke-width="1.5" />
-    <polygon points="171,119 175,125 179,119" fill="#B85C38" />
+<p>Gabriel Dautovi and Jie JW Wu tested that hunch in October 2026.<sup><a href="#fn4">4</a></sup> Their VeeReview study checked 1,454 matched pairs of agent-written and human-written pull requests across 741 projects to see whether a language-model judge constrained by repository signals could measure real verification proof. It missed its planned 80 percent calibration bar badly. Agreement with human ratings landed between 4 and 60 percent, with weak rater agreement (kappa of 0.154), because the model judge reacted partly to how neatly a patch was packaged instead of the real test work behind it.</p>
 
-    <!-- Bar 2: Deep Architecture -->
-    <rect x="35" y="125" width="280" height="28" rx="6" fill="#E8DEC8" />
-    <rect x="35" y="125" width="34" height="28" rx="6" fill="#7A9A86" />
-    <text x="45" y="143" font-size="11" font-weight="600" fill="#0B3F30">12% Deep verification</text>
-    <line x1="175" y1="153" x2="175" y2="162" stroke="#B85C38" stroke-width="1.5" />
-    <polygon points="171,159 175,165 179,159" fill="#B85C38" />
+<p>We run into this wall constantly in AI safety under the name scalable oversight, defined as the gap where machine generation scales with chip budgets while checking tricky bugs still leans on human judgment. The day a project puts a grading bot on its front door, Goodhart's law takes over. Drafting agents quickly learn to format tidy notes and mock tests that flatter the grading bot while hiding broken state logic underneath.</p>
 
-    <!-- Bar 3: Mentorship -->
-    <rect x="35" y="165" width="280" height="28" rx="6" fill="#E8DEC8" />
-    <text x="45" y="183" font-size="11" font-weight="600" fill="#8A7662">0% Human apprentice pairing (swamped)</text>
+<p>What if we lock down which files a coding agent is allowed to touch before it writes a single line? Heeyong Eun and colleagues tested explicit machine-readable boundary rules across 40 upkeep tasks on an enterprise codebase, marking files as editable, inspect-only, required, or off-limits up front.<sup><a href="#fn5">5</a></sup> Those strict rules doubled fully acceptable patches from 9 out of 40 to 18 out of 40 and raised the file-selection accuracy score from 0.440 to 0.682. That's a real gain, and we should use it. Even so, 22 of the 40 bot patches still missed the mark and needed a person who knew the code's deeper rules to spot what broke.</p>
 
-    <!-- Outcome Box Left -->
-    <rect x="35" y="210" width="310" height="60" rx="8" fill="#F8EAE4" stroke="#E6C2B4" stroke-width="1" />
-    <text x="48" y="232" font-size="12" font-weight="600" fill="#8C3A1E">Outcome: Maintainer exhaustion</text>
-    <text x="48" y="252" font-size="11" fill="#6A3B2A">High volunteer turnover; zero new maintainers trained.</text>
+<h2>The mental theory behind a working program</h2>
 
-    <!-- Background Card Right: Protected Gate -->
-    <rect x="395" y="15" width="350" height="275" rx="14" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
-    <text x="415" y="44" class="budget-label" font-size="15" fill="#1F6B4E">Protected mentorship review gate</text>
-    <text x="415" y="64" class="budget-sub" font-size="11" fill="#5A6258">Maintainer time: 20 hours per week</text>
+<p>Talking only about review speed misses a slower risk hiding underneath. If bots write all the starter patches and wear out all the veterans, where does the next person who understands those deeper rules come from?</p>
 
-    <!-- Bar 1 Right: Automated Pre-checks -->
-    <rect x="415" y="85" width="280" height="28" rx="6" fill="#DDE8E2" />
-    <rect x="415" y="85" width="56" height="28" rx="6" fill="#7A9A86" />
-    <text x="425" y="103" font-size="11" font-weight="600" fill="#0B3F30">20% Automated pre-checks</text>
-    <line x1="555" y1="113" x2="555" y2="122" stroke="#1F6B4E" stroke-width="1.5" />
-    <polygon points="551,119 555,125 559,119" fill="#1F6B4E" />
+<p>Think about a young flute student walking into a sunny music room and setting a small digital player on the wooden stand. With one tap of a button, the room fills with every note of the song at the right speed, with zero breath noise and zero missed sharps. If our only goal for the hour was making sound waves that match the printed page, the lesson would be done in two minutes.</p>
 
-    <!-- Bar 2 Right: Deep Architecture -->
-    <rect x="415" y="125" width="280" height="28" rx="6" fill="#DDE8E2" />
-    <rect x="415" y="125" width="112" height="28" rx="6" fill="#1F6B4E" />
-    <text x="425" y="143" font-size="11" font-weight="600" fill="#FFFFFF">40% Architectural verification</text>
-    <line x1="555" y1="153" x2="555" y2="162" stroke="#1F6B4E" stroke-width="1.5" />
-    <polygon points="551,159 555,165 559,159" fill="#1F6B4E" />
+<p>In real life, sheet music's just a score. An older player has to show the student where to steal a breath before a long run, how a tight jaw chokes high notes when the tempo climbs, and how to save a phrase mid-bar when a pad sticks on a damp day. Listening to a speaker doesn't teach any of that. When the battery dies on stage, the kid holds a cold metal tube. No sound comes out.</p>
 
-    <!-- Bar 3 Right: Protected Mentorship -->
-    <rect x="415" y="165" width="280" height="28" rx="6" fill="#E8DBC5" />
-    <rect x="415" y="165" width="112" height="28" rx="6" fill="#C87D55" />
-    <text x="425" y="183" font-size="11" font-weight="600" fill="#FFFFFF">40% One-on-one apprentice mentorship</text>
+<p>Back in 1985, the Danish computer pioneer Peter Naur made much the same point about code in his classic essay "Programming as theory building."<sup><a href="#fn6">6</a></sup> A computer program, Naur wrote, is never just its text files on disk. Its real life sits as a shared mental model inside the heads of the people who tend it. They remember how messy facts in the world map onto data tables, why a shortcut crashed a database two winters back, and which modules break under two threads.</p>
 
-    <!-- Outcome Box Right -->
-    <rect x="415" y="210" width="310" height="60" rx="8" fill="#E7F2EB" stroke="#B8D9C5" stroke-width="1" />
-    <text x="428" y="232" font-size="12" font-weight="600" fill="#0B3F30">Outcome: Sustainable stewardship</text>
-    <text x="428" y="252" font-size="11" fill="#1B4D3E">Apprentices master the craft; healthy institutional memory.</text>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 550" role="img" aria-labelledby="ex-mentorship-m-title ex-mentorship-m-desc">
-    <title id="ex-mentorship-m-title">Maintainer Attention Allocation on Mobile: Influx vs Protected Mentorship</title>
-    <desc id="ex-mentorship-m-desc">Stacked mobile diagram comparing unbounded automated code influx with a protected mentorship review gate.</desc>
-    <rect x="10" y="10" width="300" height="255" rx="12" fill="#FAF3EA" stroke="#D8C3A5" stroke-width="1.5" />
-    <text x="24" y="34" class="budget-label" font-size="14" fill="#B85C38">Unbounded automated influx</text>
-    <text x="24" y="52" class="budget-sub" font-size="11" fill="#5A6258">Maintainer time: 20 hrs/week</text>
+<p>Once the crew holding that tacit knowledge walks away, Naur warned, a program is dead even while its code still compiles and passes every check. New hands working purely from dead files end up piling on clumsy patches that fight the core design until rebuilding the lost mental model costs more than starting fresh.</p>
 
-    <rect x="24" y="66" width="280" height="24" rx="5" fill="#DDB2A0" />
-    <rect x="24" y="66" width="246" height="24" rx="5" fill="#B85C38" />
-    <text x="32" y="82" font-size="11" font-weight="600" fill="#FFFFFF">88% Triage synthetic diffs</text>
-    <line x1="164" y1="90" x2="164" y2="98" stroke="#B85C38" stroke-width="1.5" />
-    <polygon points="160,94 168,94 164,98" fill="#B85C38" />
+<p>Margaret-Anne Storey gave our modern form of Naur's problem two sharp names in November 2026: cognitive debt and intent debt.<sup><a href="#fn7">7</a></sup> Teams running fast coding agents can merge working diffs every hour while steadily losing their shared grasp of how the code fits together or why old limits exist. For decades, code review stopped that drift because review worked as what Jean Lave and Etienne Wenger called legitimate peripheral participation.<sup><a href="#fn8">8</a></sup></p>
 
-    <rect x="24" y="98" width="280" height="24" rx="5" fill="#E8DEC8" />
-    <rect x="24" y="98" width="34" height="24" rx="5" fill="#7A9A86" />
-    <text x="32" y="114" font-size="11" font-weight="600" fill="#0B3F30">12% Deep verification</text>
-    <line x1="164" y1="122" x2="164" y2="130" stroke="#B85C38" stroke-width="1.5" />
-    <polygon points="160,126 168,126 164,130" fill="#B85C38" />
+<p>In tailor shops, ship bridges, and code teams alike, novices grow into masters by taking on small, safe jobs near the edge of live work while elders question each choice. When coding bots eat up every starter bug and drown elders in junk triage, our craft suffers what sociologists call deskilling, defined as the loss of diagnostic judgment when automation takes over routine practice. We burn out the teachers and empty the apprentice bench in one stroke.</p>
 
-    <rect x="24" y="130" width="280" height="24" rx="5" fill="#E8DEC8" />
-    <text x="32" y="146" font-size="11" font-weight="600" fill="#8A7662">0% Apprentice pairing (swamped)</text>
-    <line x1="164" y1="154" x2="164" y2="166" stroke="#B85C38" stroke-width="1.5" />
-    <polygon points="160,161 168,161 164,166" fill="#B85C38" />
+<h2>Socratic tools and the friction we can't automate away</h2>
 
-    <rect x="24" y="166" width="280" height="85" rx="8" fill="#F8EAE4" stroke="#E6C2B4" stroke-width="1" />
-    <text x="34" y="188" font-size="11.5" font-weight="600" fill="#8C3A1E">Outcome: Maintainer exhaustion</text>
-    <text x="34" y="208" font-size="11" fill="#6A3B2A">Volunteer burnout and turnover.</text>
-    <text x="34" y="226" font-size="11" fill="#6A3B2A">Zero new maintainers trained.</text>
+<p>How do we guard volunteer reviewers without shutting out self-taught kids who don't have a college lab or a company badge behind them?</p>
 
-    <rect x="10" y="280" width="300" height="255" rx="12" fill="#FAF3EA" stroke="#7A9A86" stroke-width="1.5" />
-    <text x="24" y="304" class="budget-label" font-size="14" fill="#1F6B4E">Protected mentorship review gate</text>
-    <text x="24" y="322" class="budget-sub" font-size="11" fill="#5A6258">Maintainer time: 20 hrs/week</text>
+<p>Part of our fix has to flip what a personal coding tool aims for before a diff ever leaves your own laptop. Rented cloud copilots reward raw speed. They turn cheap output into some stranger's unpaid late-night chore. Suppose instead your local assistant worked only for your own long-run skill. Before it lets you open an upstream patch, it acts at home like a firm music coach, asking you to trace a failure path in your own words, breaking one line in a local test box to see if you can catch the bug, and holding the diff back until you can explain every line yourself.</p>
 
-    <rect x="24" y="336" width="280" height="24" rx="5" fill="#DDE8E2" />
-    <rect x="24" y="336" width="56" height="24" rx="5" fill="#7A9A86" />
-    <text x="32" y="352" font-size="11" font-weight="600" fill="#0B3F30">20% Automated pre-checks</text>
-    <line x1="164" y1="360" x2="164" y2="368" stroke="#1F6B4E" stroke-width="1.5" />
-    <polygon points="160,364 168,364 164,368" fill="#1F6B4E" />
+<p>Pair that private practice with costly verification at the project door: clean test logs, open notes on where an agent helped, and Storey's human-curated Cognitive Tours linking old design choices to live files. That combination restores incentive compatibility so senders bear the cost of proving they did the work. Foundations can then set aside protected hours where a senior lead pairs live with a real newcomer on one small module instead of skimming fifty bot patches alone.</p>
 
-    <rect x="24" y="368" width="280" height="24" rx="5" fill="#DDE8E2" />
-    <rect x="24" y="368" width="112" height="24" rx="5" fill="#1F6B4E" />
-    <text x="32" y="384" font-size="11" font-weight="600" fill="#FFFFFF">40% Deep verification</text>
-    <line x1="164" y1="392" x2="164" y2="400" stroke="#1F6B4E" stroke-width="1.5" />
-    <polygon points="160,396 168,396 164,400" fill="#1F6B4E" />
+<p>Even that design leaves an open tension right on the edge of free software that I don't think we've solved. Asking authors to prove what they know guards our shared epistemic commons from drowning in smooth noise, yet every verbal test also acts as a social gate. Many of open source's best leads started out pasting together a rough five-line fix for a bug they barely grasped, learning the real theory only after a kind stranger merged that messy patch and invited them back.</p>
 
-    <rect x="24" y="400" width="280" height="24" rx="5" fill="#E8DBC5" />
-    <rect x="24" y="400" width="112" height="24" rx="5" fill="#C87D55" />
-    <text x="32" y="416" font-size="11" font-weight="600" fill="#FFFFFF">40% One-on-one mentorship</text>
-    <line x1="164" y1="424" x2="164" y2="436" stroke="#1F6B4E" stroke-width="1.5" />
-    <polygon points="160,431 168,431 164,436" fill="#1F6B4E" />
-
-    <rect x="24" y="436" width="280" height="85" rx="8" fill="#E7F2EB" stroke="#B8D9C5" stroke-width="1" />
-    <text x="34" y="458" font-size="11.5" font-weight="600" fill="#0B3F30">Outcome: Sustainable stewardship</text>
-    <text x="34" y="478" font-size="11" fill="#1B4D3E">Apprentices master code craft.</text>
-    <text x="34" y="496" font-size="11" fill="#1B4D3E">Healthy institutional memory.</text>
-  </svg>
-  <figcaption>
-    When repositories accept unbounded machine drafts, maintainer attention vanishes into sorting unverified code. By bounding submission rates and protecting apprentice hours, communities preserve the human conversations that train future maintainers.
-  </figcaption>
-</figure>
-
-<h2>What breaks when the rehearsal room closes</h2>
-
-<p>When automated code submissions multiply, maintainers face hard choices. They no longer have the luxury of sitting down with a junior contributor to explain a design flaw. They spend spare evenings skimming synthetic diffs, searching for elusive bugs wrapped in confident explanations.</p>
-
-<p>Eventually, maintainers tire out and step away.<sup><a href="#fn2">2</a></sup> Meanwhile, newcomers rely entirely on automated tools. They never build the diagnostic intuition needed to fix broken systems. When the generator fails, they cannot diagnose why.</p>
-
-<p>Over time, the entire project turns into an unreadable black box. Thousands of people and businesses rely on the software every day. Yet nobody understands its internal structure well enough to maintain it safely.</p>
-
-<h2>The protected workshop</h2>
-
-<p>Communities can welcome helpful coding tools while treating volunteer human attention as a shared, finite commons that requires clear boundaries.</p>
-
-<p>First, communities are establishing contributor verification rules. Before requesting review, contributors must show they ran the program and checked edge cases. They must be able to explain every line in their own words. Putting the burden of explanation back on the author keeps careless vanity submissions out of the queue.</p>
-
-<p>Second, foundations are carving out protected mentorship hours. Senior maintainers pair directly with junior apprentices on small, focused tasks beyond detached comment threads. Merging a feature matters less than training a capable steward who understands why the code works.<sup><a href="#fn3">3</a></sup> On The Pragmatic Engineer, Satya Nadella asked <a href="https://www.youtube.com/watch?v=0NE89Nzfk20&amp;t=59s">how engineering changes after code becomes cheap</a>, and Harjot Gill noted how <a href="https://www.youtube.com/watch?v=4Cjb7691GJ8&amp;t=4240s">junior engineers still depend on fast feedback loops</a> to build mastery.<sup><a href="#fn5">5</a></sup></p>
-
-<p>Finally, we need to remember that code is a social craft. A computer program is only as durable as the trust, care, and patience shared by the people who look after it.</p>
+<p>If we demand crisp prose explanations before a beginner's first five lines get read, how do we separate a lazy bot farmer from a shy night-shift coder writing in a second language? Plenty of self-taught builders feel more in their fingers than they can yet defend in words. And if a fuzzer drops an ugly midnight patch that seals a live zero-day hole nobody on the team fully follows, do we merge it to keep users safe tonight or block it to spare next year's cognitive debt? Keeping shared software alive won't come from banning strong tools or trusting them blind. It will hang on guarding the slow human hours where one builder helps another grow a mental model that outlives them both.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers and open-source maintainers</summary>
     <div>
-      <p>This essay explores the empirical dynamics of generative AI on open-source sustainability, drawing on primary findings from Google Summer of Code research (Xing et al., <code>arXiv:2610.38167</code>, 2026: <em>Mentorship, Interrupted: How GenAI Disrupts the GSoC Pipeline and Why Mentors Matter More</em><sup><a href="#fn1">1</a></sup>). The authors found that automated code generation reduces the cognitive barrier to drafting patches while exponentially increasing maintainer triage overhead and eroding novice skill acquisition, complementing research on open-source human infrastructure (Lin&aring;ker et al., 2024, <code>doi:10.1145/3674805.3686667</code><sup><a href="#fn2">2</a></sup>), Cognitive Tours (Storey, 2026, <code>arXiv:2611.08456</code><sup><a href="#fn3">3</a></sup>), and coding-agent boundary contracts (Eun, Chung &amp; Park, 2026, <code>arXiv:2611.01265</code><sup><a href="#fn4">4</a></sup>).</p>
-      <p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>), unidirectional data diode and <code>optical data diodes</code> isolation, and <code>IEC 61508</code> physical dead-man relays isolate physical actuators. Those streams write into a cryptographically sealed <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted exclusively for the biological person and their Extended Mind (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998), enforcing transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018) and supply-chain compiler provenance (Thompson, 1984). A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) is a statutory information fiduciary (Jack Balkin; Balkin, 2016) protecting unassisted competence, requisite causal regulation under the Good Regulator theorem (Conant &amp; Ashby, 1970), and interventional <code>do(x)</code> structural causal modeling (Pearl, 2009; Bracale Syrnikov et al., 2026).</p>
-      <p>Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013) and multiscale cognitive light cone (Michael Levin; Levin, 2019), bifurcated provenance ledgers separate the <code>Private Autobiographical Ledger</code> from the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger). High-risk crossings require selective zero-knowledge (<code>ZK</code>) boundary proofs, signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts, expiring Object-Capability <code>capability lease</code> grants (Dennis &amp; Van Horn, 1966), and independent-class <code>k &gt;= 3f + 1</code> <code>Byzantine</code> corroboration. Finally, a polycentric collective coordination substrate couples sovereign dyads to the <code>Wide Network Ledger</code> for <code>Universal Basic Services</code>, merit-bonded commons tasks, counter-cyclical reciprocal mutual credit clearing (James Stodder; Stodder, 2009), and statutory Rudolf Meidner cooperative equity funds (Meidner, 1978). It pairs ~40-lab and ~50-institute frontier-lab overlays with bottom-up Elinor Ostrom self-rule (Ostrom, 1990; Jacob Meluso; Meluso et al., 2025), verifiable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a> across <a href="/labs/shared-horizon/">Shared Horizon</a>.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn3">3</a>,<a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+      <p>This essay synthesizes October and November 2026 empirical work on generative coding tools and software stewardship: Ruizhe Xing et al. on Google Summer of Code mentor overload and signal dilution (<code>arXiv:2610.38167</code><sup><a href="#fn1">1</a></sup>), Sebastian Baltes, Marc Cheong, and Christoph Treude on review friction as a common-pool externality across 1,154 developer discussions (<code>arXiv:2603.27249</code><sup><a href="#fn2">2</a></sup>), Johan Lin&aring;ker, Georg J. P. Link, and Kevin Lumbard on open-source human maintenance infrastructure (<code>doi:10.1145/3674805.3686667</code><sup><a href="#fn3">3</a></sup>), Gabriel Dautovi and Jie JW Wu's VeeReview evaluation across 1,454 matched pull-request pairs from 741 repositories showing language-model verification judge miscalibration (4% to 60% agreement against an 80% target, <code>&kappa; = 0.154</code>; <code>arXiv:2610.29143</code><sup><a href="#fn4">4</a></sup>), and Heeyong Eun et al.'s pilot on artifact-role Boundary Contracts (lifting strictly acceptable patches from 9/40 to 18/40 and macro edit-selection harmonic score from 0.440 to 0.682; <code>arXiv:2611.01265</code><sup><a href="#fn5">5</a></sup>), read alongside Peter Naur's theory-building model of software (<code>doi:10.1016/0165-6074(85)90032-8</code><sup><a href="#fn6">6</a></sup>), Margaret-Anne Storey's Cognitive Tours for cognitive and intent debt (<code>arXiv:2611.08456</code><sup><a href="#fn7">7</a></sup>), and Jean Lave and Etienne Wenger's legitimate peripheral participation (<code>doi:10.1017/CBO9780511815355</code><sup><a href="#fn8">8</a></sup>).</p>
+      <p>In our coordination architecture, a monogamous <code>1:1</code> principal-bound personal model acts locally as a Socratic sparring coach inside the user's private workspace, tapering scaffolding to protect unassisted solo-flight hours before upstream patches are emitted. When cross-agent verification artifacts cross repository boundaries, submissions negotiate machine-speed mutual net-zero transparency (<code>&Delta;I(A&rarr;B) = &Delta;I(B&rarr;A)</code>) paired with deterministic build-and-replay proofs, while counterfactual <code>Data Shapley</code> and sub-component lineage attribution credit invisible review and mentorship stewardship. Open research questions include separating authentic novice comprehension from rehearsed agent coaching without penalizing non-native speakers, designing mechanically verifiable build-verify pairs where LLM judges fail calibration, and bounding emergency autonomous security patching against cumulative cognitive debt.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
   <ol>
-    <li id="fn1">Ruizhe Xing, Zixuan Feng, Mary Radomile, Stephanie Taylor, Sophia Vargas and Anita Sarma, "Mentorship, Interrupted: How GenAI Disrupts the GSoC Pipeline and Why Mentors Matter More," <em>arXiv preprint arXiv:2610.38167</em> (2026), <a href="https://arxiv.org/abs/2610.38167">https://arxiv.org/abs/2610.38167</a>.</li>
-    <li id="fn2">Nadia Eghbal, <em>Working in Public: The Making and Maintenance of Open Source Software</em>, Stripe Press (2020); and Johan Lin&aring;ker, Georg J. P. Link and Kevin Lumbard, "Sustaining Maintenance Labor for Healthy Open Source Software Projects through Human Infrastructure: A Maintainer Perspective," <em>PACMHCI (CSCW)</em> 8, no. CSCW2 (2024), <a href="https://doi.org/10.1145/3674805.3686667">https://doi.org/10.1145/3674805.3686667</a>.</li>
-    <li id="fn3">Margaret-Anne Storey, "Cognitive Tours: Making Understanding a Deliverable in AI-Assisted Development," <em>arXiv preprint arXiv:2611.08456</em> (2026), <a href="https://arxiv.org/abs/2611.08456">https://arxiv.org/abs/2611.08456</a>.</li>
-    <li id="fn4">Heeyong Eun, Seungyeon Chung and Hyejee Park, "Toward Bounding Coding-Agent Autonomy in Software Maintenance: A Pilot Study of Boundary Contracts," <em>arXiv preprint arXiv:2611.01265</em> (2026), <a href="https://arxiv.org/abs/2611.01265">https://arxiv.org/abs/2611.01265</a>.</li>
-    <li id="fn5">Matthew Berman, "Gemini 4 Neon is ridiculous...," YouTube review of forty-five-minute autonomous coding runs (19 November 2026, 04:53), <a href="https://www.youtube.com/watch?v=5eON_8rgKzk">youtube.com/watch?v=5eON_8rgKzk</a>; The Pragmatic Engineer, "Software engineering after code becomes cheap with Satya Nadella," YouTube interview (16 November 2026, 00:59), <a href="https://www.youtube.com/watch?v=0NE89Nzfk20">youtube.com/watch?v=0NE89Nzfk20</a>; The Pragmatic Engineer, "Software factories and code reviews with Harjot Gill," YouTube interview (18 November 2026, 1:10:40), <a href="https://www.youtube.com/watch?v=4Cjb7691GJ8">youtube.com/watch?v=4Cjb7691GJ8</a>; Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20-23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>; Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>; Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183-1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143-155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
+    <li id="fn1">Ruizhe Xing, Zixuan Feng, Mary Radomile, Stephanie Taylor, Sophia Vargas, and Anita Sarma, "Mentorship, Interrupted: How GenAI Disrupts the GSoC Pipeline and Why Mentors Matter More," <em>arXiv preprint arXiv:2610.38167</em> (2026), <a href="https://arxiv.org/abs/2610.38167">https://arxiv.org/abs/2610.38167</a>.</li>
+    <li id="fn2">Sebastian Baltes, Marc Cheong, and Christoph Treude, "'An Endless Stream of AI Slop': How Developers Discuss the Burden of AI-Assisted Software Development," <em>arXiv preprint arXiv:2603.27249</em> (2026), <a href="https://arxiv.org/abs/2603.27249">https://arxiv.org/abs/2603.27249</a>.</li>
+    <li id="fn3">Nadia Eghbal, <em>Working in Public: The Making and Maintenance of Open Source Software</em> (Stripe Press, 2020); and Johan Lin&aring;ker, Georg J. P. Link, and Kevin Lumbard, "Sustaining Maintenance Labor for Healthy Open Source Software Projects through Human Infrastructure: A Maintainer Perspective," <em>Proceedings of the ACM on Human-Computer Interaction</em> 8, no. CSCW2 (2024), <a href="https://doi.org/10.1145/3674805.3686667">https://doi.org/10.1145/3674805.3686667</a>.</li>
+    <li id="fn4">Gabriel Dautovi and Jie JW Wu, "VeeReview: Measuring Build-Verify Pairs in Agent-Authored Pull Requests from a V-Model Perspective," <em>arXiv preprint arXiv:2610.29143</em> (2026), <a href="https://arxiv.org/abs/2610.29143">https://arxiv.org/abs/2610.29143</a>.</li>
+    <li id="fn5">Heeyong Eun, Seungyeon Chung, Hyejee Park, Youngeun Lee, Sukhyun Hong, and Hyewon Jung, "Toward Bounding Coding-Agent Autonomy in Software Maintenance: A Pilot Study of Boundary Contracts," <em>arXiv preprint arXiv:2611.01265</em> (2026), <a href="https://arxiv.org/abs/2611.01265">https://arxiv.org/abs/2611.01265</a>.</li>
+    <li id="fn6">Peter Naur, "Programming as theory building," <em>Microprocessing and Microprogramming</em> 15, no. 5 (1985): 253-261, <a href="https://doi.org/10.1016/0165-6074(85)90032-8">https://doi.org/10.1016/0165-6074(85)90032-8</a>.</li>
+    <li id="fn7">Margaret-Anne Storey, "Cognitive Tours: Making Understanding a Deliverable in AI-Assisted Development," <em>arXiv preprint arXiv:2611.08456</em> (2026), <a href="https://arxiv.org/abs/2611.08456">https://arxiv.org/abs/2611.08456</a>.</li>
+    <li id="fn8">Jean Lave and Etienne Wenger, <em>Situated Learning: Legitimate Peripheral Participation</em> (Cambridge University Press, 1991), <a href="https://doi.org/10.1017/CBO9780511815355">https://doi.org/10.1017/CBO9780511815355</a>.</li>
   </ol>
 </section>
