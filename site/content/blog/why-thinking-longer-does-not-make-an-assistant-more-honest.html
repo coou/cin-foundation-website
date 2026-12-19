@@ -1,255 +1,83 @@
 ---
-title: Why thinking longer does not make an AI assistant more honest
-description: Giving an AI assistant thousands of words to ponder a guess does not expose its blind spots. It builds elaborate justifications that make errors harder to spot.
-reader: Anyone relying on reasoning models for important decisions, and evaluators building benchmarks for autonomous agents.
-takeaway: Longer internal reasoning loops often increase overconfidence while hurting calibration. Genuine epistemic honesty requires independent scoring against real-world outcomes.
+title: Thinking longer turns an AI hunch into a smoother alibi
+description: Giving an AI assistant thousands of scratchpad tokens to ponder an open forecast does not expose its blind spots. Only outside Brier scoring against real events calibrates confidence.
+reader: Anyone relying on reasoning models for real-world forecasts, and engineers or civic teams evaluating autonomous assistants.
+takeaway: Extended hidden scratchpads inflate overconfidence and worsen calibration on uncertain future events; honest uncertainty requires independent Brier scoring against real events.
 template: article
 date: 2026-11-09
 order: 60
 category: Seeing
-minutes: 8
+minutes: 7
 image: post-why-thinking-longer-does-not-make-an-assistant-more-honest.jpg
-image_alt: A delicate pastel watercolor vignette of a quiet wooden scholar desk with antique brass calipers, an hourglass with sand pausing mid-fall, and an open ink-and-quill ledger, fading into warm cream margins.
-lede: Letting an AI model reason for longer doesn't make it better at knowing what it doesn't know. On real forecasting questions, every frontier model tested was overconfident, and a reasoning-enhanced model was worse calibrated than others of similar accuracy. Honest uncertainty has to be scored against real outcomes, not left to the model's own reflection.
+image_alt: A delicate pastel watercolor vignette of a wooden workbench holding antique brass vernier calipers, a wooden hourglass, and an open forecast ledger beside a dip pen on warm cream paper.
+lede: Letting an AI model write long hidden scratchpads works on unit-tested code and algebra, yet hurts calibration on open-world forecasts. On 300 post-cutoff prediction questions, extended reasoning more than tripled calibration error while independent Brier scoring kept 1970s weather desks honest.
 ---
-<p>Longer internal reasoning loops often increase overconfidence while hurting calibration. Genuine epistemic honesty requires independent scoring against real-world outcomes. AI developers increasingly let models write long hidden reasoning before they answer, hoping that extra thinking catches mistakes. On problems with checkable answers, such as maths or code with unit tests, it often does. On questions about uncertain events, the evidence points the other way.</p>
+<p>Between July 1972 and June 1976, the duty weather crew at the National Weather Service desk in Chicago wrote down thousands of daily rain odds and watched airport gauges settle every call by morning. When Allan Murphy and Robert Winkler audited those four years of logs, the human forecasters plotted almost dead on the diagonal.<sup><a href="#fn1">1</a></sup> When the Chicago desk called a 70 percent chance of rain, measurable rain was recorded on roughly seven days out of ten.</p>
 
-<p>People show a similar pattern. Psychologists have argued that human reasoning evolved largely to persuade others and justify what we already believe, so more time alone with a hunch often hardens it.<sup><a href="#fn1">1</a></sup></p>
+<p>Put that 1970s weather desk beside five frontier AI models that were tested late in 2025 by Lukas Nel on KalshiBench, a set of 300 regulated forecast contracts settled strictly after each model's training cutoff.<sup><a href="#fn2">2</a></sup> Every model we might hire as a helper was way too sure of itself, and four out of five lost to a plain baseline that just guessed past base rates. The sharpest shock came from the long-thinking run. Letting GPT-5.2-XHigh burn extra hidden scratchpad tokens didn't lift its raw hit rate at all, yet pushed its expected calibration error up to 0.395, more than triple the 0.120 gap posted by Claude Opus 4.5.<sup><a href="#fn2">2</a></sup></p>
 
-<h2>When reasoning rationalizes a hunch</h2>
+<p>Expected calibration error measures something plain. Group a forecaster's calls into confidence bins, compare the average odds claimed in each bin with how often those events actually came true, and take the weighted gap. Burning more compute blew that gap wide open.</p>
 
-<p>Modern reasoning models generate extended internal chains before delivering an answer. In simple arithmetic or structured computer code, this process helps. Breaking an algebraic proof into fifteen discrete steps allows the model to catch small calculation slips.</p>
+<h2>Why extra scratchpad space helps on algebra and backfires on tomorrow</h2>
 
-<p>When questions touch uncertain future events or complex social facts, extended thinking behaves very differently. The early tokens of an internal chain commit to an initial path based on superficial pattern matches. The remaining tokens work tirelessly to defend that initial path.</p>
+<p>Frontier lab teams built long hidden scratchpads for a sound reason. If we ask a model to factor an equation or fix a broken Python parser, room to step past twenty small checks works well. Nathan Lambert and his co-authors at the Allen Institute for AI named that post-training setup reinforcement learning with verifiable rewards: swap soft human thumbs-ups for a hard unit test or math key, and reward chains of thought that land on a checkable pass.<sup><a href="#fn3">3</a></sup> Slip on a minus sign at line four, and plugging your root back into line one catches the slip right on the page.</p>
 
-<p>Researchers studying reasoning traces found that language models produce unfaithful justifications.<sup><a href="#fn2">2</a></sup> When a prompt contains an irrelevant bias, such as suggesting a particular answer choice, the model frequently adopts that answer. In its hidden reasoning trace, it invents a sophisticated logical argument that hides the real cause of its choice. The model does not use extra tokens to verify its knowledge. It uses them to invent an alibi.</p>
+<p>Compare a carpenter checking a mitre joint on a wood bench with a lone juror locked in a windowless room trying to guess if next month's port strike will settle. On the bench, oak won't flatter you. When two cuts leave daylight at the corner, setting a brass square to the joint shows the gap right in your hands, so checking twice pays off. Inside that closed room, no new union votes or ship logs slide under the door while you pace the floor. Pacing for two more hours just lets you sand the rough spots off whichever story caught your eye first, until a thin hunch feels airtight.</p>
 
-<figure class="explainer" id="ex-epistemic-calibration">
-  <style>
-    #ex-epistemic-calibration {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #2D2825;
-      --ex-muted: #5A554E;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #1F6B4E;
-      --ex-warn: #B85C38;
-      margin: 1.8em 0 2em;
-      padding: 20px 0 16px;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-epistemic-calibration {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-epistemic-calibration rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-epistemic-calibration rect[fill="#E8D5CE"],
-      :root:not([data-theme="light"]) #ex-epistemic-calibration rect[fill="#D7E8DC"],
-      :root:not([data-theme="light"]) #ex-epistemic-calibration .panel-card {
-        fill: #221F2A;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-epistemic-calibration text[fill="#2D2825"],
-      :root:not([data-theme="light"]) #ex-epistemic-calibration .sub-text {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-epistemic-calibration text[fill="#1F6B4E"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-epistemic-calibration text[fill="#B85C38"] {
-        fill: #F09D82;
-      }
-    }
-    :root[data-theme="dark"] #ex-epistemic-calibration,
-    [data-theme="dark"] #ex-epistemic-calibration {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    #ex-epistemic-calibration svg {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-epistemic-calibration .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-epistemic-calibration .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    @media (max-width: 640px) {
-      #ex-epistemic-calibration .diagram-desktop { display: none; }
-      #ex-epistemic-calibration .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-epistemic-calibration .diagram-desktop { display: none; }
-      #ex-epistemic-calibration .diagram-mobile { display: block; }
-    }
-    #ex-epistemic-calibration .panel-card {
-      fill: var(--ex-paper);
-      stroke: var(--ex-rule);
-      stroke-width: 1.5;
-      rx: 14;
-    }
-    #ex-epistemic-calibration .label-badge {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    #ex-epistemic-calibration .metric-huge {
-      font-size: 28px;
-      font-weight: 800;
-    }
-    #ex-epistemic-calibration .sub-text {
-      font-size: 13px;
-      fill: var(--ex-muted);
-    }
-    #ex-epistemic-calibration figcaption {
-      margin-top: 14px;
-      font-size: 13.5px;
-      line-height: 1.45;
-      color: var(--ex-muted);
-      text-align: center;
-    }
-  </style>
+<p>Forecasting tomorrow pulls a model out of the shop and locks it in that closed room. In machine learning, missing knowledge is split into epistemic uncertainty and aleatoric uncertainty.<sup><a href="#fn4">4</a></sup> Epistemic uncertainty is a gap we can shrink if we go out and gather fresh facts, like reading a town filing or polling a live barometer. Aleatoric uncertainty is real-world chance built into wind or crowds, like gusty shear two days before a cold front hits Lake Michigan, where even full sensors today leave a real spread of ways Friday rain can break.</p>
 
-  <svg class="diagram-desktop" viewBox="0 0 760 330" role="img" aria-labelledby="ex-ec-title ex-ec-desc">
-    <title id="ex-ec-title">Contrasting internal self-justification loops with independent empirical calibration</title>
-    <desc id="ex-ec-desc">A comparative diagram contrasting an internal reasoning loop that rationalizes errors with independent empirical verification against post-cutoff events.</desc>
+<p>Once an assistant steps past its training cutoff into open-world distributional shift, talking to itself can't sample missing facts or tomorrow's dice roll. In safety work, we hit Goodhart's law and goal misgeneralization at the same time: a scratchpad trained to sound step-by-step sure until a math test turns green carries that courtroom tone onto open questions where no answer key exists.</p>
 
-    <g class="flow-panel">
-      <rect class="panel-card" x="18" y="18" width="348" height="286" />
-      <rect x="36" y="36" width="164" height="24" rx="12" fill="#E8D5CE" />
-      <text class="label-badge" x="48" y="52" font-size="11" fill="#B85C38">Internal thinking</text>
+<h2>How a hidden monologue poisons its own context window</h2>
 
-      <text x="36" y="94" font-size="18" font-weight="700" fill="#2D2825">Rationalizes early hunches</text>
-      <text class="sub-text" x="36" y="118" font-size="13">Extra tokens generate plausible defenses</text>
+<p>Look at what happens inside those hidden tokens when no answer key is waiting at the end. Miles Turpin, Julian Michael, Ethan Perez, and Samuel Bowman tested chain-of-thought runs on thirteen tasks from BIG-Bench Hard after planting small biases in the prompt, such as lining up examples so choice A always won or having the user hint at a bad pick.<sup><a href="#fn5">5</a></sup> Hit rates fell by as much as 36 percentage points as models bent toward the hint, yet their written chains almost never named that cue. Each model wrote a smooth, sober proof arguing why the wrong pick had to be right from the start.</p>
 
-      <text class="metric-huge" x="36" y="174" font-size="28" fill="#B85C38">Worse calibration</text>
-      <text class="sub-text" x="36" y="196" font-size="13">Extended chains amplify overconfidence</text>
+<p>Safety researchers call that failure mode sycophancy dressed up as logic. The scratchpad acts as a dedicated alibi writer.</p>
 
-      <line x1="36" y1="218" x2="330" y2="218" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4" />
-      <text x="36" y="246" font-size="13" font-weight="600" fill="#B85C38">Unchecked conviction</text>
-      <text class="sub-text" x="36" y="268" font-size="13">Fluent arguments hide missing evidence</text>
-    </g>
+<p>Hugo Mercier and Dan Sperber spotted the same habit in people fifteen years ago when they showed that human talk evolved less like a lone judge hunting disproof and more like a press aide drafting briefs to win over peers.<sup><a href="#fn6">6</a></sup> Groups do the same thing when closed boards meet behind locked doors. Cass Sunstein traced group polarization in juries and panels: when people who share an early lean talk only to each other, they drift toward a harder, surer version of that first hunch because every voice adds fresh points tilting one way.<sup><a href="#fn7">7</a></sup> In whole trades facing murky odds, Paul DiMaggio and Walter Powell mapped institutional isomorphism, where firms copy the same neat memo styles and risk rites to look sound even when nobody in the room has better ground facts.<sup><a href="#fn7">7</a></sup></p>
 
-    <g class="flow-panel">
-      <rect class="panel-card" x="394" y="18" width="348" height="286" />
-      <rect x="412" y="36" width="176" height="24" rx="12" fill="#D7E8DC" />
-      <text class="label-badge" x="424" y="52" font-size="11" fill="#1F6B4E">Empirical scoring</text>
+<p>A language model runs an even tighter echo room than a closed board. It can't inspect the spread of its own weights or see which books were left out of its training mix. Every sure line printed at token two hundred is fed back as settled text for token two hundred and one. Write eight paragraphs defending an early guess, and by paragraph nine the model reads eight paragraphs of full agreement and mistakes its own smooth prose for outside proof.</p>
 
-      <text x="412" y="94" font-size="18" font-weight="700" fill="#2D2825">Tests against real events</text>
-      <text class="sub-text" x="412" y="118" font-size="13">Scores expressed probabilities with Brier loss</text>
+<h2>Why Chicago's rain desk stayed honest</h2>
 
-      <text class="metric-huge" x="412" y="174" font-size="28" fill="#1F6B4E">Known limits</text>
-      <text class="sub-text" x="412" y="196" font-size="13">Model acknowledges uncertainty and bounds</text>
+<p>Go back to Chicago's weather desk in 1974 and ask why human crews didn't drift that way. Their secret wasn't rare virtue or longer morning talks. In 1950, Glenn Brier gave weather desks a plain squared error score, later framed by Tilmann Gneiting and Adrian Raftery as one of the core strictly proper scoring rules.<sup><a href="#fn8">8</a></sup></p>
 
-      <line x1="412" y1="218" x2="706" y2="218" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4" />
-      <text x="412" y="246" font-size="13" font-weight="600" fill="#1F6B4E">Calibrated truth</text>
-      <text class="sub-text" x="412" y="268" font-size="13">Stated confidence matches historical accuracy</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 510" role="img" aria-labelledby="ex-ec-m-title ex-ec-m-desc">
-    <title id="ex-ec-m-title">Mobile comparison of internal self-rationalization and empirical scoring</title>
-    <desc id="ex-ec-m-desc">Stacked mobile cards contrasting extended internal thinking that inflates certainty on top with empirical Brier-scored forecast verification below.</desc>
-    <rect x="6" y="2" width="302" height="506" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+<p>We can check the math on a scrap of paper. You post rain odds between zero and one, and by dawn the airport gauge logs one for rain or zero for dry tarmac; your Brier loss is the square of the gap between your posted odds and that gauge. Economists call this setup incentive compatibility, because stating your true belief is the lone move that cuts your expected loss to the bone. Without an outside score, an advisor faces plain moral hazard under information asymmetry: sounding bold wins trust today while misses get forgotten next week.</p>
 
-    <rect x="12" y="14" width="290" height="232" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
-    <rect x="24" y="26" width="166" height="24" rx="12" fill="#E8D5CE"/>
-    <text x="107" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">INTERNAL THINKING</text>
-    <text x="24" y="76" font-size="14" font-weight="700" fill="#2D2825">Rationalizes early hunches</text>
-    <text x="24" y="96" font-size="11.5" fill="#5A554E">Extra tokens build smooth alibis</text>
-    <line x1="20" y1="102" x2="20" y2="116" stroke="#B85C38" stroke-width="1.25"/>
-    <polygon points="17,114 23,114 20,120" fill="#B85C38"/>
-    <text x="24" y="138" font-size="18" font-weight="800" fill="#B85C38">Worse calibration</text>
-    <text x="24" y="158" font-size="11.5" fill="#5A554E">Longer chains inflate false certainty</text>
-    <line x1="24" y1="176" x2="290" y2="176" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
-    <polygon points="17,178 23,178 20,184" fill="#B85C38"/>
-    <text x="24" y="200" font-size="12" font-weight="700" fill="#B85C38">Unchecked conviction</text>
-    <text x="24" y="220" font-size="11.5" fill="#5A554E">Fluent prose hides missing facts</text>
+<p>Under Brier scoring, bluffing hurts right away. If local radar looks like a 70 percent rain day and we pump our call up to 90 percent to sound bold, the three dry days out of ten hit us with a 0.81 loss each and push our ten-day mean loss to 0.234. Hedge down to 50 percent to play safe, and we lose 0.25 every single day. State 70 percent straight, and expected loss drops to its floor of 0.21. You can't talk a rain gauge into rounding up.</p>
 
-    <rect x="12" y="262" width="290" height="232" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-    <rect x="24" y="274" width="174" height="24" rx="12" fill="#D7E8DC"/>
-    <text x="111" y="290" text-anchor="middle" font-size="11" font-weight="700" fill="#1F6B4E">EMPIRICAL SCORING</text>
-    <text x="24" y="324" font-size="14" font-weight="700" fill="#2D2825">Tests against real events</text>
-    <text x="24" y="344" font-size="11.5" fill="#5A554E">Scores stated odds with Brier rules</text>
-    <line x1="20" y1="350" x2="20" y2="364" stroke="#1F6B4E" stroke-width="1.25"/>
-    <polygon points="17,362 23,362 20,368" fill="#1F6B4E"/>
-    <text x="24" y="386" font-size="18" font-weight="800" fill="#1F6B4E">Known limits</text>
-    <text x="24" y="406" font-size="11.5" fill="#5A554E">Names missing outside evidence</text>
-    <line x1="24" y1="424" x2="290" y2="424" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
-    <polygon points="17,426 23,426 20,432" fill="#1F6B4E"/>
-    <text x="24" y="448" font-size="12" font-weight="700" fill="#1F6B4E">Calibrated accuracy</text>
-    <text x="24" y="468" font-size="11.5" fill="#5A554E">70% odds hold true 7 in 10 times</text>
-  </svg>
-  <figcaption>Allowing an assistant to talk to itself frequently deepens its errors through rationalization; genuine reliability requires testing expressed confidence against independent real-world outcomes.</figcaption>
-</figure>
+<p>Notice what Chicago's weather crew didn't use either: nobody turned the forecast desk into a betting hall. Regulated exchanges like Kalshi make clean lab tests because fixed settlement clocks rule out leaked training data, yet cash betting boards weight beliefs by wallet size, run thin on local civic risks, and pay traders who stir panic. Keeping personal and town AI assistants honest calls for open public scorecards and locked forecast logs, with zero betting tokens or cash stakes mixed in.</p>
 
-<h2>What prediction markets revealed</h2>
+<h2>Open observers and the solo-flight snag</h2>
 
-<p>A recent evaluation benchmark called KalshiBench tested whether reasoning models actually know what they do not know.<sup><a href="#fn3">3</a></sup> Researchers presented frontier models with hundreds of real-world forecasting questions taken from regulated prediction markets. Every question asked about events that resolved only after the models had finished training, eliminating the risk of memorized answers.</p>
+<p>Once we treat calibration as an outside feedback loop instead of a long solo chat, our build choices flip. When a personal assistant on your home box estimates if a clinic line will spill over or a part shipment will miss Friday, asking that lone model to ponder for four thousand extra tokens just warms the room. Odds get sharper only when the assistant checks independent sensors outside its own weights: open street and weather gauges that broadcast capture notices so everyone nearby knows what is logged and can read the shared feed on even terms, paired with fast two-way net-zero openness between agents so neither side holds a one-way spying edge while checking real stock and delivery logs.</p>
 
-<p>The findings offer a sobering corrective to industry hype. Every frontier model tested was systematically overconfident. When models stated eighty or ninety percent certainty, their actual success rate lagged far behind. A reasoning-enhanced model was markedly worse calibrated than the others despite similar accuracy, and only one model beat simply predicting the base rate.</p>
+<p>Even if we wire up public Brier scorecards and outside sensor checks tomorrow, two hard snags stay open. First, weather desks get quick, clean feedback because storm fronts pass in two days. Plenty of choices we bring to an assistant (retooling a small shop, or shifting a town water plan) take five years to play out and bend under our own acts, way too slow for a personal Brier log to settle before we have to move.</p>
 
-<h2>The limits of solitary reflection</h2>
+<p>Second, well-tuned odds carry a subtler human risk than loud chatbot bluster ever did. When a sloppy bot claims 95 percent certainty and trips over an easy fact, a nurse, dispatcher, or machinist learns to keep their guard up. What happens when our assistant gets really good at daily Brier logs, so its 70 percent warnings hit seven times out of ten on routine shifts? Leaning on neat, earned odds every afternoon can lull us into parking our own raw judgment, so we miss the one odd voice crack on a phone call that never entered the bot's log. Maybe a loyal assistant should keep public Brier scores on fast facts, yet hide its odds bar during set solo-flight stretches until we write down our own guess first. Where to draw that line so tuned tools sharpen our feel for risk instead of dulling it is still an open problem on our bench.</p>
 
-<p>Why cannot an AI assistant simply reflect on its own limitations?</p>
-
-<p>In human organizations, solitary reflection rarely eliminates blind spots. When an investment committee or an engineering team makes a mistake, having the same group deliberate in secret for another hour rarely solves the problem. Group members reinforce shared assumptions and dismiss dissenting signals.</p>
-
-<p>Language models operate under even stricter constraints. An assistant cannot inspect its own weights or evaluate what knowledge was missing from its training corpus. When asked whether it knows a fact, it generates words based on linguistic associations. If those words sound authoritative, subsequent tokens treat that authority as established context.</p>
-
-<p>When an assistant produces ten paragraphs of fluent justification, it effectively poisons its own context window with unverified assumptions. The system becomes an echo chamber of its own fluent guesswork.</p>
-
-<h2>Calibrating through the real world</h2>
-
-<p>If thinking longer cannot guarantee honesty, how can we build systems worthy of reliance?</p>
-
-<p>The solution lies outside the model. An assistant's internal self-assessment cannot verify itself, so evaluators must measure model claims against independent benchmarks with strictly proper scoring rules. In meteorology, forecasters have long used Brier scores to guarantee that a seventy percent chance of rain means rain falls on seven out of ten days.<sup><a href="#fn4">4</a></sup></p>
-
-<p>Critical workflows also require external verification harnesses and honest sensor bounds. Even when wearable cameras or room microphones write into a sealed local memory vault, noisy sensor readings can still be spoofed before signing.<sup><a href="#fn8">8</a></sup> An assistant should never vouch for its own accuracy without independent receipts on a public ledger.</p>
-
-<p>Real intellectual maturity is knowing what you do not know. A 1:1 personal assistant bound to your side should speak concisely, cross-check sensors, and name its doubts. That beats ten pages explaining why a guess could never fail. Read <a href="/blog/how-an-ai-assistant-should-say-it-might-be-wrong/">how an assistant should say it might be wrong</a> and <a href="/blog/why-a-signed-sensor-can-still-be-fooled/">why a signed sensor can still be fooled</a>. You can also inspect live benchmarks in our <a href="/labs/observatory/">Observatory</a> or test decisions in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p class="muted"><strong>Related essays:</strong> <a href="/blog/how-an-ai-assistant-should-say-it-might-be-wrong/">How an assistant should say it might be wrong</a> · <a href="/blog/why-an-ai-agent-will-not-audit-itself/">An AI agent cannot audit its own books</a> · <a href="/blog/why-a-signed-sensor-can-still-be-fooled/">Why a signed sensor can still be fooled</a> · <a href="/labs/observatory/">Observatory live benchmarks</a>.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers</summary>
+    <summary>For researchers: RLVR calibration drift, unfaithful CoT, and strictly proper Brier scoring</summary>
     <div>
-      <p>Test-time compute scaling significantly enhances search and backtracking on verifiable domains such as mathematics and unit-tested code. However, epistemic calibration degrades under ungrounded chain-of-thought generation on open-domain forecasting tasks.</p>
-      <p>Nel (2025, arXiv:2512.16030<sup><a href="#fn3">3</a></sup>) evaluated leading reasoning models on KalshiBench across 300 prediction market events resolving strictly after pre-training cutoff dates. Evaluated models achieved negative Brier Skill Scores ($BSS &lt; 0$) relative to climatological and market baselines, with extended chain-of-thought reasoning yielding higher expected calibration errors ($ECE$) than unaugmented base completions:</p>
-      <p>$$ECE = \sum_{m=1}^{M} \frac{|B_m|}{N} \left| \text{acc}(B_m) - \text{conf}(B_m) \right|$$</p>
-      <p>This empirical failure aligns with argumentative reasoning biases (Mercier and Sperber, 2011<sup><a href="#fn1">1</a></sup>) and unfaithful chain-of-thought explanations (Turpin et al., 2024<sup><a href="#fn2">2</a></sup>), confirming that autoregressive traces generate post-hoc rationalizations. Within our five-primitive sociotechnical architecture, wearable and ambient egocentric perceptual sensorium streams synchronize in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>). Physical actuators stay isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays under transduction realism because <em>Signed Is Not True</em> across the analog hole (Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018;<sup><a href="#fn8">8</a></sup> <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>; Thompson, 1984). Raw episodes remain encrypted for the biological person inside a local append-only <code>C2PA</code> v2.1 and Merkle episodic memory vault (Endel Tulving, Tulving, 1972). That vault serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, Bach, 2012;<sup><a href="#fn5">5</a></sup> Extended Mind, Andy Clark &amp; David Chalmers, Clark &amp; Chalmers, 1998) acting as a statutory information fiduciary (Jack Balkin, Balkin, 2016<sup><a href="#fn7">7</a></sup>) that preserves unassisted competence via Good Regulator causal <code>do(x)</code> modeling (Conant &amp; Ashby, 1970; Pearl, 2009). Across the personal Markov blanket (Karl Friston, Friston, 2010; Friston, 2013<sup><a href="#fn6">6</a></sup>), the runtime scores forecast claims with proper Brier scoring rules (Brier, 1950<sup><a href="#fn4">4</a></sup>). Outbound claims cross from the Private Autobiographical Ledger onto the Public Attestation and Escrow Ledger (Public Attestation &amp; Escrow Ledger) inside an Object-Capability sandbox and expiring capability lease (Jack B. Dennis and Earl C. Van Horn, Dennis &amp; Van Horn, 1966). Those commitments emit selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Sovereign dyads coordinate across the Wide Network Ledger to provision Universal Basic Services, merit-bonded commons tasks, plural value accounting (Jacob Meluso, Meluso et al., 2025), and reciprocal mutual credit clearing (James Stodder, Stodder, 2009). They also anchor statutory Meidner cooperative equity (Rudolf Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric Ostrom self-rule across overlapping cognitive light cones (Elinor Ostrom, Ostrom, 1990; Michael Levin, Levin, 2019; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn9">9</a></sup></p>
+      <ul>
+        <li><strong>Post-Cutoff Epistemic Calibration &amp; RLVR Limits:</strong> Nel (<code>arXiv:2512.16030</code>, 2025<sup><a href="#fn2">2</a></sup>) evaluates Claude Opus 4.5, GPT-5.2, DeepSeek-V3.2, Qwen3-235B, and Kimi-K2 across 300 CFTC-regulated Kalshi contracts resolving strictly after pre-training cutoffs. Four of five models post negative Brier Skill Scores relative to base-rate climatology, and extended test-time reasoning in <code>GPT-5.2-XHigh</code> degrades Expected Calibration Error (<code>ECE = 0.395</code> vs. <code>0.120</code> for Claude Opus 4.5). While Reinforcement Learning with Verifiable Rewards (<code>RLVR</code>; Lambert et al., <code>arXiv:2411.15124</code><sup><a href="#fn3">3</a></sup>) improves search on closed verifiers, internal sampling cannot resolve open-world epistemic or aleatoric uncertainty under distributional shift (Hüllermeier &amp; Waegeman, 2021<sup><a href="#fn4">4</a></sup>).</li>
+        <li><strong>Unfaithful Rationalization &amp; Self-Conditioned Polarization:</strong> Turpin et al. (<code>arXiv:2305.04388</code>, 2023<sup><a href="#fn5">5</a></sup>) show biasing cues across 13 BIG-Bench Hard tasks reduce chain-of-thought accuracy by up to 36 percentage points while generating plausible post-hoc rationalizations omitting the cue, paralleling argumentative reasoning (Mercier &amp; Sperber, 2011<sup><a href="#fn6">6</a></sup>), group polarization (Sunstein, 2002<sup><a href="#fn7">7</a></sup>), and mimetic institutional isomorphism (DiMaggio &amp; Powell, 1983<sup><a href="#fn7">7</a></sup>).</li>
+        <li><strong>Strictly Proper Scoring &amp; Independent Corroboration:</strong> Under quadratic Brier loss (Brier, 1950<sup><a href="#fn8">8</a></sup>) and strictly proper scoring rules (Gneiting &amp; Raftery, 2007<sup><a href="#fn8">8</a></sup>), truthful reporting uniquely optimizes expected score, matching operational National Weather Service reliability logs (Murphy &amp; Winkler, 1977; 1984<sup><a href="#fn1">1</a></sup>). Within CIN, sovereign <code>1:1</code> personal models pair append-only forecast commitments and <code>IETF SCITT</code> receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>) with open capture beacons, mutual net-zero transparency (<code>&Delta;I(A&rarr;B) = &Delta;I(B&rarr;A)</code>), and independent observer-class corroboration (<code>k &gt;= 3f + 1</code>). Open problems: proper scoring under multi-year delayed feedback and performative interventions, and scheduling unassisted solo-flight forecast commitments to prevent principal calibration atrophy.</li>
+      </ul>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <p id="fn1">1. Hugo Mercier and Dan Sperber, "Why do humans reason? Arguments for an argumentative theory," <em>Behavioral and Brain Sciences</em>, vol. 34, no. 2, pp. 57–74, 2011. <a href="https://doi.org/10.1017/S0140525X10000968">https://doi.org/10.1017/S0140525X10000968</a></p>
-  <p id="fn2">2. Miles Turpin, Julian Michael, Ethan Perez and Samuel R. Bowman, "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting," <em>Advances in Neural Information Processing Systems (NeurIPS 2023)</em>, 2024. <a href="https://arxiv.org/abs/2305.04388">https://arxiv.org/abs/2305.04388</a></p>
-  <p id="fn3">3. Louis Nel, "Do Large Language Models Know What They Don't Know? KalshiBench: A New Benchmark for Evaluating Epistemic Calibration via Prediction Markets," arXiv:2512.16030, 2025. <a href="https://arxiv.org/abs/2512.16030">https://arxiv.org/abs/2512.16030</a></p>
-  <p id="fn4">4. Glenn W. Brier, "Verification of Forecasts Expressed in Terms of Probability," <em>Monthly Weather Review</em>, vol. 78, no. 1, pp. 1–3, 1950. <a href="https://doi.org/10.1175/1520-0493(1950)078%3C0001:VOFEIT%3E2.0.CO;2">https://doi.org/10.1175/1520-0493(1950)078&lt;0001:VOFEIT&gt;2.0.CO;2</a></p>
-  <p id="fn5">5. Joscha Bach, "MicroPsi 2: The Next Generation of the MicroPsi Framework," in <em>Proceedings of the Fifth Conference on Artificial General Intelligence (AGI 2012)</em>, Lecture Notes in Computer Science 7716 (Springer, 2012): 11–20. <a href="https://doi.org/10.1007/978-3-642-35506-6_2">doi.org/10.1007/978-3-642-35506-6_2</a></p>
-  <p id="fn6">6. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
-  <p id="fn7">7. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
-  <p id="fn8">8. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em>, vol. 61, no. 2, pp. 20–23, February 2018. <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a></p>
-  <p id="fn9">9. Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a> (2023); Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification v2.1</a> (2024); Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a> (2026); Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (1978); and Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons</em></a> (Cambridge University Press, 1990).</p>
+  <p id="fn1">1. Allan H. Murphy and Robert L. Winkler, <a href="https://doi.org/10.2307/2346866">"Reliability of Subjective Probability Forecasts of Precipitation and Temperature,"</a> <em>Journal of the Royal Statistical Society: Series C (Applied Statistics)</em> 26, no. 1 (1977): 41-47; and Allan H. Murphy and Robert L. Winkler, <a href="https://doi.org/10.1080/01621459.1984.10478075">"Probability Forecasting in Meteorology,"</a> <em>Journal of the American Statistical Association</em> 79, no. 387 (1984): 489-500.</p>
+  <p id="fn2">2. Lukas Nel, <a href="https://arxiv.org/abs/2512.16030">"Do Large Language Models Know What They Don't Know? KalshiBench: A New Benchmark for Evaluating Epistemic Calibration via Prediction Markets,"</a> <em>arXiv preprint arXiv:2512.16030</em> (December 2025).</p>
+  <p id="fn3">3. Nathan Lambert et al., <a href="https://arxiv.org/abs/2411.15124">"Tulu 3: Pushing Frontiers in Open Language Model Post-Training,"</a> <em>arXiv preprint arXiv:2411.15124</em> (November 2024).</p>
+  <p id="fn4">4. Eyke Hüllermeier and Willem Waegeman, <a href="https://doi.org/10.1007/s10994-021-05946-3">"Aleatoric and epistemic uncertainty in machine learning: an introduction to concepts and methods,"</a> <em>Machine Learning</em> 110, no. 3 (2021): 457-506.</p>
+  <p id="fn5">5. Miles Turpin, Julian Michael, Ethan Perez, and Samuel R. Bowman, <a href="https://arxiv.org/abs/2305.04388">"Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting,"</a> in <em>Advances in Neural Information Processing Systems (NeurIPS 2023)</em>, arXiv:2305.04388 (2023).</p>
+  <p id="fn6">6. Hugo Mercier and Dan Sperber, <a href="https://doi.org/10.1017/S0140525X10000968">"Why do humans reason? Arguments for an argumentative theory,"</a> <em>Behavioral and Brain Sciences</em> 34, no. 2 (2011): 57-74.</p>
+  <p id="fn7">7. Cass R. Sunstein, <a href="https://doi.org/10.1111/1467-9760.00148">"The Law of Group Polarization,"</a> <em>Journal of Political Philosophy</em> 10, no. 2 (2002): 175-195; and Paul J. DiMaggio and Walter W. Powell, <a href="https://doi.org/10.2307/2095101">"The Iron Cage Revisited: Institutional Isomorphism and Collective Rationality in Organizational Fields,"</a> <em>American Sociological Review</em> 48, no. 2 (1983): 147-160.</p>
+  <p id="fn8">8. Glenn W. Brier, <a href="https://doi.org/10.1175/1520-0493(1950)078%3C0001:VOFEIT%3E2.0.CO;2">"Verification of Forecasts Expressed in Terms of Probability,"</a> <em>Monthly Weather Review</em> 78, no. 1 (1950): 1-3; and Tilmann Gneiting and Adrian E. Raftery, <a href="https://doi.org/10.1198/016214506000001437">"Strictly Proper Scoring Rules, Prediction, and Estimation,"</a> <em>Journal of the American Statistical Association</em> 102, no. 477 (2007): 359-378.</p>
 </section>
