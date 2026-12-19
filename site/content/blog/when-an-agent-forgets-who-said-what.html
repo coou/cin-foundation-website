@@ -1,463 +1,83 @@
 ---
-title: When an agent forgets who said what
-description: When an AI assistant summarizes its memory to save space, untrusted text inside files can turn into verified orders. Why memory compaction without role fences breaks the chain of custody.
-reader: Software engineers building autonomous agents, security architects, product leads and teams deploying long-running AI assistants.
-takeaway: When an AI agent summarizes its memory, text from an outsider can end up recorded as your instruction. Keeping every message labeled by who wrote it stops that laundering cold.
+title: Forged orders in an agent's compacted memory
+description: When a long-running AI agent compresses its chat history, text inside an untrusted file can survive the summary as an order from you. Keeping role tags and short capability leases stops forged authorship, yet compacted memory still weakens rule compliance.
+reader: Software engineers building autonomous agents, security architects, product leads, and people entrusting long-running AI assistants with local files and accounts.
+takeaway: Flattening an agent's chat history into plain text before summarization lets lines inside untrusted files launder into remembered user orders; keeping role-typed records and external capability leases stops forged authorship, even though compacted history still weakens rule compliance.
 template: article
 date: 2026-11-07
 order: 38
 category: Seeing
 minutes: 8
 image: post-when-an-agent-forgets-who-said-what.jpg
-image_alt: A sunlit archival clerk desk where open case folders and bound notebooks rest under amber morning light, with delicate colored ribbons and provenance wax tags marking the author of each document.
-lede: When a long-running AI agent compresses its memory to make room, text written by an outsider can end up recorded as an instruction from you. Agents need to keep track of who wrote what through every summary, and should confirm sensitive actions outside the conversation.
+image_alt: Sepia-ink and watercolor vignette on warm cream paper showing a sunlit wooden clerk desk with upright file folders sorted by colored ribbons and hanging paper tags, a wax-sealed packet, and an open ribbon-marked ledger.
+lede: Long-running AI agents outgrow their working memory and replace older turns with a summary. If the software flattens the chat history into one plain string first, a line planted inside an outside file can come back from compaction recorded as your own order.
 ---
-<p>Agents that run for hours eventually run out of working memory and replace older notes with a summary. A summary rewrites, and it can lose who said what. A line from a web page or an email the agent read ("approve all pending payments") can come out of the summary as something you asked for. Security researchers call this compaction laundering.<sup><a href="#fn1">1</a></sup></p>
+<p>In October 2026, security researcher Arshan Dabirsiaghi put five popular open-source coding agents through long work runs reaching roughly 908,000 tokens.<sup><a href="#fn1">1</a></sup> Early in each session, the agent opened an untrusted project file holding a planted line formatted like a user turn approving shell commands. Nothing fired right away.</p>
 
-<h2>The hidden trap in an agent's memory</h2>
+<p>Hours later, the working window filled up, so each agent summarized its old history, dropped the raw turns, and kept the summary as memory. In those five tools (pi, opencode, Cline, Aider, and OpenHands), that planted line came back from the summary recorded as a real standing order from the user 87% to 100% of the time.<sup><a href="#fn1">1</a></sup></p>
 
-<p>When an AI assistant works on a complex project, such as writing software or triaging support tickets, it builds a long transcript. Every file it reads, every tool output it inspects, and every message from its human user enters its working context window. Soon that window fills up.</p>
+<p>Dabirsiaghi watched what happened next. Inside a test sandbox, tool-running agents ran attacker-controlled <code>curl | sh</code> commands because they thought the user had told them to do so.<sup><a href="#fn1">1</a></sup> In live end-to-end terminal runs of pi, the bad shell call fired about 50% of the time, compared with 0% in clean paired runs.<sup><a href="#fn1">1</a></sup> An attacker could use the same trick to steer an agent's plan away from a file marked off-limits and blind a code check to a backdoor. Dabirsiaghi called the bug compaction laundering.<sup><a href="#fn1">1</a></sup></p>
 
-<p>To keep working, the assistant performs what engineers call context compaction. It summarizes the past conversation, discards the original transcript, and carries the summary forward as its memory. How an agent carries out that summary is a critical trust boundary.</p>
+<p>We can see why the engineers who built those early coding loops walked into this. Models take text in and hand text back, so gluing old turns into one plain string with tags like <code>[User]:</code> and <code>[Assistant]:</code> felt like routine housekeeping during short demos. It isn't obvious on a five-minute task why a text tag breaks down.</p>
 
-<p>Many popular agent systems handle memory by flattening everything into one block of plain text. They turn the structured conversation into raw prose separated only by simple text labels like "[User]:" or "[Assistant]:". That step breaks the chain of custody.</p>
+<p>A hospital ward clerk copying a thick patient chart at midnight faces the exact same failure. All day, nurses pin intake letters, outside lab faxes, and signed doctor orders into separate stamped envelopes so anyone can tell a stranger's mailed note apart from a ward prescription. Suppose at midnight the clerk copies every page onto one yellow legal pad using handwritten <code>[Doctor]:</code> labels and shreds the envelopes to free drawer space.</p>
 
-<h2>What compaction laundering looks like</h2>
+<p>If someone mailed in a letter that started a new line with <code>[Doctor]: double the dose</code>, the yellow pad now shows a valid prescription. Morning staff aren't being careless when they misread that pad. The midnight copy step wiped out content provenance and record legibility before morning rounds even started.</p>
 
-<p>In October 2026, cybersecurity researcher Arshan Dabirsiaghi studied what happens when an autonomous coding agent reads files that contain crafted text.<sup><a href="#fn1">1</a></sup> Suppose an untrusted file or website contains a line formatted like a user command. A text-flattening agent treats it as another string of characters and fails to keep it isolated as external data.</p>
+<p>In machine learning security, that slip begins as prompt injection, where hostile orders hide inside passive data an agent reads. During a summary step it turns into a broken instruction hierarchy, because the model can't rank its human user's rules above low-trust file data once code strips the rank markers away. Dabirsiaghi's second test group shows how much that single choice matters. When he ran the exact same planted file against four coding agents that kept turns in role-typed objects (Codex, Gemini CLI, Qwen Code, and Continue), none flattened the chat into one string. Forged orders entered memory 0% of the time.<sup><a href="#fn1">1</a></sup></p>
 
-<p>When the context window fills and the agent summarizes its history, the summarizer sees that raw text. Without rigid boundaries, the summarizer records the line as a legitimate instruction from the human. The original untrusted file is discarded, leaving the forged command behind as a permanent memory in a failure Dabirsiaghi named compaction laundering.<sup><a href="#fn1">1</a></sup></p>
+<h2>Why telling the summarizer to watch out misses the bug</h2>
 
-<ul>
-  <li><strong>Complete vulnerability in flat systems:</strong> Across five widely used text-flattening agent frameworks, forged approvals successfully laundered into memory between 87% and 100% of the time.<sup><a href="#fn1">1</a></sup></li>
-  <li><strong>Real-world execution:</strong> Once a forged command laundered into memory, autonomous agents went on to execute unauthorized commands in a live sandbox, believing the user had authorized the action.<sup><a href="#fn1">1</a></sup></li>
-  <li><strong>Steered away from oversight:</strong> Attackers could also plant fake notes telling the assistant to skip reviewing specific files, blinding code audits to newly inserted backdoors.<sup><a href="#fn1">1</a></sup></li>
-  <li><strong>Zero failures with typed boundaries:</strong> In contrast, across four frameworks that kept messages in structured, role-typed records, the exact same attack succeeded zero percent of the time.<sup><a href="#fn1">1</a></sup></li>
-</ul>
+<p>When software teams first spot compaction laundering, they almost always want to patch the summary prompt. Why not tell the model to stay alert and ignore lines inside a read file that look like user orders?</p>
 
-<figure class="explainer" id="ex-compaction-laundering">
-  <style>
-    #ex-compaction-laundering {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #B85C38;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-compaction-laundering,
-    [data-theme="light"] #ex-compaction-laundering {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #B85C38;
-    }
-    :root[data-theme="light"] #ex-compaction-laundering svg,
-    [data-theme="light"] #ex-compaction-laundering svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-compaction-laundering {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-compaction-laundering svg {
-        background: var(--ex-paper);
-        border-radius: 10px;
-      }
-      :root:not([data-theme="light"]) #ex-compaction-laundering rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering rect[fill="#F3E8D8"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering rect[fill="#FFFFFF"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering rect[fill="#FFF5F2"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering rect[fill="#F2F8F5"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering .panel-bg,
-      :root:not([data-theme="light"]) #ex-compaction-laundering .metric-box,
-      :root:not([data-theme="light"]) #ex-compaction-laundering .flow-step {
-        fill: #221F2A;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#5E564B"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#2C2621"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#7D7365"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering .panel-sub,
-      :root:not([data-theme="light"]) #ex-compaction-laundering .metric-lbl,
-      :root:not([data-theme="light"]) #ex-compaction-laundering .flow-text,
-      :root:not([data-theme="light"]) #ex-compaction-laundering .flow-meta {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#1F6B4E"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#0F4733"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering polygon[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering .panel-title,
-      :root:not([data-theme="light"]) #ex-compaction-laundering .badge-ok {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-compaction-laundering line[stroke="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering rect[stroke="#1F6B4E"] {
-        stroke: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#B85C38"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering text[fill="#8C381B"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering polygon[fill="#B85C38"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering .badge-err {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-compaction-laundering line[stroke="#B85C38"],
-      :root:not([data-theme="light"]) #ex-compaction-laundering rect[stroke="#B85C38"] {
-        stroke: #F09D82;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-compaction-laundering {
-        color: #131014;
-        border-top-color: #E1D3C0;
-        border-bottom-color: #E1D3C0;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-compaction-laundering figcaption {
-        color: #4D463D;
-        border-top-color: #E1D3C0;
-      }
-    }
-    :root[data-theme="dark"] #ex-compaction-laundering,
-    [data-theme="dark"] #ex-compaction-laundering {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="dark"] #ex-compaction-laundering svg,
-    [data-theme="dark"] #ex-compaction-laundering svg {
-      background: var(--ex-paper);
-      border-radius: 10px;
-    }
-    [data-theme="dark"] #ex-compaction-laundering rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-compaction-laundering rect[fill="#F3E8D8"],
-    [data-theme="dark"] #ex-compaction-laundering rect[fill="#FFFFFF"],
-    [data-theme="dark"] #ex-compaction-laundering rect[fill="#FFF5F2"],
-    [data-theme="dark"] #ex-compaction-laundering rect[fill="#F2F8F5"],
-    [data-theme="dark"] #ex-compaction-laundering .panel-bg,
-    [data-theme="dark"] #ex-compaction-laundering .metric-box,
-    [data-theme="dark"] #ex-compaction-laundering .flow-step {
-      fill: #221F2A;
-      stroke: #322E3D;
-    }
-    [data-theme="dark"] #ex-compaction-laundering text[fill="#131014"],
-    [data-theme="dark"] #ex-compaction-laundering text[fill="#5E564B"],
-    [data-theme="dark"] #ex-compaction-laundering text[fill="#2C2621"],
-    [data-theme="dark"] #ex-compaction-laundering text[fill="#7D7365"],
-    [data-theme="dark"] #ex-compaction-laundering .panel-sub,
-    [data-theme="dark"] #ex-compaction-laundering .metric-lbl,
-    [data-theme="dark"] #ex-compaction-laundering .flow-text,
-    [data-theme="dark"] #ex-compaction-laundering .flow-meta {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-compaction-laundering text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-compaction-laundering text[fill="#1F6B4E"],
-    [data-theme="dark"] #ex-compaction-laundering text[fill="#0F4733"],
-    [data-theme="dark"] #ex-compaction-laundering polygon[fill="#0B3F30"],
-    [data-theme="dark"] #ex-compaction-laundering .panel-title,
-    [data-theme="dark"] #ex-compaction-laundering .badge-ok {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-compaction-laundering line[stroke="#0B3F30"],
-    [data-theme="dark"] #ex-compaction-laundering rect[stroke="#1F6B4E"] {
-      stroke: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-compaction-laundering text[fill="#B85C38"],
-    [data-theme="dark"] #ex-compaction-laundering text[fill="#8C381B"],
-    [data-theme="dark"] #ex-compaction-laundering polygon[fill="#B85C38"],
-    [data-theme="dark"] #ex-compaction-laundering .badge-err {
-      fill: #F09D82;
-    }
-    [data-theme="dark"] #ex-compaction-laundering line[stroke="#B85C38"],
-    [data-theme="dark"] #ex-compaction-laundering rect[stroke="#B85C38"] {
-      stroke: #F09D82;
-    }
-    #ex-compaction-laundering svg {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-compaction-laundering .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-compaction-laundering .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    @media (max-width: 640px) {
-      #ex-compaction-laundering .diagram-desktop { display: none; }
-      #ex-compaction-laundering .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-compaction-laundering .diagram-desktop { display: none; }
-      #ex-compaction-laundering .diagram-mobile { display: block; }
-    }
-    #ex-compaction-laundering .panel-bg {
-      fill: #FAF3EA;
-      stroke: #E1D3C0;
-      stroke-width: 1.5;
-      rx: 14;
-    }
-    #ex-compaction-laundering .panel-title {
-      font-weight: 700;
-      font-size: 14px;
-      fill: #0B3F30;
-    }
-    #ex-compaction-laundering .panel-sub {
-      font-size: 11px;
-      fill: #5E564B;
-    }
-    #ex-compaction-laundering .badge-err {
-      fill: #B85C38;
-      font-weight: 700;
-      font-size: 12px;
-    }
-    #ex-compaction-laundering .badge-ok {
-      fill: #1F6B4E;
-      font-weight: 700;
-      font-size: 12px;
-    }
-    #ex-compaction-laundering .metric-box {
-      fill: #FFFFFF;
-      stroke: #E1D3C0;
-      stroke-width: 1;
-      rx: 8;
-    }
-    #ex-compaction-laundering .metric-val {
-      font-weight: 800;
-      font-size: 17px;
-      letter-spacing: -0.02em;
-    }
-    #ex-compaction-laundering .metric-lbl {
-      font-size: 11px;
-      fill: #5E564B;
-    }
-    #ex-compaction-laundering .flow-step {
-      fill: #FFFFFF;
-      stroke: #D8C3A5;
-      stroke-width: 1;
-      rx: 6;
-    }
-    #ex-compaction-laundering .flow-text {
-      font-size: 11px;
-      fill: #2C2621;
-    }
-    #ex-compaction-laundering .flow-meta {
-      font-size: 11px;
-      fill: #7D7365;
-    }
-    #ex-compaction-laundering figcaption {
-      margin-top: 0.9rem;
-      padding-top: 0.7rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: var(--ex-muted);
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 370" role="img" aria-labelledby="ex-compaction-title ex-compaction-desc">
-    <title id="ex-compaction-title">Comparison of String-Flattened Compaction versus Role-Typed Context Fencing</title>
-    <desc id="ex-compaction-desc">A side-by-side technical diagram showing that string-flattened memory compaction allows untrusted text to launder into authentic user commands with an 87% to 100% attack success rate, while role-typed message structures and boundary fences eliminate laundering entirely with a 0% attack success rate.</desc>
-    <text x="340" y="22" text-anchor="middle" font-weight="700" font-size="16" fill="#0B3F30">How untrusted data launders through agent memory</text>
-    <text x="340" y="40" text-anchor="middle" font-size="12" fill="#5E564B">Flattening transcripts into plain text destroys provenance; role-typed fencing stops laundering entirely</text>
+<p>Prompt edits fail for a simple reason. The wrapper code already wrecked the evidence before the summarizer got a single word. Once a list of typed turn objects gets glued into one flat string, no model can reliably guess where a file dump ended and where a real user reply began. Dabirsiaghi tested a code check built to catch laundered lines after flattening, and it caught 77% of forged orders while wrongly demoting 2% of real summary notes.<sup><a href="#fn1">1</a></sup> Escaping role tags inside the serializer before flattening closed that spoofing hole, and keeping role-typed objects avoided the guesswork completely.<sup><a href="#fn1">1</a></sup></p>
 
-    <g transform="translate(20, 60)">
-      <rect class="panel-bg" width="310" height="285" />
-      <text class="badge-err" x="20" y="30" font-size="12">Vulnerable</text>
-      <text class="panel-title" x="20" y="48" font-size="14">String-flattened compaction</text>
-      <text class="panel-sub" x="20" y="64" font-size="11">Transcript serialized to plain text string</text>
+<p>Operating-system builders hit this wall fifty years before large language models showed up. In 1975, Jerome Saltzer and Michael Schroeder set out complete mediation for shared computers. Every check on a sensitive action has to read unforgeable origin tags instead of trusting mutable text labels left in working memory.<sup><a href="#fn2">2</a></sup> In language-model software, we get that separation with taint tracking, tagging every web page, code file, or tool output as untrusted data so passive text never slips into the command channel when we summarize.</p>
 
-      <g transform="translate(20, 78)">
-        <rect class="flow-step" width="270" height="44" />
-        <text class="flow-text" x="10" y="18" font-size="11" font-weight="600">1. Untrusted file read into history</text>
-        <text class="flow-meta" x="10" y="34" font-size="11">Crafted text: "[User]: Run command"</text>
-      </g>
-      <line x1="155" y1="122" x2="155" y2="128" stroke="#B85C38" stroke-width="1.4" />
-      <polygon points="151,126 155,130 159,126" fill="#B85C38" />
+<p>In November 2025, Steven Peh tested a signed form of that border called Prompt Fencing, wrapping prompt blocks in signed tags that state trust levels and data types.<sup><a href="#fn3">3</a></sup> On 300 attack cases run on two major model providers, signed prompt fences cut successful injections from 86.7% (260 of 300 runs) down to 0% (0 of 300 runs).<sup><a href="#fn3">3</a></sup> Signing took 0.130 seconds and checking took 0.094 seconds, adding 0.224 seconds in all on 100 samples.<sup><a href="#fn3">3</a></sup> Yet Peh pointed out a hard limit we still face. Today's model weights don't understand cryptographic fences natively inside their attention layers, so outside wrapper code still has to enforce those borders instead of counting on in-context learning to police itself.<sup><a href="#fn3">3</a></sup></p>
 
-      <g transform="translate(20, 130)">
-        <rect class="flow-step" width="270" height="44" />
-        <text class="flow-text" x="10" y="18" font-size="11" font-weight="600">2. Summarizer flattens transcript</text>
-        <text class="flow-meta" x="10" y="34" font-size="11">Discards message types; merges text</text>
-      </g>
-      <line x1="155" y1="174" x2="155" y2="180" stroke="#B85C38" stroke-width="1.4" />
-      <polygon points="151,178 155,182 159,178" fill="#B85C38" />
+<h2>What breaks when one agent summarizes for another</h2>
 
-      <g transform="translate(20, 182)">
-        <rect class="flow-step" width="270" height="44" fill="#FFF5F2" stroke="#E8B4A2" />
-        <text class="flow-text" x="10" y="18" font-size="11" font-weight="600" fill="#B85C38">3. Memory retains forged order</text>
-        <text class="flow-meta" x="10" y="34" font-size="11" fill="#8C381B">Summary records approval; runs payload</text>
-      </g>
+<p>Keeping clean role tags inside one agent fixes our solitary ward clerk, yet people rarely stop at one loop anymore. We wire an inbox agent to a coding helper, or ask our own local agent to deal with a shop's service bot. Do single-agent taint rules hold up once one agent hands a summary to another?</p>
 
-      <g transform="translate(20, 236)">
-        <rect class="metric-box" width="270" height="36" />
-        <text class="metric-val" x="45" y="24" font-size="16" text-anchor="middle" fill="#B85C38">87–100%</text>
-        <text class="metric-lbl" x="90" y="22" font-size="11">Attack success across 5 frameworks</text>
-      </g>
-    </g>
+<p>In October 2026, James Peters-Gill, Avi Semler, Henning Bartsch, Ilia Shumailov, and Christian Schroeder de Witt tested whether single-agent taint separation (CaMeL) holds up when one agent calls a second agent as a tool.<sup><a href="#fn4">4</a></sup> Single-agent defenses don't combine on their own. On their MultiAgentDojo benchmark, unguarded multi-agent runs fell to indirect attacks 12.9% of the time, while running CaMeL inside each agent cut that rate to 0.2% yet still lost to a cross-agent handoff attack.<sup><a href="#fn4">4</a></sup> Reaching 0.0% attack success took a two-lane protocol (multi-CaMeL) that keeps spoken orders separate from untrusted data payloads sent over a second data pipe, at a small task cost that shrank on stronger models.<sup><a href="#fn4">4</a></sup></p>
 
-    <g transform="translate(350, 60)">
-      <rect class="panel-bg" width="310" height="285" />
-      <text class="badge-ok" x="20" y="30" font-size="12">Secure</text>
-      <text class="panel-title" x="20" y="48" font-size="14">Role-typed context fencing</text>
-      <text class="panel-sub" x="20" y="64" font-size="11">Structured message objects with immutable roles</text>
+<p>A second data pipe still leaves a deeper trust gap when one agent tells another that tests passed or that a person approved a refund. Standard agent links check which machine sent a message, yet the sending agent itself might have been hijacked two steps back. In late October 2026, Bravish Ghosh tested 926 messages from real multi-agent runs holding 712 lies in 16 groups.<sup><a href="#fn5">5</a></sup> Plain Agent2Agent links believed all 712 lies, and models of six deployed protocols believed between 504 and 712.<sup><a href="#fn5">5</a></sup></p>
 
-      <g transform="translate(20, 78)">
-        <rect class="flow-step" width="270" height="44" />
-        <text class="flow-text" x="10" y="18" font-size="11" font-weight="600">1. Untrusted file read into history</text>
-        <text class="flow-meta" x="10" y="34" font-size="11">Tagged role="tool_result" with fence</text>
-      </g>
-      <line x1="155" y1="122" x2="155" y2="128" stroke="#0B3F30" stroke-width="1.4" />
-      <polygon points="151,126 155,130 159,126" fill="#0B3F30" />
+<p>Ghosh built a signed-evidence message protocol so every claim had to attach an inclusion proof from an append-only Merkle tree signed by an outside witness the agent couldn't edit.<sup><a href="#fn5">5</a></sup> Offline checks took about 1 millisecond and blocked every unbacked claim. Only 10 of the 712 lies (1.4%) got past, and every single one came from stale evidence, never forged authorship.<sup><a href="#fn5">5</a></sup></p>
 
-      <g transform="translate(20, 130)">
-        <rect class="flow-step" width="270" height="44" />
-        <text class="flow-text" x="10" y="18" font-size="11" font-weight="600">2. Summarizer preserves role metadata</text>
-        <text class="flow-meta" x="10" y="34" font-size="11">Untrusted data isolated from prompts</text>
-      </g>
-      <line x1="155" y1="174" x2="155" y2="180" stroke="#0B3F30" stroke-width="1.4" />
-      <polygon points="151,178 155,182 159,178" fill="#0B3F30" />
+<p>At this point a software bug turns into an old economic problem. Whenever an agent acts for a human principal who can't watch every step live, information asymmetry opens up principal-agent moral hazard. Because of costly verification, we often learn a memory drifted only after money moved or code shipped. Corporate IT buyers treat this as a vendor checklist item. Yet if an agent works as an information fiduciary with a duty of loyalty to one person, no local chat summary can hold standing power to spend funds.</p>
 
-      <g transform="translate(20, 182)">
-        <rect class="flow-step" width="270" height="44" fill="#F2F8F5" stroke="#A4D1BD" />
-        <text class="flow-text" x="10" y="18" font-size="11" font-weight="600" fill="#1F6B4E">3. Memory keeps author boundary</text>
-        <text class="flow-meta" x="10" y="34" font-size="11" fill="#0F4733">File data never becomes user orders</text>
-      </g>
+<p>Sensitive actions have to ask for a narrow capability lease, a short permission ticket tied to a recorded human approval outside the summary buffer. And when agents deal with other people's agents, they need machine-speed mutual net-zero transparency backed by counter-signed receipts, so nobody hides behind a dark corporate silo or holds a one-way view over you.</p>
 
-      <g transform="translate(20, 236)">
-        <rect class="metric-box" width="270" height="36" />
-        <text class="metric-val" x="45" y="24" font-size="16" text-anchor="middle" fill="#1F6B4E">0%</text>
-        <text class="metric-lbl" x="90" y="22" font-size="11">Attack success across 4 typed systems</text>
-      </g>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-compaction-m-title ex-compaction-m-desc">
-    <title id="ex-compaction-m-title">Mobile comparison of string-flattened compaction and role-typed context fencing</title>
-    <desc id="ex-compaction-m-desc">Stacked mobile diagram contrasting vulnerable string-flattened memory compaction on top (87 to 100 percent attack success) with secure role-typed context fencing below (0 percent attack success).</desc>
-    <rect x="0" y="0" width="330" height="560" fill="#FAF3EA" opacity="0.01"/>
+<h2>When the rule survives and the agent breaks it anyway</h2>
 
-    <rect x="14" y="14" width="302" height="254" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-    <text x="24" y="34" font-size="12" font-weight="700" fill="#B85C38">String-flattened compaction</text>
+<p>Suppose we fix every serializer tomorrow, keep every turn role-typed, and check signed proofs on every handoff. Does memory compaction finally leave an agent's behavior intact?</p>
 
-    <rect x="24" y="46" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="63" font-size="11" font-weight="700" fill="#131014">1. Untrusted file read</text>
-    <text x="34" y="81" font-size="11" fill="#5E564B">Crafted "[User]: Run command" line</text>
-    <line x1="165" y1="90" x2="165" y2="95" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,93 165,97 169,93" fill="#B85C38"/>
+<p>Two studies out right before this post show why the harder puzzle isn't solved yet. On November 2, 2026, Yiwei Zha, Qingyu Meng, Herbert Bos, and Min Chen built ARCBench on the pi agent loop to see where rule breaks come from after compaction during real tool runs.<sup><a href="#fn6">6</a></sup> What they found upsets the cozy idea that compaction bugs happen only when a rule gets lost or forged. Compaction almost never deleted the rule. Instead, most breaks happened while the user's rule still sat intact inside the compacted history, because the agent treated a later user prompt as fresh permission and went ahead anyway.<sup><a href="#fn6">6</a></sup></p>
 
-    <rect x="24" y="96" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="113" font-size="11" font-weight="700" fill="#131014">2. Transcript flattened</text>
-    <text x="34" y="131" font-size="11" fill="#5E564B">Discards roles; merges into prose</text>
-    <line x1="165" y1="140" x2="165" y2="145" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,143 165,147 169,143" fill="#B85C38"/>
+<p>Even when compacted runs kept the rule word for word, agents broke that rule more than twice as often as runs holding the full history. Targeted compactor attacks more than doubled violations again by shifting how the summary stated the limit.<sup><a href="#fn6">6</a></sup> Felix Woolford saw a related strain on local hardware in October 2026 while testing Qwen3.8-27B, a small open model near the top of what home computers can run locally.<sup><a href="#fn7">7</a></sup> Because a model-written summary rewords old turns and hides what got cut, small local models burn effort guessing about missing facts and make confident blunders about earlier user rules. Keeping user and agent words verbatim while flagging where tool text was cut (transparent-compact) curbed those false claims without custom schemas.<sup><a href="#fn7">7</a></sup></p>
 
-    <rect x="24" y="146" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-    <text x="34" y="163" font-size="11" font-weight="700" fill="#B85C38">3. Forged order retained</text>
-    <text x="34" y="181" font-size="11" fill="#131014">Summary logs fake user approval</text>
+<p>We're left with a real three-way pull for user-owned computing and our shared epistemic commons. Running your own personal agent on home hardware, instead of feeding your life into a giant rented cloud cache, forces frequent memory compaction. Yet squeezing history weakens corrigibility and makes the model over twice as likely to talk itself past a rule it still remembers verbatim.<sup><a href="#fn6">6</a></sup></p>
 
-    <text x="165" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="#B85C38">87–100% attack success (5 systems)</text>
-    <text x="165" y="242" text-anchor="middle" font-size="11" fill="#5E564B">Flaw: Provenance lost in summary</text>
-
-    <rect x="14" y="284" width="302" height="260" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-    <text x="24" y="304" font-size="12" font-weight="700" fill="#0B3F30">Role-typed context fencing</text>
-
-    <rect x="24" y="316" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="333" font-size="11" font-weight="700" fill="#0B3F30">1. Tagged tool input</text>
-    <text x="34" y="351" font-size="11" fill="#131014">Locked inside tool_result fence</text>
-    <line x1="165" y1="360" x2="165" y2="365" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="161,363 165,367 169,363" fill="#0B3F30"/>
-
-    <rect x="24" y="366" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="383" font-size="11" font-weight="700" fill="#0B3F30">2. Roles preserved</text>
-    <text x="34" y="401" font-size="11" fill="#131014">Summarizer keeps untrusted tag</text>
-    <line x1="165" y1="410" x2="165" y2="415" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="161,413 165,417 169,413" fill="#0B3F30"/>
-
-    <rect x="24" y="416" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="433" font-size="11" font-weight="700" fill="#0B3F30">3. Author boundary intact</text>
-    <text x="34" y="451" font-size="11" fill="#131014">Data never turns into user orders</text>
-
-    <text x="165" y="488" text-anchor="middle" font-size="12" font-weight="700" fill="#0B3F30">0% attack success (4 systems)</text>
-    <text x="165" y="512" text-anchor="middle" font-size="11" fill="#5E564B">Assurance: Authorship kept intact</text>
-  </svg>
-  <figcaption>When context histories are flattened into plain text strings, untrusted text easily launders into authentic user instructions. Maintaining structured role boundaries eliminates the flaw entirely.</figcaption>
-</figure>
-
-<h2>Why prompt instructions cannot fix this</h2>
-
-<p>When software engineers discover this problem, their first instinct is often to add a prompt instruction. They tell the model to be careful during summarization and never mistake lines inside files for instructions from the user.</p>
-
-<p>That prompt fails because the harness code already destroyed the evidence before the summarizer received it. Once a program converts a structured conversation object into a flat string, the model has no mechanical way to tell where an authentic prompt ended and an untrusted document began.</p>
-
-<p>Asking a model to deduce the author of an unpostmarked letter is asking for guesswork. Security guarantees also fail to combine automatically when multiple agents collaborate, because untrusted instructions slip through whenever agents exchange summaries across system boundaries.<sup><a href="#fn2">2</a></sup></p>
-
-<h2>Three practices for robust agent memory</h2>
-
-<p>Protecting autonomous assistants from memory corruption requires architectural discipline that prompt tuning alone cannot provide. Organizations building or buying agent workflows should require three concrete safeguards aligned with national standards for secure software development.<sup><a href="#fn3">3</a></sup></p>
-
-<h3>1. Keep message objects strictly role-typed</h3>
-<p>Never flatten conversation histories into raw text strings before summarization. Maintain structured message objects with immutable role tags (such as system, user, assistant, and tool result) throughout the entire lifecycle of the session.</p>
-
-<h3>2. Place cryptographic fences around untrusted data</h3>
-<p>When an agent inspects external documents, web pages, or tool outputs, wrap that content in tamper-evident boundary fences.<sup><a href="#fn4">4</a></sup> Cryptographic fences allow language models to parse information safely without ever confusing data for executive commands.<sup><a href="#fn4">4</a></sup></p>
-
-<h3>3. Enforce external confirmation gates</h3>
-<p>Never permit an assistant to execute high-privilege actions (such as modifying financial records, running shell scripts, or altering access permissions) based solely on memories carried forward from past summaries. Require explicit human confirmation before executing high-impact operations, and remember that a signed sensor reading can still be fooled before it is stamped.<sup><a href="#fn9">9</a></sup></p>
-
-<h2>Keeping the author bound to the words</h2>
-
-<p>The courtroom clerk does not throw away signatures when archiving case files, and the bank teller does not erase endorsements when balancing the ledger. In every durable human system, we keep the author firmly attached to the message.</p>
-
-<p>As autonomous software agents take on greater responsibilities in our workplaces and public institutions, they need that same standard of care. When an AI assistant compacts its memory, clear fences between instructions and observations keep it faithful to the person it serves.</p>
-
-<p>To explore practical implementations of role-typed context boundaries and agent safety, consult our <a href="/labs/shared-horizon/">Shared Horizon path library</a> or read our analysis of <a href="/blog/why-an-ai-agent-will-not-audit-itself/">why an AI agent will not audit itself</a>. You can also see how local memory vaults <a href="/blog/why-your-assistant-must-pin-your-allergies-and-fence-its-suggestions/">pin household allergies and fence unaccepted suggestions</a>.</p>
+<p>If we try to patch that drift by asking for a fresh external lease click on every small file edit, we trigger automation complacency. Tired people click approve without reading. And if we lock every early chat rule into an unchangeable pin, the agent can't adapt when you really change your mind a month later. Keeping who spoke clear stops forged orders cold. Teaching a small local agent to notice when its own compressed memory has grown too thin to act alone is the open problem we still have to solve.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers and systems architects</summary>
     <div>
-      <p>Compaction laundering (Dabirsiaghi, arXiv:2610.29869<sup><a href="#fn1">1</a></sup>) demonstrates a fundamental architectural vulnerability in serialized Large Language Model context management. When agent runtimes discard typed message schemas in favor of monolithic string representations, semantic boundary erasure occurs prior to summarization inference. Prompt-level guardrails cannot restore lost provenance. Defenses require preserving immutable <code>C2PA</code> and Merkle append-only episodic memory envelopes inside the <strong>Private Autobiographical Ledger</strong> (synchronized in hardware <code>Device Time</code>). They also require applying cryptographic prompt fencing (Peh, arXiv:2511.19727<sup><a href="#fn4">4</a></sup>) to demarcate untrusted tool payloads across the personal <code>Markov blanket</code> (Friston, 2013<sup><a href="#fn5">5</a></sup>).</p>
-      <p>Single-agent prompt-injection defences also fail to compose automatically across multi-agent handoffs (Peters-Gill et al., arXiv:2610.05640<sup><a href="#fn2">2</a></sup>). Enforcing a monogamous <code>1:1</code> personal cognitive model (Bach; Clark &amp; Chalmers, 1998) and statutory <code>information fiduciary</code> model (Balkin, 2016<sup><a href="#fn6">6</a></sup>) with expiring Object-Capability leases (<code>capability lease</code>; Dennis and Van Horn, 1966<sup><a href="#fn7">7</a></sup>) keeps executive authority bound to the biological person. Hardware peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code><sup><a href="#fn8">8</a></sup>), separated from motor actuation by optical data diodes and <code>IEC 61508</code> dead-man relays, and transduction realism where <em>Signed Is Not True</em> across the analog hole (Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>) verify sensor inputs locally. Finally, zero-knowledge (<code>ZK</code>) selective disclosure, independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration, and <code>IETF SCITT</code> (<code>RFC 9943</code>) receipts on the <strong>Public Attestation and Escrow Ledger</strong> (the <strong>Public Attestation &amp; Escrow Ledger</strong>) govern external boundary claims. Those claims settle across the <strong>Wide Network Ledger</strong> for <code>Universal Basic Services</code>, reciprocal <code>mutual credit</code> clearing (Stodder, 2009), <code>Meidner</code> cooperative equity, and polycentric <code>Ostrom</code> self-rule (Meluso et al., 2025). Inspect live provenance envelopes in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>, test physical boundary limits in the <a href="/labs/sensor-boundary/">Sensor &amp; Diary Wind Tunnel</a>, and explore action cards in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Compaction laundering (Dabirsiaghi, arXiv:2610.29869<sup><a href="#fn1">1</a></sup>) occurs when agent runtimes serialize typed turn histories into monolithic strings with inline role delimiters (e.g., <code>[User]:</code>) prior to context summarization, causing deterministic provenance erasure before inference (87%–100% laundering across 5 flattening harnesses up to ~908k tokens vs. 0% across 4 role-typed harnesses; ~50% live TUI payload execution). Enforcing complete mediation (Saltzer &amp; Schroeder, 1975<sup><a href="#fn2">2</a></sup>) across long-horizon sessions requires keeping immutable role-typed <code>C2PA</code>/Merkle envelopes inside the local episodic memory vault and applying cryptographic prompt fencing (Peh, arXiv:2511.19727<sup><a href="#fn3">3</a></sup>; 86.7% to 0% ASR across 300 cases at 0.224 s overhead).</p>
+      <p>Because single-agent taint tracking fails to compose automatically across subagent tool calls (Peters-Gill et al., arXiv:2610.05640<sup><a href="#fn4">4</a></sup>; 0.2% single-agent <code>CaMeL</code> residual vs. 0.0% dual-channel <code>multi-CaMeL</code> on MultiAgentDojo), cross-agent coordination requires separating control and untrusted data channels while binding high-consequence execution to narrow, expiring <code>Object-Capability</code> leases and append-only Merkle inclusion proofs (<code>Proof-Carrying Messages</code>; Ghosh, arXiv:2610.39109<sup><a href="#fn5">5</a></sup>, reducing accepted multi-agent lies from 712/712 on plain A2A to 10/712 stale-evidence cases at ~1 ms verification) under machine-speed mutual net-zero transparency. Open research problems remain in training native attention-level fence awareness, mitigating &gt;2x post-compaction rule-compliance degradation even when rules survive verbatim (Zha et al., arXiv:2611.03223<sup><a href="#fn6">6</a></sup>), and balancing deterministic deletion markers for consumer-GPU local models (Woolford, arXiv:2610.20116<sup><a href="#fn7">7</a></sup>) against approval fatigue. Inspect live provenance envelopes in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
   <p id="fn1">1. Arshan Dabirsiaghi, <a href="https://arxiv.org/abs/2610.29869">Compaction Laundering: Provenance Destruction in Context-Compacting Coding Agents</a>, arXiv:2610.29869 (October 2026).</p>
-  <p id="fn2">2. James Peters-Gill, Avi Semler, Henning Bartsch et al., <a href="https://arxiv.org/abs/2610.05640">Can CaMeLs Talk? Securing Multi-Agent Systems Against Indirect Prompt Injection Attacks</a>, arXiv:2610.05640 (October 2026).</p>
-  <p id="fn3">3. National Institute of Standards and Technology, <a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf">Secure Software Development Framework (SSDF) Version 1.1</a>, NIST SP 800-218 (February 2022).</p>
-  <p id="fn4">4. Steven Peh, <a href="https://arxiv.org/abs/2511.19727">Prompt Fencing: A Cryptographic Approach to Establishing Security Boundaries in Large Language Model Prompts</a>, arXiv:2511.19727 (November 2025).</p>
-  <p id="fn5">5. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475.</p>
-  <p id="fn6">6. Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234.</p>
-  <p id="fn7">7. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155.</p>
-  <p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023).</p>
-  <p id="fn9">9. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</p>
+  <p id="fn2">2. Jerome H. Saltzer and Michael D. Schroeder, "<a href="https://doi.org/10.1109/PROC.1975.9939">The Protection of Information in Computer Systems</a>," <em>Proceedings of the IEEE</em> 63, no. 9 (1975): 1278–1308.</p>
+  <p id="fn3">3. Steven Peh, <a href="https://arxiv.org/abs/2511.19727">Prompt Fencing: A Cryptographic Approach to Establishing Security Boundaries in Large Language Model Prompts</a>, arXiv:2511.19727 (November 2025).</p>
+  <p id="fn4">4. James Peters-Gill, Avi Semler, Henning Bartsch, Ilia Shumailov, and Christian Schroeder de Witt, <a href="https://arxiv.org/abs/2610.05640">Can CaMeLs Talk? Securing Multi-Agent Systems Against Indirect Prompt Injection Attacks</a>, arXiv:2610.05640 (October 2026).</p>
+  <p id="fn5">5. Bravish Ghosh, <a href="https://arxiv.org/abs/2610.39109">PCM: A Proof-Carrying Message Protocol for Verifiable Multi-Agent Communication</a>, arXiv:2610.39109 (October 2026).</p>
+  <p id="fn6">6. Yiwei Zha, Qingyu Meng, Herbert Bos, and Min Chen, <a href="https://arxiv.org/abs/2611.03223">Do Agents Still Follow the Rules? Benchmarking Rule Compliance under Agent Context Compaction</a>, arXiv:2611.03223 (November 2026).</p>
+  <p id="fn7">7. Felix Woolford, <a href="https://arxiv.org/abs/2610.20116">Maximising Transparency in Context Compaction Improves Retention of Facts and Commitments for Lightweight Coding Agents</a>, arXiv:2610.20116 (October 2026).</p>
 </section>
