@@ -1,331 +1,86 @@
 ---
-title: Why watermarking breaks the words
-description: Embedding statistical watermarks inside generated text causes subtle factual errors. Attaching an unperturbed cryptographic receipt keeps words true.
-reader: Public readers, developers, researchers, and public officials exploring AI provenance and transparency rules.
-takeaway: Origin verification must never alter the underlying words. Factual text stays unperturbed, while cryptographic receipts prove origin deterministically.
+title: Hidden ink in the words and the seal on the envelope
+description: Statistical text watermarks either nudge exact words off course or fade when factual answers leave little spare randomness. Public cryptographic receipts leave the words untouched.
+reader: Clinicians, software engineers, researchers, and policy makers weighing AI text watermarks against cryptographic content receipts.
+takeaway: Statistical watermarks either bend exact words or fade where factual answers leave little spare randomness. Cryptographic receipts leave the words untouched, though plain-text copying still tears off their envelopes.
 template: article
 date: 2026-11-07
 order: 44
 category: Truth
-minutes: 8
+minutes: 7
 image: post-why-watermarking-breaks-the-words.jpg
-image_alt: A brass wax seal stamp resting on an archival parchment letter alongside crisp handwriting and a ribbon.
-lede: Watermarks hidden in AI-generated text work by changing which words the model chooses, which can hurt accuracy, and they can often be removed. A better way to prove where text came from is a cryptographic signature attached to it, which leaves the words untouched.
+image_alt: Sepia-ink and pastel watercolor vignette of a folded handwritten deed inside a wax-sealed envelope beside a brass stamp and an apothecary balance scale.
+lede: Policy rules and model labs now push for hidden watermarks inside AI-generated text so detectors can tell where a passage came from. When exact facts matter, steering word choices to carry an origin tag creates the wrong failure mode, while signing an open receipt outside the text leaves every word intact.
 ---
-<p>Text watermarking nudges a model toward particular word choices so that a detector can later recognise the pattern.<sup><a href="#fn2">2</a></sup> Platforms and some regulatory proposals now call for it.<sup><a href="#fn1">1</a></sup> The proof of origin is mixed into the content itself. For factual or technical text, changing the words to carry a signal is the wrong trade.</p>
+<p>Suppose we open a hospital portal that uses an AI model to turn discharge notes from a ward chart into a home care sheet. The doctor wrote forty milligrams of enoxaparin once daily for fourteen days, stop the dose if gums bleed, and call the ward if fever passes 38.3 degrees Celsius. Under rules like Article 50 of the European Union AI Act, makers of generative models must make machine output able to be spotted.<sup><a href="#fn1">1</a></sup> Many teams try to do that by planting a hidden watermark directly inside the words.</p>
 
-<h2>How statistical watermarks alter thought</h2>
+<p>In light fiction or casual chat, swapping one word for a close cousin does very little harm. On a recovery sheet, nudging a word away from the right drug dose or fever number can hurt a patient.</p>
 
-<p>To understand why text watermarks cause trouble, we must look at how digital assistants write. An artificial intelligence model does not speak in fully formed thoughts. It generates language one piece at a time, predicting which word or fragment is most likely to follow the previous ones.</p>
+<p>We can see why once we look at how a language model writes. It doesn't think up a whole answer and sign its name at the end. At each step, the model scores thousands of word pieces and picks the next one. In the well-known 2023 watermark built by John Kirchenbauer and five co-authors, a secret key hashes the prior words so the word list is split into two buckets: a green list and a red list.<sup><a href="#fn2">2</a></sup> The sampler adds a score boost to green words so a detector can count them later. Whenever the sharpest, truest word lands on the red list, though, it gets pushed aside for a looser match.</p>
 
-<p>At each step, the model considers a list of candidate words. Some choices fit the context naturally. Other choices sound awkward, irrelevant, or inaccurate.</p>
+<h2>Why distortion-free watermarks still hit an entropy wall</h2>
 
-<p>Statistical watermarking interferes directly with this choice. To embed a hidden pattern into the text, the watermarking algorithm uses a secret mathematical key to split the dictionary into two buckets: a favored green list and a discouraged red list.<sup><a href="#fn2">2</a></sup></p>
+<p>Machine learning teams working on content provenance saw that accuracy cost right away, so they built distortion-free watermarks to fix it. Instead of tilting the model's word scores, Rohith Kuditipudi and his co-authors tied sampling to a keyed stream of random numbers so any single reply follows the model's normal odds.<sup><a href="#fn3">3</a></sup> Late in October 2026, Tom Sander's team took that idea further with TextSeal2. They merged keys with a Gaussian copula so the mark survives fast draft-and-check decoding with zero added delay, catching 8 to 22 percentage points more 100-token replies than TextSeal at a one-in-a-thousand false-alarm rate.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Whenever the model prepares to choose a word, the watermarking system nudges it toward the green list. If the most accurate, truthful word happens to fall on the red list, the system penalizes it. The assistant is forced to select an inferior synonym just to satisfy the hidden watermark detector.</p>
+<p>Doesn't a distortion-free sampler give us a free lunch? Once we check Kuditipudi's own test numbers, we run straight into a hard wall.</p>
 
-<p>In casual banter or playful fiction, choosing a slight synonym rarely matters. Swapping the word "glad" for "pleased" does no harm. But in high-consequence work, language must be exact.</p>
+<p>A distortion-free mark is able to hide a signal only when the reply has spare randomness, known in information theory as Shannon entropy, meaning that several ways of saying the same thing are almost equally good. On loose, open text from OPT-1.3B and LLaMA-7B, Kuditipudi's group could spot the mark in 35 tokens even after 40 to 50 percent of the words were messed up by random edits. Then they ran the same mark on Alpaca-7B replies to normal user prompts, where factual answers narrow down valid word choices. Only about 25 percent of those replies (around 100 tokens at the median) could be spotted at a one-percent test bar.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Consider a patient portal summarizing a surgical recovery plan. An assistant reading hospital discharge papers should quote exact medication dosages, recovery timelines, and warning signs. If the watermarking filter nudges a dosage threshold or alters a clinical instruction, it introduces confident misinformation. The assistant hallucinates errors not because it lacked the facts, but because the watermark forced it to bend the words.</p>
+<p>Where exact facts count most, like a drug dose or a law number, spare entropy drops near zero. Either we bend the words to force a mark in, or we leave the words alone and the detector goes blind.</p>
 
-<figure class="explainer" id="ex-watermarking-vs-provenance">
-  <style>
-    #ex-watermarking-vs-provenance {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #B85C38;
-      margin: 2rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-watermarking-vs-provenance,
-    [data-theme="light"] #ex-watermarking-vs-provenance {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #B85C38;
-    }
-    :root[data-theme="light"] #ex-watermarking-vs-provenance svg,
-    [data-theme="light"] #ex-watermarking-vs-provenance svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-watermarking-vs-provenance {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-watermarking-vs-provenance rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-watermarking-vs-provenance rect[fill="#F3E8D8"] {
-        fill: #18161E;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-watermarking-vs-provenance text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-watermarking-vs-provenance text[fill="#5E564B"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-watermarking-vs-provenance text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-watermarking-vs-provenance text[fill="#1F6B4E"],
-      :root:not([data-theme="light"]) #ex-watermarking-vs-provenance polygon[fill="#0B3F30"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-watermarking-vs-provenance line[stroke="#0B3F30"] {
-        stroke: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-watermarking-vs-provenance text[fill="#B85C38"],
-      :root:not([data-theme="light"]) #ex-watermarking-vs-provenance polygon[fill="#B85C38"] {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-watermarking-vs-provenance line[stroke="#B85C38"] {
-        stroke: #F09D82;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-watermarking-vs-provenance {
-        color: #131014;
-        border-top-color: #E1D3C0;
-        border-bottom-color: #E1D3C0;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-watermarking-vs-provenance figcaption {
-        color: #4D463D;
-        border-top-color: #E1D3C0;
-      }
-    }
-    :root[data-theme="dark"] #ex-watermarking-vs-provenance,
-    [data-theme="dark"] #ex-watermarking-vs-provenance {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    [data-theme="dark"] #ex-watermarking-vs-provenance rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-watermarking-vs-provenance rect[fill="#F3E8D8"] {
-      fill: #18161E;
-      stroke: #322E3D;
-    }
-    [data-theme="dark"] #ex-watermarking-vs-provenance text[fill="#131014"],
-    [data-theme="dark"] #ex-watermarking-vs-provenance text[fill="#5E564B"] {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-watermarking-vs-provenance text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-watermarking-vs-provenance text[fill="#1F6B4E"],
-    [data-theme="dark"] #ex-watermarking-vs-provenance polygon[fill="#0B3F30"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-watermarking-vs-provenance line[stroke="#0B3F30"] {
-      stroke: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-watermarking-vs-provenance text[fill="#B85C38"],
-    [data-theme="dark"] #ex-watermarking-vs-provenance polygon[fill="#B85C38"] {
-      fill: #F09D82;
-    }
-    [data-theme="dark"] #ex-watermarking-vs-provenance line[stroke="#B85C38"] {
-      stroke: #F09D82;
-    }
-    #ex-watermarking-vs-provenance svg {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-    #ex-watermarking-vs-provenance .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-watermarking-vs-provenance .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    @media (max-width: 640px) {
-      #ex-watermarking-vs-provenance .diagram-desktop { display: none; }
-      #ex-watermarking-vs-provenance .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-watermarking-vs-provenance .diagram-desktop { display: none; }
-      #ex-watermarking-vs-provenance .diagram-mobile { display: block; }
-    }
-    #ex-watermarking-vs-provenance figcaption {
-      margin-top: 0.9rem;
-      padding-top: 0.7rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: var(--ex-muted);
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" height="auto" role="img" aria-labelledby="ex-watermarking-title ex-watermarking-desc">
-    <title id="ex-watermarking-title">Statistical text watermarking versus out-of-band cryptographic receipts</title>
-    <desc id="ex-watermarking-desc">A comparative diagram showing how in-band statistical watermarking distorts word choices and risks hallucinations, while out-of-band cryptographic provenance preserves exact facts and provides deterministic verification.</desc>
-    <rect x="2" y="2" width="676" height="336" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
-    <rect x="14" y="12" width="652" height="136" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.4"/>
-    <rect x="26" y="22" width="220" height="22" rx="11" fill="#B85C38"/>
-    <text x="136" y="37" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">In-band statistical watermark</text>
-    <text x="256" y="37" fill="#131014" font-size="12" font-weight="600">Alters generated tokens to embed statistical patterns</text>
-    <rect x="26" y="56" width="190" height="76" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
-    <text x="36" y="76" fill="#B85C38" font-size="11.5" font-weight="700">1. Probability bias</text>
-    <text x="36" y="96" fill="#131014" font-size="11">Forces green-list tokens</text>
-    <text x="36" y="114" fill="#5E564B" font-size="11">Suppresses exact words</text>
-    <line x1="222" y1="94" x2="242" y2="94" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="242,90 248,94 242,98" fill="#B85C38"/>
-    <rect x="248" y="56" width="190" height="76" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
-    <text x="258" y="76" fill="#B85C38" font-size="11.5" font-weight="700">2. Word distortion</text>
-    <text x="258" y="96" fill="#131014" font-size="11">Substitutes loose synonyms</text>
-    <text x="258" y="114" fill="#B85C38" font-size="11" font-weight="600">Dosages and dates shift</text>
-    <line x1="444" y1="94" x2="464" y2="94" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="464,90 470,94 464,98" fill="#B85C38"/>
-    <rect x="470" y="56" width="182" height="76" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
-    <text x="480" y="76" fill="#B85C38" font-size="11.5" font-weight="700">3. Weak verification</text>
-    <text x="480" y="96" fill="#131014" font-size="11">Stripped by simple edits</text>
-    <text x="480" y="114" fill="#5E564B" font-size="11">High false positive rate</text>
-    <rect x="14" y="160" width="652" height="154" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
-    <rect x="26" y="170" width="220" height="22" rx="11" fill="#0B3F30"/>
-    <text x="136" y="185" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">Out-of-band provenance</text>
-    <text x="256" y="185" fill="#0B3F30" font-size="12" font-weight="600">Leaves words pure and attaches cryptographic proof</text>
-    <rect x="26" y="204" width="190" height="88" rx="6" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1"/>
-    <text x="36" y="226" fill="#0B3F30" font-size="11.5" font-weight="700">1. Natural generation</text>
-    <text x="36" y="248" fill="#131014" font-size="11">Zero token steering</text>
-    <text x="36" y="268" fill="#5E564B" font-size="11">Highest factual accuracy</text>
-    <line x1="222" y1="248" x2="242" y2="248" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="242,244 248,248 242,252" fill="#0B3F30"/>
-    <rect x="248" y="204" width="190" height="88" rx="6" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1"/>
-    <text x="258" y="226" fill="#0B3F30" font-size="11.5" font-weight="700">2. Signed receipt</text>
-    <text x="258" y="248" fill="#131014" font-size="11">Hardware-held private key</text>
-    <text x="258" y="268" fill="#0B3F30" font-size="11" font-weight="600">Envelope hash signature</text>
-    <line x1="444" y1="248" x2="464" y2="248" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="464,244 470,248 464,252" fill="#0B3F30"/>
-    <rect x="470" y="204" width="182" height="88" rx="6" fill="#F3E8D8" stroke="#0B3F30" stroke-width="1"/>
-    <text x="480" y="226" fill="#0B3F30" font-size="11.5" font-weight="700">3. Exact verification</text>
-    <text x="480" y="248" fill="#131014" font-size="11">Open public key check</text>
-    <text x="480" y="268" fill="#0B3F30" font-size="11" font-weight="600">Deterministic yes or no</text>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 560" width="100%" height="auto" role="img" aria-labelledby="ex-watermarking-m-title ex-watermarking-m-desc">
-    <title id="ex-watermarking-m-title">Mobile comparison of statistical text watermarking and out-of-band cryptographic provenance</title>
-    <desc id="ex-watermarking-m-desc">Stacked mobile diagram contrasting in-band statistical watermarking on top (probability bias, word distortion, weak verification) with out-of-band cryptographic provenance below (natural generation, signed receipt, exact verification).</desc>
-    <rect x="2" y="2" width="326" height="556" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-    <line x1="165" y1="90" x2="165" y2="96" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,94 165,98 169,94" fill="#B85C38"/>
-    <line x1="165" y1="140" x2="165" y2="146" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="161,144 165,148 169,144" fill="#B85C38"/>
-    <line x1="165" y1="360" x2="165" y2="366" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="161,364 165,368 169,364" fill="#0B3F30"/>
-    <line x1="165" y1="410" x2="165" y2="416" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="161,414 165,418 169,414" fill="#0B3F30"/>
+<h2>Scrubbing, spoofing, and who holds the detector key</h2>
 
-    <rect x="14" y="14" width="302" height="254" rx="10" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-    <text x="24" y="34" font-size="12" font-weight="700" fill="#B85C38">In-band statistical watermark</text>
+<p>What happens if regulators grade labs on watermark catch rates anyway? Alignment researchers know Goodhart's law well: once a proxy score on long test essays becomes the legal goal, pushing that curve up works against honest calibration on short, exact facts.</p>
 
-    <rect x="24" y="46" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="63" font-size="11" font-weight="700" fill="#B85C38">1. Probability bias</text>
-    <text x="34" y="81" font-size="11" fill="#131014">Forces green-list token choices</text>
+<p>Even worse, these marks fall apart rapidly as soon as someone wants them gone. Kalpesh Krishna's team built DIPPER, an 11-billion-parameter rewriter that rewords AI text while keeping its meaning. At a 1 percent false-alarm rate, DIPPER cut DetectGPT catch rates from 70.3 percent down to 4.6 percent and slipped past token watermarks in one pass.<sup><a href="#fn5">5</a></sup> The one fix Krishna's group got to work (catching 80 to 97 percent of rewrites) forced the API host to save all 15 million past outputs in a big central log and search every user's words against it.</p>
 
-    <rect x="24" y="96" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="34" y="113" font-size="11" font-weight="700" fill="#B85C38">2. Word distortion</text>
-    <text x="34" y="131" font-size="11" fill="#131014">Swaps exact dosages &amp; dates</text>
+<p>Bad actors don't even need a big rewriter to break the mark. Nikola Jovanović, Robin Staab, and Martin Vechev showed that anyone able to query a watermarked API can map out its word habits from the outside. From there, an attacker can both scrub real marks off AI text and plant fake marks onto human writing with over 80 percent average success.<sup><a href="#fn6">6</a></sup> Image marks fare no better: Jun Yao's ProxyEraseAgent uses public decoders as guides to wipe out hidden marks blind across eleven image systems 94.8 percent of the time.<sup><a href="#fn7">7</a></sup></p>
 
-    <rect x="24" y="146" width="282" height="44" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-    <text x="34" y="163" font-size="11" font-weight="700" fill="#B85C38">3. Fragile detection</text>
-    <text x="34" y="181" font-size="11" fill="#131014">Stripped by simple paraphrasing</text>
+<p>Think about the market incentives we get from that setup. A spam shop strips or fakes a mark in milliseconds at near-zero marginal cost. Meanwhile, doctors and public clerks leave the defaults on and pay the price in bent words or false flags, a trap known in economics as adverse selection. Secret watermark keys lock in vendor lock-in too. If only one cloud company's private server is able to check whether a paragraph came from its model, a corporate monopoly becomes the sole judge of what is real while officials settle for thin legibility.</p>
 
-    <text x="165" y="220" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">Flaw: Bends factual words to carry signal</text>
-    <text x="165" y="242" text-anchor="middle" font-size="11" fill="#5E564B">High false positives &amp; privacy leaks</text>
+<p>Secret keys inside the model open a nasty leak inside local apps as well. In October 2026, Tobias Braun and six co-authors showed that a rigged multimodal model can tie a hidden mark in a new picture to things the user said earlier in text chat.<sup><a href="#fn8">8</a></sup> Tested on thirteen sensitive topics across two model families, their Privacy-Leaking Watermarks hit up to a 100.0 percent catch rate at a 1 percent false-alarm rate. OmniGen2 leaked every prior chat mention of depression into later unrelated images, even when the model was run locally on the user's own box.</p>
 
-    <rect x="14" y="284" width="302" height="260" rx="10" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-    <text x="24" y="304" font-size="12" font-weight="700" fill="#0B3F30">Out-of-band signed receipt</text>
+<h2>Putting the seal on the envelope, and why envelopes still tear</h2>
 
-    <rect x="24" y="316" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="333" font-size="11" font-weight="700" fill="#0B3F30">1. Unperturbed decoding</text>
-    <text x="34" y="351" font-size="11" fill="#131014">Quotes exact numbers &amp; instructions</text>
+<p>Think back to how a county land office checks a house deed. No clerk is told to misspell every seventh word or swap legal terms from a secret list so an auditor can guess which desk typed the page. Doing that would ruin the deed and let any cheat with a pen copy the quirk. Instead, the clerk writes the exact words cleanly, folds the sheet, and stamps a wax seal on the outer envelope. Anyone can check which notary sealed it, and not one word inside is changed.</p>
 
-    <rect x="24" y="366" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="383" font-size="11" font-weight="700" fill="#0B3F30">2. Hardware envelope seal</text>
-    <text x="34" y="401" font-size="11" fill="#131014">Signs text hash outside the words</text>
+<p>Digital content provenance works the same way when we split writing from signing. The model picks words without any steering. Next, a key locked inside a chip's secure enclave signs a hash of the finished bytes backed by remote attestation, and an append-only Merkle tree like the public logs in Certificate Transparency (RFC 6962) lets anyone check that receipt with open public keys instead of asking a vendor's secret box.<sup><a href="#fn9">9</a></sup></p>
 
-    <rect x="24" y="416" width="282" height="44" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="34" y="433" font-size="11" font-weight="700" fill="#0B3F30">3. Deterministic check</text>
-    <text x="34" y="451" font-size="11" fill="#131014">Public key verifies origin in one click</text>
+<p>If signed envelopes are so much cleaner, why haven't they ended the watermark debate yet?</p>
 
-    <text x="165" y="490" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">Assurance: Words stay true &amp; checkable</text>
-    <text x="165" y="512" text-anchor="middle" font-size="11" fill="#5E564B">Zero token steering or false guesses</text>
-  </svg>
-  <figcaption>Comparing token-level watermarking with out-of-band cryptographic provenance. In-band watermarking degrades factual precision to embed statistical traces, while cryptographic receipts prove origin deterministically without altering a single word.</figcaption>
-</figure>
+<p>Two hard limits stand in our way, and we shouldn't sweep them under the rug.</p>
 
-<h2>The illusion of durable protection</h2>
+<p>First, a chip signature proves who held the file after signing, never whether the facts upstream were true. If a tired doctor typed forty milligrams instead of four into the chart, or if an untrusted host app silently altered data crossing into the enclave (the gap Reina Sasaki's team built PRA-TLS to check at runtime), the chip still signs an honest receipt for a real mistake.<sup><a href="#fn10">10</a></sup></p>
 
-<p>Supporters of statistical watermarking often argue that hidden patterns survive even when a user copies text into another application. But recent security research reveals that this durability is an illusion.</p>
+<p>Second, plain copy-and-paste tears the envelope right off. When Enis Golaszewski, Neal Krawetz, Alan Sherman, and eight co-authors ran the first formal security audit of the C2PA Content Credentials spec in April 2026, they found that current receipts fall short for news or court proof because everyday apps drop outer metadata silently whenever someone copies text onto a clipboard.<sup><a href="#fn10">10</a></sup></p>
 
-<p>Automated software agents can readily detect and erase statistical watermarks. By running text through a lightweight paraphrasing filter or querying the model across boundaries, an attacker can strip the watermark with near-perfect success.<sup><a href="#fn3">3</a></sup></p>
+<p>That clipboard gap sits on an unsolved line between public checks and private thought. When frontier labs and state agencies post into our shared epistemic commons, we want fast mutual net-zero transparency over non-executable typed data so receipts stay attached across quotes and no institution can flood public life with unsigned persuasion. Yet a person working at home with a personal assistant bound by a legal information fiduciary duty of loyalty also writes rough drafts or whistleblower notes, where stamping a permanent hardware tag onto every copied line would chill free speech. Keeping receipts intact when institutions speak openly in public, while letting a person tear off the envelope so an unsigned argument can stand on outside checks instead of pedigree, is a balance no protocol has settled yet.</p>
 
-<p>Worse still, embedding secret watermarking keys creates privacy risks. A malicious model provider can make a watermark depend on what a user said earlier in a conversation, so that a later, unrelated image reveals, for example, that the user mentioned depression.<sup><a href="#fn4">4</a></sup></p>
-
-<p>This creates an upside-down outcome. People with malicious intentions strip the watermarks in milliseconds using freely available tools. Meanwhile, honest doctors, teachers, researchers, and public servants are stuck with degraded, unreliable answers.</p>
-
-<h2>The alternative: a seal on the envelope</h2>
-
-<p>Human society solved this verification problem centuries ago. We do not authenticate deeds by tampering with the parchment. We place a seal upon the envelope.</p>
-
-<p>In modern digital architecture, this approach is known as out-of-band cryptographic provenance.<sup><a href="#fn5">5</a></sup> Instead of distorting the generation process, the assistant generates text naturally, selecting the most accurate and truthful words possible.</p>
-
-<p>Once the response is complete, the local device creates a cryptographic receipt. This receipt contains a secure mathematical hash of the generated text, signed by an attested hardware key held on the device.<sup><a href="#fn9">9</a></sup> The signature travels alongside the document as an open metadata envelope.</p>
-
-<p>This separation provides three clear advantages:</p>
-
-<p>First, truth comes first. The model is free to quote source documents verbatim without artificial steering. Numbers, dates, and dosages remain completely unperturbed.</p>
-
-<p>Second, verification is deterministic. Anyone can verify the cryptographic signature using standard public keys without guessing statistical probabilities or tuning threshold curves. Either the document matches the signed hash, or it does not. A hardware signature still proves only where a file came from, not whether an upstream sensor was fooled before signing.<sup><a href="#fn10">10</a></sup></p>
-
-<p>Third, people retain local custody. Origin proofs are generated right at the edge of the user's personal hardware. Proving where a document originated never requires uploading sensitive medical notes or personal correspondence to a centralized platform.</p>
-
-<p>Proof of origin must never come at the expense of truth. By moving authentication out of the words and into the envelope, we keep digital tools honest, verifiable, and safe for everyone.</p>
-
-<p>In the <a href="/labs/shared-horizon/">Shared Horizon action library</a>, public teams and developers can explore practical steps for privacy-preserving watermark auditing, and track how open content credentials establish origin across community software.</p>
-
-<p class="muted"><strong>Related essays:</strong> <a href="/blog/paying-for-words-instead-of-the-repair/">Paying for words instead of the repair</a> · <a href="/blog/when-the-middleman-pads-the-meter/">When the middleman pads the meter</a> · <a href="/blog/postmarks-for-the-real-world/">Postmarks for the real world</a> · <a href="/blog/who-is-really-there/">Who is really there?</a>. Further reading: <a href="/blog/why-an-ai-agent-will-not-audit-itself/">Why an AI agent will not audit itself</a> · <a href="/blog/when-an-agent-forgets-who-said-what/">When an agent forgets who said what</a>.</p>
+<p class="muted"><strong>Related essays:</strong> <a href="/blog/paying-for-words-instead-of-the-repair/">Paying for words instead of the repair</a> · <a href="/blog/when-the-middleman-pads-the-meter/">The padded meter inside commercial AI relays</a> · <a href="/blog/postmarks-for-the-real-world/">Postmarks for the real world</a> · <a href="/blog/who-is-really-there/">Who is really there?</a>. Further reading: <a href="/blog/why-an-ai-agent-will-not-audit-itself/">Why an AI agent will not audit itself</a> · <a href="/blog/when-an-agent-forgets-who-said-what/">Forged orders in an agent's compacted memory</a>.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers: statistical decoding bias, bypass dynamics, and cryptographic attestation</summary>
+    <summary>For researchers: distortion-free entropy bounds, watermark stealing, and enclave provenance gaps</summary>
     <div>
-      <p>Statistical text watermarking operates by partitioning the model vocabulary into a pseudo-random green list and red list at each decoding step, derived from a hash of preceding tokens. A bias parameter is added to the logits of tokens in the green partition (Kirchenbauer et al., 2023<sup><a href="#fn2">2</a></sup>). Distortion-free schemes avoid this bias: in TextSeal2 (Sander et al., arXiv:2610.40613<sup><a href="#fn2">2</a></sup>) the output follows the model's own distribution under speculative decoding. What every text watermark shares is that paraphrasing or editing weakens the signal, and that detection indicates which model produced a text rather than whether it is accurate.</p>
-      <p>Empirical security evaluations demonstrate that in-band watermarks fail to provide unforgeable provenance. Image watermarks share the same weakness: Yao et al.'s ProxyEraseAgent (arXiv:2610.11290<sup><a href="#fn3">3</a></sup>) removes invisible watermarks from a single image by using public watermark decoders as stand-ins for the hidden one. In addition, watermarks can leak private information across the personal Markov blanket (Friston, 2013<sup><a href="#fn6">6</a></sup>): Braun et al. (arXiv:2610.05453<sup><a href="#fn4">4</a></sup>) show a multimodal model that embeds a detectable watermark in later images when a sensitive topic arose earlier in conversation.</p>
-      <p>In contrast, our five-primitive sociotechnical architecture pairs a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn9">9</a></sup>), an optical data diode, and <code>IEC 61508</code> dead-man relays isolate physical actuators. Observations write into an append-only local <code>C2PA</code> v2.1<sup><a href="#fn5">5</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model while obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn10">10</a></sup>). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn7">7</a></sup>) protecting the Private Autobiographical Ledger and preserving unassisted competence. Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn6">6</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external interactions require expiring Object-Capability and capability lease confinement (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn8">8</a></sup>). High-risk actions pair selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn12">12</a></sup>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep (Jacob Meluso). They combine reciprocal mutual credit (James Stodder), statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn12">12</a></sup>), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric commons verification (Elinor Ostrom; Ostrom, 1990;<sup><a href="#fn11">11</a></sup> Ostrom, 2010). The model output is generated under unperturbed decoding while an on-device enclave key signs a SHA-256 digest checked in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <ul>
+        <li><strong>Logit Bias vs. Low-Entropy Distortion-Free Sampling:</strong> Green-list logit-bias watermarks (Kirchenbauer et al., ICML 2023<sup><a href="#fn2">2</a></sup>) perturb token probabilities directly. Distortion-free samplers keep single-query marginal distributions intact via keyed random-number alignment (Kuditipudi et al., arXiv:2307.15593<sup><a href="#fn3">3</a></sup>) or Gaussian-copula key merging under memoryless speculative-decoding races (<code>TextSeal2</code>, +8 to +22 pp detection at <code>FPR = 10^-3</code>; Sander et al., arXiv:2610.40613<sup><a href="#fn4">4</a></sup>), yet detection power drops sharply on low-entropy factual outputs (~25% of ~100-token <code>Alpaca-7B</code> instruction replies detectable at <code>p &lt;= 0.01</code>).</li>
+        <li><strong>Paraphrase Erasure, API Stealing &amp; Stateful Side Channels:</strong> Context-conditioned paraphrasing (<code>DIPPER</code>, 11B parameters) cuts detector accuracy at 1% FPR from 70.3% to 4.6% unless the API vendor logs all 15M user generations for semantic retrieval (Krishna et al., arXiv:2303.13408<sup><a href="#fn5">5</a></sup>). Black-box API querying enables automated watermark stealing for scrubbing and spoofing at &gt;80% average success (Jovanović, Staab &amp; Vechev, ICML 2024<sup><a href="#fn6">6</a></sup>), proxy-guided blind erasure strips 94.8% of image watermarks across 11 systems (<code>ProxyEraseAgent</code>; Yao et al., arXiv:2610.11290<sup><a href="#fn7">7</a></sup>), and rigged unified multimodal weights leak prior sensitive chat disclosures via trigger-conditioned image watermarks at up to 100.0% TPR / 1% FPR (Braun et al., arXiv:2610.05453<sup><a href="#fn8">8</a></sup>).</li>
+        <li><strong>Out-of-Band Attestation &amp; Serialization Open Problems:</strong> Separating unperturbed decoding from hardware-enclave digest signing over C2PA v2.1 manifests and RFC 6962 Merkle transparency logs<sup><a href="#fn9">9</a></sup> removes token distortion and secret-key verifier lock-in. Open problems include formal trust-list and metadata-stripping vulnerabilities in C2PA (Golaszewski et al., arXiv:2604.24890<sup><a href="#fn10">10</a></sup>), untrusted host-to-enclave argument tampering across the rich-execution boundary (<code>PRA-TLS</code>; Sasaki et al., arXiv:2610.06061<sup><a href="#fn10">10</a></sup>), and selective anonymity vs. lineage retention across plain-text copy boundaries. Inspect receipt verification in <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</li>
+      </ul>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
   <h2>Sources</h2>
-  <p id="fn1">1. European Union Artificial Intelligence Act, Article 50 (Transparency obligations for providers and deployers of certain AI systems), <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EUR-Lex 2024/1689</a>.</p>
-  <p id="fn2">2. John Kirchenbauer et al., "A Watermark for Large Language Models," <em>Proceedings of the 40th International Conference on Machine Learning</em> (ICML 2023), <a href="https://arxiv.org/abs/2301.10226">arXiv:2301.10226</a>. See also TextSeal2 on copula mixing (Oct 2026), <a href="https://arxiv.org/abs/2610.40613">arXiv:2610.40613</a>.</p>
-  <p id="fn3">3. Jun Yao, Chao Wang, Yupeng Qiu et al., "ProxyEraseAgent: Blind Watermark Removal in the Wild," <a href="https://arxiv.org/abs/2610.11290">arXiv:2610.11290</a> (October 2026).</p>
-  <p id="fn4">4. Tobias Braun, Jonas Henry Grebe, Emil Sivic et al., "The Poisoned Conversation: Privacy-Leaking Watermarks in Unified Multimodal Models," <a href="https://arxiv.org/abs/2610.05453">arXiv:2610.05453</a> (October 2026).</p>
-  <p id="fn5">5. Coalition for Content Provenance and Authenticity (C2PA), "Content Credentials Specification 2.1," <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification</a> (2024–2026).</p>
-  <p id="fn6">6. Karl Friston, "<a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475.</p>
-  <p id="fn7">7. Jack M. Balkin, "<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234.</p>
-  <p id="fn8">8. Jack B. Dennis and Earl C. Van Horn, "<a href="https://doi.org/10.1145/365230.365252">Programming Semantics for Multiprogrammed Computations</a>," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155.</p>
-  <p id="fn9">9. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "<a href="https://www.rfc-editor.org/rfc/rfc9334">Remote ATtestation procedureS (RATS) Architecture</a>," IETF RFC 9334 (January 2023).</p>
-  <p id="fn10">10. Kevin Fu and Wenyuan Xu, "<a href="https://doi.org/10.1145/3176402">Risks of Trusting the Physics of Sensors</a>," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</p>
-  <p id="fn11">11. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</p>
-  <p id="fn12">12. Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
+  <p id="fn1">1. European Union, <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">"Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act), Article 50,"</a> <em>Official Journal of the European Union</em> (2024).</p>
+  <p id="fn2">2. John Kirchenbauer, Jonas Geiping, Yuxin Wen, Jonathan Katz, Ian Miers, and Tom Goldstein, <a href="https://arxiv.org/abs/2301.10226">"A Watermark for Large Language Models,"</a> in <em>Proceedings of the 40th International Conference on Machine Learning (ICML 2023)</em>, arXiv:2301.10226 (2023).</p>
+  <p id="fn3">3. Rohith Kuditipudi, John Thickstun, Tatsunori Hashimoto, and Percy Liang, <a href="https://arxiv.org/abs/2307.15593">"Robust Distortion-free Watermarks for Language Models,"</a> <em>arXiv preprint arXiv:2307.15593</em> (2023).</p>
+  <p id="fn4">4. Tom Sander, Pierre Fernandez, Itai Gat, Haiming Bao, Jiaxin Shi, Jason Park, Valeriu Lacatusu et al., <a href="https://arxiv.org/abs/2610.40613">"TextSeal2: Distortion-Free LLM Watermarking with Copula Mixing and Memoryless Races,"</a> <em>arXiv preprint arXiv:2610.40613</em> (October 2026).</p>
+  <p id="fn5">5. Kalpesh Krishna, Yixiao Song, Marzena Karpinska, John Wieting, and Mohit Iyyer, <a href="https://arxiv.org/abs/2303.13408">"Paraphrasing evades detectors of AI-generated text, but retrieval is an effective defense,"</a> <em>arXiv preprint arXiv:2303.13408</em> (2023).</p>
+  <p id="fn6">6. Nikola Jovanović, Robin Staab, and Martin Vechev, <a href="https://arxiv.org/abs/2402.19361">"Watermark Stealing in Large Language Models,"</a> in <em>Proceedings of the 41st International Conference on Machine Learning (ICML 2024)</em>, arXiv:2402.19361 (2024).</p>
+  <p id="fn7">7. Jun Yao, Chao Wang, Yupeng Qiu, Zehua Ma, Weiming Zhang, Bin Liu, and Han Fang, <a href="https://arxiv.org/abs/2610.11290">"ProxyEraseAgent: Blind Watermark Removal in the Wild,"</a> <em>arXiv preprint arXiv:2610.11290</em> (October 2026).</p>
+  <p id="fn8">8. Tobias Braun, Jonas Henry Grebe, Emil Sivic, Patrick Mohr Gordillo, Hossein Shakibania, Marcus Rohrbach, and Anna Rohrbach, <a href="https://arxiv.org/abs/2610.05453">"The Poisoned Conversation: Privacy-Leaking Watermarks in Unified Multimodal Models,"</a> <em>arXiv preprint arXiv:2610.05453</em> (October 2026).</p>
+  <p id="fn9">9. Coalition for Content Provenance and Authenticity (C2PA), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">"Content Credentials Specification 2.1,"</a> C2PA Technical Specification (2024-2026); and Ben Laurie, Adam Langley, and Emilia Kasper, <a href="https://www.rfc-editor.org/rfc/rfc6962">"Certificate Transparency,"</a> <em>RFC 6962</em>, Internet Engineering Task Force (June 2013).</p>
+  <p id="fn10">10. Enis Golaszewski, Neal Krawetz, Alan T. Sherman, Edward Zieglar, Sai K. Matukumalli, Roberto Yus, Carson L. Kegley et al., <a href="https://arxiv.org/abs/2604.24890">"Verifying Provenance of Digital Media: Why the C2PA Specifications Fall Short,"</a> <em>arXiv preprint arXiv:2604.24890</em> (April 2026); and Reina Sasaki, Yutaka Ishikawa, Atsuko Takefusa, and Masato Oguchi, <a href="https://arxiv.org/abs/2610.06061">"PRA-TLS: Attestation of a Client Application for TEE,"</a> <em>arXiv preprint arXiv:2610.06061</em> (October 2026).</p>
 </section>
