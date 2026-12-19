@@ -1,503 +1,65 @@
 ---
 title: Locking an errand to your touch
-description: When an AI assistant runs a sensitive chore, remote services need proof you approved it. Learn why that proof should never require giving away your fingerprint.
-reader: Software engineers, identity architects, and curious readers exploring how personal AI assistants can act safely on human instructions.
-takeaway: Never upload raw biometric scans to verify human authority; local biometric cryptosystems combine sensor readings with task scopes to produce safe, non-invertible proofs on your device.
+description: When a personal AI assistant runs a sensitive errand, remote services want proof a real person approved it. Here is how on-device fuzzy commitments prove your touch without handing over your face or fingerprint.
+reader: Software engineers, identity architects, and curious readers exploring how personal AI assistants can act on human orders without building biometric databases.
+takeaway: Never upload raw face or fingerprint scans to prove you authorized an AI agent; on-device fuzzy commitments bind a noisy biometric reading to a short-lived capability lease and keep your biological template off remote servers.
 template: article
 date: 2026-11-08
 order: 52
 category: Seeing
 minutes: 6
 image: post-locking-an-errand-to-your-touch.jpg
-image_alt: A delicate pastel watercolor vignette of a vintage brass combination lock resting on an aged wooden potting bench beside dried lavender sprigs on warm cream paper.
-lede: Services that want proof you approved an AI agent's action should never receive your raw fingerprint or face scan. A password can be changed after a leak, but a fingerprint can't. We propose on-device schemes that combine the biometric reading with the specific task and send out only a proof that can't be turned back into the biometric.
+image_alt: A sepia-ink and pastel watercolor vignette on warm cream paper showing a terracotta wax seal and wooden stamp beside a notched brass house key, a blank twine-tied paper errand tag, and a sprig of sage on a weathered wooden workbench.
+lede: Services that run high-stakes errands for an AI agent want proof a human actually approved the order. Uploading face or iris scans to a remote registry turns a permanent body part into a breach target, whereas on-device fuzzy commitments release a narrow task pass without exposing raw biometrics.
 ---
-<p>Never upload raw biometric scans to verify human authority; local biometric cryptosystems combine sensor readings with task scopes to produce safe, non-invertible proofs on your device. As AI agents buy tickets and sign agreements on people's behalf, services want proof that a real person approved the action. Uploading a face scan, iris image, or fingerprint to a central database turns that database into a target for life.</p>
+<p>In September 2015, forensic teams at the U.S. Office of Personnel Management revised their breach count upward from 1.1 million to 5.6 million stolen fingerprint files. Anyone who lost a password or an API key in a server leak that summer cancelled it before lunch and made a new one. Five million federal workers could not swap out a thumb.</p>
 
-<h2>The honey pot on the server</h2>
+<p>Eleven years later, we're walking right back into the same trap as personal AI assistants book flights and pay suppliers for us. Remote shops face a sharp principal-agent puzzle when an agent knocks on the door. Did you really ask for that ticket? Or did a prompt injection hidden inside an email invoice trick your assistant into spending your money? Several identity startups now pitch global iris orbs or cloud face vaults as the fix. Put your face or eye in someone else's database once, however, and it sits there as a target for the rest of your life.</p>
 
-<p>Uploading raw biometric scans creates an irreversible hazard. Passwords and digital keys can be rotated when a server leaks. If an attacker steals your API key, you revoke it and create another in thirty seconds. But you cannot revoke your thumb. You cannot issue a replacement retina after a company database spills onto the dark web.</p>
+<p>Service operators have a real point about ordinary login cookies. Classic web logins give a browser wide bearer access, meaning any script holding the token can spend from your account until the cookie dies. Hand an AI agent that sort of open pass, and one bad attachment can empty a travel budget in four seconds. Still, sending raw body scans across the wire gives up a body part you can never change just to patch a loose token format. What if your own phone could prove you touched the glass for one errand, while no picture of your face or thumb ever left the chip?</p>
 
-<p>Centralized biometric registries turn ordinary platforms into high-value honey pots. Once an attacker breaches the central database, they obtain permanent credentials for thousands of individuals. Ambient bearer credentials also allow rogue software to replay past approvals without fresh human consent.</p>
+<h2>Why noisy biology fights exact keys</h2>
 
-<h2>Locking the key inside the sensor</h2>
+<p>At first glance, we might ask why a phone doesn't just hash a thumbprint the way websites hash a password.</p>
 
-<p>In recent security research, investigators demonstrated a cleaner path for autonomous systems.<sup><a href="#fn1">1</a></sup> The system never transmits biometric data to distant servers; the entire verification happens on the user's personal hardware.</p>
+<p>Suppose you pressed your thumb into warm wax on a dry winter morning to cast a brass key for your front door, then came home in August with damp hands after hauling groceries up the stairs. A metal lock wants tight fit, and standard cryptographic hashes are way less forgiving than brass. If sweat on your skin or a slight tilt of your head flips even one bit of the scan, the hash comes out totally scrambled. Yet if the phone keeps a clean photo of your face in normal memory so software can check whether a new look is close enough, any bug that reads that file steals your face for good.</p>
 
-<p>The system uses an on-device biometric lock.<sup><a href="#fn2">2</a></sup> When you press your thumb against your phone or laptop, the physical sensor never outputs your raw biometric template; it measures subtle ridge patterns with slight natural noise.</p>
+<p>In 1999, Ari Juels and Martin Wattenberg found a neat way out of this bind, known in cryptography as a fuzzy commitment, and Yevgeniy Dodis and his co-authors later grew the idea into fuzzy extractors.<sup><a href="#fn1">1</a>, <a href="#fn2">2</a></sup> Instead of saving your face scan, the local chip picks a random secret key and runs it through an error-correcting code. It then mixes that coded key with a rough binary sketch of your scan to write down public helper data.</p>
 
-<p>The local operating system combines that physical reading with a random cryptographic secret and an error-correcting code. It produces helper data that binds the secret to your biometric imprint. This helper data is mathematically non-invertible: an adversary looking at the helper data cannot reconstruct your fingerprint.</p>
+<p>By itself, that helper file tells a thief nothing they can turn back into your face or your key. When you look at the lens or press the glass again, your fresh scan lands close enough to the first sketch that the error-correcting code snaps the noisy bits back into place. Out pops the exact key in memory, and the raw scan is wiped right away.</p>
 
-<p>When you want your assistant to execute a specific task, your physical touch releases that local key. The key signs a narrow, short-lived delegation voucher for the assistant. The assistant carries that voucher to the remote merchant or service. The merchant verifies the signature using public cryptography, without ever seeing or storing your biometric features.<sup><a href="#fn1">1</a></sup></p>
+<p>In August 2026, Joseph Geo Benjamin, Anil K. Jain, and Karthik Nandakumar built this math straight into an agent protocol called BIND.<sup><a href="#fn3">3</a></sup> Instead of freeing a standing master key, BIND links the user's face scan through turbo error-correcting codes to a 1,024-bit token that names one AI agent and its exact job limits. Tested on neural face features, BIND got back those 1,024-bit agent tokens 96 percent of the time while holding false matches at zero. Four times out of a hundred, the real owner has to look twice in better light so an impostor can't slip by.</p>
 
-<figure class="explainer" id="ex-biometric-binding">
-  <style>
-    #ex-biometric-binding {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #B85C38;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-biometric-binding,
-    [data-theme="light"] #ex-biometric-binding {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #B85C38;
-    }
-    :root[data-theme="light"] #ex-biometric-binding svg,
-    [data-theme="light"] #ex-biometric-binding svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-biometric-binding {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        border-color: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-biometric-binding rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-biometric-binding rect[fill="#FFFFFF"],
-      :root:not([data-theme="light"]) #ex-biometric-binding rect[fill="#FDF3EE"],
-      :root:not([data-theme="light"]) #ex-biometric-binding rect[fill="#E2ECE6"],
-      :root:not([data-theme="light"]) #ex-biometric-binding rect[fill="#E8D5C4"],
-      :root:not([data-theme="light"]) #ex-biometric-binding rect[fill="#D3E5DC"] {
-        fill: #18161E;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-biometric-binding text[fill="#2E241D"],
-      :root:not([data-theme="light"]) #ex-biometric-binding text[fill="#7A6855"],
-      :root:not([data-theme="light"]) #ex-biometric-binding text[fill="#3D5A4C"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-biometric-binding text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-biometric-binding text[fill="#1F6B4E"],
-      :root:not([data-theme="light"]) #ex-biometric-binding polygon[fill="#0B3F30"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-biometric-binding line[stroke="#0B3F30"] {
-        stroke: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-biometric-binding text[fill="#6E260E"],
-      :root:not([data-theme="light"]) #ex-biometric-binding text[fill="#B85C38"],
-      :root:not([data-theme="light"]) #ex-biometric-binding text[fill="#8C3B1E"],
-      :root:not([data-theme="light"]) #ex-biometric-binding polygon[fill="#B85C38"] {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-biometric-binding line[stroke="#B85C38"] {
-        stroke: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-biometric-binding figcaption {
-        color: #C2B8AC;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding {
-        --ex-paper: #FAF3EA;
-        --ex-slip: #F3E8D8;
-        --ex-ink: #131014;
-        --ex-muted: #4D463D;
-        --ex-rule: #D8C8B2;
-        --ex-signal: #0B3F30;
-        --ex-accent: #1F6B4E;
-        --ex-warn: #8C3B24;
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding rect[fill="#FAF3EA"] {
-        fill: #FAF3EA;
-        stroke: #E1D3C0;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding rect[fill="#FFFFFF"] {
-        fill: #FFFFFF;
-        stroke: #E1D3C0;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding rect[fill="#FDF3EE"] {
-        fill: #FDF3EE;
-        stroke: #E5B9A8;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding rect[fill="#E2ECE6"] {
-        fill: #E2ECE6;
-        stroke: #B9D5C8;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding rect[fill="#E8D5C4"] {
-        fill: #E8D5C4;
-        stroke: none;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding rect[fill="#D3E5DC"] {
-        fill: #D3E5DC;
-        stroke: none;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding text[fill="#2E241D"] {
-        fill: #2E241D;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding text[fill="#7A6855"] {
-        fill: #4D463D;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding text[fill="#3D5A4C"] {
-        fill: #3D5A4C;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding text[fill="#0B3F30"],
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding polygon[fill="#0B3F30"] {
-        fill: #0B3F30;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding text[fill="#1F6B4E"] {
-        fill: #1F6B4E;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding line[stroke="#0B3F30"] {
-        stroke: #0B3F30;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding text[fill="#6E260E"] {
-        fill: #6E260E;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding text[fill="#B85C38"],
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding text[fill="#8C3B1E"],
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding polygon[fill="#B85C38"] {
-        fill: #8C3B1E;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding line[stroke="#B85C38"] {
-        stroke: #B85C38;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-biometric-binding figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    :root[data-theme="dark"] figure#ex-biometric-binding { color-scheme: dark; }
-    :root[data-theme="dark"] #ex-biometric-binding,
-    [data-theme="dark"] #ex-biometric-binding {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      border-color: #322E3D;
-    }
-    :root[data-theme="dark"] #ex-biometric-binding rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-biometric-binding rect[fill="#FAF3EA"],
-    :root[data-theme="dark"] #ex-biometric-binding rect[fill="#FFFFFF"],
-    [data-theme="dark"] #ex-biometric-binding rect[fill="#FFFFFF"],
-    :root[data-theme="dark"] #ex-biometric-binding rect[fill="#FDF3EE"],
-    [data-theme="dark"] #ex-biometric-binding rect[fill="#FDF3EE"],
-    :root[data-theme="dark"] #ex-biometric-binding rect[fill="#E2ECE6"],
-    [data-theme="dark"] #ex-biometric-binding rect[fill="#E2ECE6"],
-    :root[data-theme="dark"] #ex-biometric-binding rect[fill="#E8D5C4"],
-    [data-theme="dark"] #ex-biometric-binding rect[fill="#E8D5C4"],
-    :root[data-theme="dark"] #ex-biometric-binding rect[fill="#D3E5DC"],
-    [data-theme="dark"] #ex-biometric-binding rect[fill="#D3E5DC"] {
-      fill: #18161E;
-      stroke: #322E3D;
-    }
-    :root[data-theme="dark"] #ex-biometric-binding text[fill="#2E241D"],
-    [data-theme="dark"] #ex-biometric-binding text[fill="#2E241D"],
-    :root[data-theme="dark"] #ex-biometric-binding text[fill="#7A6855"],
-    [data-theme="dark"] #ex-biometric-binding text[fill="#7A6855"],
-    :root[data-theme="dark"] #ex-biometric-binding text[fill="#3D5A4C"],
-    [data-theme="dark"] #ex-biometric-binding text[fill="#3D5A4C"] {
-      fill: #EDE6DC;
-    }
-    :root[data-theme="dark"] #ex-biometric-binding text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-biometric-binding text[fill="#0B3F30"],
-    :root[data-theme="dark"] #ex-biometric-binding text[fill="#1F6B4E"],
-    [data-theme="dark"] #ex-biometric-binding text[fill="#1F6B4E"],
-    :root[data-theme="dark"] #ex-biometric-binding polygon[fill="#0B3F30"],
-    [data-theme="dark"] #ex-biometric-binding polygon[fill="#0B3F30"] {
-      fill: #8FD4B6;
-    }
-    :root[data-theme="dark"] #ex-biometric-binding line[stroke="#0B3F30"],
-    [data-theme="dark"] #ex-biometric-binding line[stroke="#0B3F30"] {
-      stroke: #8FD4B6;
-    }
-    :root[data-theme="dark"] #ex-biometric-binding text[fill="#6E260E"],
-    [data-theme="dark"] #ex-biometric-binding text[fill="#6E260E"],
-    :root[data-theme="dark"] #ex-biometric-binding text[fill="#B85C38"],
-    [data-theme="dark"] #ex-biometric-binding text[fill="#B85C38"],
-    :root[data-theme="dark"] #ex-biometric-binding text[fill="#8C3B1E"],
-    [data-theme="dark"] #ex-biometric-binding text[fill="#8C3B1E"],
-    :root[data-theme="dark"] #ex-biometric-binding polygon[fill="#B85C38"],
-    [data-theme="dark"] #ex-biometric-binding polygon[fill="#B85C38"] {
-      fill: #F09D82;
-    }
-    :root[data-theme="dark"] #ex-biometric-binding line[stroke="#B85C38"],
-    [data-theme="dark"] #ex-biometric-binding line[stroke="#B85C38"] {
-      stroke: #F09D82;
-    }
-    :root[data-theme="dark"] #ex-biometric-binding figcaption,
-    [data-theme="dark"] #ex-biometric-binding figcaption {
-      color: #C2B8AC;
-    }
-    #ex-biometric-binding svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-biometric-binding .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-biometric-binding .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-biometric-binding figcaption {
-      margin-top: 14px;
-      padding-top: 10px;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.5;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-biometric-binding .diagram-desktop { display: none; }
-      #ex-biometric-binding .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-biometric-binding .diagram-desktop { display: none; }
-      #ex-biometric-binding .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 720 390" width="100%" role="img" aria-labelledby="ex-bio-title ex-bio-desc">
-    <title id="ex-bio-title">Comparing Centralized Biometric Exposure with Local Cryptographic Binding</title>
-    <desc id="ex-bio-desc">A side-by-side architectural diagram contrasting vulnerable centralized biometric upload schemes against secure on-device fuzzy commitment delegation that keeps raw templates strictly inside local hardware.</desc>
+<p>Inside a phone's secure enclave, that recovered secret signs what we call a capability lease: a short pass naming one shop, a clear spend cap, and a tight clock. Once the errand finishes or the clock runs out, the pass is dead weight.</p>
 
-    <defs>
-      <marker id="arrow-red-bio" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 1 1 L 9 5 L 1 9 z" fill="#B85C38" />
-      </marker>
-      <marker id="arrow-green-bio" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 1 1 L 9 5 L 1 9 z" fill="#0B3F30" />
-      </marker>
-    </defs>
+<h2>Where a gelatin thumb meets a slick summary</h2>
 
-    <!-- Card 1 (Left): Centralized Biometric Leakage -->
-    <g transform="translate(15, 15)">
-      <rect x="0" y="0" width="335" height="360" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5" />
-      <rect x="0" y="0" width="335" height="42" rx="14" fill="#E8D5C4" />
-      <rect x="0" y="28" width="335" height="14" fill="#E8D5C4" />
-      <text x="16" y="26" font-size="14" font-weight="700" fill="#6E260E">Vulnerable: Central Biometric Upload</text>
+<p>Keeping raw scans off remote servers shuts down the central honey pot, yet math inside a chip doesn't settle what happens out in the room. A key signature only proves that charge or light crossed the glass.</p>
 
-      <!-- Step 1: User sensor -->
-      <rect x="18" y="58" width="299" height="48" rx="8" fill="#FFFFFF" stroke="#E1D3C0" />
-      <text x="30" y="78" font-size="12" font-weight="600" fill="#2E241D">1. User touches device sensor</text>
-      <text x="30" y="94" font-size="11" fill="#7A6855">Local sensor reads raw fingerprint or iris</text>
+<p>Back in 2002, Tsutomu Matsumoto and his team at Yokohama National University lifted stray prints off glass, etched them into small molds, and poured kitchen gelatin in to cast fake fingers. Those gummy fingers fooled eleven commercial readers roughly four times out of five.<sup><a href="#fn4">4</a></sup> Newer depth cameras work harder to check blood flow and live skin, but forced touches and spoofed camera feeds still live outside pure math. And if a phone's secure enclave runs closed code without open remote attestation that outside auditors can check, we've just moved blind trust from a cloud vault to a phone maker.</p>
 
-      <!-- Down Arrow -->
-      <line x1="167" y1="106" x2="167" y2="124" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red-bio)" />
+<p>A harder bug sits one inch above the glass, inside our own tired eyes. Suppose a hostile page breaks your assistant's instruction hierarchy, so the model sets up a bank transfer to a lookalike vendor while showing a tidy summary on screen that looks like your power bill. Tap the sensor without opening the raw line items, and the fuzzy commitment works cleanly. It stamps a binding proof on an errand you never meant to run.</p>
 
-      <!-- Step 2: Transmission -->
-      <rect x="18" y="126" width="299" height="52" rx="8" fill="#FDF3EE" stroke="#E5B9A8" />
-      <text x="30" y="146" font-size="12" font-weight="600" fill="#B85C38">2. Raw template sent over network</text>
-      <text x="30" y="162" font-size="11" fill="#8C3B1E">Biometric state uploaded to remote servers</text>
+<p>In alignment work, this is scalable oversight crashing directly into automation complacency. After an assistant gets ninety-nine dull chores right, our eyes skip the fine print on chore one hundred, turning costly verification into a reflex tap. How do we build an approval screen you can read in three seconds when the errand itself spans forty API calls?</p>
 
-      <!-- Down Arrow -->
-      <line x1="167" y1="178" x2="167" y2="196" stroke="#B85C38" stroke-width="2" marker-end="url(#arrow-red-bio)" />
+<h2>Keeping body scans off the town square</h2>
 
-      <!-- Step 3: Cloud Database -->
-      <rect x="18" y="198" width="299" height="52" rx="8" fill="#FFFFFF" stroke="#E1D3C0" />
-      <text x="30" y="218" font-size="12" font-weight="600" fill="#2E241D">3. Stored in cloud registry</text>
-      <text x="30" y="234" font-size="11" fill="#7A6855">Central database holds irreversible credentials</text>
+<p>We should also be clear about what local key sealing does and what it leaves open. Keeping a signing secret locked inside your own hardware isn't a plea for old-style secrecy over shared public streets. Ambient street cameras and air monitors work best when they announce capture openly so every person on the block knows what is being recorded and can check that shared record on equal terms, stopping private firms from hoarding dark world models. Locking your personal signing key on your own chip has a different job: it guards authorship so nobody else can fake your nod when software speaks in your name.</p>
 
-      <!-- Hazard summary box -->
-      <rect x="18" y="266" width="299" height="80" rx="8" fill="#FDF3EE" stroke="#E5B9A8" stroke-width="1.2" />
-      <text x="30" y="286" font-size="11.5" font-weight="700" fill="#B85C38">Hazards: Permanent Identity Exposure</text>
-      <text x="30" y="305" font-size="11" fill="#8C3B1E">&#x2022; Biometrics cannot be rotated if breached</text>
-      <text x="30" y="321" font-size="11" fill="#8C3B1E">&#x2022; Central databases create massive honey pots</text>
-      <text x="30" y="337" font-size="11" fill="#8C3B1E">&#x2022; Replay attacks forge human consent</text>
-      <polygon points="164,120 170,120 167,125" fill="#B85C38" />
-      <polygon points="164,192 170,192 167,197" fill="#B85C38" />
-    </g>
+<p>That line gets sharpest when a local forum or public epistemic commons tries to stop one actor from spinning up ten thousand fake accounts, an old network headache John Douceur called the Sybil attack.<sup><a href="#fn5">5</a></sup> Putting an iris orb at the door of a civic chat forces dissidents and tenants to tie everyday speech to body parts they can't leave at home. Marketplace researchers have tested one non-biometric filter for paid trade: looking at 66 million onchain agent deals across 16 blockchains in November 2026, Reza Ramji and his team showed that scoring sellers along paths from a buyer's trusted payment web made fake ratings about 23 times harder to rig than standard similarity scores, forcing an attacker to burn 20 percent of those buyers' total spend.<sup><a href="#fn6">6</a></sup></p>
 
-    <!-- Card 2 (Right): Local Cryptographic Binding -->
-    <g transform="translate(370, 15)">
-      <rect x="0" y="0" width="335" height="360" rx="14" fill="#FAF3EA" stroke="#C2D8CD" stroke-width="1.5" />
-      <rect x="0" y="0" width="335" height="42" rx="14" fill="#D3E5DC" />
-      <rect x="0" y="28" width="335" height="14" fill="#D3E5DC" />
-      <text x="16" y="26" font-size="14" font-weight="700" fill="#0B3F30">Safe: Local Biometric Cryptosystem</text>
+<p>Spend-weighted webs work well when you're picking a paid API vendor. Carry that same rule into a civic commons, however, and bot defense turns into a wallet test where people with thin bank logs have the weakest proof that they exist. Local peer vouches skip both eye scans and bank scores, as we map out in <a href="/labs/shared-horizon/">Shared Horizon</a> and in our notes on <a href="/blog/why-digital-locks-on-personal-ai-must-be-replaceable/">why digital locks on personal AI must be replaceable</a>.</p>
 
-      <!-- Step 1: User sensor + local enclave -->
-      <rect x="18" y="58" width="299" height="48" rx="8" fill="#FFFFFF" stroke="#C2D8CD" />
-      <text x="30" y="78" font-size="12" font-weight="600" fill="#0B3F30">1. Local touch unlocks enclave key</text>
-      <text x="30" y="94" font-size="11" fill="#3D5A4C">Raw biometric template never leaves hardware</text>
-
-      <!-- Down Arrow -->
-      <line x1="167" y1="106" x2="167" y2="124" stroke="#0B3F30" stroke-width="2" marker-end="url(#arrow-green-bio)" />
-
-      <!-- Step 2: Task-Bound Voucher -->
-      <rect x="18" y="126" width="299" height="52" rx="8" fill="#E2ECE6" stroke="#B9D5C8" />
-      <text x="30" y="146" font-size="12" font-weight="600" fill="#0B3F30">2. Enclave signs task-specific pass</text>
-      <text x="30" y="162" font-size="11" fill="#1F6B4E">Pass binds exact scope, spend limit &amp; deadline</text>
-
-      <!-- Down Arrow -->
-      <line x1="167" y1="178" x2="167" y2="196" stroke="#0B3F30" stroke-width="2" marker-end="url(#arrow-green-bio)" />
-
-      <!-- Step 3: Remote Verifier -->
-      <rect x="18" y="198" width="299" height="52" rx="8" fill="#FFFFFF" stroke="#C2D8CD" />
-      <text x="30" y="218" font-size="12" font-weight="600" fill="#0B3F30">3. Remote service checks digital signature</text>
-      <text x="30" y="234" font-size="11" fill="#3D5A4C">Verifies human approval without seeing biometrics</text>
-
-      <!-- Defense summary box -->
-      <rect x="18" y="266" width="299" height="80" rx="8" fill="#E2ECE6" stroke="#B9D5C8" stroke-width="1.2" />
-      <text x="30" y="286" font-size="11.5" font-weight="700" fill="#0B3F30">Defense: Zero Remote Biometric Exposure</text>
-      <text x="30" y="305" font-size="11" fill="#1F6B4E">&#x2022; Raw templates stay sealed in local sensor</text>
-      <text x="30" y="321" font-size="11" fill="#1F6B4E">&#x2022; Fuzzy commitments are non-invertible</text>
-      <text x="30" y="337" font-size="11" fill="#1F6B4E">&#x2022; Passes expire quickly and cannot be replayed</text>
-      <polygon points="164,120 170,120 167,125" fill="#0B3F30" />
-      <polygon points="164,192 170,192 167,197" fill="#0B3F30" />
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 640" role="img" aria-labelledby="ex-bio-m-title ex-bio-m-desc">
-    <title id="ex-bio-m-title">Biometric locking and on-device delegation on mobile</title>
-    <desc id="ex-bio-m-desc">Stacked mobile diagram contrasting vulnerable central biometric upload against secure local biometric cryptosystems.</desc>
-
-    <defs>
-      <marker id="arrow-red-bio-m" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 1 1 L 9 5 L 1 9 z" fill="#B85C38" />
-      </marker>
-      <marker id="arrow-green-bio-m" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 1 1 L 9 5 L 1 9 z" fill="#0B3F30" />
-      </marker>
-    </defs>
-
-    <!-- Top Card: Vulnerable Central Biometric Upload -->
-    <g>
-      <rect x="8" y="10" width="302" height="295" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5" />
-      <rect x="8" y="10" width="302" height="38" rx="14" fill="#E8D5C4" />
-      <rect x="8" y="32" width="302" height="16" fill="#E8D5C4" />
-      <text x="20" y="34" font-size="11.5" font-weight="700" fill="#6E260E">Vulnerable: Central Biometric Upload</text>
-
-      <!-- Step 1: User sensor -->
-      <rect x="18" y="58" width="282" height="42" rx="7" fill="#FFFFFF" stroke="#E1D3C0" />
-      <text x="28" y="75" font-size="11" font-weight="600" fill="#2E241D">1. User touches device sensor</text>
-      <text x="28" y="90" font-size="11" fill="#7A6855">Sensor reads raw fingerprint or face</text>
-
-      <!-- Down Arrow -->
-      <line x1="159" y1="100" x2="159" y2="110" stroke="#B85C38" stroke-width="1.5" marker-end="url(#arrow-red-bio-m)" />
-      <polygon points="156,107 162,107 159,112" fill="#B85C38" />
-
-      <!-- Step 2: Transmission -->
-      <rect x="18" y="112" width="282" height="42" rx="7" fill="#FDF3EE" stroke="#E5B9A8" />
-      <text x="28" y="129" font-size="11" font-weight="600" fill="#B85C38">2. Raw template sent over network</text>
-      <text x="28" y="144" font-size="11" fill="#8C3B1E">Uploaded to remote cloud servers</text>
-
-      <!-- Down Arrow -->
-      <line x1="159" y1="154" x2="159" y2="164" stroke="#B85C38" stroke-width="1.5" marker-end="url(#arrow-red-bio-m)" />
-      <polygon points="156,161 162,161 159,166" fill="#B85C38" />
-
-      <!-- Step 3: Cloud Database -->
-      <rect x="18" y="166" width="282" height="42" rx="7" fill="#FFFFFF" stroke="#E1D3C0" />
-      <text x="28" y="183" font-size="11" font-weight="600" fill="#2E241D">3. Stored in cloud database</text>
-      <text x="28" y="198" font-size="11" fill="#7A6855">Central registry holds permanent key</text>
-
-      <!-- Hazard summary box -->
-      <rect x="18" y="216" width="282" height="76" rx="7" fill="#FDF3EE" stroke="#E5B9A8" stroke-width="1.2" />
-      <text x="28" y="233" font-size="11" font-weight="700" fill="#B85C38">Hazards: Permanent Identity Exposure</text>
-      <text x="28" y="250" font-size="11" fill="#8C3B1E">&#x2022; Biometrics cannot be rotated if leaked</text>
-      <text x="28" y="266" font-size="11" fill="#8C3B1E">&#x2022; Central databases create honey pots</text>
-      <text x="28" y="282" font-size="11" fill="#8C3B1E">&#x2022; Stolen credentials allow replay</text>
-    </g>
-
-    <!-- Bottom Card: Safe Local Biometric Cryptosystem -->
-    <g>
-      <rect x="8" y="320" width="302" height="305" rx="14" fill="#FAF3EA" stroke="#C2D8CD" stroke-width="1.5" />
-      <rect x="8" y="320" width="302" height="38" rx="14" fill="#D3E5DC" />
-      <rect x="8" y="342" width="302" height="16" fill="#D3E5DC" />
-      <text x="20" y="344" font-size="11.5" font-weight="700" fill="#0B3F30">Safe: Local Biometric Cryptosystem</text>
-
-      <!-- Step 1: User sensor + local enclave -->
-      <rect x="18" y="368" width="282" height="42" rx="7" fill="#FFFFFF" stroke="#C2D8CD" />
-      <text x="28" y="385" font-size="11" font-weight="600" fill="#0B3F30">1. Touch unlocks local enclave key</text>
-      <text x="28" y="400" font-size="11" fill="#3D5A4C">Raw template never leaves hardware</text>
-
-      <!-- Down Arrow -->
-      <line x1="159" y1="410" x2="159" y2="420" stroke="#0B3F30" stroke-width="1.5" marker-end="url(#arrow-green-bio-m)" />
-      <polygon points="156,417 162,417 159,422" fill="#0B3F30" />
-
-      <!-- Step 2: Task-Bound Voucher -->
-      <rect x="18" y="422" width="282" height="42" rx="7" fill="#E2ECE6" stroke="#B9D5C8" />
-      <text x="28" y="439" font-size="11" font-weight="600" fill="#0B3F30">2. Enclave signs task-specific pass</text>
-      <text x="28" y="454" font-size="11" fill="#1F6B4E">Binds exact merchant, limit &amp; expiry</text>
-
-      <!-- Down Arrow -->
-      <line x1="159" y1="464" x2="159" y2="474" stroke="#0B3F30" stroke-width="1.5" marker-end="url(#arrow-green-bio-m)" />
-      <polygon points="156,471 162,471 159,476" fill="#0B3F30" />
-
-      <!-- Step 3: Remote Verifier -->
-      <rect x="18" y="476" width="282" height="42" rx="7" fill="#FFFFFF" stroke="#C2D8CD" />
-      <text x="28" y="493" font-size="11" font-weight="600" fill="#0B3F30">3. Remote service verifies signature</text>
-      <text x="28" y="508" font-size="11" fill="#3D5A4C">Confirms approval without seeing scan</text>
-
-      <!-- Defense summary box -->
-      <rect x="18" y="526" width="282" height="84" rx="7" fill="#E2ECE6" stroke="#B9D5C8" stroke-width="1.2" />
-      <text x="28" y="544" font-size="11" font-weight="700" fill="#0B3F30">Defense: Zero Biometric Exposure</text>
-      <text x="28" y="561" font-size="11" fill="#1F6B4E">&#x2022; Biometrics stay inside sensor enclave</text>
-      <text x="28" y="580" font-size="11" fill="#1F6B4E">&#x2022; Fuzzy commitments are non-invertible</text>
-      <text x="28" y="597" font-size="11" fill="#1F6B4E">&#x2022; Passes expire quickly; no replay attacks</text>
-    </g>
-  </svg>
-  <figcaption>Contrasting centralized biometric storage hazards against on-device biometric cryptosystems that generate task-bounded delegation proofs.</figcaption>
-</figure>
-
-<h2>Three safeguards for touch-bound agents</h2>
-
-<p>Binding an assistant to physical presence requires three firm engineering safeguards.</p>
-
-<p>First, keep the biometric template inside the secure enclave. Raw sensor readings must never cross process boundaries, let alone travel across networks. The hardware enclave uses the biometric match only to unlock a localized signing credential.<sup><a href="#fn1">1</a></sup></p>
-
-<p>Second, bind every proof to a single task envelope. When you touch the sensor to authorize a purchase, that signature must name the exact merchant, maximum spend limit, and expiration deadline. If an attacker intercepts the signature, they cannot reuse it for a different transaction or a broader scope.<sup><a href="#fn3">3</a></sup></p>
-
-<p>Third, respect non-biometric community paths. Biometrics are not appropriate for every human or every civic group. When community platforms need to separate real residents from automated bot swarms, they should rely on peer trust networks and mutual vouches and never demand iris scans.<sup><a href="#fn4">4</a></sup> Physical biometric binding belongs on personal hardware where you control the sensor.</p>
-
-<h2>Honest limits</h2>
-
-<p>Biometric cryptosystems solve the custody dilemma. They let you prove human intent without handing over your biological markers. Physical security still has clear limits.</p>
-
-<p>A secure sensor cannot tell whether you were tricked into tapping your screen. If an assistant summarizes an agreement misleadingly, a user might touch the sensor without understanding the hidden commitments. Cryptography ensures non-repudiation, while clear interfaces and human comprehension remain irreplaceable.</p>
-
-<p>Hardware sensors also experience natural wear and environmental variability. A sweaty finger or a scratched camera lens introduces noise that error-correcting codes must tolerate without lowering security thresholds. Modern on-device biometric locks manage this balance effectively, though fallback recovery methods must remain private and accessible.</p>
-
-<p>By locking authority to local touch and keeping biometric scans off central servers, we keep human sovereignty at the center of autonomous software. You can inspect verified implementation patterns in our <a href="/labs/shared-horizon/">Shared Horizon action library</a> and see how modular encryption protects decades-long memories in <a href="/blog/why-digital-locks-on-personal-ai-must-be-replaceable/">why digital locks on personal AI must be replaceable</a>.</p>
+<p>Even so, peer webs leave an honest gap of their own: how does a newcomer or a lone whistleblower prove they're one living person before three neighbours on the block know their name? Touch-bound capability leases keep our own errands honest on devices we hold, while proving personhood in public without scanning bodies, counting money, or locking out strangers is still an open civic craft.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers: biometric cryptosystems, fuzzy commitments, and delegation invariants</summary>
+    <summary>For researchers: fuzzy commitments, BIND parameters, and Sybil trade-offs</summary>
     <div>
-      <p>This article synthesizes empirical benchmarks, biometric cryptosystems, and authorization protocols for autonomous agent delegation:</p>
       <ul>
-        <li><strong>Biometric Agent Delegation Binding:</strong> Benjamin, Jain, and Nandakumar (arXiv:2608.04292, August 2026) developed BIND, demonstrating cryptographic binding between human biometrics and autonomous agent authority scopes using on-device fuzzy commitment schemes. Their framework generates non-repudiable delegation proofs without transmitting raw biometric templates to remote servers or centralized registries.</li>
-        <li><strong>Fuzzy Commitment Schemes:</strong> Juels and Wattenberg (ACM CCS, 1999) introduced the fuzzy commitment scheme, formalizing error-tolerant cryptographic binding where biometric feature vectors unlock cryptographic keys via error-correcting codes and non-invertible helper data.</li>
-        <li><strong>Capability Foundations &amp; Least Privilege:</strong> Dennis and Van Horn (CACM, 1966) and Saltzer and Schroeder (IEEE Proceedings, 1975) established the foundational semantics of capabilities and least privilege: subjects must hold only the minimal authority necessary for task execution, enforced through complete mediation.</li>
-        <li><strong>Sybil Defense Without Biometrics:</strong> Douceur (IPTPS, 2002) showed that without a trusted identity authority, one entity can always pose as many. Ramji et al. (arXiv:2611.05586) show that ratings derived from flows through an existing trusted payment network are about 23 times harder to manipulate than standard collaborative filtering, without biometrics.</li>
-        <li><strong>Five-Primitive Architectural Integration:</strong> Wearable and room sensors fuse in monotonic hardware <code>Device Time</code> with self-assessed <code>observation confidence</code> and silicon attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn6">6</a></sup>). Physical actuators stay isolated by an <code>optical data diode</code> (<code>optical data diodes</code>) and <code>IEC 61508</code> physical <code>dead-man</code> relays (<a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Sensors obey transduction realism (<em>Signed Is Not True</em> across the <code>analog hole</code>; Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018<sup><a href="#fn7">7</a></sup>) before sealing <code>C2PA</code> v2.1 and <code>Merkle</code> manifests inside the local <code>episodic memory vault</code> for the biological person (Endel Tulving; Tulving, 1972; Extended Mind, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998). A monogamous <code>1:1</code> personal cognitive model and cybernetic <code>exocortex</code> (Joscha Bach; Bach, 2009; Good Regulator, Conant &amp; Ashby, 1970; causal inference <code>do(x)</code>, Pearl, 2009; compiler trust, Thompson, 1984) acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016<sup><a href="#fn8">8</a></sup>) that preserves <code>unassisted competence</code>. Statistical <code>Markov blanket</code> separation (Karl Friston; Friston, 2010; Friston, 2013; Michael Levin; Levin, 2019<sup><a href="#fn5">5</a></sup>) partitions the <strong>Private Autobiographical Ledger</strong> from the <strong>Public Attestation and Escrow Ledger</strong> (<code>Public Attestation &amp; Escrow Ledger</code>). Outward delegations emit proof-carrying <code>Object-Capability</code> and <code>capability lease</code> passes (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966; Necula, 1997<sup><a href="#fn9">9</a></sup>), selective <code>ZK</code> proofs, signed <code>IETF SCITT</code> (RFC 9943) receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>Byzantine</code> corroboration (<code>k &gt;= 3f + 1</code>). On the <strong>Wide Network Ledger</strong>, sovereign dyads coordinate for <code>Universal Basic Services</code>, plural value accounting (Jacob Meluso; Meluso et al., 2025), <code>reciprocal mutual credit</code> clearing (James Stodder; Stodder, 2009), statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric <code>Ostrom</code> commons self-rule (Elinor Ostrom; Ostrom, 1990<sup><a href="#fn10">10</a></sup>).</li>
-        <li><strong>Shared Horizon Integration:</strong> Builders can inspect verified action cards in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a> covering biometric delegation binding and community participation verification without surveillance.</li>
+        <li><strong>Fuzzy Commitments &amp; Fuzzy Extractors:</strong> Juels and Wattenberg (ACM CCS, 1999) formalized binding a cryptographic witness $c$ to a noisy biometric vector $x$ via error-correcting codeword syndromes ($W = (c \oplus x, h(c))$). Dodis et al. (<em>SIAM J. Comput.</em>, 2008) generalized this into secure sketches and fuzzy extractors with explicit min-entropy loss bounds across noisy readings.</li>
+        <li><strong>Biometric Agent Delegation (BIND):</strong> Benjamin, Jain, and Nandakumar (arXiv:2608.04292, August 2026) map real-valued deep neural face embeddings through a feature-adaptation module into binary strings paired with turbo error-correcting codes, recovering 1,024-bit tokens encoding agent ID and authority scope at 96% True Match Rate (TMR) and 0% False Match Rate (FMR).</li>
+        <li><strong>Transduction &amp; Blind-Signing Open Problems:</strong> Matsumoto et al. (<em>Proc. SPIE</em> 4677, 2002) demonstrated ~80% spoof acceptance across 11 commercial fingerprint sensors using gelatin molds cast from latent prints. Open design problems include verifiable sensor-to-display paths against blind signing under indirect prompt injection, open hardware remote attestation of enclave firmware, and non-plutocratic Sybil resistance (contrasting Douceur, IPTPS 2002, with payment-flow max-flow graphs in Ramji et al., arXiv:2611.05586).</li>
       </ul>
     </div>
   </details>
@@ -505,15 +67,11 @@ lede: Services that want proof you approved an AI agent's action should never re
 
 <section class="footnotes">
   <ol>
-    <li id="fn1">J. G. Benjamin, A. K. Jain, and K. Nandakumar, <a href="https://arxiv.org/abs/2608.04292">"Binding Biometrics with AI Agent Identifiers for Delegation of Authority,"</a> <em>arXiv preprint arXiv:2608.04292</em> (August 2026).</li>
-    <li id="fn2">A. Juels and M. Wattenberg, <a href="https://doi.org/10.1145/319709.319714">"A fuzzy commitment scheme,"</a> in <em>Proceedings of the 6th ACM Conference on Computer and Communications Security</em> (1999), 28–36.</li>
-    <li id="fn3">J. B. Dennis and E. C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming semantics for multiprogrammed computations,"</a> <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155.</li>
-    <li id="fn4">Reza Ramji, Preston Vander Vos, and colleagues, <a href="https://arxiv.org/abs/2611.05586">"Anduin: A sybil-resistant agentic marketplace reputation system,"</a> <em>arXiv preprint arXiv:2611.05586</em> (November 2026).</li>
-    <li id="fn5">K. Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475; and Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html"><em>C2PA Technical Specification v2.1</em></a> (2024).</li>
-    <li id="fn6">H. Birkholz, D. Thaler, M. Richardson, N. Smith, and W. Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334">"Remote ATtestation procedureS (RATS) Architecture,"</a> IETF RFC 9334 (January 2023); and Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943"><em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em></a>, IETF RFC 9943 (2026).</li>
-    <li id="fn7">K. Fu and W. Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23.</li>
-    <li id="fn8">J. M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234.</li>
-    <li id="fn9">G. C. Necula, <a href="https://doi.org/10.1145/263699.263712">"Proof-carrying code,"</a> in <em>Proceedings of POPL '97</em> (1997): 106–119; and Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (1978).</li>
-    <li id="fn10">E. Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons: The Evolution of Institutions for Collective Action</em></a>, Cambridge University Press (1990); and Elinor Ostrom, <a href="https://doi.org/10.1257/aer.100.3.641">"Beyond Markets and States: Polycentric Governance of Complex Economic Systems,"</a> <em>American Economic Review</em> 100, no. 3 (2010): 641–672.</li>
+    <li id="fn1">Ari Juels and Martin Wattenberg, <a href="https://doi.org/10.1145/319709.319714">"A fuzzy commitment scheme,"</a> in <em>Proceedings of the 6th ACM Conference on Computer and Communications Security</em> (1999): 28–36.</li>
+    <li id="fn2">Yevgeniy Dodis, Rafail Ostrovsky, Leonid Reyzin, and Adam Smith, <a href="https://doi.org/10.1137/060651380">"Fuzzy Extractors: How to Generate Strong Keys from Biometrics and Other Noisy Data,"</a> <em>SIAM Journal on Computing</em> 38, no. 1 (2008): 97–139.</li>
+    <li id="fn3">Joseph Geo Benjamin, Anil K. Jain, and Karthik Nandakumar, <a href="https://arxiv.org/abs/2608.04292">"Binding Biometrics with AI Agent Identifiers for Delegation of Authority,"</a> <em>arXiv preprint arXiv:2608.04292</em> (August 2026).</li>
+    <li id="fn4">Tsutomu Matsumoto, Hiroyuki Matsumoto, Koji Yamada, and Satoshi Hoshino, <a href="https://doi.org/10.1117/12.462719">"Impact of artificial 'gummy' fingers on fingerprint systems,"</a> <em>Proceedings of SPIE</em> 4677 (2002): 275–289.</li>
+    <li id="fn5">John R. Douceur, <a href="https://doi.org/10.1007/3-540-45748-8_24">"The Sybil Attack,"</a> in <em>Peer-to-Peer Systems (IPTPS 2002)</em>, Lecture Notes in Computer Science, vol. 2429 (2002): 251–260.</li>
+    <li id="fn6">Reza Ramji, Preston Vander Vos, Ziming Zeng, and Duc V. Le, <a href="https://arxiv.org/abs/2611.05586">"Anduin: A sybil-resistant agentic marketplace reputation system,"</a> <em>arXiv preprint arXiv:2611.05586</em> (November 2026).</li>
   </ol>
 </section>
