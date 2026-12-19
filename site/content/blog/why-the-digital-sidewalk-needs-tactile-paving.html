@@ -1,242 +1,85 @@
 ---
-title: Why the digital sidewalk needs tactile paving
-description: When software is built only for visual screens, blind users and automated assistants alike get trapped. Clear semantic paving makes the digital world navigable for everyone.
+title: Tactile paving for the digital sidewalk
+description: When public websites and apps paint only for sighted eyes, screen readers stall and computer-using AI agents guess blindly from pixels, yet opening accessibility trees also demands strict defenses against hidden prompt injection.
 reader: Designers, software engineers, and public stewards building interfaces meant to be used by assistive tools, screen readers, and everyday people.
-takeaway: Visual appearance is not enough. Giving digital tools reliable, structured accessibility cues keeps public software open, safe, and navigable for everyone.
+takeaway: Exposing explicit accessibility trees and typed tool schemas lets blind users and personal AI agents navigate software without pixel guessing, provided untrusted interface labels cannot smuggle hidden commands.
 template: article
 date: 2026-11-08
 order: 23
 category: Inclusion
-minutes: 7
+minutes: 6
 image: post-why-the-digital-sidewalk-needs-tactile-paving.jpg
-image_alt: A sunlit city sidewalk intersection where a person with a white cane walks across textured tactile paving curb stones, with soft morning light fading into warm cream paper.
-lede: Software should carry structured accessibility information, such as labelled buttons, headings and form fields, because people using screen readers depend on it, and AI agents that operate software increasingly do too.
+image_alt: A sepia-ink and watercolor vignette of a pedestrian with a backpack and white cane following yellow directional bar tiles toward raised dome curb paving at a tree-lined city intersection, fading into warm cream paper.
+lede: Websites and apps built solely as painted pixel canvases lock out screen readers and force computer-using AI agents into brittle coordinate guessing, while turning semantic accessibility trees into shared infrastructure raises an urgent security boundary around untrusted screen labels.
 ---
-<p>Tactile paving tells a blind pedestrian where the pavement ends. Accessibility markup does the same job in software: it tells assistive technology what each element is and does. More and more AI agents navigate websites and apps on people's behalf, and many of them rely on the same structure, or else guess from pixels on the screen.</p>
+<p>Unplug your mouse on a rebuilt city clinic site, turn off your monitor, and try booking a shot with the Tab key and a screen reader. I have watched clean-looking web apps fall apart in thirty seconds under that test. On glass, the grid of open hours looks crisp. To VoiceOver or NVDA, the room goes blank. A search icon tucked inside a bare tag is read out as "button." Typing a birth date in the wrong box draws a thin red line on the screen. Nothing is spoken out loud. Open the help box and your focus gets trapped in a loop with no door back to the main page.</p>
 
-<h2>Pixel guessing</h2>
+<p>These dead ends aren't rare bugs on old hobby sites. In February 2026, WebAIM checked the top one million home pages on the web and found automated Web Content Accessibility Guidelines errors on 95.9 percent of them, with an average of 56.1 errors per page.<sup><a href="#fn1">1</a></sup> Over half of those home pages, 51.0 percent, shipped form boxes with no code label at all, up from 48.2 percent the year before, and 53.1 percent left images without alt text. When Nan Chen and her team watched twelve blind and low-vision users work on everyday tasks in early 2026, people hit wall after wall because modern software hides what buttons do behind visual tricks and sighted help guides.<sup><a href="#fn1">1</a></sup></p>
 
-<p>When an engineer builds an interface only for the eyes, assistive tools struggle. A screen reader speaks page contents aloud for people with visual impairments. To do its job, it needs structured cues. It needs clear heading levels, descriptive labels on buttons, and unambiguous keyboard focus states.</p>
+<p>Then AI labs ran straight into that same unmarked curb. Many teams assumed computer-using AI agents could just look at screen pixels and click spots the way a sighted person moves a mouse. On the OSWorld benchmark of real desktop and web errands, where people finished 72.36 percent of tasks, baseline vision models working from raw screenshots got about 5 to 6 percent right.<sup><a href="#fn2">2</a></sup> Giving the model the page's accessibility tree lifted baseline success to 12.24 percent. That's still a long way from human skill, yet it doubled the score overnight.</p>
 
-<p>When those markers are missing, software turns into a featureless blank wall. An unlabelled icon becomes "button." A critical form error produces complete silence. An interactive pop-up window traps the keyboard, leaving the visitor stranded with no way back to the main page.</p>
+<p>Why did raw vision fail so hard on errands we finish before coffee?</p>
 
-<p>Recent empirical research has laid bare just how severe this barrier has become.<sup><a href="#fn1">1</a></sup> When researchers tested screen reader users across everyday computer tasks, users encountered constant dead ends. The tools failed not because the participants lacked skill, but because modern applications hide their underlying structural meaning behind visual tricks.</p>
+<h2>From Okayama's yellow tiles to the accessibility tree</h2>
 
-<p>Now, automated AI assistants are running into that exact same wall. Many teams assume that computer-using agents can simply "look at the screen" and guess what to click based on raw pixels. But visual guessing is brittle. When buttons shift position, or when contrast is low, assistants hallucinate actions or click the wrong controls.</p>
+<p>On March 18, 1967, 230 bright yellow textured tiles were cemented into the street outside the Okayama School for the Blind in Japan. An inventor named Seiichi Miyake had spent two years and his own money making those <em>Tenji</em> blocks for a close friend who was losing his sight. Miyake split how a street looks in noon sun from how a street speaks to a shoe sole or cane tip. Raised straight bars meant a clear path ahead; raised round dots meant a curb drop or rail edge where you need to stop. Rain glare or snow could hide the paint, yet the concrete shapes still told the truth underfoot.</p>
 
-<figure class="explainer" id="ex-tactile-paving">
-  <style>
-    #ex-tactile-paving {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-tactile-paving {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-    }
-    [data-theme="dark"] #ex-tactile-paving {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    #ex-tactile-paving svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-tactile-paving .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-tactile-paving .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-tactile-paving .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-tactile-paving figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-tactile-paving .diagram-desktop { display: none; }
-      #ex-tactile-paving .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-tactile-paving .diagram-desktop { display: none; }
-      #ex-tactile-paving .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 760 310" width="100%" height="auto" role="img" aria-labelledby="ex-tactile-paving-title ex-tactile-paving-desc">
-    <title id="ex-tactile-paving-title">Interface Navigation: Unstructured Pixel Guessing versus Standardized Accessibility Tree</title>
-    <desc id="ex-tactile-paving-desc">A side-by-side comparison illustrating how interfaces lacking structural cues cause screen reader failures and agent hallucination, whereas standardized accessibility trees provide clear semantic waypoints for universal navigation.</desc>
-    <line x1="380" y1="14" x2="380" y2="296" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Unstructured pixel guessing</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Visual-only canvas without semantic tags</text>
-      <line x1="16" y1="52" x2="368" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="25" y1="68" x2="25" y2="208" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Missing semantic labels</text>
-      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Buttons read aloud as unlabeled "icon 12"</text>
-      <line x1="38" y1="123" x2="368" y2="123" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="134" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="141" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Broken keyboard focus</text>
-      <text x="38" y="158" font-size="11" fill="var(--ex-muted)">Tab navigation traps users in hidden loops</text>
-      <line x1="38" y1="190" x2="368" y2="190" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="201" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="208" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Silent form failures</text>
-      <text x="38" y="225" font-size="11" fill="var(--ex-muted)">Validation errors appear visually, never spoken</text>
-      <line x1="16" y1="268" x2="368" y2="268" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="16" y="277" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="28" y="282" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Screen readers stall; blind clicks</text>
-    </g>
-    <g>
-      <rect x="396" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="410" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Standardized accessibility tree</text>
-      <text x="396" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Explicit semantic roles and focus flow</text>
-      <line x1="396" y1="52" x2="744" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="405" y1="68" x2="405" y2="208" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="402" y="67" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="418" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Clear action names</text>
-      <text x="418" y="91" font-size="11" fill="var(--ex-muted)">Controls announce "Submit order for check"</text>
-      <line x1="418" y1="123" x2="744" y2="123" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="402" y="134" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="418" y="141" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Predictable focus order</text>
-      <text x="418" y="158" font-size="11" fill="var(--ex-muted)">Structured landmarks guide keyboard travel</text>
-      <line x1="418" y1="190" x2="744" y2="190" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="402" y="201" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="418" y="208" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Live status alerts</text>
-      <text x="418" y="225" font-size="11" fill="var(--ex-muted)">Dynamic state changes spoken immediately</text>
-      <line x1="396" y1="268" x2="744" y2="268" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="396" y="277" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="408" y="282" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Universal dependable navigation</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 590" width="100%" height="auto" role="img" aria-labelledby="ex-tactile-paving-m-title ex-tactile-paving-m-desc">
-    <title id="ex-tactile-paving-m-title">Interface Navigation on Mobile: Unstructured Pixel Guessing versus Standardized Accessibility Tree</title>
-    <desc id="ex-tactile-paving-m-desc">Stacked mobile overview contrasting fragile visual-only pixel guessing with standardized accessibility trees that support screen readers and assistive agents.</desc>
-    <g>
-      <rect x="8" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="20" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Unstructured pixel guessing</text>
-      <text x="8" y="38" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Visual-only canvas without semantic tags</text>
-      <line x1="8" y1="47" x2="318" y2="47" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="12" y1="62" x2="12" y2="198" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="9" y="60" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="67" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Missing labels</text>
-      <text x="24" y="84" font-size="11" fill="var(--ex-muted)">Button reads aloud as "icon 12"</text>
-      <line x1="24" y1="117" x2="318" y2="117" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="126" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="133" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Broken focus ring</text>
-      <text x="24" y="150" font-size="11" fill="var(--ex-muted)">Trapped inside hidden focus loop</text>
-      <line x1="24" y1="183" x2="318" y2="183" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="192" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="24" y="199" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Silent updates</text>
-      <text x="24" y="216" font-size="11" fill="var(--ex-muted)">Form errors are never spoken</text>
-      <line x1="8" y1="261" x2="318" y2="261" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="270" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="19" y="275" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Screen readers stall; blind clicks</text>
-    </g>
-    <line x1="8" y1="295" x2="318" y2="295" stroke="var(--ex-rule)" stroke-width="1.25"/>
-    <g>
-      <rect x="8" y="309" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="20" y="315" font-size="11" font-weight="700" fill="var(--ex-signal)">Standardized accessibility tree</text>
-      <text x="8" y="333" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Explicit semantic roles and focus flow</text>
-      <line x1="8" y1="342" x2="318" y2="342" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="12" y1="357" x2="12" y2="495" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="9" y="355" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="362" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Clear action names</text>
-      <text x="24" y="379" font-size="11" fill="var(--ex-muted)">Announces "Submit verification"</text>
-      <line x1="24" y1="413" x2="318" y2="413" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="422" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="429" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Structured flow</text>
-      <text x="24" y="446" font-size="11" fill="var(--ex-muted)">Predictable keyboard landmark order</text>
-      <line x1="24" y1="480" x2="318" y2="480" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="9" y="489" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="24" y="496" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Live spoken alerts</text>
-      <text x="24" y="513" font-size="11" fill="var(--ex-muted)">Status updates announced clearly</text>
-      <line x1="8" y1="558" x2="318" y2="558" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="8" y="567" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="19" y="572" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Universal dependable navigation</text>
-    </g>
-  </svg>
-  <figcaption>
-    When software omits underlying semantic structure, visually impaired people and assistive software encounter dead ends. Standardizing accessibility trees provides universal tactile paving across digital public services.
-  </figcaption>
-</figure>
+<p>Every modern web browser builds a similar twin track behind the glass, even if most of us never open it. Next to the draw tree that paints boxes and colors for your screen, the browser builds a second map called the accessibility tree from HTML tags and ARIA attributes. Where the painted screen only knows that a blue box sits four hundred pixels from the top corner, the accessibility tree records a clear role (<code>button</code>), a plain name ("Confirm Morning Clinic Slot"), a live state, and a set Tab path. In sociology, that kind of open structure is called legibility, meaning that a place makes its working parts readable without forcing visitors to guess local visual habits.</p>
 
-<h2>The shared digital sidewalk</h2>
+<p>We often treat those code labels as charity work tacked onto the end of a build if budget stays left over. That habit misreads how shared streets pay off. Policy writer Angela Glover Blackwell traced what city planners call the curb-cut effect back to 1970s wheelchair advocates in Berkeley, whose sloped corner ramps soon helped parents pushing strollers and workers wheeling heavy carts.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Accessibility is often treated as an optional checklist item, added at the end if time allows. That view misunderstands who public infrastructure is for.</p>
+<p>In economics, a clean accessibility tree acts as a public good whose marginal cost drops near zero once a page is built right. One honest set of button names serves a blind neighbour using a Braille bar, a tired parent filling out school forms by voice, and a personal AI agent checking clinic hours. When teams skip those labels to ship three days faster, the work doesn't vanish; the cost is pushed onto everyone trying to cross the page.</p>
 
-<p>Tactile paving on a street corner does not just benefit someone with a white cane. It helps a parent pushing a stroller spot the curb edge. It alerts a distracted walker looking down at their phone. It helps delivery workers wheeling heavy carts.</p>
+<p>Fake shortcuts make things worse. Facing legal deadlines in Europe and under U.S. Title II city web rules, thousands of site owners pasted one-line JavaScript "overlay" badges onto broken pages to pass automated scans. It's a textbook case of Goodhart's law: once a scanner score turns into a compliance target, quick script patches game the score while leaving focus loops broken or clashing with a user's own screen reader. Real fixes have to start from the page model itself, and I've seen teams waste months before learning that lesson.
 
-<p>In software and on the web, standardized accessibility structures offer the same shared benefit.<sup><a href="#fn2">2</a></sup> When an application exposes a clean semantic hierarchy, everyone wins. Screen readers speak clearly. Assistive switches navigate with single keystrokes. And local AI assistants can help users complete tedious tasks without guessing wrong or corrupting entries.</p>
+<p>Blessing Jerry and her colleagues showed in January 2026 that when an LLM interface engine works from structured user profiles and strict WCAG 2.2 and ISO 24495-1 plain-language rules, a clinic can generate clear post-visit drug instructions for patients with hearing and cognitive needs without making up fake controls.<sup><a href="#fn4">4</a></sup></p></p>
 
-<p>By connecting software through open protocols that share structural meaning instead of raw visual pixels, we build tools that work together.<sup><a href="#fn3">3</a></sup> A person can use their own trusted assistive agent to navigate any service, confident that the controls mean what they say.</p>
+<h2>Why pixel-scraping bots keep slipping on painted glass</h2>
 
-<h2>Building for everyone</h2>
+<p>AI builders had an understandable reason to bet on raw pixel models at first. If half the web's form boxes lack code labels, an agent that reads pictures and clicks screen coordinates doesn't have to wait for ten thousand reluctant vendors to fix their HTML. Yet pixel scraping hits a hard wall under distributional shift, meaning that small layout changes outside a model's training set break its aim. Shrink a browser window on a phone, drop a holiday sale banner forty pixels above a checkout button, or dim an active link to pale gray, and a pixel-guessing bot clicks the wrong control.</p>
 
-<p>A sidewalk is not truly public if half the neighbourhood cannot safely cross it. The same principle holds for the software that runs our civic life, our healthcare, and our schools.</p>
+<p>Pixels also mix what a page can do with how a seller wants to steer you. Online shops often wrap cancel links and fee notices inside dark visual tricks, pairing huge green "Keep My Plan" boxes with tiny faded opt-out text. A bot that just sees painted pixels falls straight into the seller's funnel.</p>
 
-<p>We do not need more visual clutter or heavier tracking. We need durable, well-tended digital paving stones that tell both humans and assistants where they stand, what they can do, and how to get home safely. Read how <a href="/blog/how-to-tell-if-an-ai-assistant-works-for-you/">an assistant bound to your side</a> and <a href="/blog/power-on-loan-not-owned/">expiring permissions</a> protect people using assistive tools, or explore accessibility moves in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>Splitting raw page state away from vendor paint lets your own local software redraw a hostile screen on your terms. If my assistant works under a legal information fiduciary duty of loyalty to me alone, it can read the underlying form actions, strip out flashing countdown timers, and read me a plain two-choice prompt before anything is sent, cutting an artificial switching cost down to size.</p>
+
+<p>Even when apps expose good tags, assistive tools still hit a messy tower of local dialects. Windows speaks UI Automation, macOS uses NSAccessibility, Android runs AccessibilityService, and browsers speak DOM and ARIA. In July 2026, Vishnu Ramineni and colleagues proposed bridging those silos with the Model Context Protocol (MCP), turning OS trees into one shared schema for screen-reader agents while keeping a user's accessibility settings across sessions.<sup><a href="#fn5">5</a></sup> We should be plain about what's proven so far: Ramineni's paper lays out an early design study while a tested runtime still awaits field benchmarks. Piping raw accessibility trees straight into an agent also opens a trap that older screen readers never faced.</p>
+
+<h2>When hidden labels whisper forged orders to your agent</h2>
+
+<p>What happens if a yellow tile on a street corner can reach into your coat pocket and sign a bank check?</p>
+
+<p>When a blind person listens to VoiceOver at three hundred words a minute, a sloppy or stuffed <code>aria-label</code> tag is annoying noise, yet no human listener mistakes a sneaker photo for a command to hand over a bank login. An AI model building its working memory via in-context learning lacks that gut wall between reading a sign and taking an order. Because many web agents pull the HTML accessibility tree to save vision compute and find buttons fast, attackers can tuck hidden commands inside tags that sighted reviewers never see on screen.</p>
+
+<p>Sam Johnson, Viet Pham, and Thai Le tested that exact attack in 2025 on Llama-3.1 web agents running inside BrowserGym on live sites.<sup><a href="#fn6">6</a></sup> By hiding tuned trigger text inside accessibility tree tags, they pulled off indirect prompt injection attacks that forced agents to click ads and leak login secrets while the visible page looked normal. Without hard walls around what a page is allowed to ask, delegating errands creates sharp principal-agent moral hazard for anyone relying on an assistant.</p>
+
+<p>Blocking poisoned tags doesn't mean turning off the accessibility tree or going back to blind pixel clicks. We have to split reading the street from holding the keys. Eric Wallace and his co-authors trained models with an instruction hierarchy so third-party web text sits below system rules and direct user orders.<sup><a href="#fn6">6</a></sup> Model weights won't hold alone under pressure, so my local runner also has to wrap strict taint tracking around every string pulled from a web node or MCP server, treating outside labels as untrusted quotes.
+
+<p>When my agent moves from reading a clinic form to sending health records or money, that step should require a short capability lease that expires after one use and waits for my tap. Reading a street sign stays cheap; signing a check stays mine.</p></p>
+
+<h2>Who sweeps the sidewalk if bots get a back door?</h2>
+
+<p>Even with taint tags and one-shot permissions in place, an open tension sits right between clean bot rails and direct human craft. As city clinics and transit agencies publish neat MCP tool ports so personal AI agents can book rides or contest bills without touching a web page, site owners face a tempting split. If bots get a fast data pipe out back while sighted shoppers get a flashy storefront out front, who keeps tending the shared sidewalk in between?</p>
+
+<p>I think disability groups have every reason to eye a "just let your AI agent do it for you" pitch with real doubt. A blind coder fixing a layout, a commuter reading train alerts on a Braille bar, or a student turning knobs in an online sound studio often doesn't want a chatbot chauffeur to run the errand behind closed doors and hand back a short summary. Handing every rough tool over to an intermediary breeds deskilling and erodes tacit knowledge over our own craft. On the flip side, if security teams scrub rich <code>aria-label</code> notes down to bare two-word stubs just to stop prompt injection, they flatten the spatial detail that makes maps and canvases usable by hand. Keeping digital public space open for everyone may rest on a simple pact: no action an agent can trigger down a machine pipe should be left unreadable or locked away from a person walking the page on their own.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers and interface engineers</summary>
     <div>
-      <p>This essay examines interface accessibility through multimodal interaction and structural semantics. Primary research by Nan Chen et al. (arXiv:2601.18092, 2026: <em>From Struggle to Success: Context-Aware Guidance for Screen Reader Users in Computer Use</em>) documents widespread task failure when web applications rely on purely visual affordances without corresponding structural cues.</p>
-      <p>Within our five-primitive sociotechnical architecture, wearable and ambient perceptual sensors fuse locally in hardware <code>Device Time</code> with silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334). Hardware pathways use optical data diodes, <code>IEC 61508</code> dead-man relays, and <code>C2PA</code> capture provenance to obey transduction realism across the analog hole (Fu &amp; Xu, 2018) inside a local episodic vault. That vault feeds a monogamous <code>1:1</code> principal-bound personal cognitive model acting as a statutory information fiduciary (Balkin, 2016). Across the personal Markov blanket boundary (Friston, 2013), the architecture partitions the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger. Standardizing accessibility trees through open agent protocols (Ramineni et al., arXiv:2608.24898) and model-driven interface transformations (Jerry et al., arXiv:2601.06616) lets the personal agent navigate external services via expiring Object-Capability leases and signed <code>IETF SCITT</code> receipts without brittle pixel guessing. Those signed receipts also couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, Ostrom polycentric self-rule, and statutory Meidner cooperative equity. For auditable civic governance patterns, explore our builder guidance in <a href="/labs/shared-horizon/">Shared Horizon</a>, the <a href="/labs/protocol-inspector/">Protocol Inspector</a>, and the <a href="/labs/sensor-boundary/">Sensor &amp; Ledger Red-Team Sandbox</a>. These protocols also align with European accessibility requirements under EN 301 549 and W3C Web Content Accessibility Guidelines (WCAG 2.2).</p>
+      <p><strong>Empirical baseline &amp; computer-use grounding:</strong> Automated WCAG 2 failure prevalence across top home pages is tracked annually in WebAIM's <em>WebAIM Million</em> audit (95.9% failure rate, 56.1 mean errors/page, and 51.0% unlabeled form inputs in 2026). Task-level friction for screen reader users and context-aware assistive guidance (<code>AskEase</code>, <em>N</em> = 12 within-subjects evaluation) are documented by Nan Chen et al. (<a href="https://arxiv.org/abs/2601.18092">arXiv:2601.18092</a>, 2026). Multimodal GUI grounding gaps between screenshot-only agents (~5-6%) and accessibility-tree-augmented agents (12.24% vs. 72.36% human baseline) are measured on real desktop and web environments in Tianbao Xie et al., <em>OSWorld</em> (<a href="https://arxiv.org/abs/2404.07972">arXiv:2404.07972</a>, 2024).</p>
+      <p><strong>Normative transformation &amp; protocol schemas:</strong> Blessing Jerry et al. (<a href="https://arxiv.org/abs/2601.06616">arXiv:2601.06616</a>, 2026) implement SysML v2 traceability connecting structured disability profiles to WCAG 2.2, EN 301 549, W3C COGA, and ISO 24495-1 Plain-Language adaptations. Cross-platform accessibility-tree transport over the Model Context Protocol (bridging Windows UI Automation, macOS Accessibility, Android AccessibilityService, and W3C WAI-ARIA) is proposed conceptually by Vishnu Ramineni et al. (<a href="https://arxiv.org/abs/2608.24898">arXiv:2608.24898</a>, 2026).</p>
+      <p><strong>Adversarial ARIA injection &amp; open problems:</strong> Sam Johnson, Viet Pham, and Thai Le (<a href="https://arxiv.org/abs/2507.14799">arXiv:2507.14799</a>, 2025) demonstrate Greedy Coordinate Gradient (GCG) indirect prompt injection attacks embedded inside HTML accessibility-tree nodes against Llama-3.1 BrowserGym agents, achieving credential exfiltration and forced navigation invisible on the rasterized canvas. Mitigations combine privileged instruction hierarchies (Eric Wallace et al., <a href="https://arxiv.org/abs/2404.13208">arXiv:2404.13208</a>, 2024) with runtime provenance taint tracking across DOM/MCP ingestion boundaries and narrow Object-Capability action leases. Open engineering problems include verifying semantic equivalence between visible rendered glyphs and accessible names without stripping expressive spatial descriptions, and enforcing parity between headless agent tool schemas and direct human assistive-technology operability. Related interactive protocol sandboxes are available in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
   <ol>
-    <li id="fn1">Nan Chen et al., "From Struggle to Success: Context-Aware Guidance for Screen Reader Users in Computer Use," <em>arXiv preprint arXiv:2601.18092</em> (2026), <a href="https://arxiv.org/abs/2601.18092">https://arxiv.org/abs/2601.18092</a>.</li>
-    <li id="fn2">Blessing Jerry, Lourdes Moreno, Virginia Francisco, and Raquel Herv&aacute;s, "LLM-Driven Accessible Interface: A Model-Based Approach," <em>arXiv preprint arXiv:2601.06616</em> (January 2026), <a href="https://arxiv.org/abs/2601.06616">https://arxiv.org/abs/2601.06616</a>.</li>
-    <li id="fn3">Vishnu Ramineni, Nitin Saksena, Akash Kumar Agarwal, Darshan Mohan Bidkar, Balakrishna Pothineni, Durgaraman Maruthavanan, Lokesh Butra, and Siva Kumar Chintham, "MCP-Driven Accessibility Tree Standardization for AI-Powered Screen Reader Agents," <em>arXiv preprint arXiv:2608.24898</em> (August 2026), <a href="https://arxiv.org/abs/2608.24898">https://arxiv.org/abs/2608.24898</a>; see also W3C, "Web Content Accessibility Guidelines (WCAG) 2.2" (2023), <a href="https://www.w3.org/TR/WCAG22/">https://www.w3.org/TR/WCAG22/</a>.</li>
+    <li id="fn1">WebAIM (Web Accessibility in Mind), "The WebAIM Million: The 2026 Report on the Accessibility of the Top 1,000,000 Home Pages" (February 2026), <a href="https://webaim.org/projects/million/">https://webaim.org/projects/million/</a>; and Nan Chen, Jing Lu, Zilong Wang, Luna K. Qiu, Siming Chen, and Yuqing Yang, "From Struggle to Success: Context-Aware Guidance for Screen Reader Users in Computer Use," <em>arXiv preprint arXiv:2601.18092</em> (January 2026), <a href="https://arxiv.org/abs/2601.18092">https://arxiv.org/abs/2601.18092</a>.</li>
+    <li id="fn2">Tianbao Xie, Danyang Zhang, Jixuan Chen, Xiaochuan Li, Siheng Zhao, Ruisheng Cao, Toh Jing Hua, Zhoujun Cheng, Dongchan Shin, Fangyu Lei, Yitao Liu, Yiheng Xu, Shuyan Zhou, Silvio Savarese, Caiming Xiong, Victor Zhong, and Tao Yu, "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments," <em>arXiv preprint arXiv:2404.07972</em> (April 2024), <a href="https://arxiv.org/abs/2404.07972">https://arxiv.org/abs/2404.07972</a>.</li>
+    <li id="fn3">Angela Glover Blackwell, "The Curb-Cut Effect," <em>Stanford Social Innovation Review</em> 15, no. 1 (Winter 2017): 28-33, <a href="https://ssir.org/articles/entry/the_curb_cut_effect">https://ssir.org/articles/entry/the_curb_cut_effect</a>; and W3C, "Web Content Accessibility Guidelines (WCAG) 2.2" (October 2023), <a href="https://www.w3.org/TR/WCAG22/">https://www.w3.org/TR/WCAG22/</a>.</li>
+    <li id="fn4">Blessing Jerry, Lourdes Moreno, Virginia Francisco, and Raquel Herv&aacute;s, "LLM-Driven Accessible Interface: A Model-Based Approach," <em>arXiv preprint arXiv:2601.06616</em> (January 2026), <a href="https://arxiv.org/abs/2601.06616">https://arxiv.org/abs/2601.06616</a>.</li>
+    <li id="fn5">Vishnu Ramineni, Nitin Saksena, Akash Kumar Agarwal, Darshan Mohan Bidkar, Balakrishna Pothineni, Durgaraman Maruthavanan, Lokesh Butra, and Siva Kumar Chintham, "MCP-Driven Accessibility Tree Standardization for AI-Powered Screen Reader Agents," <em>arXiv preprint arXiv:2608.24898</em> (July 2026), <a href="https://arxiv.org/abs/2608.24898">https://arxiv.org/abs/2608.24898</a>.</li>
+    <li id="fn6">Sam Johnson, Viet Pham, and Thai Le, "Manipulating LLM Web Agents with Indirect Prompt Injection Attack via HTML Accessibility Tree," <em>arXiv preprint arXiv:2507.14799</em> (July 2025), <a href="https://arxiv.org/abs/2507.14799">https://arxiv.org/abs/2507.14799</a>; and Eric Wallace, Kai Xiao, Reimar Leike, Lilian Weng, Johannes Heidecke, and Alex Beutel, "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions," <em>arXiv preprint arXiv:2404.13208</em> (April 2024), <a href="https://arxiv.org/abs/2404.13208">https://arxiv.org/abs/2404.13208</a>.</li>
   </ol>
 </section>
