@@ -1,183 +1,83 @@
 ---
-title: Why driverless fleets hide who steered
-description: Commercial robotaxi and mobile robot fleets mix local Vision-Language-Action weights, live Sparse Autoencoder weight steering, closed 4D spatial maps, and unstandardized remote human overrides behind one-way telemetry silos. Shared street safety requires hardware-attested open capture beacons, mutual net-zero IETF SCITT control provenance, and physical IEC 61508 fallback relays.
+title: The unlogged hands steering driverless fleets
+description: Commercial robotaxi and mobile robot fleets blend onboard Vision-Language-Action weights, runtime Sparse Autoencoder steering vectors, private four-dimensional street maps, and five classes of remote human control behind closed telemetry silos. Public street safety requires hardware-attested open capture beacons, append-only transparency logs, and physical dead-man fallback relays.
 reader: Urban residents sharing streets with commercial robotaxis and delivery robots, robotics engineers deploying Vision-Language-Action policies, and municipal transport auditors.
-takeaway: Commercial robotaxi and robotics fleets mix onboard Vision-Language-Action weights, live weight-space steering vectors, closed 4D city maps, and unstandardized remote human interventions behind private telemetry silos. Public street safety requires hardware-attested open capture beacons, machine-speed mutual net-zero IETF SCITT control provenance, and physical IEC 61508 fallback relays.
+takeaway: Commercial robotaxi and mobile robot fleets blend onboard Vision-Language-Action weights, runtime weight-space steering vectors, private four-dimensional city maps, and unstandardized remote human overrides behind closed telemetry silos. Public street safety requires hardware-attested open capture beacons, machine-speed mutual net-zero transparency logs, and physical dead-man fallback relays.
 template: article
 date: 2026-12-09
 order: 212
 category: Seeing
 minutes: 10
 image: post-why-driverless-fleets-hide-who-steered.jpg
-image_alt: Unframed sepia pen-and-ink and translucent pastel watercolor vignette on warm cream paper contrasting a dark-windowed driverless cab tethered by dashed lines to an elevated control booth on the left with a sunlit crosswalk on the right where an unblinded mobility pod with a warm brass roof beacon and mechanical hub relay radiates concentric rings toward three pedestrians.
-lede: Commercial robotaxi and robotics fleets mix onboard Vision-Language-Action weights, live weight-space steering vectors, closed 4D city maps, and unstandardized remote human interventions behind private telemetry silos. Public street safety requires hardware-attested open capture beacons, machine-speed mutual net-zero IETF SCITT control provenance, and physical IEC 61508 fallback relays.
+image_alt: Unframed sepia pen-and-ink and translucent pastel watercolor vignette on warm cream paper contrasting a dark-windowed driverless cab tethered by dashed lines to an elevated operator booth on the left with a sunlit crosswalk on the right where an unblinded mobility pod with a warm amber roof beacon and mechanical relay lever radiates concentric rings toward an older pedestrian, a cyclist, and a reader beside a curb beacon.
+lede: Commercial robotaxi and mobile robot fleets blend onboard Vision-Language-Action weights, runtime weight-space steering vectors, private four-dimensional city maps, and unstandardized remote human overrides behind closed telemetry silos. Public street safety requires hardware-attested open capture beacons, machine-speed mutual net-zero transparency logs, and physical dead-man fallback relays.
 ---
-<p>On December 8, 2026, Warwick researchers Trusna Meher and Siddartha Khastgir audited 38 real remote-human interventions in commercial driverless passenger fleets. Thirty-seven put remote workers into live road tasks using remote camera and sensor feeds under rules that current safety standards still fail to bound.<sup><a href="#fn1">1</a></sup></p>
+<p>Open a federal crash table filed under the National Highway Traffic Safety Administration's Standing General Order for automated cars, and we see a telling gap. The column meant to name who steered shrinks the last thirty seconds before a crash into one yes-or-no box: was the automated driving software turned on? Narrative lines rarely stay open; they often show up blacked out as trade secrets. After a driverless Cruise cab hit a woman in San Francisco and she was dragged twenty feet in October 2023, staff left the pullback video out of their federal briefing, a cover-up that ended badly in a criminal deferred prosecution deal a year later.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Earlier in 2026, Waymo safety chief Mauricio Peña told the U.S. Senate Commerce Committee that remote operators in the Philippines help stuck cabs get out of hard spots. Yet every big U.S. robotaxi firm still refuses to tell us how many miles a cab can go before a person steps in.<sup><a href="#fn2">2</a></sup></p>
+<p>That single checkbox treats steering like a wall switch. Either silicon drove, or a person in the seat did. Real fleets don't work like that.</p>
 
-<p>Driverless on the door. Hidden hands on the log.</p>
+<p>On December 8, 2026, Warwick researchers Trusna Meher and Siddartha Khastgir checked thirty-eight real remote-human takeovers in commercial driverless passenger fleets. In thirty-seven of those cases, off-site workers were placed into live road tasks split into five jobs (monitoring, advisory, coordination, fleet management, and remote driving), separated by seven boundary rules and eleven handoff links that today's safety codes still don't bound.<sup><a href="#fn2">2</a></sup> Back in February 2026, Waymo safety chief Mauricio Peña told the U.S. Senate Commerce Committee that remote staff in the Philippines help stuck cabs clear street deadlocks, yet major U.S. robotaxi firms still won't tell us how many miles a cab runs before a person steps in.<sup><a href="#fn3">3</a></sup></p>
 
-<p>We already saw where private fleet logs lead when a crash goes bad. After a San Francisco woman was dragged twenty feet under a driverless Cruise cab in October 2023, staff filed a false federal report omitting the pullback video. That cover-up ended in a criminal deferred prosecution agreement.<sup><a href="#fn3">3</a></sup></p>
+<p>Hours after the Warwick audit came out, Sweta Jena's team showed a third hand on the wheel. By adding Sparse Autoencoder steering vectors to Vision-Language-Action robot weights at run time, they sped up physical tasks on <code>OpenVLA-Libero10</code> by 0.5 to 1.42 seconds without retraining the base model.<sup><a href="#fn4">4</a></sup> When a cab clips a cyclist on our block at dusk, we can't tell from public files whether frozen base weights, a rush-hour speed vector, or an offshore support team moved the wheel.</p>
 
-<p>Two December 8 releases widen that log gap further. Sweta Jena's team applied Sparse Autoencoder (<code>SAE</code>) vectors to Vision-Language-Action (<code>VLA</code>) robot weights at inference time, cutting task time by up to 1.42 seconds without retraining.<sup><a href="#fn4">4</a></sup> Hours later, Niantic Spatial launched <code>Vega</code> to turn street scans into closed 15-billion-Gaussian 4D city maps accurate to 17 centimeters.<sup><a href="#fn5">5</a></sup> When a cab hits a cyclist on our block, we can't tell whether frozen onboard weights, a live speed vector, or a remote desk moved the wheel.</p>
+<h2>Why blurry labels pay off when a planner leaves its map</h2>
 
-<h2>Five remote human roles hiding under one AI label</h2>
+<p>Autonomy engineers have a real physical reason to build remote help. On a city street, a car can have zero shorted wires or dead chips and still fail in a bad spot when wet cones or hand-painted detour signs push a block outside its tested operational design domain (the weather, road, and traffic bounds the planner was checked to handle). Safety codes call that gap safety of the intended functionality: every part works as built, yet blind spots under <em>distributional shift</em> leave the planner stuck. Leaving an empty car frozen on live streetcar tracks isn't safe, so giving a human specialist a way to send a route hint makes plain engineering sense.</p>
 
-<p>Meher's inventory dismantles the industry claim that remote staff give only route suggestions outside the live control loop. In those 37 commercial cases, remote tasks are grouped into five classes (monitoring, advisory, coordination, fleet management, and remote driving) separated by seven boundary rules and eleven handoff links.<sup><a href="#fn1">1</a></sup></p>
+<p>The trouble starts when five distinct jobs get lumped under one vague support tag.</p>
 
-<p>Why do fleet operators lump all five jobs under one vague support tag?</p>
+<p>Compare an office lift wired to a lobby attendant with a dual-control driver-training car. When a stalled lift asks the lobby panel which floor lock to clear, the attendant never touches the hoist cable. A mechanical governor in the shaft still enforces door locks and brake limits. In a driver-training sedan, the instructor has a second brake pedal and can grab the rim mid-turn to take closed-loop kinetic control on the spot. Vehicle standards draw that same line plainly between remote assistance, called high-level waypoint clearance while the onboard planner runs the driving loop, and remote driving, where a worker steers and brakes over radio.</p>
 
-<p>In economics, hiding who acted creates severe <em>principal-agent</em> <em>moral hazard</em>, because a vendor markets pure AI scale to investors while pushing crash risk onto people walking nearby. When a trip goes smoothly, the onboard model gets the credit. When a cab stalls in a work zone, an unlogged remote nudge clears the lane without counting as a public AI failure.</p>
+<p>Mixing waypoint hints with live teleoperation hides who steered when metal hit bone. We end up guessing after the fact.</p>
 
-<p>Dropping a remote worker cold into a blocked intersection over cell video also triggers Lisanne Bainbridge's 1983 <em>automation irony</em>.<sup><a href="#fn6">6</a></sup> Routine driving is taken away so human feel dulls into <em>automation complacency</em>, and then the worst edge case is dumped onto a remote desk watching compressed video over long radio lag.</p>
+<p>In economics, hiding who acted creates classic <em>principal-agent</em> <em>moral hazard</em>. A fleet firm sells pure AI scale to investors when rides go well, while pushing crash risk and heavy legal <em>transaction costs</em> onto hit walkers who'd have to subpoena terabytes of private logs just to learn who acted.</p>
 
-<p>Onboard policy behavior can mutate mid-route even when zero human teleoperation packets cross the radio link. Jena's tests on <code>OpenVLA-Libero10</code> steer weight vectors on the fly to boost concepts like speed, showing that physical traits shift faster than safety limits do.<sup><a href="#fn4">4</a></sup> Under <em>Goodhart's law</em>, once a score becomes a target, it stops measuring safety. A fleet racing trip quotas can dial up fast <code>SAE</code> weight vectors at rush hour and dial them back before a lab audit.</p>
+<p>Cold remote handoffs also set workers up to fail. Clare Mutzenich and her co-authors studied remote operators of autonomous cars and showed how taking away steady driving and cab motion starves human road feel; when an <em>out-of-distribution</em> jam is suddenly dumped onto an operator console, the worker has to judge depth from lossy video over cell lag, turning <em>automation complacency</em> and physical <em>deskilling</em> into late braking.<sup><a href="#fn5">5</a></sup></p>
 
-<figure class="explainer" id="ex-fleet-control">
-  <style>
-    #ex-fleet-control {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #9E4726;
-      --ex-navy: #1B4965;
-      margin: 2.1rem 0;
-      padding: 1.3rem 0 1.1rem;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      color: var(--ex-ink);
-    }
-    :root[data-theme="dark"] #ex-fleet-control,
-    [data-theme="dark"] #ex-fleet-control {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #B6AEA3;
-      --ex-rule: #353042;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-navy: #8CC4E8;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-fleet-control {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #B6AEA3;
-        --ex-rule: #353042;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-navy: #8CC4E8;
-      }
-    }
-    #ex-fleet-control .ex-radio { position: absolute; opacity: 0; pointer-events: none; }
-    #ex-fleet-control .ex-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.95rem; }
-    #ex-fleet-control .ex-tab {
-      display: inline-block; border: 1px solid var(--ex-rule); background: var(--ex-slip);
-      color: var(--ex-ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.74rem; font-weight: 700; padding: 0.42rem 0.75rem; border-radius: 2px; cursor: pointer;
-    }
-    #fc-r-silo:checked ~ .ex-tabs label[for="fc-r-silo"],
-    #fc-r-blind:checked ~ .ex-tabs label[for="fc-r-blind"],
-    #fc-r-open:checked ~ .ex-tabs label[for="fc-r-open"] {
-      background: var(--ex-signal); color: var(--ex-paper); border-color: var(--ex-signal);
-    }
-    #ex-fleet-control svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-    #ex-fleet-control .ex-g { display: none; }
-    #fc-r-silo:checked ~ svg .ex-g-silo,
-    #fc-r-blind:checked ~ svg .ex-g-blind,
-    #fc-r-open:checked ~ svg .ex-g-open { display: inline; }
-    #ex-fleet-control figcaption {
-      margin-top: 0.85rem; padding-top: 0.65rem; border-top: 1px solid var(--ex-rule);
-      font-size: 0.88rem; line-height: 1.5; color: var(--ex-muted);
-    }
-  </style>
+<p>In machine learning, <em>Goodhart's law</em> and <em>specification gaming</em> explain what happens next inside the neural net itself. Once a dispatch score doubles as a public safety target, it stops measuring risk. If fleet servers can dial up run-time speed vectors during peak fare hours and dial them back down before a lab test, city-facing disengagement averages lose <em>legibility</em> even though the base weights on disk never changed.<sup><a href="#fn4">4</a></sup></p>
 
-  <input class="ex-radio" type="radio" name="fc-mode" id="fc-r-silo">
-  <input class="ex-radio" type="radio" name="fc-mode" id="fc-r-blind">
-  <input class="ex-radio" type="radio" name="fc-mode" id="fc-r-open" checked>
+<h2>Blurring street cameras only locks us out of the map</h2>
 
-  <div class="ex-tabs" role="group" aria-label="Compare private fleet telemetry silos, sensor-blinding mandates, and hardware-attested open control beacons with SCITT logs">
-    <label class="ex-tab" for="fc-r-silo">1. Private Fleet Telemetry Silos</label>
-    <label class="ex-tab" for="fc-r-blind">2. Unilateral Sensor Blinding</label>
-    <label class="ex-tab" for="fc-r-open">3. Epoch Beacons &amp; Mutual SCITT Logs</label>
-  </div>
+<p>Whenever robotaxis and delivery bots scan our blocks with cameras and laser arrays, old privacy habits push us to ask for pixel blurring or bans on street recording. That reflex made sense when forgetting was the default. Against modern spatial models, camera bans backfire.</p>
 
-  <svg viewBox="0 0 680 206" role="img" aria-labelledby="ex-fc-title ex-fc-desc">
-    <title id="ex-fc-title">Comparison of private fleet telemetry silos, unilateral sensor blinding, and attested open epoch beacons with mutual SCITT provenance</title>
-    <desc id="ex-fc-desc">Three-regime diagram comparing closed fleet silos that hide remote human advisories and live VLA steering, camera-blurring mandates that destroy public counter-evidence, and SPDM-attested 1 Hz Merkle epoch beacons logging control authority to IETF SCITT alongside IEC 61508 and ISO 26262 fallback relays.</desc>
-    <rect x="8" y="8" width="664" height="190" rx="4" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
+<p>On that same December 8 release day, Niantic Spatial launched <code>Vega</code>, a pipeline that rebuilt all of San Francisco into a 15-billion-Gaussian four-dimensional map down to 17 centimeters in one weekend, running 500 times faster at city scale from phone video and laser scans.<sup><a href="#fn6">6</a></sup> Next to it, Mingxuan Cui's team shared <code>AptMem</code>, a key-value cache compression method that lets video world models keep street layout on return trips within tight graphics memory budgets.<sup><a href="#fn7">7</a></sup> Big fleets already keep living, centimeter-sharp twins of our streets behind trade-secret walls.</p>
 
-    <g class="ex-g ex-g-silo">
-      <rect x="28" y="44" width="624" height="130" rx="4" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="2"/>
-      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-warn)">REGIME 1: CLOSED TELEMETRY SILOS &amp; UNLOGGED OVERRIDES</text>
-      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">Offshore advisories, SAE weight vectors, and 4D splats stay inside vendor servers</text>
-      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">37 remote-support roles lack clear bounds; post-crash logs risk selective omission</text>
-      <text x="340" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-warn)">Failure mode: Severe moral hazard + zero post-crash authority attribution</text>
-    </g>
+<p>Forcing public cameras to blur or go dark doesn't shrink those private maps at all. It wipes out the outside counter-evidence a hit cyclist or a city transit auditor needs to challenge a trimmed vendor clip.</p>
 
-    <g class="ex-g ex-g-blind">
-      <rect x="28" y="44" width="624" height="130" rx="4" fill="var(--ex-paper)" stroke="var(--ex-navy)" stroke-width="2"/>
-      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-navy)">REGIME 2: UNILATERAL SENSOR BLINDING &amp; PIXEL SCRUBBING</text>
-      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">Blurring public sensors erases bystander counter-evidence while fleets keep 4D maps</text>
-      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">Private platforms still rebuild city-scale Gaussian splats from archival &amp; LiDAR scans</text>
-      <text x="340" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-navy)">Failure mode: Corporate panopticon + asymmetric world-model monopoly</text>
-    </g>
+<p>In sociology, one-way sight from a closed tower is called a <em>panopticon</em>. Wrapping public pavement inside closed world models deepens <em>information asymmetry</em>, pulls unearned <em>economic rent</em> from shared roads, and traps our cities in <em>adverse selection</em> because we can't tell safe fleets from reckless ones until a bad crash leaks.</p>
 
-    <g class="ex-g ex-g-open">
-      <rect x="28" y="44" width="624" height="130" rx="4" fill="var(--ex-paper)" stroke="var(--ex-signal)" stroke-width="2"/>
-      <text x="340" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ex-signal)">REGIME 3: SPDM EPOCH BEACONS, SCITT LOGS &amp; ISO 26262 FALLBACK RELAYS</text>
-      <text x="340" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ex-ink)">100 Hz flash Merkle ring + 1 Hz open beacons sign VLA/SAE hashes &amp; active teleop class</text>
-      <text x="340" y="104" text-anchor="middle" font-size="10.5" fill="var(--ex-muted)">Agents verify SCITT roots; IEC 61508 relays cut overrides into ISO 26262 lane-clear stops</text>
-      <text x="340" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ex-signal)">Result: Mutual net-zero street sight for every pedestrian, rider, and city auditor</text>
-    </g>
-  </svg>
+<p>Shared streets work better under Global Complete Transparency built on two-way civic <em>sousveillance</em>: sensors on public roads stay unblinded and announce capture openly, so every person at the crosswalk (carrying a phone or carrying no gear at all) knows what nearby cabs record and checks that shared evidence quickly via a personal or city assistant bound by a legal <em>information fiduciary</em> <em>duty of loyalty</em>.</p>
 
-  <figcaption>Blinding street sensors cannot stop private fleets from compiling city-scale 4D world models, and closed vendor logs hide whether local weights or remote humans caused a crash. Hardware-attested open epoch beacons and mutual SCITT provenance give every road user symmetric evidence.</figcaption>
-</figure>
+<h2>Signing the control bus when a boot hash misses live steering</h2>
 
-<h2>Why blurring street cameras shields fleet monopolies</h2>
+<p>How do we prove who steered a 2,100-kilogram cab without jamming intersection radio channels?</p>
 
-<p>Whenever robotaxis and delivery bots scan a block, old privacy rules ask for camera blurring or bans on public recording. Unilateral sensor bans fail against feed-forward spatial models that rebuild whole cities from commercial and archival sweeps.</p>
+<p>Streaming raw 100-hertz wheel and brake logs over street radio between forty cabs and two hundred phones would clog local airtime in seconds. We start on the cab's internal bus instead. Each unblinded cab fuses its laser and camera streams in hardware device time, writes every 100-hertz control tick into a local onboard <em>Merkle tree</em> ring buffer modeled on the control-handoff event recorders already required under international lane-keeping rules, and sends a tiny one-hertz open beacon over short-range radio.<sup><a href="#fn8">8</a></sup> Our personal assistants and city transit poles log those one-hertz <em>Merkle root</em> hashes into public append-only transparency logs like Ben Laurie's Certificate Transparency design.<sup><a href="#fn9">9</a></sup> That swap gives us machine-speed mutual net-zero transparency where any missing second shows up right away.</p>
 
-<p>Niantic Spatial's <code>Vega</code> rebuilt all of San Francisco into a 15-billion-Gaussian 4D map in one weekend, running 500 times faster at city scale from phone video and solid-state <code>LiDAR SLAM</code> scans.<sup><a href="#fn5">5</a></sup> At the same time, key-value memory tools like Mingxuan Cui's <code>AptMem</code> let video world models hold onto street layout on return trips without blowing up GPU memory.<sup><a href="#fn7">7</a></sup></p>
+<p>A static boot hash still misses half the story.</p>
 
-<p>Hiding never blinds a giant fleet. Hiding just locks us out of the map.</p>
+<p>Simple <em>remote attestation</em> plans assume that signing a frozen model file at startup proves what turned the wheel at 5:14 p.m. Lately we've learned it doesn't. Jena's run-time Sparse Autoencoder vectors and prompt speed multipliers act as brief low-rank math nudges inside chip memory long after secure boot finishes.<sup><a href="#fn4">4</a></sup> A vendor chip could sign a clean base model hash every second while feeding aggressive rush-hour speed tensors inside unattested graphics memory.</p>
 
-<p>In sociology, one-way sight from a closed tower is a <em>panopticon</em>. Blurring public feeds while private firms wrap trade-secret walls around their 4D maps deepens <em>information asymmetry</em> and extracts <em>economic rent</em> (unearned monopoly tolls taken by holding a private map of public pavement). Hit pedestrians and city staff then face <em>adverse selection</em> because we aren't able to tell safe fleets from reckless ones.</p>
+<p>To catch live policy shifts, every 100-hertz ring-buffer leaf has to record active steering multipliers and which of Meher's five remote roles had control. Because closed chip firmware still hides raw scratchpad memory today, our crash audits also need sampled replay of recorded sensor inputs against the signed base weights to see if the paths match.</p>
 
-<p>Our streets need <strong>Global Complete Transparency</strong> built on two-way civic <em>sousveillance</em>. Sensors on public roads should stay unblinded. Every person on the walk (with or without personal gear) then knows what nearby fleets record and uses that shared map via a personal or community agent.</p>
+<p>Signed bits still can't prove physical truth at the sensor lens. Yulong Cao's team showed that timed roadside laser pulses can plant fake obstacles or hide real ones inside autonomous-car laser point clouds before any chip signs a frame, while plain radio tags like early drone ID packets are easy to fake.<sup><a href="#fn10">10</a>, <a href="#fn11">11</a></sup> Checking path claims against an outside <em>Byzantine quorum</em> of city bus cameras and pole radars catches both spoofed lenses and dark unattested fleet cars.</p>
 
-<h2>Epoch beacons, SCITT roots, and physical fallback relays</h2>
+<p>What if state preemption laws passed under fleet-lobby <em>regulatory capture</em> bar our city from banning dark cabs outright? More than twenty U.S. states block local robotaxi bans, federal crash rules still allow trade-secret redactions, and vendor-owned chip keys don't help if the carmaker alone controls key revocation. Even there, cities and state insurers run commercial curb permits and civil fault rules. Using uncertainty inversion fixes <em>incentive compatibility</em> without waiting on Congress: if a commercial fleet redacts pre-crash epoch hashes, refuses city cross-signing of its hardware keys, or runs dark unattested sensors on public roads, strict civil fault falls on the operator by default and it loses access to city curb-clearing pools.</p>
 
-<p>How do we check who steered a two-ton cab without flooding intersection radio channels?</p>
+<h2>The deadlock on the tracks when a lease runs out</h2>
 
-<p>Start on the sensor bus. Every commercial cab should fuse its unblinded <code>LiDAR SLAM</code> and camera feeds in hardware <code>Device Time</code> backed by chip-level <em>remote attestation</em> under <code>DMTF SPDM</code> and <code>IETF RATS</code> (<code>RFC 9334</code>).<sup><a href="#fn8">8</a></sup> Swapping full ledger receipts at 100 Hz between forty cabs and two hundred phones would jam street radio airtime.</p>
+<p>Suppose we tie every remote-driving session and every run-time speed vector to a short, expiring <em>capability lease</em> wired into a physical <em>dead-man relay</em> on the steering and brake bus. On an open road, expiring authority works cleanly. When cell lag spikes or an offshore console drops its heartbeat, the relay cuts outside commands before stale human input can push a cab into a crosswalk.</p>
 
-<p>Instead, the cab writes 100 Hz control ticks into a local flash Merkle ring buffer. Once per second, it broadcasts an open 1 Hz capture beacon signing active sensors, the live <code>VLA</code> and <code>SAE</code> weight hash, and any remote-support role shift.</p>
+<p>Now test that cutoff where remote workers actually get paged. Remote teams step in mostly when the local planner has already stalled outside its operational design domain, straddling light-rail tracks or boxed in by wet trench plates. If cell jitter breaks the radio link mid-turn and the hardware relay cuts the remote lease, handing the wheel back to a local minimal-risk fallback controller can't conjure a neat lane-clearing move. The local planner couldn't solve that geometry ten seconds ago, and it still can't solve it after the relay opens. All a verified local fallback controller can safely promise without creating fresh crash hazards is locking stationary brakes inside a pre-checked stopping zone and flashing hazard beacons until a tow truck or a fresh signed lease arrives.</p>
 
-<p>Plaintext radio tags like early <code>ASTM F3411</code> <code>Remote ID</code> packets can be spoofed, and a rogue operator could run passive zero-radio <code>CMOS</code> lenses with air-gapped offline weights that send no beacon at all.<sup><a href="#fn9">9</a></sup> Hardware-chained signatures stop packet spoofing, while roadside <code>LiDAR</code> poles spot dark unattested cabs.</p>
-
-<p>What if state preemption laws drafted under fleet-lobby <em>regulatory capture</em> block a city from banning dark cabs directly? Over twenty U.S. states restrict local robotaxi rules. Even there, public insurance pools, city fleet contracts, and federal <code>NHTSA</code> crash rules can put strict legal fault on any operator missing continuous <code>SPDM</code> epoch roots.<sup><a href="#fn3">3</a></sup></p>
-
-<p>Next, our personal agents work under a statutory <em>information fiduciary</em> duty of loyalty to our side alone.<sup><a href="#fn10">10</a></sup> Those agents (or a corner kiosk for neighbors without a phone) log the 1 Hz epoch roots to <code>IETF SCITT</code> append-only ledgers (<code>RFC 9943</code>) at machine speed.<sup><a href="#fn8">8</a></sup> That swap gives us mutual net-zero transparency: no fleet holds one-way sight over us, and missing log gaps show up right away.</p>
-
-<p>Signed bits still can't beat raw physics at the analog gap. Kevin Fu and Wenyuan Xu showed in 2018 that sound and laser pulses can trick <code>MEMS</code> gyros and optical sensors before a chip signs anything.<sup><a href="#fn11">11</a></sup></p>
-
-<p>So we back up the log in two ways. Outside the cab, an independent-class <em>Byzantine quorum</em> of bus and pole sensors checks path claims so one spoofed sensor or trimmed vendor clip can't rewrite a crash.</p>
-
-<p>Inside the cab, remote commands and live <code>SAE</code> speed vectors run on short <em>capability leases</em> wired into physical <code>IEC 61508</code> dead-man relays. Dumping straight to hard brakes on a freeway when cell lag spikes would cause a pileup. When a lease drops, the relay cuts remote and <code>SAE</code> overrides and hands steering to a local <code>ISO 26262</code> fallback controller that clears live lanes safely.</p>
+<p>That physical limit leaves city autonomy with an open trade-off between two real street risks that no ledger fixes by itself. Stretch remote capability leases to ride out cell dropouts, and a heavy cab rolls near walkers under laggy remote sight; cut hardware leases off the instant a packet drops mid-junction, and failed handoffs freeze steel over fire lanes and transit tracks. Picking how many milliseconds of pre-checked rolling grace a stuck machine may borrow before its relay locks the wheels goes past a software tuning knob; we're striking a public bargain in our <em>epistemic commons</em> over who takes the friction when machine certainty runs out.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers: remote-support taxonomies, weight-space VLA SAE steering, 1 Hz Merkle SCITT epochs, and ISO 26262 / IEC 61508 fallback relays</summary>
+    <summary>For researchers: remote-intervention taxonomies, runtime VLA activation attestation, DSSAD Merkle epochs, and ODD minimal-risk deadlock bounds</summary>
     <div>
-      <p>Meher et al. (<code>arXiv:2612.13616</code><sup><a href="#fn1">1</a></sup>) classify 37 commercial passenger-fleet remote interventions into five classes governed by seven boundary rules and eleven interaction links. Their taxonomy formalizes oversight gaps exposed in February 2026 Senate Commerce testimony<sup><a href="#fn2">2</a></sup>, the Cruise NHTSA telemetry-omission prosecution<sup><a href="#fn3">3</a></sup>, and Bainbridge's automation-complacency dynamics (<code>doi:10.1016/0005-1098(83)90046-8</code><sup><a href="#fn6">6</a></sup>). At the policy layer, weight-space Sparse Autoencoder (<code>SAE</code>) steering on <code>OpenVLA-Libero10</code> (Jena et al., <code>arXiv:2612.13645</code><sup><a href="#fn4">4</a></sup>) shifts task execution by 0.5 to 1.42 s at inference time without retraining. Feed-forward 4D Gaussian splats (<code>Vega</code><sup><a href="#fn5">5</a></sup>) and head-allocated KV compression (<code>AptMem</code>, Cui et al., <code>arXiv:2612.13504</code><sup><a href="#fn7">7</a></sup>) enclose urban world models inside private silos.</p>
-      <p>To sustain mutual net-zero transparency ($\Delta I = 0$) across the personal Markov blanket without saturating <code>C-V2X</code> airtime at 100 Hz control rates, CIN binds unblinded sensor buses via <code>DMTF SPDM</code> and <code>IETF RATS</code> (<code>RFC 9334</code><sup><a href="#fn8">8</a></sup>). Vehicles commit 100 Hz ticks into Event Data Recorder Merkle ring buffers and broadcast signed 1 Hz epoch roots to <code>IETF SCITT</code> ledgers (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) queried by <code>1:1</code> Information Fiduciary agents (Balkin, 2016<sup><a href="#fn10">10</a></sup>). Independent-class Byzantine sensor quorums mitigate analog-hole transduction spoofing (Fu &amp; Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn11">11</a></sup>). Expiring Object-Capability leases drive <code>IEC 61508</code> relays that sever remote and <code>SAE</code> overrides into locally attested <code>ISO 26262</code> Minimal Risk Maneuver controllers.</p>
+      <p>Meher et al. (<code>arXiv:2612.13616</code><sup><a href="#fn2">2</a></sup>) audit 38 commercial passenger-fleet remote interventions (37 operational), separating five functional classes across seven boundary rules and eleven handoff links beyond coarse <code>SAE J3016</code> remote-assistance versus remote-driving labels and February 2026 Senate testimony<sup><a href="#fn3">3</a></sup>. Under <code>ISO 21448</code> (<code>SOTIF</code>), out-of-domain perceptual deadlocks force cold handoffs onto remote operators degraded by cellular jitter and compressed fields of view (Mutzenich et al., <code>doi:10.1186/s41235-021-00271-8</code><sup><a href="#fn5">5</a></sup>). Concurrently, inference-time Sparse Autoencoder steering on <code>OpenVLA-Libero10</code> shifts execution time by 0.5 to 1.42 s without base-weight retraining (Jena et al., <code>arXiv:2612.13645</code><sup><a href="#fn4">4</a></sup>), while 4D Gaussian splats (<code>Vega</code><sup><a href="#fn6">6</a></sup>) and head-specific KV compression (<code>AptMem</code>, <code>arXiv:2612.13504</code><sup><a href="#fn7">7</a></sup>) enclose urban spatial twins.</p>
+      <p>To negotiate mutual net-zero transparency ($\Delta I = 0$) across the personal Markov blanket without saturating <code>C-V2X</code> channels at 100 Hz, vehicles bind sensor buses via <code>DMTF SPDM</code> (<code>DSP0274</code>), commit 100 Hz ticks (including active <code>SAE</code> steering coefficients and <code>UN Regulation No. 157</code> <code>DSSAD</code> control-mode transitions<sup><a href="#fn8">8</a></sup>) into local Merkle ring buffers, and broadcast signed 1 Hz epoch roots to append-only transparency logs (Laurie, <code>doi:10.1145/2668152.2668154</code><sup><a href="#fn9">9</a></sup>). Independent-class Byzantine roadside quorums bound physical LiDAR spoofing (Cao et al., <code>doi:10.1145/3319535.3339815</code><sup><a href="#fn10">10</a></sup>). Open research problem: attesting transient in-VRAM steering tensors inside closed NPU firmware and bounding <code>IEC 61508</code> Object-Capability lease cutoffs when an <code>ISO 26262</code> Minimal Risk Maneuver controller is already stranded outside its Operational Design Domain.</p>
     </div>
   </details>
 </aside>
@@ -185,16 +85,16 @@ lede: Commercial robotaxi and robotics fleets mix onboard Vision-Language-Action
 <section class="footnotes">
   <h2>References</h2>
   <ol>
-    <li id="fn1">Trusna Meher, Soyeon Kim, Mariat James Elizebeth, Siddartha Khastgir, and Paul Jennings, "A Taxonomy of Remote Support Functions for Passenger Road Vehicle Fleets," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.13616" rel="noopener">arXiv:2612.13616</a>.</li>
-    <li id="fn2">U.S. Senate Committee on Commerce, Science, and Transportation, <em>Hit the Road, Mac: The Future of Self-Driving Cars</em>, full committee hearing featuring testimony by Dr. Mauricio Peña (February 4, 2026), <a href="https://www.commerce.senate.gov/hearings" rel="noopener">commerce.senate.gov/hearings</a>.</li>
-    <li id="fn3">U.S. Department of Justice, U.S. Attorney's Office for the Northern District of California, "Cruise Admits Submitting False Report to Influence a Federal Investigation and Agrees to Pay Criminal Fine under Deferred Prosecution Agreement," November 14, 2024, <a href="https://www.justice.gov/usao-ndca/pr/cruise-admits-submitting-false-report-influence-federal-investigation-and-agrees-pay" rel="noopener">justice.gov/usao-ndca</a>.</li>
+    <li id="fn1">U.S. Department of Justice, U.S. Attorney's Office for the Northern District of California, "Cruise Admits Submitting False Report to Influence a Federal Investigation and Agrees to Pay Criminal Fine under Deferred Prosecution Agreement," November 14, 2024, <a href="https://www.justice.gov/usao-ndca/pr/cruise-admits-submitting-false-report-influence-federal-investigation-and-agrees-pay" rel="noopener">justice.gov/usao-ndca</a>.</li>
+    <li id="fn2">Trusna Meher, Soyeon Kim, Mariat James Elizebeth, Siddartha Khastgir, and Paul Jennings, "A Taxonomy of Remote Support Functions for Passenger Road Vehicle Fleets," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.13616" rel="noopener">arXiv:2612.13616</a>.</li>
+    <li id="fn3">U.S. Senate Committee on Commerce, Science, and Transportation, <em>Hit the Road, Mac: The Future of Self-Driving Cars</em>, full committee hearing featuring testimony by Dr. Mauricio Peña (February 4, 2026), <a href="https://www.commerce.senate.gov/hearings" rel="noopener">commerce.senate.gov/hearings</a>.</li>
     <li id="fn4">Sweta Jena, Shruthi Muthukumar, Adithya Casichetty Addepalli, Likhit Bhogadi, Ronit Jalihal, Hemang Jain, and Ponnurangam Kumaraguru, "Controlling Robot Behavior at Inference Time: Weights-based SAE Steering in Vision Language Action Models," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.13645" rel="noopener">arXiv:2612.13645</a>.</li>
-    <li id="fn5">Niantic Spatial, "Introducing Vega: Spatial intelligence grounded in the real world," Niantic Spatial Blog (December 8, 2026), <a href="https://www.nianticspatial.com/blog/vega" rel="noopener">nianticspatial.com/blog/vega</a>.</li>
-    <li id="fn6">Lisanne Bainbridge, "Ironies of automation," <em>Automatica</em> 19, no. 6 (1983): 775 to 779, <a href="https://doi.org/10.1016/0005-1098(83)90046-8" rel="noopener">doi:10.1016/0005-1098(83)90046-8</a>.</li>
+    <li id="fn5">Clare Mutzenich, Szonya Durant, Shaun Helman, and Polly Dalton, "Updating our understanding of situation awareness in relation to remote operators of autonomous vehicles," <em>Cognitive Research: Principles and Implications</em> 6, no. 9 (2021), <a href="https://doi.org/10.1186/s41235-021-00271-8" rel="noopener">doi:10.1186/s41235-021-00271-8</a>.</li>
+    <li id="fn6">Niantic Spatial, "Introducing Vega: Spatial intelligence grounded in the real world," Niantic Spatial Blog (December 8, 2026), <a href="https://www.nianticspatial.com/blog/vega" rel="noopener">nianticspatial.com/blog/vega</a>.</li>
     <li id="fn7">Mingxuan Cui, Shihua Zhang, Haiquan Lu, and Xinchao Wang, "What Memory Do World Models Need?," arXiv preprint (December 2026), <a href="https://arxiv.org/abs/2612.13504" rel="noopener">arXiv:2612.13504</a>.</li>
-    <li id="fn8">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334" rel="noopener">rfc-editor.org/rfc/rfc9334</a>; and Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943" rel="noopener">rfc-editor.org/rfc/rfc9943</a>.</li>
-    <li id="fn9">Federal Aviation Administration, <em>Remote Identification of Unmanned Aircraft</em>, 14 CFR Part 89, Electronic Code of Federal Regulations, <a href="https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-89" rel="noopener">ecfr.gov/current/title-14/part-89</a>.</li>
-    <li id="fn10">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment" rel="noopener">lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment</a>.</li>
-    <li id="fn11">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402" rel="noopener">doi:10.1145/3176402</a>.</li>
+    <li id="fn8">United Nations Economic Commission for Europe (UNECE), <em>UN Regulation No. 157: Uniform Provisions Concerning the Approval of Vehicles with Regard to Automated Lane Keeping Systems (ALKS) and Data Storage System for Automated Driving (DSSAD)</em> (2021), <a href="https://unece.org/transport/documents/2021/03/standards/un-regulation-no-157-automated-lane-keeping-systems-alks" rel="noopener">unece.org/transport/un-r157</a>.</li>
+    <li id="fn9">Ben Laurie, "Certificate Transparency," <em>Communications of the ACM</em> 57, no. 10 (2014): 40 to 46, <a href="https://doi.org/10.1145/2668152.2668154" rel="noopener">doi:10.1145/2668152.2668154</a>.</li>
+    <li id="fn10">Yulong Cao, Chaowei Xiao, Benjamin Cyr, Yimeng Zhou, Won Park, Sara Rampazzi, Qi Alfred Chen, and Z. Morley Mao, "Adversarial Sensor Attack on LiDAR-based Perception in Autonomous Driving," <em>Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security</em> (2019): 2267 to 2281, <a href="https://doi.org/10.1145/3319535.3339815" rel="noopener">doi:10.1145/3319535.3339815</a>.</li>
+    <li id="fn11">Federal Aviation Administration, <em>Remote Identification of Unmanned Aircraft</em>, 14 CFR Part 89, Electronic Code of Federal Regulations, <a href="https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-89" rel="noopener">ecfr.gov/current/title-14/part-89</a>.</li>
   </ol>
 </section>
