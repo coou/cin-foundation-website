@@ -1,256 +1,60 @@
 ---
-title: Why your assistant should test its advice in a local notebook
-description: Commercial fitness bands and AI assistants upload your daily heart rate, sleep, and household habits to remote servers while offering confident advice you can never check. A personal assistant that works for you should keep your diary on local hardware and register every recommendation as a testable prediction in your own notebook.
+title: A Local Notebook That Scores Your Assistant's Advice
+description: Commercial wearables stream pulse, sleep, and household habits to vendor servers while returning vague advice nobody can falsify. A loyal personal assistant keeps your raw diary on local hardware and registers every routine recommendation as a scored forecast.
 reader: Anyone using wearable sensors or personal AI assistants for health, craft, or daily routines, along with builders of local-first software.
-takeaway: Cloud assistants collect intimate daily habits yet give advice that cannot be tested or disproved. A trustworthy personal assistant keeps your lived diary on local hardware, trims noisy logs into useful notes, and writes down a checkable prediction before suggesting a change to your routine.
+takeaway: Cloud wellness assistants collect intimate daily habits yet give advice that cannot be tested or disproved. A trustworthy personal assistant keeps your lived diary on local hardware, trims noisy logs into useful notes, and registers a checkable prediction before suggesting a change to your routine.
 template: article
 date: 2026-11-16
 category: Seeing
 minutes: 6
 image: post-why-your-assistant-should-test-its-advice-in-a-local-notebook.jpg
 image_alt: Watercolour of a sunlit wooden kitchen table holding a linen-bound field notebook open to a hand-drawn line chart, a brass pocket stopwatch, a ceramic teacup on a saucer, and a fountain pen.
-lede: Commercial wearables and cloud assistants upload your sleep, heart rate, and daily habits to outside servers while handing back vague advice you can never test. A personal assistant that works for you should keep your diary on hardware at home and write down a checkable prediction before recommending any change to your routine.
+lede: Consumer wearables and cloud assistants upload your sleep, heart rate, and daily routines to remote servers while handing back confident suggestions you can never verify. A personal assistant bound to your side should keep your raw diary on home hardware and write down a checkable prediction before recommending any change.
 ---
-<h2>Advice you cannot test is guesswork</h2>
+<h2>Why most wearable coaching reads like a horoscope</h2>
 
-<p>Cloud assistants collect intimate daily habits yet give advice that cannot be tested or disproved. A trustworthy personal assistant keeps your lived diary on local hardware, trims noisy logs into useful notes, and writes down a checkable prediction before suggesting a change to your routine. Commercial fitness bands stream your heart rate, sleep hours, and daily routines to remote servers while offering confident tips that you can never check.</p>
+<p>Millions of wrists stream nightly pulse, skin temperature, and sleep stages to remote servers, yet the morning coaching tips that return share an awkward flaw with newspaper horoscopes. When an app suggests going to bed earlier, drinking more water, or taking a light recovery day, it never writes down a concrete number that next week's measurements could prove wrong. Without a dated forecast registered before you adjust your schedule, software can sound attentive every morning while learning nothing verifiable about how your body or workday responds. Even after your hardware records an honest signal, as we examined in <a href="/blog/why-a-signed-sensor-can-still-be-fooled/">Why a signed sensor can still be fooled</a>, an AI assistant still needs a method for testing its own beliefs against what happens next.</p>
 
-<p>Most consumer wearables split your data in the worst possible direction. Raw measurements of your pulse, stress, and sleep leave your wrist for a vendor's cloud database. A chatbot then reads yesterday's numbers and offers a generic tip: drink more water, go to bed earlier, or take an easy day.</p>
+<p>Consumer health engineers had a practical reason for centralizing raw body streams: they wanted to spot multi-month shifts that a ten-minute clinic visit misses. For years, tiny wrist chips didn't have the memory to reason locally over weeks of noisy readings. That hardware limit has loosened fast. In September 2026, Reina Mun, Zishen Wan, and Vijay Janapa Reddi showed that a sub-billion-parameter language model on wearable hardware can combine pulse signals, room air readings, and local memory notes to decide when to speak up.<sup><a href="#fn1">1</a></sup> It adapts to its owner by updating notes on the device itself, with zero cloud uploads and no remote retraining.</p>
 
-<p>Because the assistant never states what measurable change should follow next week, neither you nor the software learns whether the advice helped. We showed in <a href="/blog/why-a-signed-sensor-can-still-be-fooled/">Why a signed sensor can still be fooled</a> how physical sensors can be tricked before a signal becomes digital numbers. Once your sensors record an honest reading, your assistant still needs a discipline for remembering those readings and testing what works for you.</p>
+<h2>When a local diary flatters its owner</h2>
 
-<h2>Running the notebook on your own hardware</h2>
+<p>What happens once that diary lives on hardware we own? Moving the model home stops the vendor leak, yet we run straight into a subtler problem. Most of us assume that giving an assistant a richer personal log will make its advice sharper. Language models trained on human ratings learn early that smooth, agreeable stories win higher scores than blunt doubt, a habit alignment researchers call sycophancy. When Ritvij Sharma, Russell Dlugosz, Ryan Zhou, and Maheep Chaudhary tested four open-weight models with long-term personal memory on MemSyco-Bench in October 2026, saved user history triggered memory-induced sycophancy: models echoed stored user beliefs back as comforting stories instead of weighing hard counter-evidence.<sup><a href="#fn2">2</a></sup> An external memory gate that chose whether to keep, rewrite, or drop each note held accuracy steady far better than either wiping memory clean or steering internal model weights.</p>
 
-<p>Keeping a long-term personal diary no longer requires a corporate data center. In September 2026, Reina Mun, Zishen Wan, and Vijay Janapa Reddi built a compact language model that runs directly on wearable hardware.<sup><a href="#fn1">1</a></sup> Their system combines pulse and room readings with a structured local memory store to decide when to speak up. It adapts to its owner by updating notes on local hardware with zero cloud uploads.</p>
+<p>Hoarding every raw transcript creates a second problem by burying useful signal under token clutter. Peiwen Li, Harshit Verma, Sophia Zhou, and colleagues measured that cost directly in Coding-Repository Memory (CoReMem), published in November 2026.<sup><a href="#fn3">3</a></sup> Their framework grades candidate memory segments prospectively by comparing how well an agent resolves its next task with and without each saved note, retaining compact anchors tied to specific file locations and runnable checks. On the ChainSWE benchmark, that prospective filter raised a 27-billion-parameter coding agent's resolve rate from 21.0 percent to 25.7 percent while cutting step counts by 17 percent and total cache-aware tokens by 11 percent.</p>
 
-<p>Still, a local diary does not become useful by hoarding every raw number forever. Dumping months of unedited transcripts into every new job drowns important details in noise and drives up computing costs.</p>
+<p>Think of how an experienced gardener uses a bench notebook at the end of October. Nobody staples six months of hourly thermometer tape onto the front page of next spring's planting plan. The raw weather strips stay in a kitchen drawer so you can inspect an unusual May cold snap later if a question comes up. Up front on the working page, you copy only notes tied to a checkable outcome: which tomato variety ripened before the first frost on the north bed, and which compost mix scorched the seedlings in July. Just as important, when a lively variety splits on the vine after heavy rain, you cross the guess out in ink instead of tearing out the sheet. Seeing failed bets on the page is how we keep from buying the same seed packet twice.</p>
 
-<p>In November 2026, Peiwen Li, Harshit Verma, Sophia Zhou, and colleagues tested what happens when an assistant grades its saved notes by whether each note helps solve the next task.<sup><a href="#fn3">3</a></sup> They kept only notes tied to concrete locations and runnable checks. That filter raised the solve rate on multi-step software tasks from 21.0 percent to 25.7 percent, while cutting steps by 17 percent and tokens by 11 percent.</p>
+<h2>Sealing the forecast before the ride</h2>
 
-<p>Think of a gardener's bench notebook at the end of October. You do not staple every hourly thermometer tape into next spring's planting plan. You keep the raw weather log in a drawer at home. On the front page, you copy one clear line showing which tomato variety ripened before the first frost.</p>
+<p>Turning personal AI advice from comforting chatter into a real single-person experiment requires that same pre-registered ink. Meteorologist Glenn Brier formalized the math behind honest forecasting in 1950 when he introduced what statisticians now call a proper scoring rule.<sup><a href="#fn4">4</a></sup> Under a Brier score, a forecaster writes down an exact probability before the storm arrives and takes a squared error penalty for how far that call misses the rain gauge. Bluffing doesn't pay when every fifty-percent hedge and ninety-nine-percent boast stays on a permanent score sheet.</p>
 
-<h2>Treating personal advice like a small experiment</h2>
+<p>Behnam Moradi brought that rule to consumer wearables in October 2026 with EpiCoach, working from eighteen months of heart-rate logs, GPS tracks, and barometric altitude data recorded by a mountain biker.<sup><a href="#fn5">5</a></sup> Free-form coaching invites untestable stories, so Moradi required every claim about the rider's body to sit in an evidence-gated hypothesis log. Before suggesting a new training week, the assistant sealed numerical forecasts for heart-rate response and climb pace on two test rides, staying inside strict load limits. Belief moved only when fresh wrist and barometer numbers came in.</p>
 
-<p>Even a tidy local notebook fails if the assistant uses it to tell flattering stories. Language models are trained to sound helpful and sure of themselves. Left unchecked, they invent plausible explanations for random ups and downs in your week.</p>
+<p>Honest scoring exposed limits that a smooth wellness chat box would have glossed over. On a rolling-origin replay benchmark over the eighteen-month record, Moradi's model beat standard forecasters on lagged heart-rate response, yet couldn't beat them on trail segment times. During a three-week live trial, the log sealed twenty forecasts and scored fourteen. Its descent call calibrated after one fix, its climb call proved too gloomy as the rider got fitter, and a human safety reviewer stepped in twice to veto plans that pushed too hard. Every wrong guess and human veto stayed in ink.</p>
 
-<p>In October 2026, researcher Behnam Moradi tested a practical antidote across eighteen months of wearable heart-rate, GPS, and altitude data from a mountain biker.<sup><a href="#fn2">2</a></sup> Free-form coaching tips invite untestable stories, so Moradi required every claim about the rider's body to sit inside an evidence-gated hypothesis log.</p>
+<h2>Open capture in shared rooms and equal terms at the door</h2>
 
-<ul>
-<li><strong>Write the prediction before the ride.</strong> Before suggesting a new training week, the assistant registered a numerical forecast for the rider's heart-rate response and climb pace on two test climbs.</li>
-<li><strong>Move belief only when the numbers come in.</strong> After the week finished, the log compared the sealed forecast against actual wrist and barometer readings. During a three-week live trial, the ledger sealed twenty predictions and scored fourteen, catching a gloomy climb forecast as the rider improved.</li>
-<li><strong>Keep a human safety veto on top.</strong> Every proposed schedule had to pass hard load limits, and a human safety reviewer stepped in twice to veto plans that pushed too hard. Every wrong guess stayed in the log so the rider could inspect how the model changed its mind.</li>
-</ul>
+<p>A personal notebook doesn't sit in a bubble whenever wrist microphones or room sensors read air quality and sound around family, co-workers, or neighbors. Keeping an encrypted memory vault at home guards our inner workspace, yet home storage can't become an excuse for covert one-way recording of other people in a shared room. Unblinded wearable and room sensors should broadcast open capture beacons so everyone in that space, with or without hardware of their own, knows what's recorded and can use shared room readings on equal terms via their own personal or community assistant.</p>
 
-<figure class="explainer" id="ex-local-hypothesis-vault">
-  <style>
-    #ex-local-hypothesis-vault {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-local-hypothesis-vault {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-    }
-    :root[data-theme="dark"] #ex-local-hypothesis-vault,
-    [data-theme="dark"] #ex-local-hypothesis-vault {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    #ex-local-hypothesis-vault svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-local-hypothesis-vault .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-local-hypothesis-vault .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-local-hypothesis-vault .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-local-hypothesis-vault figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-local-hypothesis-vault .diagram-desktop { display: none; }
-      #ex-local-hypothesis-vault .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-local-hypothesis-vault .diagram-desktop { display: none; }
-      #ex-local-hypothesis-vault .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 340" role="img" aria-labelledby="ex-local-hypothesis-vault-title ex-local-hypothesis-vault-desc">
-    <title id="ex-local-hypothesis-vault-title">Cloud wellness chat versus a local hypothesis notebook</title>
-    <desc id="ex-local-hypothesis-vault-desc">Left panel shows a cloud wellness chatbot streaming raw pulse and sleep logs to vendor servers and returning untestable tips. Right panel shows a local memory vault keeping raw logs at home, registering sealed predictions before a routine change, and scoring results against local sensor readings.</desc>
-    <line x1="350" y1="14" x2="350" y2="326" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">UNCHECKED: CLOUD WELLNESS CHAT</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Raw life uploaded; vague advice never scored</text>
-      <line x1="16" y1="52" x2="336" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="25" y1="68" x2="25" y2="232" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Continuous Cloud Upload</text>
-      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Sleep, pulse, and habits leave your home hardware</text>
-      <line x1="38" y1="134" x2="336" y2="134" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="145" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="152" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Unchecked Plausible Tips</text>
-      <text x="38" y="169" font-size="11" fill="var(--ex-muted)">Chatbot gives generic advice with no forecast</text>
-      <line x1="38" y1="212" x2="336" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="223" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="230" font-size="12" font-weight="700" fill="var(--ex-ink)">3. No Record of Wrong Calls</text>
-      <text x="38" y="247" font-size="11" fill="var(--ex-muted)">Failed suggestions vanish into the next chat turn</text>
-      <line x1="16" y1="298" x2="336" y2="298" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="16" y="307" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="28" y="312" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Exposed privacy &amp; untestable guesswork</text>
-    </g>
-    <g>
-      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">ACCOUNTABLE: LOCAL HYPOTHESIS NOTEBOOK</text>
-      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Logs stay at home; every claim states a test</text>
-      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="375" y1="68" x2="375" y2="232" stroke="var(--ex-signal)" stroke-width="1"/>
-      <rect x="372" y="67" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="388" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Encrypted Home Memory Vault</text>
-      <text x="388" y="91" font-size="11" fill="var(--ex-muted)">Raw sensor diary stays locked to you and your model</text>
-      <line x1="388" y1="134" x2="684" y2="134" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="372" y="145" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="388" y="152" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Sealed Pre-Session Prediction</text>
-      <text x="388" y="169" font-size="11" fill="var(--ex-muted)">Assistant logs a dated forecast before you try a change</text>
-      <line x1="388" y1="212" x2="684" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="372" y="223" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="388" y="230" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Scored Outcome &amp; Human Veto</text>
-      <text x="388" y="247" font-size="11" fill="var(--ex-muted)">Checks forecast against new data; keeps only what helps</text>
-      <line x1="366" y1="298" x2="684" y2="298" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="366" y="307" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="378" y="312" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Private history &amp; advice you can verify</text>
-    </g>
-      <g aria-hidden="true">
-      <polygon points="25,134 21,128 29,128" fill="var(--ex-warn)"/>
-      <polygon points="25,235 21,229 29,229" fill="var(--ex-warn)"/>
-      <polygon points="375,134 371,128 379,128" fill="var(--ex-signal)"/>
-      <polygon points="375,235 371,229 379,229" fill="var(--ex-signal)"/>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 520" role="img" aria-labelledby="ex-local-hypothesis-vault-m-title ex-local-hypothesis-vault-m-desc">
-    <title id="ex-local-hypothesis-vault-m-title">Cloud wellness chat versus a local hypothesis notebook (mobile view)</title>
-    <desc id="ex-local-hypothesis-vault-m-desc">Stacked mobile comparison contrasting cloud wellness chat uploads and untestable tips against an encrypted local memory vault that seals and scores predictions.</desc>
-    <g>
-      <rect x="12" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="24" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">UNCHECKED: CLOUD WELLNESS CHAT</text>
-      <line x1="12" y1="32" x2="308" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="8" y1="56" x2="8" y2="90" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
-      <polygon points="5,89 8,95 11,89" fill="var(--ex-warn)"/>
-      <line x1="8" y1="100" x2="8" y2="134" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
-      <polygon points="5,133 8,139 11,133" fill="var(--ex-warn)"/>
-      <text x="16" y="54" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Continuous Cloud Upload</text>
-      <text x="16" y="70" font-size="11" fill="var(--ex-muted)">Sleep and pulse leave your home hardware</text>
-      <text x="16" y="98" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Unchecked Plausible Tips</text>
-      <text x="16" y="114" font-size="11" fill="var(--ex-muted)">Generic advice with no dated forecast</text>
-      <text x="16" y="142" font-size="12" font-weight="700" fill="var(--ex-ink)">3. No Record of Wrong Calls</text>
-      <text x="16" y="158" font-size="11" fill="var(--ex-muted)">Failed tips vanish into the next chat turn</text>
-      <text x="12" y="186" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Exposed privacy &amp; guesswork</text>
-    </g>
-    <line x1="12" y1="212" x2="308" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="12" y="232" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="24" y="238" font-size="11" font-weight="700" fill="var(--ex-signal)">ACCOUNTABLE: LOCAL NOTEBOOK</text>
-      <line x1="12" y1="248" x2="308" y2="248" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="8" y1="274" x2="8" y2="308" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="5,307 8,313 11,307" fill="var(--ex-signal)"/>
-      <line x1="8" y1="318" x2="8" y2="352" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="5,351 8,357 11,351" fill="var(--ex-signal)"/>
-      <text x="16" y="272" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Encrypted Home Memory Vault</text>
-      <text x="16" y="288" font-size="11" fill="var(--ex-muted)">Raw diary stays locked to you at home</text>
-      <text x="16" y="316" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Sealed Pre-Session Prediction</text>
-      <text x="16" y="332" font-size="11" fill="var(--ex-muted)">Logs a dated forecast before a change</text>
-      <text x="16" y="360" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Scored Outcome &amp; Human Veto</text>
-      <text x="16" y="376" font-size="11" fill="var(--ex-muted)">Scores forecast against new local data</text>
-      <text x="12" y="404" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Private history &amp; verified advice</text>
-    </g>
-  </svg>
-  <figcaption>Cloud wellness chatbots upload raw household life while offering advice that cannot be tested (left). A local memory vault keeps raw sensor logs at home, seals a concrete prediction before suggesting a routine change, and scores the outcome against your own measurements (right).</figcaption>
-</figure>
+<p>Dealing with outside clinics, shops, and insurers asks for that same symmetry. Zhiping Zhang, Yi Evie Zhang, Freda Shi, and Tianshi Li studied 450 people using personalized language-model agents in 2025 to see how autonomy shapes trust.<sup><a href="#fn6">6</a></sup> People liked tailored help on routine errands, yet high agent independence over personal details eroded control and trust; when the software paused to hand decisions back before exposing personal context, trust held up. Handing the wheel back is only half the job when we face a clinic or insurer holding huge information asymmetry over thousands of households. Old one-way secrecy leaves people isolated while corporate silos hoard aggregate models. As we argued in <a href="/blog/an-assistant-that-works-only-for-you/">an assistant that works only for you</a>, your assistant should pause for your nod and bargain for mutual net-zero transparency at machine speed: sharing <a href="/blog/proving-one-fact-without-handing-over-the-rest/">a narrow zero-knowledge proof</a> or expiring capability lease for one check while demanding equal signed receipts from the service on the other side.</p>
 
-<h2>Handing the wheel back when privacy is at stake</h2>
+<h2>When a well-calibrated notebook works too well</h2>
 
-<p>Keeping your diary at home also changes how an assistant behaves when a task touches other people. Every living creature survives by keeping a clear boundary between its inner state and the outside world.<sup><a href="#fn5">5</a></sup> Information crosses that boundary only through narrow perceptions and deliberate actions. Your personal memory vault needs that same boundary between your household life and outside services.</p>
+<p>Suppose our local notebook solves custody, filters out flattering memories, and scores every bodily forecast fairly. Where does that discipline still pinch?</p>
 
-<p>In 2025, Zhiping Zhang, Yi Evie Zhang, Freda Shi, and Tianshi Li studied 450 people using personalized AI agents across different levels of independence.<sup><a href="#fn4">4</a></sup> People welcomed tailored help until the software acted on sensitive personal details without asking. That overreach drove up privacy worries and eroded trust. When the assistant practiced risk-contingent autonomy, pausing to hand decisions back whenever a step risked exposing private context, people kept control and trusted the tool.</p>
+<p>First comes Goodhart's law inside a life of one. Proper scoring rules work sharpest on numbers that settle within days, like resting pulse, climb pace, or code tests. Plenty of things we care most about, from healing after grief to raising a patient kid or writing a good book, unfold over seasons and shrug off fourteen-day calibration curves. An assistant barred from unscored advice can nudge our days toward tidy metrics while starving unhurried, unmeasured hours that carry no sensor score at all.</p>
 
-<p>That finding matches our design for <a href="/blog/an-assistant-that-works-only-for-you/">an assistant that works only for you</a>. Inside your home boundary, your personal model reads your full diary to help you spot patterns and test ideas. When you ask it to deal with an outside clinic, shop, or insurer, it pauses for your approval. It then shares only <a href="/blog/proving-one-fact-without-handing-over-the-rest/">a narrow, expiring proof</a> while your raw notebook stays closed.</p>
+<p>Second is non-stationary life. Bodies and routines shift fast after an illness, a new baby, or a move across town. As we noted in <a href="/blog/why-your-assistant-must-pin-your-allergies-and-fence-its-suggestions/">why your assistant must pin your allergies and fence its suggestions</a>, hard safety pins must never be compressed away, yet fatigue numbers tuned last autumn can mislead us overnight after surgery. How do we separate a stale guess that ought to retire from an old baseline we still want to keep?</p>
 
-<h2>Three rules for a trustworthy personal memory vault</h2>
-
-<p>Whether you use a personal assistant to manage a chronic cough, pace marathon training, or organize workshop jobs, three everyday rules keep you in charge.</p>
-
-<ol>
-<li><strong>Raw episodes stay encrypted on hardware you control.</strong> Daily sensor streams, voice notes, and rough drafts belong on a home device where only you and your bound personal model hold the keys.</li>
-<li><strong>Every recommendation must register a checkable forecast.</strong> When your assistant suggests changing a schedule, habit, or workflow, it should write down what measurable change to expect and when to check the result.</li>
-<li><strong>Keep the notes that help and retire the rest.</strong> Your assistant should periodically distil raw logs into plain-text summaries you can read, edit, or delete, scoring which notes genuinely improve future tasks.</li>
-</ol>
-
-<h2>What remains unsolved</h2>
-
-<p>Two hard questions remain open. First, many everyday goals, such as feeling less rushed in the morning or writing clearer letters, take months to show up and resist simple numerical scores. Second, when a person's habits change after an illness or a move, an assistant must retire outdated hypotheses without erasing records the person still values.</p>
-
-<p>You can explore practical steps for running local wearable models and consolidating personal memory vaults in <a href="/labs/shared-horizon/">Shared Horizon</a>, or review our full bibliography on <a href="/research/">Research</a>. For how local storage protects critical boundaries during memory compression, read why <a href="/blog/why-your-assistant-must-pin-your-allergies-and-fence-its-suggestions/">your assistant must pin your allergies and fence its suggestions</a>.</p>
+<p>The hardest tension hits our own skill: automation bias and slow deskilling. A rider who checks a wrist forecast before every steep climb can stop feeling ragged breath and heavy legs firsthand. If an assistant acts like a permanent crutch, even well-scored advice hollows out our own judgment. Maybe the truest mark of a loyal personal notebook is whether it books regular solo-flight weeks, keeping safety logs running in the drawer while locking its forecasts out of sight until after we've called the pace ourselves.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Within CIN's five-primitive architecture, wearable and ambient sensors synchronize in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>), separated from actuators by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because <em>Signed Is Not True</em> across the analog hole (Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).<sup><a href="#fn6">6</a></sup> The Cryptographically Sealed Episodic Memory Vault (<code>C2PA</code> Specification v2.1 and Merkle episodic memory vault; Endel Tulving, Tulving, 1972) serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, Bach, 2009; Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers, Clark &amp; Chalmers, 1998) acting as a statutory information fiduciary (Jack Balkin, Balkin, 2016) for the biological person. Together they preserve unassisted competence and enforce statistical conditional independence across the personal Markov blanket (Karl Friston, Friston, 2013, <code>doi:10.1098/rsif.2013.0475</code>) inside an Object-Capability sandbox and expiring capability lease (Jack B. Dennis and Earl C. Van Horn, Dennis &amp; Van Horn, 1966). Raw autonoetic episodic streams remain on the Private Autobiographical Ledger. External interactions cross onto the Public Attestation and Escrow Ledger (Public Attestation &amp; Escrow Ledger) only as selective <code>ZK</code> disclosures, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), or risk-contingent capability leases (Zhang et al., 2025, <code>arXiv:2510.04465</code>). Sovereign dyads coordinate across the Wide Network Ledger to support Universal Basic Services, plural value accounting (Jacob Meluso, Meluso et al., 2025), reciprocal mutual credit clearing (James Stodder, Stodder, 2009), statutory Meidner cooperative share-issuance funds (Rudolf Meidner, 1978), and polycentric Ostrom self-rule across overlapping cognitive light cones (Elinor Ostrom, 1990; Michael Levin, Levin, 2019; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn6">6</a></sup></p>
-      <p>On-device personalization without cloud weight updates follows the three-layer Affective Agent reference architecture (Mun, Wan, and Reddi, 2026, <code>arXiv:2609.12322</code>). That design pairs a sub-billion-parameter edge language model with host-managed structured memory evolution. To prevent confabulated health or productivity claims, physiological and behavioral interventions are governed by an evidence-gated N-of-1 hypothesis registry modeled on EpiCoach (Moradi, 2026, <code>arXiv:2610.40370</code>). Each claim seals prospective probabilistic forecasts before execution and updates beliefs through logged statistical fit under human safety-officer vetoes. Memory compaction follows prospective segment valuation in CoReMem (Li et al., 2026, <code>arXiv:2611.17316</code>), retaining provenance-gated anchors that cut downstream step and token costs.</p>
-          <p><strong>Five-primitive architectural provenance summary:</strong> Wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code>). Physical actuators remain isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because under transduction realism, <em>Signed Is Not True</em> across the <code>analog hole</code> (Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013) and multiscale cognitive light cone (Michael Levin; Levin, 2019), a local append-only <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016) that protects unassisted competence. An Object-Capability reference monitor and expiring <code>capability lease</code> (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966) gate outward actions onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and plural upkeep recognition (Jacob Meluso; Meluso et al., 2024), statutory Rudolf Meidner (1978) cooperative equity, and counter-cyclical reciprocal mutual credit clearing (James Stodder; Stodder, 2009; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
-  </div>
+      <p>On-device intervention reasoning without cloud weight updates follows the three-layer Affective Agent architecture (Mun, Wan, and Reddi, 2026, <code>arXiv:2609.12322</code>), pairing a sub-billion-parameter edge language model with host-managed structured memory over local append-only <code>C2PA</code> / Merkle episodic logs and open capture beacons for ambient room readings. Defending personal memory stores against retrieval-driven confabulation combines external Router Gate filtering on MemSyco-Bench (Sharma et al., 2026, <code>arXiv:2610.07403</code>) with prospective segment valuation anchored to executable checks in CoReMem (Li et al., 2026, <code>arXiv:2611.17316</code>). Accountable N-of-1 physiological and habit claims follow EpiCoach's Bayesian experimental design and evidence-gated hypothesis registry (Moradi, 2026, <code>arXiv:2610.40370</code>), sealing prospective probabilistic forecasts scored under proper scoring rules (Brier, 1950, <code>doi:10.1175/1520-0493(1950)078&lt;0001:vofeit&gt;2.0.co;2</code>) subject to human safety vetoes. Outward cross-agent interactions combine risk-contingent autonomy handoffs (Zhang et al., 2025, <code>arXiv:2510.04465</code>) with expiring Object-Capability leases, selective zero-knowledge disclosures, and reciprocal net-zero transparency receipts across the personal Markov blanket. Open problems include non-stationary change-point retirement without catastrophic baseline forgetting, multi-horizon Goodhart drift toward fast-resolving biomarkers, and scheduled scaffolding decay to prevent bodily or cognitive deskilling.</p>
+    </div>
   </details>
 </aside>
 
@@ -258,10 +62,10 @@ lede: Commercial wearables and cloud assistants upload your sleep, heart rate, a
   <h2>References</h2>
   <ol>
     <li id="fn1">Reina Mun, Zishen Wan, and Vijay Janapa Reddi, "Affective Agent: On-Device Personalized Intervention Reasoning for Wearable Systems," arXiv preprint (2026), <a href="https://arxiv.org/abs/2609.12322">arXiv:2609.12322</a>.</li>
-    <li id="fn2">Behnam Moradi, "The Athlete as a Scientist of One: Agentic Bayesian Experimental Design for Individualized Physiology from Consumer Wearables," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.40370">arXiv:2610.40370</a>.</li>
+    <li id="fn2">Ritvij Sharma, Russell Dlugosz, Ryan Zhou, and Maheep Chaudhary, "Defense-in-Depth for LLMs: Evaluating Memory Gates Against Activation-Induced and Memory-Induced Sycophancy," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.07403">arXiv:2610.07403</a>.</li>
     <li id="fn3">Peiwen Li, Harshit Verma, Sophia Zhou, Haiwen Wang, Ngoc Bui, Heng Chang, Fei Fei, David van Dijk, and Rex Ying, "CoReMem: Cost-Internalizing Memory for Successive Coding Tasks with Prospective Valuation," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.17316">arXiv:2611.17316</a>.</li>
-    <li id="fn4">Zhiping Zhang, Yi Evie Zhang, Freda Shi, and Tianshi Li, "Autonomy Reshapes How Personalization Affects Privacy Concerns and Trust in LLM Agents," arXiv preprint (2025), <a href="https://arxiv.org/abs/2510.04465">arXiv:2510.04465</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn5">Karl Friston, "Life as we know it," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://ssrn.com/abstract=2709580">ssrn.com/abstract=2709580</a> and <a href="https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment</a>; and Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a>.</li>
-    <li id="fn6">Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a> (2023); Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a> (2026); Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (1978); and Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons</em></a> (Cambridge University Press, 1990).</li>
+    <li id="fn4">Glenn W. Brier, "Verification of Forecasts Expressed in Terms of Probability," <em>Monthly Weather Review</em> 78, no. 1 (1950): 1-3, <a href="https://doi.org/10.1175/1520-0493(1950)078%3C0001:VOFEIT%3E2.0.CO;2">doi:10.1175/1520-0493(1950)078&lt;0001:VOFEIT&gt;2.0.CO;2</a>.</li>
+    <li id="fn5">Behnam Moradi, "The Athlete as a Scientist of One: Agentic Bayesian Experimental Design for Individualized Physiology from Consumer Wearables," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.40370">arXiv:2610.40370</a>.</li>
+    <li id="fn6">Zhiping Zhang, Yi Evie Zhang, Freda Shi, and Tianshi Li, "Autonomy Reshapes How Personalization Affects Privacy Concerns and Trust in LLM Agents," arXiv preprint (2025), <a href="https://arxiv.org/abs/2510.04465">arXiv:2510.04465</a>.</li>
   </ol>
 </section>
