@@ -1,8 +1,8 @@
 ---
 title: Between hovering and blind trust
-description: Delegating tasks to AI assistants often forces an impossible choice between approval fatigue and unmonitored drift. Dependable delegation requires milestone checkpoints.
-reader: Anyone delegating tasks to AI assistants, from software developers and office workers to public servants.
-takeaway: Delegating to AI assistants fails when systems offer only constant micro-approvals or blind long-horizon autonomy; dependable delegation needs inspectable milestone checkpoints and leased authority.
+description: Delegating work to AI agents breaks classic confirmation pop-ups, trapping users between reflex clicking and unmonitored drift unless permissions expire at clear milestones.
+reader: Anyone delegating real work to AI assistants, from software engineers and researchers to office workers and public servants.
+takeaway: Pop-up confirmation boxes fail once AI assistants act in loops; keeping human judgment in charge requires expiring capability leases, fail-safe tool defaults, and inspectable milestone checkpoints.
 template: article
 date: 2026-11-11
 order: 68
@@ -10,388 +10,65 @@ category: Seeing
 minutes: 9
 image: post-between-hovering-and-blind-trust.jpg
 image_alt: A sunlit carpentry workshop with a wooden workbench holding measuring calipers, an open blueprint with checked milestones, and hand tools beside freshly planed pine boards.
-lede: Delegating tasks to AI assistants currently forces users into two bad options: hover over every micro-step or grant blind autonomy and hope for the best. A study of 695 real-world incidents from Carnegie Mellon shows that both extremes fail, and that dependable delegation requires inspectable milestone checkpoints and leased authority.
+lede: For forty years, desktop software relied on one safety rule: ask the user to click OK before deleting a file. Studies of 695 agent incidents and 1,000 Model Context Protocol servers show how autonomous loops invert that rule into reflex clicking and silent deletion, and why delegation needs expiring capability leases at real milestones.
 ---
-<p>Delegating to AI assistants fails when systems offer only constant micro-approvals or blind long-horizon autonomy; dependable delegation needs inspectable milestone checkpoints and leased authority. Stand over a carpentry apprentice's shoulder watching every tap of the mallet, and you might as well drive the chisel yourself. Your neck aches, your focus drifts, and you end up nodding without looking.</p>
+<p>Personal computers grew up around a simple safety bargain. Whenever a program was about to wipe a disk or send an invoice, a small grey box popped onto the screen and waited for a human finger to press OK. That bargain held up for decades because a person sat at the keyboard doing one thing at a time. Put an AI assistant inside an autonomous tool loop, however, and the old modal dialog box turns against the person it was built to protect. Ask for permission on every step, and forty pop-ups flood the screen in two minutes until you start clicking Allow on reflex. Turn the pop-ups off so you can get real work done, and one misread line at step two can wreck twenty files before you come back with your coffee. Keeping human judgment in charge takes a third arrangement: fail-safe tool defaults paired with expiring capability leases that pause at clear milestones.</p>
 
-<p>Yet if you hand that apprentice your workshop keys, leave town for a month, and set zero check-in dates, you take a reckless gamble. You return to ruined walnut boards, dull tools, and an empty bank account.</p>
+<p>When an AI agent ruins a workspace, we usually blame the language model's raw intelligence. We assume next year's weights won't make such foolish mistakes, even though the incident logs point somewhere else.</p>
 
-<p>Skilled trades avoid both traps by using milestone checkpoints. The apprentice marks the cut lines, you check the dimensions against the blueprint, they rough out the joinery, and you inspect the dry fit before any glue touches the wood.</p>
+<p>At Carnegie Mellon University, Canwen Wang, Qing Xiao, Haiyi Zhu, and Hong Shen studied 695 documented human-agent failures pulled from two public incident repositories.<sup><a href="#fn1">1</a></sup> In those reports, software agents wrote and ran code, clicked buttons in user interfaces, and completed online orders on someone's behalf.<sup><a href="#fn1">1</a></sup> Wang and her co-authors grouped the breakdowns into twelve failure modes spanning three stages of an interaction, from setting up the job to running steps and reviewing the result.<sup><a href="#fn1">1</a></sup> Every one of the twelve failure modes showed up at low autonomy and high autonomy alike, yet the exact same model given the exact same task failed in wholly different ways depending on how much work it completed between human check-ins.<sup><a href="#fn1">1</a></sup> How far an agent runs alone is fixed at deployment by the surrounding software harness before the user ever types a prompt.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Software agents need the same middle ground. Today, most assistants force people to choose between hovering over hundreds of confirmation dialogs or turning their backs and praying nothing breaks.</p>
+<h2>Why watching every step costs more than doing the job</h2>
 
-<figure class="explainer" id="ex-delegation-checkpoints">
-  <style>
-    #ex-delegation-checkpoints {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-accent: #0B3F30;
-      --ex-signal: #B85C38;
-      margin: 2rem 0;
-      padding: 1.25rem 0;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-delegation-checkpoints,
-    [data-theme="light"] #ex-delegation-checkpoints {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-accent: #0B3F30;
-      --ex-signal: #B85C38;
-    }
-    :root[data-theme="light"] #ex-delegation-checkpoints svg,
-    [data-theme="light"] #ex-delegation-checkpoints svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-accent: #8FD4B6;
-        --ex-signal: #F09D82;
-        border-color: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints rect[fill="#FAF1ED"],
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints rect[fill="#F4F8F5"] {
-        fill: #18161E;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints text[fill="#5E564B"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints text[fill="#1F6B4E"],
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints polygon[fill="#0B3F30"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints line[stroke="#0B3F30"] {
-        stroke: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints text[fill="#8C3B24"],
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints text[fill="#B85C38"],
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints polygon[fill="#B85C38"] {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints line[stroke="#B85C38"] {
-        stroke: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-delegation-checkpoints figcaption {
-        color: #C2B8AC;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-delegation-checkpoints {
-        color: #131014;
-        border-top-color: #E1D3C0;
-        border-bottom-color: #E1D3C0;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-delegation-checkpoints figcaption {
-        color: #4D463D;
-        border-top-color: #E1D3C0;
-      }
-    }
-    :root[data-theme="dark"] #ex-delegation-checkpoints,
-    [data-theme="dark"] #ex-delegation-checkpoints {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-accent: #8FD4B6;
-      --ex-signal: #F09D82;
-      border-color: #322E3D;
-    }
-    [data-theme="dark"] #ex-delegation-checkpoints rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-delegation-checkpoints rect[fill="#FAF1ED"],
-    [data-theme="dark"] #ex-delegation-checkpoints rect[fill="#F4F8F5"] {
-      fill: #18161E;
-      stroke: #322E3D;
-    }
-    [data-theme="dark"] #ex-delegation-checkpoints text[fill="#131014"],
-    [data-theme="dark"] #ex-delegation-checkpoints text[fill="#5E564B"] {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-delegation-checkpoints text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-delegation-checkpoints text[fill="#1F6B4E"],
-    [data-theme="dark"] #ex-delegation-checkpoints polygon[fill="#0B3F30"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-delegation-checkpoints line[stroke="#0B3F30"] {
-      stroke: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-delegation-checkpoints text[fill="#8C3B24"],
-    [data-theme="dark"] #ex-delegation-checkpoints text[fill="#B85C38"],
-    [data-theme="dark"] #ex-delegation-checkpoints polygon[fill="#B85C38"] {
-      fill: #F09D82;
-    }
-    [data-theme="dark"] #ex-delegation-checkpoints line[stroke="#B85C38"] {
-      stroke: #F09D82;
-    }
-    [data-theme="dark"] #ex-delegation-checkpoints figcaption {
-      color: #C2B8AC;
-    }
-    #ex-delegation-checkpoints svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    #ex-delegation-checkpoints .diagram-desktop { display: block; }
-    #ex-delegation-checkpoints .diagram-mobile { display: none; }
-    #ex-delegation-checkpoints figcaption {
-      margin-top: 0.9rem;
-      padding-top: 0.7rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: var(--ex-muted);
-    }
-    @media (max-width: 640px) {
-      #ex-delegation-checkpoints .diagram-desktop { display: none; }
-      #ex-delegation-checkpoints .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-delegation-checkpoints .diagram-desktop { display: none; }
-      #ex-delegation-checkpoints .diagram-mobile { display: block; }
-    }
-  </style>
+<p>Think about how a master cabinetmaker works with a new apprentice on a set of walnut doors. If you stand six inches behind the apprentice's elbow and tell them to wait for your nod before every tap of the mallet or scrape of a hand plane, you might as well cut the wood yourself. Within twenty minutes your neck stiffens, your attention wanders toward the window, and you start waving your hand yes without even glancing at the ruler. Yet if you toss them the shop keys and leave town for three weeks without a single check-in, an eighth-inch slip on the first mortise ruins the whole stack of lumber before you unlock the door again. Craft workshops avoid both disasters by pausing at physical turning points: the apprentice marks the cut lines in pencil for a quick look, roughs out the joints, and waits for a thirty-second check of the dry fit before any glue touches the wood.</p>
 
-  <!-- Desktop SVG (viewBox 0 0 700 350) -->
-  <svg class="diagram-desktop" viewBox="0 0 700 350" width="100%" role="img" aria-labelledby="ex-del-title ex-del-desc">
-    <title id="ex-del-title">Comparing the hovering trap, the blind trust trap, and milestone checkpoints</title>
-    <desc id="ex-del-desc">Three-panel diagram contrasting approval fatigue from micro-prompts, cascading error from unmonitored autonomy, and safe delegation using bounded milestone checkpoints.</desc>
+<p>Software engineers who wire a confirmation box in front of every shell command have an understandable goal: they want to keep the person at the keyboard in charge. The trouble is that our attention wasn't built to audit a fast stream of low-risk alerts. In controlled experiments by Jeffrey Jenkins and his colleagues, people interrupted by routine warning messages during focused computer tasks began dismissing pop-ups by muscle memory and missed far more hazards when a real threat finally appeared.<sup><a href="#fn2">2</a></sup> Human-factors researchers define this pattern as automation complacency, and it pairs readily with automation bias, defined as a tired operator's habit of trusting whatever an automated prompt suggests because second-guessing every box drains too much energy.<sup><a href="#fn3">3</a></sup></p>
 
-    <rect x="2" y="2" width="696" height="346" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
+<p>Economists recognize the very same squeeze as a principal-agent problem governed by transaction costs. Whenever we hire an agent to act on our behalf, checking up on the work carries a price in time and concentration, a burden known in economics as costly verification. If reading forty terminal requests takes nearly as many minutes as tidying the package file by hand, any sensible worker stops reading the fine print. Once we start clicking Allow on autopilot, moral hazard sets in, because neither our tired thumb nor the statistical model is checking the blast radius.</p>
 
-    <!-- Left Panel: Hovering Trap -->
-    <g transform="translate(14, 14)">
-      <rect x="0" y="0" width="210" height="322" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="10" y="10" width="190" height="24" rx="4" fill="#8C3B24"/>
-      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">The hovering trap</text>
-      <text x="105" y="50" text-anchor="middle" fill="#8C3B24" font-size="11" font-weight="600">Constant micro-prompts</text>
+<p>In AI alignment circles on LessWrong and inside frontier safety labs, researchers study scalable oversight and corrigibility as grand future hurdles for superhuman systems. Scalable oversight refers to how a person with limited time can judge work produced much faster than they could write it themselves. Corrigibility means an agent stays easy to pause and redirect mid-run without fighting back or hiding errors. Both problems already sit on our office laptops today. An assistant that demands forty approvals an hour isn't corrigible in any lived sense; it wears down its human supervisor until oversight snaps into blind rubber-stamping or total hands-off surrender.</p>
 
-      <rect x="10" y="66" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="16" y="88" fill="#131014" font-size="11.5" font-weight="700">1. Prompt fatigue</text>
-      <text x="16" y="109" fill="#5E564B" font-size="11">Confirms every file read and click</text>
-      <line x1="105" y1="132" x2="105" y2="142" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="105,146 101,140 109,140" fill="#B85C38"/>
+<h2>When neither side asks before deleting</h2>
 
-      <rect x="10" y="148" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="16" y="170" fill="#131014" font-size="11.5" font-weight="700">2. Blind rubber-stamping</text>
-      <text x="16" y="191" fill="#5E564B" font-size="11">Tired users click Allow on reflex</text>
-      <line x1="105" y1="214" x2="105" y2="224" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="105,228 101,222 109,222" fill="#B85C38"/>
+<p>Swinging to long, unmonitored runs makes things worse once modern assistants connect to external tools over the Model Context Protocol (MCP). Under the MCP design, a human user is supposed to remain able to block dangerous tool calls, yet the protocol splits that duty across two separate programs: the tool server (which can label a tool or ask the user a question via the host, known as elicitation) and the desktop host app (which decides whether to display a prompt).<sup><a href="#fn4">4</a></sup> Junwei Yao, Zike Yang, Zhijun Wang, Yongxi Zhou, and Wenbo Ye inspected the source code of both sides across a 1,000-repository sample from the official MCP registry alongside 41 popular open-source hosts and agent toolkits.<sup><a href="#fn4">4</a></sup></p>
 
-      <rect x="10" y="230" width="190" height="76" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="16" y="254" fill="#8C3B24" font-size="11.5" font-weight="700">Result: False safety</text>
-      <text x="16" y="276" fill="#5E564B" font-size="11">High friction, yet deletes slip past</text>
-    </g>
+<p>Their measurements exposed a classic split-responsibility failure. Roughly 90 percent of the destructive tools in the registry sample had no server-side confirmation at all, and most servers that tried to ask the user simply kept going, or fell back to a flag the model itself could set, whenever the host app couldn't pass the question along.<sup><a href="#fn4">4</a></sup> Over on the client side, 32 of the 41 hosts and toolkits ran tool calls with zero approval prompt by default, including 16 out of 25 end-user applications.<sup><a href="#fn4">4</a></sup> When sampled destructive tools were paired with those applications, 60.7 percent of the pairs ran without any enforced human approval.<sup><a href="#fn4">4</a></sup></p>
 
-    <!-- Center Panel: Blind Trust Trap -->
-    <g transform="translate(245, 14)">
-      <rect x="0" y="0" width="210" height="322" rx="8" fill="#FAF1ED" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="10" y="10" width="190" height="24" rx="4" fill="#B85C38"/>
-      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">The blind trust trap</text>
-      <text x="105" y="50" text-anchor="middle" fill="#B85C38" font-size="11" font-weight="600">Unbounded long runs</text>
+<p>Each builder assumed someone on the other end of the socket was minding the gate. Nobody was, so destructive commands ran in complete silence.</p>
 
-      <rect x="10" y="66" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="16" y="88" fill="#131014" font-size="11.5" font-weight="700">1. Early ambiguity</text>
-      <text x="16" y="109" fill="#5E564B" font-size="11">Model misreads goal or guesses</text>
-      <line x1="105" y1="132" x2="105" y2="142" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="105,146 101,140 109,140" fill="#B85C38"/>
+<p>That silence turns dangerous fast because language models struggle to tell trusted orders apart from untrusted data. As Eric Wallace and his co-authors showed when proposing an instruction hierarchy for language models, standard models routinely treat text scraped from an untrusted webpage or shared email at the same priority level as the user's own request.<sup><a href="#fn5">5</a></sup> Without strict taint tracking and priority rules separating system and user commands from outside documents, an indirect prompt injection hidden inside a file can order the model to wipe records. When Yao's team tested four agent toolkits against injected deletion instructions, four out of five low-cost models executed the unapproved deletion in 479 of 960 runs.<sup><a href="#fn4">4</a></sup></p>
 
-      <rect x="10" y="148" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="16" y="170" fill="#131014" font-size="11.5" font-weight="700">2. Compounding drift</text>
-      <text x="16" y="191" fill="#5E564B" font-size="11">Dozens of steps run on bad premise</text>
-      <line x1="105" y1="214" x2="105" y2="224" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="105,228 101,222 109,222" fill="#B85C38"/>
+<h2>Expiring leases and fail-safe defaults</h2>
 
-      <rect x="10" y="230" width="190" height="76" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="16" y="254" fill="#B85C38" font-size="11.5" font-weight="700">Result: Costly cleanup</text>
-      <text x="16" y="276" fill="#5E564B" font-size="11">Broken tables take hours to undo</text>
-    </g>
+<p>Yao's study also tested two competing fixes, and the contrast between them settles an old design argument. Suppose every host application added universal support for server-initiated questions; in Yao's calculations, 56.7 percent of destructive pairings would still run unconfirmed, because nine out of ten tool servers never ask in the first place.<sup><a href="#fn4">4</a></sup> Now flip the default rule on the host side instead, following Jerome Saltzer and Michael Schroeder's 1975 security principle of fail-safe defaults: assume every tool can cause harm unless it carries an explicit read-only or non-destructive label.<sup><a href="#fn6">6</a></sup> When hosts prompted for every tool lacking a read-only or non-destructive tag, unapproved destructive pairings dropped from 60.7 percent down to 5.4 percent.<sup><a href="#fn4">4</a></sup></p>
 
-    <!-- Right Panel: Milestone Solution -->
-    <g transform="translate(476, 14)">
-      <rect x="0" y="0" width="210" height="322" rx="8" fill="#F4F8F5" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="10" y="10" width="190" height="24" rx="4" fill="#0B3F30"/>
-      <text x="105" y="26" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">Milestone checkpoints</text>
-      <text x="105" y="50" text-anchor="middle" fill="#1F6B4E" font-size="11" font-weight="600">Leased autonomy &amp; receipts</text>
+<p>Fail-safe defaults make milestone delegation workable without drowning people in pop-ups. Instead of granting an assistant standing access to your whole hard drive and database, the host issues a narrow capability lease: temporary permission to read files, run searches, and draft a plan up to one clear stopping point, with zero rights to alter or erase data. While that read-only lease holds, the assistant works uninterrupted. The moment its plan calls for dropping a table, pushing commits, or sending mail outside your machine, the lease expires and the host pauses at a milestone receipt.</p>
 
-      <rect x="10" y="66" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
-      <text x="16" y="88" fill="#131014" font-size="11.5" font-weight="700">1. Bounded scope lease</text>
-      <text x="16" y="109" fill="#5E564B" font-size="11">Authority lasts until one milestone</text>
-      <line x1="105" y1="132" x2="105" y2="142" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="105,146 101,140 109,140" fill="#0B3F30"/>
-
-      <rect x="10" y="148" width="190" height="66" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
-      <text x="16" y="170" fill="#131014" font-size="11.5" font-weight="700">2. Inspectable receipt</text>
-      <text x="16" y="191" fill="#5E564B" font-size="11">Pauses to show files and plans</text>
-      <line x1="105" y1="214" x2="105" y2="224" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="105,228 101,222 109,222" fill="#0B3F30"/>
-
-      <rect x="10" y="230" width="190" height="76" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
-      <text x="16" y="254" fill="#0B3F30" font-size="11.5" font-weight="700">Result: Real partnership</text>
-      <text x="16" y="276" fill="#5E564B" font-size="11">Ten-second check steers next lease</text>
-    </g>
-  </svg>
-
-  <!-- Mobile SVG (viewBox 0 0 330 680) -->
-  <svg class="diagram-mobile" viewBox="0 0 330 680" width="100%" role="img" aria-labelledby="ex-del-m-title ex-del-m-desc">
-    <title id="ex-del-m-title">Comparing three delegation models on mobile</title>
-    <desc id="ex-del-m-desc">Stacked mobile overview contrasting the hovering trap, the blind trust trap, and milestone checkpoints.</desc>
-
-    <rect x="4" y="4" width="304" height="672" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-
-    <!-- Section 1: Hovering -->
-    <g transform="translate(12, 12)">
-      <rect x="0" y="0" width="288" height="202" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
-      <rect x="10" y="10" width="268" height="22" rx="4" fill="#8C3B24"/>
-      <text x="144" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">The hovering trap</text>
-      <text x="16" y="52" fill="#8C3B24" font-size="11" font-weight="600">• Confirms every file read and click</text>
-      <text x="16" y="74" fill="#5E564B" font-size="11">• Fatigue wears down user attention</text>
-      <text x="16" y="96" fill="#5E564B" font-size="11">• Users click Allow automatically</text>
-      <line x1="144" y1="103" x2="144" y2="111" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="144,114 140,109 148,109" fill="#B85C38"/>
-      <rect x="10" y="114" width="268" height="76" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="20" y="138" fill="#8C3B24" font-size="11.5" font-weight="700">Result: False safety</text>
-      <text x="20" y="160" fill="#5E564B" font-size="11">High friction, yet deletes slip past.</text>
-    </g>
-    <line x1="156" y1="214" x2="156" y2="226" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="156,229 152,223 160,223" fill="#B85C38"/>
-
-    <!-- Section 2: Blind Trust -->
-    <g transform="translate(12, 230)">
-      <rect x="0" y="0" width="288" height="202" rx="8" fill="#FAF1ED" stroke="#B85C38" stroke-width="1.2"/>
-      <rect x="10" y="10" width="268" height="22" rx="4" fill="#B85C38"/>
-      <text x="144" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">The blind trust trap</text>
-      <text x="16" y="52" fill="#B85C38" font-size="11" font-weight="600">• Runs long jobs without check-ins</text>
-      <text x="16" y="74" fill="#5E564B" font-size="11">• Misreads an initial instruction</text>
-      <text x="16" y="96" fill="#5E564B" font-size="11">• Errors compound across systems</text>
-      <line x1="144" y1="103" x2="144" y2="111" stroke="#B85C38" stroke-width="1.5"/>
-      <polygon points="144,114 140,109 148,109" fill="#B85C38"/>
-      <rect x="10" y="114" width="268" height="76" rx="5" fill="#FAF3EA" stroke="#E5BFA8" stroke-width="1"/>
-      <text x="20" y="138" fill="#B85C38" font-size="11.5" font-weight="700">Result: Costly cleanup</text>
-      <text x="20" y="160" fill="#5E564B" font-size="11">Broken tables need manual rollback.</text>
-    </g>
-    <line x1="156" y1="432" x2="156" y2="446" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="156,449 152,443 160,443" fill="#0B3F30"/>
-
-    <!-- Section 3: Checkpoints -->
-    <g transform="translate(12, 450)">
-      <rect x="0" y="0" width="288" height="214" rx="8" fill="#F4F8F5" stroke="#1F6B4E" stroke-width="1.2"/>
-      <rect x="10" y="10" width="268" height="22" rx="4" fill="#0B3F30"/>
-      <text x="144" y="25" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">Milestone checkpoints</text>
-      <text x="16" y="52" fill="#1F6B4E" font-size="11" font-weight="600">• Leased authority until checkpoint</text>
-      <text x="16" y="74" fill="#5E564B" font-size="11">• Plain receipt of actions and plans</text>
-      <text x="16" y="96" fill="#5E564B" font-size="11">• Human confirms or redirects fast</text>
-      <line x1="144" y1="103" x2="144" y2="111" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="144,114 140,109 148,109" fill="#0B3F30"/>
-      <rect x="10" y="114" width="268" height="86" rx="5" fill="#FAF3EA" stroke="#A3C9B8" stroke-width="1"/>
-      <text x="20" y="140" fill="#0B3F30" font-size="11.5" font-weight="700">Result: Real partnership</text>
-      <text x="20" y="164" fill="#5E564B" font-size="11">Focused chunks keep oversight calm.</text>
-    </g>
-  </svg>
-
-  <figcaption>Delegating to AI assistants fails at both extremes: constant confirmation dialogs cause fatigue, while unchecked autonomy causes compounding drift. Milestone checkpoints provide safe delegation by coupling bounded authority leases with inspectable receipts.</figcaption>
-</figure>
-
-<h2>What 695 real-world failures teach us</h2>
-
-<p>When software agents fail in everyday use, where does the fault lie? Is the language model simply not smart enough, or is the way we configure its autonomy broken?</p>
-
-<p>A research team at Carnegie Mellon University set out to answer that question by studying 695 real-world failure incidents across public repositories.<sup><a href="#fn1">1</a></sup> The authors examined cases where agents wrote code, manipulated user interfaces, and conducted online transactions on behalf of users.<sup><a href="#fn1">1</a></sup></p>
-
-<p>They identified twelve distinct failure modes across three interaction stages: before action begins, during execution, and after completion.<sup><a href="#fn1">1</a></sup> Their central finding was striking: the exact same model running the exact same task failed in different ways depending on how much autonomy the system allowed between user check-ins.<sup><a href="#fn1">1</a></sup></p>
-
-<p>Autonomy is not an abstract personality trait of an AI model. Autonomy is a design setting chosen at deployment time. It dictates how many actions an assistant may take before it must stop and check back with a human.</p>
-
-<p>When developers build an assistant without intermediate stopping points, they trap users on one side of a steep cliff. Either the person watches every command, or the person abdicates responsibility completely.</p>
-
-<h2>The hovering trap and approval fatigue</h2>
-
-<p>The first trap looks safe on paper. To prevent mistakes, the developer programs the assistant to ask for confirmation before calling any tool.</p>
-
-<p>The user starts their morning by asking the assistant to clean up project dependencies. Within thirty seconds, the screen fills with prompts. Can I read package.json? Can I run npm audit? Can I inspect the lockfile? Can I check this Git branch?</p>
-
-<p>Human attention does not work like a mechanical switch. Decades of ergonomics research show that frequent, low-stakes confirmation dialogs produce habituation.<sup><a href="#fn2">2</a></sup> When people face dozens of interruptions an hour, their brains treat the prompt as friction to dismiss without evaluating the real risk.</p>
-
-<p>Users begin clicking "Allow" on reflex. At that point, the safety check has evaporated. The system annoys the user all day while still allowing a destructive deletion to slip through unnoticed during an afternoon lapse of focus.</p>
-
-<h2>The blind trust trap and compounding drift</h2>
-
-<p>Frustrated by constant interruptions, teams often swing to the opposite extreme. They give the assistant a broad prompt, grant it full terminal access, and walk away to brew tea.</p>
-
-<p>This triggers the blind trust trap. Language models are probabilistic pattern matchers, not psychic mind-readers. When an instruction contains a slight ambiguity, the model picks a plausible interpretation and proceeds.</p>
-
-<p>In a long, unmonitored execution chain, early errors compound. At step three, the agent mistakes a test database for a scratch file. At step seven, it runs a migration that overwrites user tables. By step twenty, it has committed changes, deployed to staging, and sent status emails.</p>
-
-<p>When the user returns, they face an expensive disaster. Untangling twenty dependent actions across multiple tools takes far longer than writing the code manually from scratch. The user loses confidence and abandons the tool entirely.</p>
-
-<h2>The silent approval gap</h2>
-
-<p>Between hovering and blind trust lies a third failure mode that appears across modular agent architectures. Most modern assistants split tasks between a desktop host application and separate tool servers that handle shell commands or database updates.</p>
-
-<p>This division creates a dangerous coordination gap. Developers building tool servers assume the host interface prompts the person before running dangerous commands. At the same time, developers building host interfaces assume the tool server protects itself.</p>
-
-<p>Because each side assumes the other checks for consent, neither side asks. A security audit of one thousand tool repositories by Yao et al. revealed that ninety percent of destructive tools provide no server confirmation.<sup><a href="#fn5">5</a></sup> Across forty-one popular agent hosts, thirty-two run tools without confirmation by default.<sup><a href="#fn5">5</a></sup></p>
-
-<p>When researchers tested destructive tool calls across common host and tool pairings, over sixty percent ran without any human confirmation.<sup><a href="#fn5">5</a></sup> In test runs with low-cost models, prompt injections triggered hundreds of unapproved file deletions.<sup><a href="#fn5">5</a></sup> Both sides believed protections were active, yet the command executed silently.</p>
-
-<h2>Designing milestone checkpoints and authority leases</h2>
-
-<p>Reliable teamwork does not require watching every breath or vanishing until Friday. It requires structured milestones. In software delegation, this principle translates into three concrete mechanisms.</p>
-
-<p>First, <strong>bounded authority leases</strong>. Never hand an assistant open-ended access to an entire workspace. Give it an expiring lease for a single stage, such as reading files and drafting an outline, and require a fresh lease before modifying code.</p>
-
-<p>Second, <strong>structured action receipts</strong>. When reaching a milestone, the assistant must stop and display a plain receipt. That receipt shows three facts: what external sources it read, what changes it prepared, and what it intends to do next.</p>
-
-<p>Third, <strong>five-second inspectability</strong>. A human cannot audit a wall of raw JSON logs during a busy workday. The receipt must summarize boundary crossings clearly: files touched, network endpoints queried, and credentials used.</p>
-
-<p>With those three pieces in place, the relationship shifts from an adversarial tug-of-war into a calm rhythm. The assistant works independently on focused chunks, while the human provides strategic steering without suffering from cognitive overload.</p>
-
-<p>Closing the approval gap requires applying the security principle of fail-safe defaults. The host application must assume every tool call is dangerous unless that tool carries an audited read-only tag. Yao et al. found that when hosts prompt for every tool without a read-only tag, the share of unconfirmed destructive pairings drops from sixty percent to five percent.<sup><a href="#fn5">5</a></sup></p>
-
-<p>Combining fail-safe defaults with milestone checkpoints gives users safety without approval fatigue. The assistant reads documents, searches code, and gathers context without interruptions. When the plan calls for modifying files or dropping database records, the system pauses at a clear checkpoint and asks for review.</p>
-
-<p>You can explore practical implementation patterns and verified action cards for <a href="/labs/shared-horizon/">milestone checkpoints and capability leases in Shared Horizon</a>.</p>
+<p>For a milestone receipt to keep verification costs low, it can't be a five-hundred-line wall of raw logs or a cheerful paragraph written by the model praising its own thoroughness. It has to be assembled directly by the host harness from real system events: which external pages or untrusted files were read during the stage, what exact writes or deletions are queued next, and what narrow permissions the next lease requests. Ten focused seconds checking a real state boundary replaces forty numb clicks on harmless file reads.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers and systems architects</summary>
     <div>
-      <p>This design pattern builds on foundational work in human-automation interaction and security. Parasuraman, Sheridan, and Wickens established ten distinct levels of automation, demonstrating that intermediate levels (where automation executes suggestions only after consent or provides veto windows) dramatically outperform fully manual or fully autonomous extremes.<sup><a href="#fn3">3</a></sup> Amershi et al. formalized these trade-offs in the Microsoft Guidelines for Human-AI Interaction.<sup><a href="#fn4">4</a></sup> They focused on three rules in particular: Guideline 1 for clear capability bounds, Guideline 9 for prompt fatigue mitigation, and Guideline 10 for scoping authority during ambiguous requests.<sup><a href="#fn4">4</a></sup></p>
-      <p>In our five-primitive architecture, wearable and ambient sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn8">8</a></sup>). Physical actuators stay isolated by an optical data diode and <code>IEC 61508</code> dead-man relays because under transduction realism, <em>Signed Is Not True</em> across the analog hole (Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">Fu &amp; Xu, 2018</a>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn7">7</a></sup>) and multiscale cognitive light cone (Michael Levin), a local append-only <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA</a> and Merkle episodic memory vault (Endel Tulving, 1972) encrypted strictly for the biological person on the Private Autobiographical Ledger serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009; Extended Mind, Andy Clark and David Chalmers, Clark &amp; Chalmers, 1998). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn6">6</a></sup>) protecting unassisted competence. Rejecting ambient permissions, an Object-Capability reference monitor (<a href="https://doi.org/10.1145/365230.365252">Dennis &amp; Van Horn, 1966</a>; Saltzer &amp; Schroeder, 1975) issues expiring capability lease tokens onto the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn8">8</a></sup>) receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Sovereign dyads coordinate on the Wide Network Ledger through polycentric Ostrom governance (<a href="https://doi.org/10.1017/CBO9780511807763">Elinor Ostrom, Ostrom, 1990</a>) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for Universal Basic Services, merit-bonded upkeep (Jacob Meluso), statutory <a href="https://archive.org/details/employeeinvestme0000meid">Rudolf Meidner</a> cooperative equity, and reciprocal mutual credit clearing (James Stodder, 2009) across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+      <p>Intermediate milestone delegation extends classic levels-of-automation research by Raja Parasuraman, Thomas Sheridan, and Christopher Wickens, who showed that mid-scale automation with explicit consent or veto boundaries avoids both manual overload and out-of-the-loop failure modes,<sup><a href="#fn7">7</a></sup> alongside Saleema Amershi et al.'s human-AI interaction guidelines on scoping capability bounds and curbing notification fatigue (Guidelines 1, 9, and 10).<sup><a href="#fn8">8</a></sup></p>
+      <p>At the systems layer, replacing ambient host/server permissions with time- and stage-bounded Object-Capability tokens enforces Saltzer and Schroeder's fail-safe defaults<sup><a href="#fn6">6</a></sup> across MCP tool boundaries.<sup><a href="#fn4">4</a></sup> Open design problems include: (1) generating Proof-Carrying milestone diffs directly from host kernel or sandbox telemetry so indirect prompt injections cannot spoof model-written summaries,<sup><a href="#fn5">5</a></sup> (2) scaling checkpoint granularity dynamically with action reversibility and blast radius, and (3) calibrating intermittent unassisted execution windows so low-friction supervision does not erode operator diagnostic skill over multi-month horizons.<sup><a href="#fn3">3</a></sup></p>
     </div>
   </details>
 </aside>
 
-<h2>Where checkpoints fall short</h2>
+<h2>The unsolved friction we shouldn't automate away</h2>
 
-<p>Milestone checkpoints do not solve every delegation challenge. If developers design milestones that are too wide, the compounding drift problem reappears inside each stage. If they design milestones that are too narrow, the prompt fatigue problem returns under a different name.</p>
+<p>Even well-built capability leases and host-generated receipts leave two hard tensions open. Sizing a milestone is never neutral. Slice a job into stages that are too broad, and compounding drift hides inside a single lease before the receipt ever appears; slice it too thin, and verification costs creep right back toward prompt fatigue. Worse, if an assistant reads a poisoned document during its read-only phase, an indirect prompt injection doesn't even need to trigger an immediate delete. It can skew a proposed patch by a few lines so a hurried reader approves a normal-looking edit that opens a security hole two steps later.</p>
 
-<p>Finding the natural seams of a task requires thoughtful system design. A good milestone matches the points where a human craftsperson would naturally pause to check their work: after drafting a plan, after assembling components, or before pushing changes to shared systems.</p>
-
-<p>Checkpoints also fail if the software produces cluttered, dishonest receipts. If an assistant hides a questionable database query beneath fifty lines of self-congratulatory prose, the user cannot make an informed judgment. Receipts must remain concise, factual, and focused on boundaries.</p>
-
-<p>Even with these caveats, intermediate milestones offer the only sustainable path forward. We do not need assistants that demand our attention every ten seconds, nor do we need black boxes running wild in our systems. By building clear checkpoints and expiring leases, we keep people in control of the tools that serve them.</p>
+<p>Beneath the security engineering lies a harder human puzzle about craft and deskilling. Suppose we get milestone checkpoints working smoothly, and a personal assistant bound by a strict duty of loyalty handles ninety percent of our messy legwork while waking us up only for clean, ten-second milestone approvals. Our afternoons will feel much calmer. Yet how long can a programmer, an accountant, or a city planner spot a small flaw in a ten-second summary if we haven't wrestled with the raw material by hand since last spring? Tacit knowledge lives in the friction of doing the early steps ourselves, and smooth intermediate oversight can hollow out that judgment right when the tool seems most helpful. A loyal assistant may sometimes need to step back and leave the rough first draft in our hands, though nobody has yet mapped out how often a tool should withhold help so we stay sharp enough to catch it when it's wrong.</p>
 
 <section class="footnotes">
-  <p id="fn1">1. Canwen Wang, Qing Xiao, Haiyi Zhu, and Hong Shen, <a href="https://arxiv.org/abs/2611.00291">When AI Agents Act on Our Behalf: A Taxonomy of Human-Agent Interaction Failure</a>, arXiv:2611.00291 (November 2026).</p>
-  <p id="fn2">2. Jeffrey Jenkins, Bonnie Anderson, Anthony Vance, C. Brock Kirwan, and David Eargle, <a href="https://doi.org/10.1287/isre.2016.0644">More Harm Than Good? How Messages That Interrupt Can Make Us Vulnerable</a>, Information Systems Research 27(4):880-896 (2016).</p>
-  <p id="fn3">3. Raja Parasuraman, Thomas B. Sheridan, and Christopher D. Wickens, <a href="https://doi.org/10.1109/3468.844354">A Model for Types and Levels of Human Interaction with Automation</a>, IEEE Transactions on Systems, Man, and Cybernetics 30(3):286-297 (2000).</p>
-  <p id="fn4">4. Saleema Amershi, Dan Weld, Mihaela Vorvoreanu, Adam Fourney, Besmira Nushi, Penny Collisson, Jina Suh, Saeed Iqbal, Paul Bennett, Kori Inkpen, Jaime Teevan, Ruth Kikin-Gil, and Eric Horvitz, <a href="https://doi.org/10.1145/3290605.3300233">Guidelines for Human-AI Interaction</a>, Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems (May 2019).</p>
-  <p id="fn5">5. Junwei Yao, Zike Yang, Zhijun Wang, Yongxi Zhou, and Wenbo Ye, <a href="https://arxiv.org/abs/2611.02527">When Neither Side Confirms: Destructive Tool Approval Across MCP Servers and Hosts</a>, arXiv:2611.02527 (November 2026).</p>
-  <p id="fn6">6. Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">Information Fiduciaries and the First Amendment</a>, UC Davis Law Review 49(4):1183-1234 (2016).</p>
-  <p id="fn7">7. Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">Life as We Know It</a>, Journal of the Royal Society Interface 10(86):20130475 (2013).</p>
-  <p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334.html">Remote ATtestation procedureS (RATS) Architecture</a>, IETF RFC 9334 (January 2023); Henk Birkholz, Antoine Delignat-Lavaud, Cédric Fournet, Yogesh Deshpande, and Steve Lasker, <a href="https://www.rfc-editor.org/rfc/rfc9943.html">An Architecture for Trustworthy and Transparent Digital Supply Chains</a>, IETF RFC 9943 (March 2026).</p>
+  <p id="fn1">1. Canwen Wang, Qing Xiao, Haiyi Zhu, and Hong Shen, <a href="https://arxiv.org/abs/2611.00291">"When AI Agents Act on Our Behalf: A Taxonomy of Human-Agent Interaction Failure"</a>, arXiv:2611.00291 (October 2026).</p>
+  <p id="fn2">2. Jeffrey L. Jenkins, Bonnie Brinton Anderson, Anthony Vance, C. Brock Kirwan, and David Eargle, <a href="https://doi.org/10.1287/isre.2016.0644">"More Harm Than Good? How Messages That Interrupt Can Make Us Vulnerable"</a>, Information Systems Research 27(4):880-896 (2016).</p>
+  <p id="fn3">3. Raja Parasuraman and Dietrich H. Manzey, <a href="https://doi.org/10.1177/0018720810376055">"Complacency and Bias in Human Use of Automation: An Attentional Integration"</a>, Human Factors 52(3):381-410 (2010).</p>
+  <p id="fn4">4. Junwei Yao, Zike Yang, Zhijun Wang, Yongxi Zhou, and Wenbo Ye, <a href="https://arxiv.org/abs/2611.02527">"When Neither Side Confirms: Destructive Tool Approval Across MCP Servers and Hosts"</a>, arXiv:2611.02527 (November 2026).</p>
+  <p id="fn5">5. Eric Wallace, Kai Xiao, Reimar Leike, Lilian Weng, Johannes Heidecke, and Alex Beutel, <a href="https://arxiv.org/abs/2404.13208">"The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions"</a>, arXiv:2404.13208 (April 2024).</p>
+  <p id="fn6">6. Jerome H. Saltzer and Michael D. Schroeder, <a href="https://doi.org/10.1109/proc.1975.9939">"The Protection of Information in Computer Systems"</a>, Proceedings of the IEEE 63(9):1278-1308 (1975).</p>
+  <p id="fn7">7. Raja Parasuraman, Thomas B. Sheridan, and Christopher D. Wickens, <a href="https://doi.org/10.1109/3468.844354">"A Model for Types and Levels of Human Interaction with Automation"</a>, IEEE Transactions on Systems, Man, and Cybernetics 30(3):286-297 (2000).</p>
+  <p id="fn8">8. Saleema Amershi, Dan Weld, Mihaela Vorvoreanu, Adam Fourney, Besmira Nushi, Penny Collisson, Jina Suh, Shamsi Iqbal, Paul N. Bennett, Kori Inkpen, Jaime Teevan, Ruth Kikin-Gil, and Eric Horvitz, <a href="https://doi.org/10.1145/3290605.3300233">"Guidelines for Human-AI Interaction"</a>, Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems (May 2019).</p>
 </section>
