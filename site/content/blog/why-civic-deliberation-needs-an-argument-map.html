@@ -1,27 +1,39 @@
 ---
-title: Why civic deliberation needs an argument map
-description: Unstructured language model summaries exhibit input order bias and underrepresent minority viewpoints in public consultations. Premise-conclusion argument maps are designed to preserve dissenting objections before decisions are made.
-reader: Civic organizers, public officials, and technologists designing public consultations.
-takeaway: Unstructured AI summaries underrepresent minority viewpoints and show sensitivity to input order, while structured argument graphs are designed to preserve dissenting objections.
+title: Two hundred comments and one buried objection
+description: Language model summaries of public consultations shift with comment order and drop rare objections. Parsing testimony into directed argument graphs keeps unanswered undercutters visible before a vote.
+reader: Civic organizers, municipal staff, and software engineers running public consultations.
+takeaway: Shuffling comment order changes what an AI summary reports, and rare local warnings vanish first; mapping claims and undercutters as a graph separates logical force from headcount.
 template: article
 date: 2026-11-10
 category: Governing
 minutes: 8
 image: post-why-civic-deliberation-needs-an-argument-map.jpg
-image_alt: A sunlit community workshop hall with paper motion sheets and structured deliberation cards pinned to a wooden board.
-lede: When software summarizes public consultations, automated summaries exhibit sensitivity to input order and underrepresent minority perspectives. Structuring discussion into premise-conclusion maps is designed to keep overlooked objections visible before votes are cast.
+image_alt: A sunlit community workshop hall where neighbours sit at wooden tables around a wall board of linked pastel premise and objection cards.
+lede: Feed the same public comments to a language model in two sequences and you get two different verdicts. Directed argument maps pin each objection to the assumption it challenges so one verified hazard cannot get averaged away.
 ---
-<p>Unstructured AI summaries underrepresent minority viewpoints and show sensitivity to input order, while structured argument graphs are designed to preserve dissenting objections. When software summarizes a public consultation from a long list of citizen comments, the resulting synthesis can shift based on input ordering. In evaluations of eighteen language models across thousands of participants, automated summaries exhibited persistent input-order bias and underrepresented minority perspectives.</p>
+<p>In October 2024, Michael Henry Tessler, Michiel Bakker, Christopher Summerfield, and their co-authors reported an encouraging result for deliberative democracy in <em>Science</em>. When an AI mediator helped small groups across 5,734 British residents draft shared policy statements, citizens preferred the machine drafts over summaries written by human mediators and rated them fairer to minority views.<sup><a href="#fn1">1</a></sup> We can see why city software teams rushed to wire summary prompts into public portals soon after. Part-time council members face thousands of raw zoning notes that nobody has the spare nights to read line by line.</p>
 
-<p>Picture an evening town hall in a crowded municipal hall. Two hundred residents gather to debate a proposed transit corridor. The first three people at the microphone speak in favor of a new bus lane. For the next hour, a dozen parents point out that rerouting the morning bus would remove the only safe crosswalk near an elementary school. Right before the gavel falls, one final speaker endorses the bus lane again.</p>
+<p>Why did that promise break as soon as researchers tested larger comment streams, where shuffling comment order changes what an AI summary reports and rare local warnings vanish first? Five people trading live edits on one shared paragraph don't behave like an open docket of three thousand separate posts, and mapping claims as a graph demands a very different tool than prose compression.</p>
 
-<p>If a meeting recorder only jots down an impressionistic summary from memory, early and late remarks often overshadow the middle of the discussion. The specific warning about the school crosswalk gets condensed into a vague line about general traffic concerns. When citizens take the time to offer practical local knowledge, having their specific objection smoothed away breeds cynicism.</p>
+<p>A year after the caucus paper, Shenzhe Zhu, Bakker, Alex Pentland, Jiaxin Pei, and Shu Yang tested eighteen open-weight and frontier models on DeliberationBank, a benchmark built from 3,000 people across ten policy debates and scored by 4,500 human raters.<sup><a href="#fn2">2</a></sup> Every model warped the record in two repeatable ways. Flip the order of the exact same comments inside the prompt, and the policy takeaway tilts toward whichever side spoke first or last. Across all eighteen models, rare viewpoints dropped out of the summary altogether.</p>
 
-<h2>What flat summaries erase</h2>
+<h2>The U-shaped memory of a context window</h2>
 
-<p>Automated language models exhibit a similar weakness when processing civic testimony. When an algorithm ingests large volumes of public comments as a single stream of text, the output is sensitive to the order in which contributions are presented. Low-frequency viewpoints are particularly vulnerable during synthesis. When models condense broad discussions, uncommon perspectives are frequently left out.</p>
+<p>If you've ever skimmed a thick binder of public letters on the night before a council vote, you already know how tired eyes edit a stack of paper. We read the cover letter on top with care, we remember the blunt note clipped to the back flap, and the hundred pages wedged near the spine blur into vague background noise. Transformer models show the same U-shaped blind spot in long prompts, known in machine learning as positional attention bias: recall peaks near the opening and closing tokens while sagging steeply in the middle, a curve measured by Nelson Liu and colleagues.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Researchers testing large-scale opinion aggregation evaluated eighteen leading language models using DeliberationBank, a benchmark grounded in contributions from thousands of human participants.<sup><a href="#fn1">1</a></sup> Their evaluation revealed persistent weaknesses across all tested models, showing that automated summaries systematically underrepresent minority positions and vary according to input sequence.</p>
+<p>Feed a full day of timestamped testimony into one summary window, and speaking order becomes editorial weight. An organized lobby that files three letters at dawn and one last note before midnight frames the whole digest without changing a single fact on the street.</p>
+
+<p>Even if we shuffle the prompt ten times, prose summaries still confuse headcount with proof. Summary models are trained to write smooth digests that win high ratings from a typical reader. Inside a shared epistemic commons, chasing median reader approval triggers Goodhart's law: in machine learning terms, the model scores higher by smoothing out rare factual warnings that only one person noticed. Suppose two hundred neighbours weigh in on a morning bus lane. Dozens of riders praise a faster trip downtown, while one school crossing guard writes at comment number 114 that the wider bus turn cuts straight through a wheelchair curb ramp. Because situated knowledge about one corner shows up once while general enthusiasm shows up forty-seven times, a short summary folds the hazard into a vague phrase about street tweaks, or drops it flat.</p>
+
+<p>Counting heads works fine when we want to measure applause. It fails badly when a hearing is meant to catch a blind spot before crews pour concrete.</p>
+
+<h2>Rebuttals, undercutters, and why fifty bots count as one node</h2>
+
+<p>What happens if we stop asking models to write consensus prose and instead ask them to parse claims into a directed graph? Back in 1987, the philosopher John Pollock drew a sharp line in defeasible reasoning that most civic portals still miss.<sup><a href="#fn4">4</a></sup> An objection can fight a proposal's goal head-on, which Pollock called a rebuttal, or it can snap the link between a piece of evidence and that goal, which he called an undercutter.</p>
+
+<p>Tell a transit board not to paint a bus lane because shop owners will lose curb parking, and you've filed a rebuttal. Planners can weigh that trade-off or answer it by adding short-term loading bays around the block. Tell the board that their staff sign-off assumed a clear crosswalk while the actual bus turn blocks an elementary school ramp, and you haven't argued against buses at all. You've undercut the evidence behind their safety claim.</p>
+
+<p>Eight years later, computer scientist Phan Minh Dung showed how software can check which claims survive inside a web of mutual attacks without turning truth into a popularity poll, formalizing what researchers call abstract argumentation frameworks.<sup><a href="#fn5">5</a></sup> When we store each distinct claim as one node and attach content-addressed hashes from raw posts as citations, sheer volume stops masquerading as logical force. If an astroturf drive or a bot script sends forty-seven reworded cheers for faster commutes, all forty-seven hashes clip onto one existing premise node. They don't make that node any heavier, and they can't shove a lone crossing guard off the map. Under Dung's grounded rules, a premise supports the main motion only when every attack on its link has been answered with counter-evidence; an unanswered undercutter keeps that edge flagged in an open dissent list whether it arrived at nine in the morning or buried in the middle of the queue.</p>
 
 <figure class="explainer" id="ex-argument-map">
 <style>
@@ -54,11 +66,6 @@ lede: When software summarizes public consultations, automated summaries exhibit
   --ex-accent: #1F6B4E;
   --ex-warn: #B85C38;
 }
-:root[data-theme="light"] #ex-argument-map svg,
-[data-theme="light"] #ex-argument-map svg {
-  background: transparent;
-  border-radius: 0;
-}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) #ex-argument-map {
     --ex-paper: #18161E;
@@ -77,8 +84,7 @@ lede: When software summarizes public consultations, automated summaries exhibit
     stroke: #322E3D;
   }
   :root:not([data-theme="light"]) #ex-argument-map text[fill="#131014"],
-  :root:not([data-theme="light"]) #ex-argument-map text[fill="#5E564B"],
-  :root:not([data-theme="light"]) #ex-argument-map text[fill="#756B5D"] {
+  :root:not([data-theme="light"]) #ex-argument-map text[fill="#5E564B"] {
     fill: #EDE6DC;
   }
   :root:not([data-theme="light"]) #ex-argument-map text[fill="#0B3F30"],
@@ -90,15 +96,6 @@ lede: When software summarizes public consultations, automated summaries exhibit
   }
   :root:not([data-theme="light"]) #ex-argument-map figcaption {
     color: #C2B8AC;
-  }
-  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-argument-map {
-    color: #131014;
-    border-top-color: #E1D3C0;
-    border-bottom-color: #E1D3C0;
-  }
-  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-argument-map figcaption {
-    color: #4D463D;
-    border-top-color: #E1D3C0;
   }
 }
 :root[data-theme="dark"] #ex-argument-map,
@@ -122,10 +119,8 @@ lede: When software summarizes public consultations, automated summaries exhibit
 }
 :root[data-theme="dark"] #ex-argument-map text[fill="#131014"],
 :root[data-theme="dark"] #ex-argument-map text[fill="#5E564B"],
-:root[data-theme="dark"] #ex-argument-map text[fill="#756B5D"],
 [data-theme="dark"] #ex-argument-map text[fill="#131014"],
-[data-theme="dark"] #ex-argument-map text[fill="#5E564B"],
-[data-theme="dark"] #ex-argument-map text[fill="#756B5D"] {
+[data-theme="dark"] #ex-argument-map text[fill="#5E564B"] {
   fill: #EDE6DC;
 }
 :root[data-theme="dark"] #ex-argument-map text[fill="#0B3F30"],
@@ -142,23 +137,19 @@ lede: When software summarizes public consultations, automated summaries exhibit
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 0;
   background: transparent;
 }
 #ex-argument-map .diagram-desktop { display: block; width: 100%; height: auto; }
 #ex-argument-map .diagram-mobile { display: none; width: 100%; height: auto; }
 #ex-argument-map .ex-mono {
   font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 #ex-argument-map .ex-serif {
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   font-weight: 600;
 }
 #ex-argument-map .ex-sans {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-}
-#ex-argument-map .ex-sub {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 #ex-argument-map figcaption {
@@ -174,150 +165,137 @@ lede: When software summarizes public consultations, automated summaries exhibit
   #ex-argument-map .diagram-desktop { display: none; }
   #ex-argument-map .diagram-mobile { display: block; }
 }
-@media (max-width: 600px) {
-  #ex-argument-map .diagram-desktop { display: none; }
-  #ex-argument-map .diagram-mobile { display: block; }
-}
 </style>
-<svg class="diagram-desktop" viewBox="0 0 680 340" role="img" aria-labelledby="ex-argument-map-title ex-argument-map-desc">
-  <title id="ex-argument-map-title">Flat summary versus structured argument map in civic deliberation</title>
-  <desc id="ex-argument-map-desc">Comparison showing how flat summaries risk underrepresenting minority objections due to input-order sensitivity, while structured argument graphs are designed to preserve premise links and minority dissent.</desc>
-  <rect x="0" y="0" width="680" height="340" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
-  <text x="340" y="26" text-anchor="middle" class="ex-mono" font-size="11" fill="#5E564B">Deliberation architecture: Sequential text vs. premise-conclusion graph</text>
-  <g transform="translate(16, 40)">
-    <rect x="0" y="0" width="314" height="284" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
-    <rect x="0" y="0" width="314" height="40" rx="8" fill="#B85C38"/>
-    <rect x="0" y="28" width="314" height="12" fill="#B85C38"/>
-    <text x="16" y="25" class="ex-serif" font-size="15" fill="#FAF3EA">Flat language model summary</text>
-    <rect x="14" y="54" width="286" height="52" rx="6" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="24" y="72" class="ex-sans" font-size="12" font-weight="600" fill="#131014">1. Sequential prompt ingestion</text>
-    <text x="24" y="92" class="ex-sub" font-size="11" fill="#5E564B">Comments loaded in stream order (1 to 200)</text>
-    <line x1="157" y1="106" x2="157" y2="116" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="153,111 161,111 157,116" fill="#B85C38"/>
-    <rect x="14" y="116" width="286" height="52" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
-    <text x="24" y="134" class="ex-sans" font-size="12" font-weight="600" fill="#B85C38">2. Input-order sensitivity</text>
-    <text x="24" y="154" class="ex-sub" font-size="11" fill="#5E564B">Output varies with contribution sequence</text>
-    <line x1="157" y1="168" x2="157" y2="178" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="153,173 161,173 157,178" fill="#B85C38"/>
-    <rect x="14" y="178" width="286" height="52" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
-    <text x="24" y="196" class="ex-sans" font-size="12" font-weight="600" fill="#B85C38">3. Minority viewpoint compression</text>
-    <text x="24" y="216" class="ex-sub" font-size="11" fill="#5E564B">Low-frequency objections underrepresented</text>
-    <rect x="14" y="240" width="286" height="34" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <text x="157" y="261" text-anchor="middle" class="ex-mono" font-size="11" fill="#B85C38">Result: Unrepresentative summary</text>
-  </g>
-  <g transform="translate(350, 40)">
-    <rect x="0" y="0" width="314" height="284" rx="8" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-    <rect x="0" y="0" width="314" height="40" rx="8" fill="#1F6B4E"/>
-    <rect x="0" y="28" width="314" height="12" fill="#1F6B4E"/>
-    <text x="16" y="25" class="ex-serif" font-size="15" fill="#FAF3EA">Structured argument map (proposed)</text>
-    <rect x="14" y="54" width="286" height="52" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="24" y="72" class="ex-sans" font-size="12" font-weight="600" fill="#0B3F30">1. Premise-conclusion parsing</text>
-    <text x="24" y="92" class="ex-sub" font-size="11" fill="#5E564B">Claims decomposed into explicit assumptions</text>
-    <line x1="157" y1="106" x2="157" y2="116" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="153,111 161,111 157,116" fill="#1F6B4E"/>
-    <rect x="14" y="116" width="286" height="52" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="24" y="134" class="ex-sans" font-size="12" font-weight="600" fill="#0B3F30">2. Order-invariant topology</text>
-    <text x="24" y="154" class="ex-sub" font-size="11" fill="#5E564B">Connections hold regardless of entry order</text>
-    <line x1="157" y1="168" x2="157" y2="178" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="153,173 161,173 157,178" fill="#1F6B4E"/>
-    <rect x="14" y="178" width="286" height="52" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="24" y="196" class="ex-sans" font-size="12" font-weight="600" fill="#0B3F30">3. Preserved dissent register</text>
-    <text x="24" y="216" class="ex-sub" font-size="11" fill="#5E564B">Minority objections remain active on the graph</text>
-    <rect x="14" y="240" width="286" height="34" rx="6" fill="#1F6B4E"/>
-    <text x="157" y="261" text-anchor="middle" class="ex-mono" font-size="11" fill="#FAF3EA">Proposed: Retained dissent</text>
-  </g>
+<svg class="diagram-desktop" viewBox="0 0 680 370" role="img" aria-labelledby="ex-argument-map-title ex-argument-map-desc">
+  <title id="ex-argument-map-title">DAG Admissibility Trace: Elm Ave Corridor (#2026-14)</title>
+  <desc id="ex-argument-map-desc">Six-vertex DAG for Elm-4th Corridor (#2026-14): ordinance C1 held because filing 0xc47e (U1, index 114/200) severs timing arc e2 over a 12.8 m ADA sweep, while Addendum-04 (D1) flips Block-400 vertex attack R1 to OUT and 47 SHA-256 filings deduplicate onto P1.</desc>
+  <rect x="0" y="0" width="680" height="370" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
+  <text x="340" y="24" text-anchor="middle" class="ex-mono" font-size="10.5" fill="#5E564B">ELM-4TH CORRIDOR DAG (#2026-14) | 200 FILINGS -&gt; 6 CANONICAL VERTICES</text>
+
+  <!-- C1 Vertex -->
+  <rect x="195" y="40" width="290" height="66" rx="7" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.8"/>
+  <text x="209" y="60" class="ex-mono" font-size="10.5" font-weight="600" fill="#B85C38">C1 [ORDINANCE] | STATE: HOLD (ARC e2 SEVERED)</text>
+  <text x="209" y="79" class="ex-serif" font-size="13.5" fill="#131014">Elm Ave 07:00-09:30 southbound curb lane</text>
+  <text x="209" y="96" class="ex-mono" font-size="10" fill="#5E564B">Admissibility: e1 = IN, e2 = UNDECIDED</text>
+
+  <!-- P1 Vertex (Left) -->
+  <rect x="18" y="156" width="202" height="76" rx="6" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+  <text x="28" y="175" class="ex-mono" font-size="10" font-weight="600" fill="#1F6B4E">P1 [HEADWAY | IN]</text>
+  <text x="28" y="193" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">Route 14 saves 11.4 min peak</text>
+  <text x="28" y="210" class="ex-mono" font-size="9.5" fill="#5E564B">SHA-256: 0x8a3f..0xe41c (n=47)</text>
+  <text x="28" y="224" class="ex-mono" font-size="9.5" fill="#5E564B">Deduplicated ratio: 47:1</text>
+
+  <!-- Arc e1: P1 -> C1 -->
+  <line x1="145" y1="156" x2="225" y2="108" stroke="#1F6B4E" stroke-width="1.8"/>
+  <polygon points="227,106 218,108 223,114" fill="#1F6B4E"/>
+  <text x="152" y="126" class="ex-mono" font-size="10" fill="#0B3F30">e1 (+IN)</text>
+
+  <!-- P2 Vertex (Bottom Center) -->
+  <rect x="234" y="268" width="212" height="82" rx="6" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+  <text x="244" y="287" class="ex-mono" font-size="10" font-weight="600" fill="#1F6B4E">P2 [TIMING SPEC | IN]</text>
+  <text x="244" y="305" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">90-sec cycle clears grade crossing</text>
+  <text x="244" y="322" class="ex-mono" font-size="9.5" fill="#5E564B">SHA-256: 0x2c91..0x7b08 (n=12)</text>
+  <text x="244" y="337" class="ex-mono" font-size="9.5" fill="#5E564B">DOT Table 4 baseline</text>
+
+  <!-- Arc e2: P2 -> C1 -->
+  <line x1="340" y1="268" x2="340" y2="110" stroke="#B85C38" stroke-width="2" stroke-dasharray="5 4"/>
+  <polygon points="340,106 335,114 345,114" fill="#B85C38"/>
+  <circle cx="340" cy="194" r="7" fill="#FAF3EA" stroke="#B85C38" stroke-width="2"/>
+  <text x="337" y="198" class="ex-mono" font-size="10" font-weight="700" fill="#B85C38">x</text>
+  <text x="256" y="148" class="ex-mono" font-size="10" font-weight="600" fill="#B85C38">e2 (SEVERED)</text>
+
+  <!-- U1 Vertex striking midpoint of e2 -->
+  <rect x="20" y="266" width="198" height="86" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.8"/>
+  <text x="30" y="285" class="ex-mono" font-size="10" font-weight="600" fill="#B85C38">U1 [ARC DEFEATER | IN]</text>
+  <text x="30" y="303" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">12.8 m sweep fouls Jefferson ADA</text>
+  <text x="30" y="320" class="ex-mono" font-size="9.5" fill="#5E564B">0xc47e (n=1, index #114/200)</text>
+  <text x="30" y="335" class="ex-mono" font-size="9.5" fill="#B85C38">62 K-5 pupils; 0 replies</text>
+  <line x1="218" y1="292" x2="332" y2="199" stroke="#B85C38" stroke-width="1.8"/>
+  <polygon points="334,197 325,199 330,205" fill="#B85C38"/>
+
+  <!-- R1 Vertex (Right Top) -->
+  <rect x="462" y="142" width="200" height="78" rx="6" fill="#FAF3EA" stroke="#5E564B" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="472" y="161" class="ex-mono" font-size="10" font-weight="600" fill="#5E564B">R1 [VERTEX ATTACK | OUT]</text>
+  <text x="472" y="179" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">Removes 14 Block-400 stalls</text>
+  <text x="472" y="196" class="ex-mono" font-size="9.5" fill="#5E564B">0x5d12..0x9f44 (n=19)</text>
+  <text x="472" y="210" class="ex-mono" font-size="9.5" fill="#5E564B">Targets C1; neutralized by D1</text>
+  <line x1="518" y1="142" x2="462" y2="108" stroke="#5E564B" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <polygon points="460,106 465,113 469,107" fill="#5E564B"/>
+
+  <!-- D1 Vertex defeating R1 (Right Bottom) -->
+  <rect x="462" y="268" width="200" height="82" rx="6" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+  <text x="472" y="287" class="ex-mono" font-size="10" font-weight="600" fill="#1F6B4E">D1 [MITIGATION | IN]</text>
+  <text x="472" y="305" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">16 20-min zones on 4th St</text>
+  <text x="472" y="322" class="ex-mono" font-size="9.5" fill="#5E564B">Addendum-04 (0xb109)</text>
+  <text x="472" y="337" class="ex-mono" font-size="9.5" fill="#0B3F30">Flips R1 -&gt; OUT</text>
+  <line x1="562" y1="268" x2="562" y2="224" stroke="#1F6B4E" stroke-width="1.8"/>
+  <polygon points="562,220 557,228 567,228" fill="#1F6B4E"/>
 </svg>
-<svg class="diagram-mobile" viewBox="0 0 330 630" role="img" aria-labelledby="ex-argument-map-m-title ex-argument-map-m-desc">
-  <title id="ex-argument-map-m-title">Flat summary versus structured argument map in civic deliberation (mobile view)</title>
-  <desc id="ex-argument-map-m-desc">A mobile comparison showing how flat summaries risk underrepresenting minority objections due to input-order sensitivity, while structured argument graphs are designed to preserve premise links and minority dissent.</desc>
-  <rect x="2" y="2" width="308" height="626" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-  <rect x="12" y="10" width="296" height="44" rx="6" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-  <text x="160" y="27" text-anchor="middle" class="ex-mono" font-size="11" fill="#5E564B">Deliberation architecture</text>
-  <text x="160" y="43" text-anchor="middle" class="ex-sub" font-size="11" fill="#756B5D">Sequential stream vs. argument graph</text>
-  <g transform="translate(12, 64)">
-    <rect x="0" y="0" width="296" height="268" rx="8" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5"/>
-    <rect x="0" y="0" width="296" height="38" rx="8" fill="#B85C38"/>
-    <rect x="0" y="26" width="296" height="12" fill="#B85C38"/>
-    <text x="14" y="24" class="ex-serif" font-size="14.5" fill="#FAF3EA">Flat language model summary</text>
-    <rect x="10" y="48" width="276" height="48" rx="6" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1"/>
-    <text x="18" y="66" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">1. Sequential prompt ingestion</text>
-    <text x="18" y="84" class="ex-sub" font-size="11" fill="#5E564B">Comments loaded in stream order</text>
-    <line x1="148" y1="96" x2="148" y2="102" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="144,97 152,97 148,102" fill="#B85C38"/>
-    <rect x="10" y="102" width="276" height="48" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
-    <text x="18" y="120" class="ex-sans" font-size="11.5" font-weight="600" fill="#B85C38">2. Input-order sensitivity</text>
-    <text x="18" y="138" class="ex-sub" font-size="11" fill="#5E564B">Output varies with contribution order</text>
-    <line x1="148" y1="150" x2="148" y2="156" stroke="#B85C38" stroke-width="1.5"/>
-    <polygon points="144,151 152,151 148,156" fill="#B85C38"/>
-    <rect x="10" y="156" width="276" height="48" rx="6" fill="#F3E8D8" stroke="#B85C38" stroke-width="1"/>
-    <text x="18" y="174" class="ex-sans" font-size="11.5" font-weight="600" fill="#B85C38">3. Viewpoint compression</text>
-    <text x="18" y="192" class="ex-sub" font-size="11" fill="#5E564B">Low-frequency objections omitted</text>
-    <rect x="10" y="210" width="276" height="36" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <text x="148" y="233" text-anchor="middle" class="ex-mono" font-size="11" fill="#B85C38">Result: Unrepresentative summary</text>
-  </g>
-  <g transform="translate(12, 344)">
-    <rect x="0" y="0" width="296" height="268" rx="8" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
-    <rect x="0" y="0" width="296" height="38" rx="8" fill="#1F6B4E"/>
-    <rect x="0" y="26" width="296" height="12" fill="#1F6B4E"/>
-    <text x="14" y="24" class="ex-serif" font-size="14.5" fill="#FAF3EA">Structured argument map</text>
-    <rect x="10" y="48" width="276" height="48" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="18" y="66" class="ex-sans" font-size="11.5" font-weight="600" fill="#0B3F30">1. Premise-conclusion parsing</text>
-    <text x="18" y="84" class="ex-sub" font-size="11" fill="#5E564B">Claims decomposed into assumptions</text>
-    <line x1="148" y1="96" x2="148" y2="102" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="144,97 152,97 148,102" fill="#1F6B4E"/>
-    <rect x="10" y="102" width="276" height="48" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="18" y="120" class="ex-sans" font-size="11.5" font-weight="600" fill="#0B3F30">2. Order-invariant topology</text>
-    <text x="18" y="138" class="ex-sub" font-size="11" fill="#5E564B">Connections hold regardless of order</text>
-    <line x1="148" y1="150" x2="148" y2="156" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="144,151 152,151 148,156" fill="#1F6B4E"/>
-    <rect x="10" y="156" width="276" height="48" rx="6" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-    <text x="18" y="174" class="ex-sans" font-size="11.5" font-weight="600" fill="#0B3F30">3. Preserved dissent register</text>
-    <text x="18" y="192" class="ex-sub" font-size="11" fill="#5E564B">Minority objections remain active</text>
-    <rect x="10" y="210" width="276" height="36" rx="6" fill="#1F6B4E"/>
-    <text x="148" y="233" text-anchor="middle" class="ex-mono" font-size="11" fill="#FAF3EA">Proposed: Retained dissent</text>
-  </g>
+<svg class="diagram-mobile" viewBox="0 0 330 488" role="img" aria-labelledby="ex-argument-map-m-title ex-argument-map-m-desc">
+  <title id="ex-argument-map-m-title">DAG Admissibility Trace (#2026-14, mobile)</title>
+  <desc id="ex-argument-map-m-desc">Mobile six-vertex DAG (#2026-14): ordinance C1 held via arc defeater U1 (0xc47e, index 114/200) on e2; P1 deduplicates 47:1; D1 flips R1 to OUT.</desc>
+  <rect x="2" y="2" width="326" height="484" rx="8" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
+  <text x="165" y="22" text-anchor="middle" class="ex-mono" font-size="9.5" fill="#5E564B">DAG #2026-14: 200 FILINGS -&gt; 6 VERTICES</text>
+
+  <rect x="14" y="34" width="302" height="60" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.8"/>
+  <text x="24" y="52" class="ex-mono" font-size="9.5" font-weight="600" fill="#B85C38">C1 [ORDINANCE] | HOLD (ARC e2 SEVERED)</text>
+  <text x="24" y="70" class="ex-serif" font-size="13" fill="#131014">Elm Ave 07:00-09:30 curb lane</text>
+  <text x="24" y="85" class="ex-mono" font-size="9.5" fill="#5E564B">e1 = IN; e2 = UNDECIDED</text>
+
+  <rect x="14" y="108" width="302" height="62" rx="6" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+  <text x="24" y="126" class="ex-mono" font-size="9.5" font-weight="600" fill="#1F6B4E">P1 [HEADWAY | IN] -&gt; e1 -&gt; C1</text>
+  <text x="24" y="144" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">Route 14 saves 11.4 min (0x8a3f.., n=47)</text>
+  <text x="24" y="160" class="ex-mono" font-size="9.5" fill="#5E564B">Deduplicated 47:1</text>
+
+  <rect x="14" y="184" width="302" height="82" rx="6" fill="#FAF3EA" stroke="#5E564B" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="24" y="202" class="ex-mono" font-size="9.5" font-weight="600" fill="#5E564B">R1 [VERTEX ATTACK | OUT] &lt;- D1 [IN]</text>
+  <text x="24" y="220" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">R1: Block-400 loses 14 stalls (n=19)</text>
+  <text x="24" y="238" class="ex-sans" font-size="11" fill="#0B3F30">D1: Addendum-04 adds 16 20-min zones (0xb109)</text>
+  <text x="24" y="255" class="ex-mono" font-size="9.5" fill="#5E564B">Flips R1 -&gt; OUT</text>
+
+  <rect x="14" y="280" width="302" height="82" rx="6" fill="#FAF3EA" stroke="#1F6B4E" stroke-width="1.5"/>
+  <text x="24" y="298" class="ex-mono" font-size="9.5" font-weight="600" fill="#1F6B4E">P2 [TIMING SPEC | IN] --(e2 x)--&gt; C1</text>
+  <text x="24" y="316" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">90-sec cycle clears grade (n=12, 0x2c91..)</text>
+  <text x="24" y="334" class="ex-mono" font-size="9.5" fill="#B85C38">Arc e2 cut at midpoint by U1</text>
+  <text x="24" y="351" class="ex-mono" font-size="9.5" fill="#5E564B">DOT Table 4 baseline</text>
+
+  <rect x="14" y="376" width="302" height="94" rx="6" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.8"/>
+  <text x="24" y="394" class="ex-mono" font-size="9.5" font-weight="600" fill="#B85C38">U1 [ARC DEFEATER | IN] -&gt; CUTS e2</text>
+  <text x="24" y="412" class="ex-sans" font-size="11.5" font-weight="600" fill="#131014">12.8 m sweep fouls Jefferson ADA</text>
+  <text x="24" y="430" class="ex-mono" font-size="9.5" fill="#5E564B">0xc47e (n=1, index #114/200)</text>
+  <text x="24" y="448" class="ex-mono" font-size="9.5" fill="#B85C38">62 K-5 pupils; 0 replies</text>
 </svg>
-<figcaption>Flat summaries can shift based on input ordering and miss minority points, while structured argument maps are designed to keep each objection linked to its underlying premise.</figcaption>
+<figcaption>DAG trace (#2026-14): 47 duplicate filings collapse 47:1 onto vertex P1, Addendum-04 (D1) flips Block-400 vertex attack R1 to OUT, and single filing 0xc47e (U1, index #114/200) severs arc e2 over a 12.8 m sweep across Jefferson's K-5 ADA crossing.</figcaption>
 </figure>
 
-<h2>How an argument map preserves overlooked objections</h2>
+<h2>Premise-splitting spam and the firewall between facts and votes</h2>
 
-<p>A structured argument map is designed to address this blind spot. Unstructured paragraph compression drops low-frequency claims, so participants parse the debate into distinct claims, premises, and counterarguments. Every objection attaches directly to the specific premise it challenges.</p>
+<p>Once raw volume stops buying clout, an obvious attack comes next. What stops a clever opponent from flipping the sybil game five minutes before deadline and flooding the board with forty slightly different fake hazards so every bill stalls out? Pure graph math can't tell a real tape-measure check apart from a made-up drain rumour. In mechanism design, letting any unrefuted text node block a vote breaks incentive compatibility, because it hands every bad-faith group a free veto.</p>
 
-<p>When an objection connects directly to a premise, its survival no longer depends on repetition. A school crosswalk hazard remains visible on the board whether one parent raised it or fifty did. The assembly can review the complete argument tree, inspect unaddressed objections, and verify that minority concerns were recorded before making a final choice.</p>
+<p>Fixing that hole takes a firm social choice firewall between mapping facts and counting votes. Physical claims about bus turn radii, storm drains, or air sensors can be checked against city work logs, open sensor receipts, and reviewers whose weight tracks a public Brier score (a proper scoring rule that docks confident false alarms over time). Value choices are different. Whether we care more about shaving eleven minutes off a bus ride or keeping fourteen storefront spaces isn't a factual bug that a graph node can refute. That choice belongs on a sybil-proof ballot where every living neighbour gets one equal vote, and bots get zero.</p>
 
-<p>This graph architecture is designed to reduce presentation order bias. In a graph representation, each critique connects directly to the relevant premise. The logical relationship holds whether an objection arrived at nine in the morning or nine at night. The system evaluates the claim by its logical links, independent of its position in a queue.</p>
+<p>Even with facts split from votes, a hard limit sits right at the front door. Somebody still has to turn angry, funny, or winding spoken stories into clean nodes and typed arrows. When an extractor model misreads local slang or dry sarcasm, it can wire a sharp factual warning to the wrong branch. Linking every arrow straight back to the speaker's exact words and letting residents fix bad links before the map locks catches many slips, though nobody thinks busy parents love checking one more screen after dinner.</p>
 
-<h2>What civic assemblies gain</h2>
+<h2>The human cost of making every disagreement legible</h2>
 
-<p>Treating public deliberation as an argument graph changes how assemblies work. It turns an opaque summary into a map that anyone can inspect and challenge.</p>
+<p>Defenders of prose mediation, including teams building caucus tools like Tessler's, aren't wrong about one stubborn fact of neighbourhood politics. Split towns often pass a street fix only because plain prose leaves room for a little constructive blur: two rival camps back the same crosswalk plan for opposite reasons without forcing each other to sign off on every upstream belief. Putting every premise and open undercutter onto a high-legibility public map keeps the lone parent with a tape measure from vanishing inside an order-sensitive summary. That's why our Shared Horizon cards on <a href="/labs/shared-horizon/">parsing civic deliberation into premise-conclusion graphs</a> and <a href="/labs/shared-horizon/">separating argument mapping from civic voting</a> pair open dissent lists with human-run ballots; for related blind spots when uniform models smooth out dissent, see <a href="/blog/when-every-assistant-agrees/">When every assistant agrees</a> and <a href="/blog/instructions-are-clues-not-orders/">Instructions are clues, not orders</a>.</p>
 
-<p>First, it creates an uncompressed dissent register. In traditional civic summaries, unusual critiques get discarded to keep the text short. In an argument map, unresolved challenges stay highlighted. When council members vote, they can see the exact list of objections that the main motion failed to answer.</p>
-
-<p>Second, it is intended to help citizens spot potential algorithmic steering. If an opaque language model summarizes discussions, bias in the synthesis can be hard to detect. An explicit map displays every claim and objection as a visible edge. If an objection is omitted or misplaced, participants can inspect the diagram directly and point out the missing branch.</p>
-
-<p>Third, it invites genuine participation from people who cannot attend every session. A resident reading the map can see where their neighbours agree, where evidence is missing, and where a new fact might resolve a deadlock.</p>
-
-<h2>Putting maps into practice</h2>
-
-<p>Community platforms do not require massive computing clusters to test structured deliberation. Independent builders can implement order-invariant aggregation and explicit dissent registers in local civic software today.</p>
-
-<p>To explore practical steps for deploying these tools in your community, see our Shared Horizon action cards on <a href="/labs/shared-horizon/">parsing civic deliberation into premise-conclusion graphs</a>. You can also review our card on <a href="/labs/shared-horizon/">separating argument mapping from civic voting to prevent manufactured consensus</a>. For our broader work on maintaining human control across public institutions, read <a href="/blog/when-every-assistant-agrees/">When every assistant agrees</a> and <a href="/blog/instructions-are-clues-not-orders/">Instructions are clues, not orders</a>.</p>
+<p>Still, full legibility strips away the diplomatic fog that lets tired rivals save face and settle. Knowing when our town hall needs an unforgiving fault tree, and when we just need room to agree on pouring a sidewalk next month without fighting over first principles, is a call no parser can make for us.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>DeliberationBank evaluations across 18 leading language models reveal persistent weaknesses in deliberation summarization, specifically the underrepresentation of minority positions and sensitivity to input order (Zhu et al., 2025<sup><a href="#fn1">1</a></sup>).</p>
-      <p>We propose addressing these vulnerabilities by mapping citizen statements into directed acyclic argument graphs grounded in formal argumentation theory. Defeasible inference links isolate undercutters and rebuttals, preserving minority dissent in an explicit register on the Wide Network Ledger across polycentric commons assemblies (Ostrom, 1990;<sup><a href="#fn2">2</a></sup> Meluso), Universal Basic Services, counter-cyclical mutual credit clearing (Stodder), and cooperative equity formation (Meidner). Each participant's monogamous 1:1 cybernetic personal cognitive model (Bach; Clark &amp; Chalmers) and statutory information fiduciary (Balkin, 2016<sup><a href="#fn3">3</a></sup>) binds local testimony fused in hardware Device Time via silicon peripheral attestation (PUF, TCG DICE, DMTF SPDM, and IETF RATS RFC 9334). Testimony enters an append-only C2PA and Merkle episodic memory vault obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018) with optical data diodes and IEC 61508 physical dead-man relays. Raw autobiographical context stays inside the Private Autobiographical Ledger behind the personal Markov blanket (Friston, 2013<sup><a href="#fn4">4</a></sup>). Selective ZK proofs, expiring capability lease grants, independent-class $k \ge 3f + 1$ Byzantine corroboration, and signed IETF SCITT transparency receipts (RFC 9943<sup><a href="#fn5">5</a></sup>) verify premise provenance on the Public Attestation &amp; Escrow Ledger. Across our five-primitive sociotechnical deliverable, a multimodal egocentric and ambient perceptual sensorium fuses wearable and room sensors locally in hardware <code>Device Time</code> with self-assessed observation confidence, silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>), unidirectional <code>optical data diode</code> and <code>optical data diodes</code> isolation, and <code>IEC 61508</code> physical dead-man relays. Those streams write into a cryptographically sealed <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving, 1972) encrypted exclusively for the biological person and their Extended Mind (Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998), enforcing transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu &amp; Wenyuan Xu; Fu &amp; Xu, 2018) and supply-chain compiler provenance (Thompson, 1984). A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) is a statutory information fiduciary (Jack Balkin; Balkin, 2016) protecting unassisted competence, requisite causal regulation under the Good Regulator theorem (Conant &amp; Ashby, 1970), and interventional <code>do(x)</code> structural causal modeling (Pearl, 2009; Bracale Syrnikov et al., 2026). Bifurcated provenance ledgers across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013) separate the <code>Private Autobiographical Ledger</code> from the <code>Public Attestation &amp; Escrow Ledger</code> (<code>Public Attestation and Escrow Ledger</code>) via selective zero-knowledge (<code>ZK</code>) boundary proofs, signed <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts, expiring Object-Capability <code>capability lease</code> grants (Dennis &amp; Van Horn, 1966), and independent-class <code>3f + 1</code> Byzantine corroboration. Finally, a polycentric collective coordination substrate couples sovereign dyads across an expanded cognitive light cone (Michael Levin; Levin, 2019) to the <code>Wide Network Ledger</code> for <code>Universal Basic Services</code>, merit-bonded commons tasks, reciprocal mutual credit clearing (James Stodder; Stodder, 2009), and statutory Rudolf Meidner cooperative equity funds. It pairs ~40-lab and ~50-institute frontier-lab overlays with bottom-up Elinor Ostrom self-rule (Ostrom, 1990; Jacob Meluso; Meluso et al., 2025), verifiable in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>.</p>
+      <p>Large-scale opinion summarization benchmarks on DeliberationBank (3,000 participants across 10 policy topics; 4,500 human summary evaluators across 18 language models) demonstrate persistent positional sensitivity and systematic erasure of low-frequency viewpoints (Zhu et al., 2025<sup><a href="#fn2">2</a></sup>), contrasting with small-group iterative caucus mediation (Tessler et al., 2024<sup><a href="#fn1">1</a></sup>) and aligning with U-shaped long-context retrieval decay (Liu et al., 2024<sup><a href="#fn3">3</a></sup>).</p>
+      <p>Replacing single-pass abstractive compression with directed defeasible graphs separates node-targeted rebuttals from inference-targeted undercutters (Pollock, 1987<sup><a href="#fn4">4</a></sup>) evaluated under grounded and preferred extension semantics (Dung, 1995<sup><a href="#fn5">5</a></sup>) with content-addressed testimony hashes. Within CIN's governance architecture, empirical undercutters anchor against open capture beacons and machine-speed mutual net-zero transparency receipts on the Public Attestation &amp; Escrow Ledger rather than unilateral secrecy silos, while normative trade-offs remain strictly isolated for one-person-one-voice voting. Open problems include dialect-robust speech-to-DAG extraction fidelity, Brier-calibrated triage against adversarial premise-splitting spam, and empirical criteria for switching between fault-tree legibility and caucus synthesis (<a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <p id="fn1">1. Shenzhe Zhu, Shu Yang, Michiel A. Bakker, Alex Pentland, and Jiaxin Pei, <a href="https://arxiv.org/abs/2510.05154">"Can AI Truly Represent Your Voice in Deliberations? A Comprehensive Study of Large-Scale Opinion Aggregation with LLMs,"</a> arXiv:2510.05154 (October 2025).</p>
-  <p id="fn2">2. Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons: The Evolution of Institutions for Collective Action</em></a>, Cambridge University Press (1990).</p>
-  <p id="fn3">3. Jack M. Balkin, <a href="https://ssrn.com/abstract=2709580">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234 (<a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>).</p>
-  <p id="fn4">4. Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as we know it,"</a> <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475.</p>
-  <p id="fn5">5. Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <a href="https://www.rfc-editor.org/rfc/rfc9943"><em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em></a>, IETF RFC 9943 (2026); Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Henk Birkholz et al., "Remote ATtestation procedureS (RATS) Architecture," IETF <a href="https://www.rfc-editor.org/rfc/rfc9334">RFC 9334</a> (2023); Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Specification v2.1</a> (2024); Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; and Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds</em></a> (George Allen &amp; Unwin, 1978).</p>
+  <p id="fn1">1. Michael Henry Tessler, Michiel A. Bakker, Daniel Jarrett, Hannah Sheahan, Martin J. Chadwick, Raphael Koster, Georgina Evans, Lucy Campbell-Gillingham, Tantum Collins, David C. Parkes, Matthew Botvinick, and Christopher Summerfield, <a href="https://doi.org/10.1126/science.adq2852">"AI can help humans find common ground in democratic deliberation,"</a> <em>Science</em> 386, no. 6719 (2024): eadq2852.</p>
+  <p id="fn2">2. Shenzhe Zhu, Shu Yang, Michiel A. Bakker, Alex Pentland, and Jiaxin Pei, <a href="https://arxiv.org/abs/2510.05154">"Can AI Truly Represent Your Voice in Deliberations? A Comprehensive Study of Large-Scale Opinion Aggregation with LLMs,"</a> arXiv:2510.05154 (October 2025).</p>
+  <p id="fn3">3. Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, and Percy Liang, <a href="https://doi.org/10.1162/tacl_a_00638">"Lost in the Middle: How Language Models Use Long Contexts,"</a> <em>Transactions of the Association for Computational Linguistics</em> 12 (2024): 157-173.</p>
+  <p id="fn4">4. John L. Pollock, <a href="https://doi.org/10.1207/s15516709cog1104_4">"Defeasible Reasoning,"</a> <em>Cognitive Science</em> 11, no. 4 (1987): 481-518.</p>
+  <p id="fn5">5. Phan Minh Dung, <a href="https://doi.org/10.1016/0004-3702(94)00041-X">"On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games,"</a> <em>Artificial Intelligence</em> 77, no. 2 (1995): 321-357.</p>
 </section>
