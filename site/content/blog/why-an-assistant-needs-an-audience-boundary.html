@@ -1,346 +1,80 @@
 ---
-title: Why an assistant needs an audience boundary
-description: When an AI assistant remembers personal notes, bringing old memories into a new conversation can accidentally leak confidential details. Audience boundaries keep unshared facts private.
-reader: Everyday citizens, workers, and organisers relying on AI assistants across home, work, and shared community chats.
-takeaway: Loading memories without checking who is present leaks private notes into shared conversations, while an audience boundary keeps unshared facts out.
+title: The open notebook on the assistant's desk
+description: Semantic memory search loads private notes straight into shared prompts where group queries and third-party tools can pry them loose. An external audience gate checks channel membership before prompt assembly while negotiating mutual net-zero transparency outside the home vault.
+reader: Workers, community organizers, and engineers using memory-enabled AI assistants across private planning, workplace channels, and shared household or civic errands.
+takeaway: Semantic search leaks private notes whenever an assistant loads past memories into a shared prompt without checking who is listening; an external audience gate blocks unshared records before prompt assembly.
 template: article
 date: 2026-11-10
 order: 1
 category: Protecting
 minutes: 7
 image: post-why-an-assistant-needs-an-audience-boundary.jpg
-image_alt: A pastel watercolor vignette of a handwritten journal resting on a wooden reading desk beside an open brass key on warm cream paper.
-lede: A family doctor never leaves your medical chart on the desk when another patient enters the room. Today's digital assistants often do the exact opposite. When software helpers remember your life, they must check who is in the room before opening past notes.
+image_alt: An unframed pastel watercolor vignette on warm cream paper showing an open leather-bound notebook resting on a wooden desk beside a dark green glass inkwell and a fountain pen.
+lede: Give a digital assistant long-term memory and it will pull yesterday's private notes straight into today's group chat whenever the topics overlap. Telling the language model to hold its tongue comes one step too late.
 ---
-<p>Loading memories without checking who is present leaks private notes into shared conversations, while an audience boundary keeps unshared facts out. An audience gate checks who is in the room before any stored note enters the prompt, keeping unshared details closed.</p>
+<p>Suppose two coworkers use personal AI assistants that remember past chats, and both get pulled into a five-person work channel where an outside calendar app is also listening. Someone asks for an open slot on Thursday morning to check a software release. Both workers wrote a note alone the night before about weekly Thursday clinic visits and a tenant meeting down the street. Within two seconds, the first worker's assistant brings up a nine o'clock clinic visit in front of the whole team. The second worker's assistant just suggests eleven-thirty and leaves the private note untouched on disk.</p>
 
-<p>A family doctor never leaves your medical chart on the desk when another patient enters the room. If an electrician arrives to fix the examination lamp, the doctor turns the folder face down until privacy returns. The physician does not rely on willpower to ignore sensitive notes; they keep the folder shut.</p>
+<p>Both assistants run the exact same language model underneath. Why did one blurt out a clinic visit while the other never brought it near the screen?</p>
 
-<p>Today, people expect assistants to recall prescription names, family budgets, work projects, and community volunteer rosters. Yet when you start a new conversation, most software searches past notes for anything that sounds related and pulls those records straight into working memory.</p>
+<p>The split happens in the split second before the model reads the prompt. When we ask most assistants a question, they run a search over everything we've ever told them. They turn our new chat message into numbers, grab any old note that sounds close to Thursday mornings, and paste those matches right into the live prompt for in-context learning. Next to those pasted notes, builders add a polite rule telling the model not to share our secrets openly with other people.</p>
 
-<p>Once private notes enter the working conversation, leaks happen easily. In early evaluations, filtering recollections outside the model before they enter prompt context keeps unshared information safe.</p>
+<p>We think that puts the lock on the wrong side of the door. Once private words enter a live group prompt, we're asking a next-word predictor to read a secret and act as if it isn't there. The second assistant skips that gamble by running an audience gate in plain code outside the model, checking who is in the room before a single saved note leaves our local drive.</p>
 
-<h2>The hidden danger of a helpful memory</h2>
+<h2>Why a model cannot unsee a note in its prompt</h2>
 
-<p>Long-term memory makes software feel attentive. An assistant that remembers your dietary limits or your child's school schedule saves you from repeating basic facts every morning.</p>
+<p>Telling a neural network to ignore words already sitting in its prompt runs into an old trap from human psychology. Back in 1987, Daniel Wegner and his team asked people not to think of a white bear for five minutes and to ring a bell each time the bear crossed their minds.<sup><a href="#fn1">1</a></sup> Folks rang the bell more than once a minute. Why? Because the part of the mind checking for the forbidden thought had to keep the white bear alive in working memory just to know what to block.</p>
 
-<p>The danger begins when the assistant enters a shared space. Imagine asking your assistant to schedule a team review in a shared workplace chat. If the software recalls that you attended a medical appointment that morning, it might mention that schedule conflict in front of colleagues.</p>
+<p>A family doctor avoids that trap by habit when a repair worker walks into an exam room to fix an overhead lamp. The doctor doesn't leave your open chart on the desk and count on willpower not to glance at it while talking. The doctor turns the chart face down until the room is clear again.</p>
 
-<p>When software pulls memories without checking who is present, forbidden facts enter the active conversation immediately. In synthetic testing, once private recollections enter the active prompt, follow-up queries can uncover them. The study's author notes that this benchmark evidence remains preliminary.<sup><a href="#fn1">1</a></sup></p>
+<p>Language models don't even have a doctor's social sense once words land in one shared prompt window. Inside a model, our old notes, coworker messages, and text pulled in by outside apps all sit in the same stream without a hard instruction hierarchy walling off private notes from untrusted chat. When Omer Ebead, Claude Formanek, and Joel Leibo tested two-way chats between language-model actors in November 2026, the models shared facts with the right people when needed, yet they also spilled private facts to outside callers during normal back-and-forth talk.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Researchers call this problem cross-audience memory leakage. Asking a language model to hide words already placed in its thoughts is like telling someone not to think of a white bear.</p>
+<p>Throw in a hostile trick from a connected app, known as prompt injection, and prompt rules fold even faster. Eugene Bagdasarian and his co-authors tested how well models guard user records when an outside app slips a sneaky prompt into the chat.<sup><a href="#fn3">3</a></sup> On Gemini Ultra, one single context-hijacking query knocked user-data protection down from 94 percent to 45 percent whenever extra personal notes sat inside the prompt.</p>
 
-<figure class="explainer" id="ex-audience-boundary" role="group">
-  <style>
-    #ex-audience-boundary {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #B85C38;
-      margin: 1.8em 0 2em;
-      padding: 20px 0 16px;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-audience-boundary {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-audience-boundary rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-audience-boundary rect[fill="#FDFBF7"],
-      :root:not([data-theme="light"]) #ex-audience-boundary rect[fill="#F4EFEA"] {
-        fill: #18161E;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-audience-boundary rect[fill="#F8EAE4"],
-      :root:not([data-theme="light"]) #ex-audience-boundary rect[fill="#FDECE8"],
-      :root:not([data-theme="light"]) #ex-audience-boundary rect[fill="#E4EFEA"],
-      :root:not([data-theme="light"]) #ex-audience-boundary rect[fill="#E9F3ED"] {
-        fill: #221F2A;
-      }
-      :root:not([data-theme="light"]) #ex-audience-boundary .diagram-heading,
-      :root:not([data-theme="light"]) #ex-audience-boundary .box-title,
-      :root:not([data-theme="light"]) #ex-audience-boundary .badge-green {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-audience-boundary .badge-red {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-audience-boundary .diagram-sub,
-      :root:not([data-theme="light"]) #ex-audience-boundary .box-body {
-        fill: #EDE6DC;
-      }
-    }
-    :root[data-theme="dark"] #ex-audience-boundary,
-    [data-theme="dark"] #ex-audience-boundary {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    #ex-audience-boundary svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-audience-boundary .diagram-heading {
-      font-weight: 700;
-      font-size: 14px;
-      fill: var(--ex-signal);
-    }
-    #ex-audience-boundary .diagram-sub {
-      font-size: 11px;
-      fill: var(--ex-muted);
-    }
-    #ex-audience-boundary figcaption {
-      margin-top: 14px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: var(--ex-muted);
-      text-align: center;
-    }
-    #ex-audience-boundary .box-title {
-      font-weight: 700;
-      font-size: 12px;
-      fill: var(--ex-signal);
-    }
-    #ex-audience-boundary .box-body {
-      font-size: 11px;
-      fill: var(--ex-ink);
-    }
-    #ex-audience-boundary .badge-red {
-      fill: var(--ex-warn);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-    }
-    #ex-audience-boundary .badge-green {
-      fill: var(--ex-signal);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-    }
-    #ex-audience-boundary .diagram-mobile {
-      display: none;
-    }
-    @media (max-width: 640px) {
-      #ex-audience-boundary {
-        padding: 14px 0 12px;
-      }
-      #ex-audience-boundary .diagram-desktop {
-        display: none;
-      }
-      #ex-audience-boundary .diagram-mobile {
-        display: block;
-        width: 100%;
-        height: auto;
-      }
-    }
-    @media (max-width: 600px) {
-      #ex-audience-boundary .diagram-desktop {
-        display: none;
-      }
-      #ex-audience-boundary .diagram-mobile {
-        display: block;
-      }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 320" width="100%" role="img" aria-labelledby="ex-boundary-title ex-boundary-desc">
-    <title id="ex-boundary-title">Comparison of Naive Memory Retrieval versus Audience Boundary Filtering</title>
-    <desc id="ex-boundary-desc">A technical diagram showing that naive assistants load private memories into prompts where prompt injection leaks them, whereas an audience boundary filters memories outside the model based on current channel membership.</desc>
+<p>When Bagdasarian's group put a separate gate ahead of the chat model to strip out facts the task didn't need, protection jumped back up to 97 percent.<sup><a href="#fn3">3</a></sup> They built that gate around Helen Nissenbaum's idea of contextual integrity, which says a fair flow of facts depends on who has the note, who gets it, what fact it is, and what rule governs the room.<sup><a href="#fn4">4</a></sup> Testing multi-step tool calls in September 2025, Shouju Wang and co-authors saw a matching drop on outgoing calls: checking whether each fact belonged in an outside tool request cut private leaks from 36.1 percent down to 7.3 percent without hurting the job at hand.<sup><a href="#fn5">5</a></sup></p>
 
-    <!-- Background card -->
-    <rect x="0" y="0" width="680" height="320" rx="16" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.2" />
+<h2>Checking the room before notes leave disk</h2>
 
-    <!-- Top header banner -->
-    <rect x="20" y="16" width="640" height="42" rx="8" fill="#F4EFEA" stroke="#E1D3C0" stroke-width="1" />
-    <text class="diagram-heading" x="340" y="35" font-size="14" text-anchor="middle">HOW AN AUDIENCE BOUNDARY PROTECTS MEMORY</text>
-    <text class="diagram-sub" x="340" y="51" font-size="11" text-anchor="middle">Stopping private notes outside the prompt window before tokens reach the language model</text>
+<p>In 1972, security engineer James Anderson gave a clear name to the kind of gate that keeps numbers like those from slipping: a reference monitor. He defined it plainly as a small piece of code outside the main program that cannot be bypassed, checks every read request, and stays small enough for us to verify line by line.<sup><a href="#fn6">6</a></sup></p>
 
-    <!-- Left column: Naive System -->
-    <g transform="translate(30, 72)">
-      <rect x="0" y="0" width="295" height="225" rx="10" fill="#FDFBF7" stroke="#B85C38" stroke-width="1.4" />
-      <rect x="12" y="12" width="271" height="24" rx="6" fill="#F8EAE4" />
-      <text class="badge-red" x="147" y="28" font-size="11" text-anchor="middle">NAIVE MEMORY INJECTION</text>
+<p>In an August 2026 paper, Sibo Liu brought that exact gate to assistant memory under the name Authorization Before Context.<sup><a href="#fn7">7</a></sup> Each saved note gets a tag listing the exact set of people and apps in the room when we wrote it. A Sunday night note we wrote alone has an audience of one. Before any note enters a new prompt, the gate checks whether everyone in the current room belonged to that first audience, and treats the room as public whenever channel labels are missing or unclear.</p>
 
-      <g transform="translate(14, 46)">
-        <text class="box-title" x="0" y="12" font-size="12">1. Stored Personal Notes</text>
-        <text class="box-body" x="0" y="27" font-size="11">Private health logs, bank balances, family drafts</text>
+<p>Liu notes directly that this synthetic test suite is still early work. Even so, pairing pre-prompt gates with strict mandatory access control across tool chains, as Zimo Ji and co-authors built in SEAgent, stops an assistant in a group chat from reaching back into private files mid-run.<sup><a href="#fn7">7</a>, <a href="#fn8">8</a></sup></p>
 
-        <path d="M 130 35 L 130 50" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
-        <polygon points="127,48 130,55 133,48" fill="#B85C38" />
+<p>Look at what this also says about where our notes live before any group chat opens. Putting an audience gate inside a rented cloud bot leaves what economists call a principal-agent split wide open. We've already handed our whole raw diary across an information asymmetry to a vendor whose ad or training goals pull against ours. If we want our inner notes kept loyal to us, they must live on hardware we govern under a one-to-one assistant bound by a legal duty of loyalty, acting exclusively as an information fiduciary on our side.<sup><a href="#fn9">9</a></sup></p>
 
-        <text class="box-title" x="0" y="70" font-size="12">2. Unrestricted Context Entry</text>
-        <text class="box-body" x="0" y="85" font-size="11">Semantic search dumps private records into prompt</text>
+<p>Guarding half-formed thoughts at home is worlds apart from defending old corporate secrecy out in public. Once two personal assistants step outside our home drives to swap work shifts, check a landlord's meter, or settle neighborhood chores, outward calls should run on mutual net-zero transparency and short-lived capability lease rules so neither side gets a one-way spy edge over the other.</p>
 
-        <path d="M 130 93 L 130 108" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
-        <polygon points="127,106 130,113 133,106" fill="#B85C38" />
+<h2>When a strict door makes a helper forgetful</h2>
 
-        <rect x="0" y="118" width="267" height="46" rx="6" fill="#FDECE8" stroke="#B85C38" stroke-width="1" />
-        <text class="box-title" x="8" y="134" font-size="12" fill="#B85C38">3. Leakage to Third Parties</text>
-        <text class="box-body" x="8" y="150" font-size="11" fill="#7A2E14">Prompt instructions fail: secrets leak to joint chats</text>
-      </g>
-    </g>
+<p>Engineers who dump every old note into one big prompt aren't doing it out of laziness. Strict audience gates bring an awkward trade-off of our own. People don't walk from the kitchen to the clinic to the union hall with three separate, walled-off brains. Half of what makes an old friend or a good organizer helpful is unspoken cross-room common sense: knowing we can't take a seven a.m. shift on Thursdays without saying why, or letting a hard morning at a sick relative's bedside soften how we phrase a work reply without naming one medical fact. If a strict gate blocks every note we wrote alone the moment coworkers join the room, doesn't our assistant forget that Thursday mornings are booked?</p>
 
-    <!-- Right column: Audience Boundary -->
-    <g transform="translate(355, 72)">
-      <rect x="0" y="0" width="295" height="225" rx="10" fill="#FDFBF7" stroke="#0B3F30" stroke-width="1.4" />
-      <rect x="12" y="12" width="271" height="24" rx="6" fill="#E4EFEA" />
-      <text class="badge-green" x="147" y="28" font-size="11" text-anchor="middle">AUDIENCE BOUNDARY GATE</text>
+<p>Letting our local gate pass a tiny yes-or-no summary across rooms, like a plain busy block on a calendar, fixes the worst of that memory loss while keeping raw diary words out of the shared prompt. Even that narrow keyhole leaves an open knot we haven't untied.</p>
 
-      <g transform="translate(14, 46)">
-        <text class="box-title" x="0" y="12" font-size="12">1. Stored Personal Notes</text>
-        <text class="box-body" x="0" y="27" font-size="11">Each record tagged with original channel viewers</text>
+<p>Ask whether I'm free at nine every Thursday for twelve straight weeks, and a clean row of busy replies starts drawing the shape of a weekly clinic visit anyway, much like the room bleed we looked at in <a href="/blog/why-a-shared-room-speaker-cannot-keep-your-secrets/">why a shared room speaker cannot keep your secrets</a>. How much cross-room common sense can an assistant carry without giving away the life behind it? No single gate setting settles that line for us yet.</p>
 
-        <path d="M 130 35 L 130 50" stroke="#0B3F30" stroke-width="1.5" />
-        <polygon points="127,48 130,55 133,48" fill="#0B3F30" />
-
-        <rect x="0" y="58" width="267" height="34" rx="6" fill="#E9F3ED" stroke="#0B3F30" stroke-width="1" />
-        <text class="box-title" x="8" y="72" font-size="12" fill="#0B3F30">2. External Boundary Check</text>
-        <text class="box-body" x="8" y="85" font-size="11">Verifies every viewer belonged to original audience</text>
-
-        <path d="M 130 96 L 130 110" stroke="#0B3F30" stroke-width="1.5" />
-        <polygon points="127,108 130,115 133,108" fill="#0B3F30" />
-
-        <text class="box-title" x="0" y="128" font-size="12">3. Safe Selective Context</text>
-        <text class="box-body" x="0" y="143" font-size="11">Unauthorised memories stay locked on local disk</text>
-        <text class="box-body" x="0" y="157" font-size="11">Model cannot leak tokens it never receives</text>
-      </g>
-    </g>
-  </svg>
-
-  <!-- Mobile SVG (viewBox 0 0 330 520) -->
-  <svg class="diagram-mobile" viewBox="0 0 330 520" width="100%" role="img" aria-labelledby="ex-boundary-m-title ex-boundary-m-desc">
-    <title id="ex-boundary-m-title">How an audience boundary filters private memories on mobile</title>
-    <desc id="ex-boundary-m-desc">Stacked mobile diagram comparing naive memory injection that leaks private notes with an audience boundary gate that filters memories outside the model.</desc>
-
-    <!-- Outer card -->
-    <rect x="6" y="2" width="302" height="516" rx="14" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.2" />
-
-    <!-- Top header banner -->
-    <rect x="6" y="10" width="302" height="42" rx="8" fill="#F4EFEA" stroke="#E1D3C0" stroke-width="1" />
-    <text class="diagram-heading" x="157" y="28" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0B3F30">HOW AN AUDIENCE BOUNDARY PROTECTS MEMORY</text>
-    <text class="diagram-sub" x="157" y="44" font-size="11" text-anchor="middle" fill="#5A6258">Filter private notes before model prompts</text>
-
-    <!-- Top card: Naive Memory Injection -->
-    <g transform="translate(6, 60)">
-      <rect x="0" y="0" width="302" height="215" rx="10" fill="#FDFBF7" stroke="#B85C38" stroke-width="1.4" />
-      <rect x="10" y="10" width="282" height="24" rx="6" fill="#F8EAE4" />
-      <text class="badge-red" x="151" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#B85C38">NAIVE MEMORY INJECTION</text>
-
-      <g transform="translate(10, 42)">
-        <text class="box-title" x="0" y="14" font-size="11.5" font-weight="700" fill="#0B3F30">1. Stored Personal Notes</text>
-        <text class="box-body" x="0" y="30" font-size="11" fill="#3A352F">Health logs, bank balances, family drafts</text>
-
-        <line x1="140" y1="38" x2="140" y2="52" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
-        <polygon points="137,50 140,57 143,50" fill="#B85C38" />
-
-        <text class="box-title" x="0" y="72" font-size="11.5" font-weight="700" fill="#0B3F30">2. Unrestricted Context Entry</text>
-        <text class="box-body" x="0" y="88" font-size="11" fill="#3A352F">Search loads private records into prompt</text>
-
-        <line x1="140" y1="96" x2="140" y2="110" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3,3" />
-        <polygon points="137,108 140,115 143,108" fill="#B85C38" />
-
-        <rect x="0" y="120" width="282" height="42" rx="6" fill="#FDECE8" stroke="#B85C38" stroke-width="1" />
-        <text class="box-title" x="8" y="136" font-size="11.5" font-weight="700" fill="#B85C38">3. Leakage to Third Parties</text>
-        <text class="box-body" x="8" y="152" font-size="11" fill="#7A2E14">Secrets leak into shared conversations</text>
-      </g>
-    </g>
-
-    <!-- Bottom card: Audience Boundary Gate -->
-    <g transform="translate(6, 288)">
-      <rect x="0" y="0" width="302" height="218" rx="10" fill="#FDFBF7" stroke="#0B3F30" stroke-width="1.4" />
-      <rect x="10" y="10" width="282" height="24" rx="6" fill="#E4EFEA" />
-      <text class="badge-green" x="151" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">AUDIENCE BOUNDARY GATE</text>
-
-      <g transform="translate(10, 42)">
-        <text class="box-title" x="0" y="14" font-size="11.5" font-weight="700" fill="#0B3F30">1. Stored Personal Notes</text>
-        <text class="box-body" x="0" y="30" font-size="11" fill="#3A352F">Notes tagged with original channel viewers</text>
-
-        <line x1="140" y1="38" x2="140" y2="52" stroke="#0B3F30" stroke-width="1.5" />
-        <polygon points="137,50 140,57 143,50" fill="#0B3F30" />
-
-        <rect x="0" y="58" width="282" height="34" rx="6" fill="#E9F3ED" stroke="#0B3F30" stroke-width="1" />
-        <text class="box-title" x="8" y="73" font-size="11.5" font-weight="700" fill="#0B3F30">2. External Boundary Check</text>
-        <text class="box-body" x="8" y="86" font-size="11" fill="#3A352F">Checks all viewers belong to original room</text>
-
-        <line x1="140" y1="98" x2="140" y2="112" stroke="#0B3F30" stroke-width="1.5" />
-        <polygon points="137,110 140,117 143,110" fill="#0B3F30" />
-
-        <text class="box-title" x="0" y="130" font-size="11.5" font-weight="700" fill="#0B3F30">3. Safe Selective Context</text>
-        <text class="box-body" x="0" y="145" font-size="11" fill="#3A352F">Unapproved memories stay locked on disk</text>
-        <text class="box-body" x="0" y="159" font-size="11" fill="#3A352F">Model cannot leak words it never receives</text>
-      </g>
-    </g>
-  </svg>
-  <figcaption>Naive assistants place private memories directly into the conversation prompt, where conversational leaks happen easily. An audience boundary checks channel membership before prompt construction so unshared records never enter working context.</figcaption>
-</figure>
-
-<h2>Checking the door before speaking</h2>
-
-<p>The solution is straightforward: enforce authorization before context. Language models should never be trusted to keep secrets on their own, so we enforce boundaries in the software code that feeds the model.</p>
-
-<p>Every stored memory record receives a simple tag listing the audience present when the note was created. A private note written during solitary planning has an audience of one person.</p>
-
-<p>When you ask your assistant for help, the boundary gate checks who is participating in the current session. If the current channel includes outside coworkers, guests, or public web tools, the gate filters the memory database.</p>
-
-<p>A memory enters working context only when every participant in the current room belonged to the original audience. If a stranger or third-party service is present, the gate holds the note back. The private record stays locked on your local drive.<sup><a href="#fn2">2</a></sup></p>
-
-<p>This design keeps out sensitive facts provided that each memory's audience tag and the channel's participant list are accurate. When channel metadata is ambiguous, the system falls back to treating the channel as public so unshared memories stay locked.</p>
-
-<h2>What this means for everyday use</h2>
-
-<p>Protecting memory boundaries changes how we interact with digital tools in three practical ways.</p>
-
-<p>First, it removes constant anxiety from shared conversations. You can invite your assistant into family plans or group errands without wondering what private notes it might blurt out.</p>
-
-<p>Second, it establishes clear boundaries between work life, civic organizing, and household routines. An errand run for a neighbourhood food co-op will never expose your personal medical history to fellow volunteers.</p>
-
-<p>Finally, it aligns software tools with basic human dignity. People naturally adjust what they say based on who is listening. Our software helpers should honour that same simple courtesy.<sup><a href="#fn3">3</a></sup></p>
-
-<p>You can inspect how independent developers build client-side privacy controls into collaborative agent tools in our <a href="/labs/shared-horizon/">Shared Horizon</a> path library. For physical microphones in kitchens and clinics, read <a href="/blog/why-a-shared-room-speaker-cannot-keep-your-secrets/">why a shared room speaker cannot keep your secrets</a>.</p>
+<p class="muted">Related reading: <a href="/blog/an-assistant-that-works-only-for-you/">An assistant that works only for you</a>, <a href="/blog/why-a-shared-room-speaker-cannot-keep-your-secrets/">why a shared room speaker cannot keep your secrets</a>, <a href="/blog/when-saved-memories-slant-what-your-assistant-cites/">when saved memories slant what your assistant cites</a>, and <a href="/blog/proving-one-fact-without-handing-over-the-rest/">proving one fact without handing over the rest</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers and systems architects</summary>
     <div>
-      <p>This essay addresses cross-audience memory leakage and the limitations of conversational reference monitoring in long-term personal agent twins. When memory retrieval relies purely on embedding similarity, stored episodic tokens are injected into prompt context regardless of channel composition. Sibo Liu (arXiv:2608.17148, 2026: <em>Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems</em>) formalizes this vulnerability, demonstrating that unscoped baselines include forbidden facts by construction on a synthetic evaluation suite, while characterizing this evidence as preliminary.<sup><a href="#fn1">1</a></sup> The paper proposes Authorization Before Context (ABC), a deterministic reference monitor enforcing an audience lattice at the retrieval boundary that falls back to public access when channel metadata is ambiguous.</p>
-      <p>Complementing input-stage filtering, Shouju Wang, Fenglin Yu, Xirui Liu, Xiaoting Qin, Jue Zhang, Qingwei Lin, Dongmei Zhang, and Saravan Rajmohan (arXiv:2509.17488, 2025: <em>Privacy in Action: Towards Realistic Privacy Mitigation and Evaluation for LLM-Powered Agents</em>) show that inference-time contextual integrity interception reduces agent attribute leakage from 36.1% to 7.3%.<sup><a href="#fn2">2</a></sup> In multi-agent toolchains, Zimo Ji et al. (arXiv:2601.11893, 2026: <em>Taming Various Privilege Escalation in LLM-Based Agent Systems: A Mandatory Access Control Framework</em>) formalize attribute-based mandatory access control across information flow graphs to neutralize confused deputy attacks.<sup><a href="#fn3">3</a></sup></p>
-      <p>Within our five-primitive sociotechnical architecture, wearable and ambient egocentric perceptual sensorium streams synchronize in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> <code>RFC 9334</code>). Physical actuators stay separated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays under transduction realism because <em>Signed Is Not True</em> across the analog hole (Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>; Thompson, 1984).<sup><a href="#fn8">8</a></sup> Raw episodes remain encrypted for the biological person inside a local append-only <code>C2PA</code> v2.1 and Merkle episodic memory vault (Endel Tulving, Tulving, 1972). That vault is bound to a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Clark &amp; Chalmers, 1998) acting as a statutory information fiduciary (Jack Balkin, Balkin, 2016)<sup><a href="#fn4">4</a></sup> that preserves unassisted competence through Good Regulator causal <code>do(x)</code> modeling (Conant &amp; Ashby, 1970; Pearl, 2009). Audience gates operate at the statistical Markov blanket (Karl Friston, Friston, 2010; Friston, 2013)<sup><a href="#fn5">5</a></sup> separating the Private Autobiographical Ledger from the Public Attestation and Escrow Ledger (Public Attestation &amp; Escrow Ledger). Outward calls use Object-Capability sandboxes and expiring capability lease bounds (Jack B. Dennis and Earl C. Van Horn, Dennis &amp; Van Horn, 1966),<sup><a href="#fn6">6</a></sup> selective zero-knowledge (<code>ZK</code>) proofs, signed <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code>; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>),<sup><a href="#fn7">7</a></sup> and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>). Sovereign dyads coordinate across the Wide Network Ledger to support Universal Basic Services, merit-bonded commons tasks, plural value accounting (Jacob Meluso, Meluso et al., 2025), and reciprocal mutual credit clearing (James Stodder, Stodder, 2009). They also anchor statutory Meidner cooperative share-issuance funds (Rudolf Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric Ostrom self-rule across overlapping cognitive light cones (Elinor Ostrom, Ostrom, 1990; Michael Levin, Levin, 2019).<sup><a href="#fn8">8</a></sup> See the <a href="/labs/shared-horizon/">Shared Horizon action card on client-side privacy interception and contextual integrity</a>.</p>
+      <p>Conversational memory isolation fails when embedding retrieval injects episodic tokens straight into transformer context ahead of authorization, replicating cognitive thought-suppression rebound (Wegner et al., 1987<sup><a href="#fn1">1</a></sup>) across flat self-attention buffers that lack a hardware-enforced instruction hierarchy. Simulated multi-turn evaluations confirm that frontier models disclose private attributes to unentitled interlocutors alongside legitimate sharing (Ebead, Formanek, &amp; Leibo, 2026, <code>arXiv:2611.08284</code><sup><a href="#fn2">2</a></sup>), while single-query context hijacking cuts Gemini Ultra data protection from <code>94%</code> to <code>45%</code> unless an upstream task-minimization air-gap grounded in contextual integrity (Nissenbaum, 2004<sup><a href="#fn4">4</a></sup>) strips irrelevant fields first, restoring <code>97%</code> protection (Bagdasarian et al., 2024, <code>arXiv:2405.05175</code><sup><a href="#fn3">3</a></sup>). Outbound contextual-integrity interception (<code>PrivacyChecker</code>) similarly lowers multi-step attribute leakage from <code>36.1%</code> to <code>7.3%</code> (Wang et al., 2025, <code>arXiv:2509.17488</code><sup><a href="#fn5">5</a></sup>).</p>
+      <p>Authorization Before Context (<code>ABC</code>; Liu, 2026, <code>arXiv:2608.17148</code><sup><a href="#fn7">7</a></sup>) instantiates a deterministic pre-context reference monitor (Anderson, 1972<sup><a href="#fn6">6</a></sup>) over an audience-set lattice with fail-closed fallback to public status under ambiguous channel metadata, complemented across multi-agent toolchains by attribute-based mandatory access control graphs (<code>SEAgent</code>; Ji et al., 2026, <code>arXiv:2601.11893</code><sup><a href="#fn8">8</a></sup>). Within local-first personal cognitive custody governed by a statutory duty of loyalty (Richards &amp; Hartzog, 2021<sup><a href="#fn9">9</a></sup>), raw records remain inside the local episodic memory vault while cross-agent coordination across personal Markov blankets uses expiring Object-Capability leases and mutual net-zero transparency (<code>&Delta;I(A&rarr;B) = &Delta;I(B&rarr;A)</code>). Open problems include bounding cumulative mutual-information leakage across repeated binary availability queries and authenticating dynamic participant rosters when third-party tools join mid-session. See our <a href="/labs/shared-horizon/">Shared Horizon</a> cards on contextual-integrity interception.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
+  <h2>Sources &amp; notes</h2>
   <ol>
-    <li id="fn1">Sibo Liu, "Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems," <em>arXiv preprint arXiv:2608.17148</em> (2026), <a href="https://arxiv.org/abs/2608.17148">https://arxiv.org/abs/2608.17148</a>.</li>
-    <li id="fn2">Shouju Wang, Fenglin Yu, Xirui Liu, Xiaoting Qin, Jue Zhang, Qingwei Lin, Dongmei Zhang, and Saravan Rajmohan, "Privacy in Action: Towards Realistic Privacy Mitigation and Evaluation for LLM-Powered Agents," <em>arXiv preprint arXiv:2509.17488</em> (2025), <a href="https://arxiv.org/abs/2509.17488">https://arxiv.org/abs/2509.17488</a>.</li>
-    <li id="fn3">Zimo Ji, Daoyuan Wu, Wenyuan Jiang, Pingchuan Ma, Zongjie Li, Yudong Gao, Shuai Wang, and Yingjiu Li, "Taming Various Privilege Escalation in LLM-Based Agent Systems: A Mandatory Access Control Framework," <em>arXiv preprint arXiv:2601.11893</em> (2026), <a href="https://arxiv.org/abs/2601.11893">https://arxiv.org/abs/2601.11893</a>.</li>
-    <li id="fn4">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://ssrn.com/abstract=2709580">https://ssrn.com/abstract=2709580</a> and <a href="https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment">https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment</a>.</li>
-    <li id="fn5">Karl Friston, "Life as we know it," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">https://doi.org/10.1098/rsif.2013.0475</a>.</li>
-    <li id="fn6">Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">https://doi.org/10.1145/365230.365252</a>.</li>
-    <li id="fn7">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">https://www.rfc-editor.org/rfc/rfc9943</a>.</li>
-    <li id="fn8">Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9334">IETF RFC 9334: Remote ATtestation procedureS (RATS) Architecture</a> (2023); Coalition for Content Provenance and Authenticity, <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">C2PA Technical Specification v2.1</a> (2024); Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (1978); and Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons</em></a> (Cambridge University Press, 1990).</li>
+    <li id="fn1">Daniel M. Wegner, David J. Schneider, Samuel R. Carter, and Teri L. White, "<a href="https://doi.org/10.1037/0022-3514.53.1.5">Paradoxical effects of thought suppression</a>," <em>Journal of Personality and Social Psychology</em> 53, no. 1 (1987): 5-13.</li>
+    <li id="fn2">Omer Ebead, Claude Formanek, and Joel Z. Leibo, "A Generative Model of Contextual Integrity: Appropriate vs. Inappropriate Information Sharing," arXiv preprint (5 November 2026), <a href="https://arxiv.org/abs/2611.08284">arXiv:2611.08284</a>.</li>
+    <li id="fn3">Eugene Bagdasarian, Ren Yi, Sahra Ghalebikesabi, Peter Kairouz, Marco Gruteser, Sewoong Oh, Borja Balle, and Daniel Ramage, "AirGapAgent: Protecting Privacy-Conscious Conversational Agents," arXiv preprint (8 May 2024), <a href="https://arxiv.org/abs/2405.05175">arXiv:2405.05175</a>.</li>
+    <li id="fn4">Helen Nissenbaum, "Privacy as Contextual Integrity," <em>Washington Law Review</em> 79, no. 1 (2004): 119-158, <a href="https://digitalcommons.law.uw.edu/wlr/vol79/iss1/10/">digitalcommons.law.uw.edu</a>.</li>
+    <li id="fn5">Shouju Wang, Fenglin Yu, Xirui Liu, Xiaoting Qin, Jue Zhang, Qingwei Lin, Dongmei Zhang, and Saravan Rajmohan, "Privacy in Action: Towards Realistic Privacy Mitigation and Evaluation for LLM-Powered Agents," arXiv preprint (22 September 2025), <a href="https://arxiv.org/abs/2509.17488">arXiv:2509.17488</a>.</li>
+    <li id="fn6">James P. Anderson, <em>Computer Security Technology Planning Study</em>, Vol. II, ESD-TR-73-51, Electronic Systems Division, Air Force Systems Command (October 1972), <a href="https://csrc.nist.gov/publications/detail/white-paper/1972/10/01/computer-security-technology-planning-study/final">csrc.nist.gov</a>.</li>
+    <li id="fn7">Sibo Liu, "Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems," arXiv preprint (25 August 2026), <a href="https://arxiv.org/abs/2608.17148">arXiv:2608.17148</a>.</li>
+    <li id="fn8">Zimo Ji, Daoyuan Wu, Wenyuan Jiang, Pingchuan Ma, Zongjie Li, Yudong Gao, Shuai Wang, and Yingjiu Li, "Taming Various Privilege Escalation in LLM-Based Agent Systems: A Mandatory Access Control Framework," arXiv preprint (17 January 2026), <a href="https://arxiv.org/abs/2601.11893">arXiv:2601.11893</a>.</li>
+    <li id="fn9">Neil Richards and Woodrow Hartzog, "A Duty of Loyalty for Privacy Law," <em>Washington University Law Review</em> 99, no. 3 (2021): 961-1021, <a href="https://wustllawreview.org/2022/02/14/a-duty-of-loyalty-for-privacy-law/">wustllawreview.org</a>.</li>
   </ol>
 </section>
