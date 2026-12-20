@@ -1,261 +1,53 @@
 ---
-title: Why rules need blueprints before code
-description: Public bodies struggle to turn laws into working software because legal clauses and engineering tickets talk past each other. Standard artifact models bridge the gap before coding begins.
-reader: Public officials, procurement officers and software engineers building public technology.
-takeaway: Public software often fails because statutory obligations remain vague until late in development; template-guided artifact models turn legal clauses into testable software requirements before a single line of code is written.
+title: The uncompiled law inside public software
+description: Public agencies still draft statutes for courtrooms and hand vague memos to software contractors. Shared regulatory templates and literate legal code expose hidden policy bugs before launch, though formal logic hits a real boundary where lawmakers left room for mercy.
+reader: Public procurement leads, legal counsel, and software engineers turning statutes into automated civic systems.
+takeaway: Treating legal drafting and software engineering as separate guilds leaves public policy inside unverified vendor defaults; shared specification templates and executable rule models surface statutory edge cases early while exposing where rigid code meets human discretion.
 template: article
 date: 2026-11-14
 category: Governing
-minutes: 5
+minutes: 6
 image: post-why-rules-need-blueprints-before-code.jpg
-image_alt: Soft watercolor of an architect and a stone mason reviewing an unrolled blueprint on a wooden worktable.
-lede: Public software often fails because statutory obligations remain vague until late in development. Lawyers write legal duties in prose, while engineers build against concrete interface tickets. Template-guided artifact models turn legal clauses into testable software requirements before a single line of code is written.
+image_alt: Soft watercolor vignette of a policy drafter holding rolled plans and a tradesperson in a work apron leaning together over one shared architectural drawing on a wooden worktable, fading into warm cream margins.
+lede: Government software keeps failing along the seam between prose statutes written for judges and ticket queues written for programmers. Shared regulatory artifact models and literate legal compilers catch hidden edge cases upfront, provided we resist checkbox compliance theater and ask where human discretion still belongs.
 ---
-<h2>The communication breakdown</h2>
 
-<p>Public software often fails because statutory obligations remain vague until late in development; template-guided artifact models turn legal clauses into testable software requirements before a single line of code is written.</p>
+<p>Modern government runs on an unspoken twentieth-century habit: we assume that writing laws and writing software belong to two separate guilds whose work only meets after a parliament goes home. Ministry lawyers draft statutory duties in broad prose built for judges to weigh years later. Then they pass a forty-page compliance memo over the wall to an outside engineering contractor whose day is measured in database columns and sprint tickets. In 2011, France's defense ministry switched on its outsourced Louvois payroll engine under that exact split. Because no shared specification ever pinned down how hundreds of overlapping bonus rules worked together on edge cases, tens of thousands of soldiers went unpaid or got phantom overpayments for years before the ministry scrapped the code.</p>
 
-<p>When public agencies buy or build automated systems, two teams must agree on what the software does. Legal teams read regulations and draft compliance memos. Engineering teams read technical specifications and write code. Each group uses its own language and methods.</p>
+<p>We usually blame fiascos like Louvois on bad coding or rushed calendars. Look at the tender paperwork, and I think the bug was already sitting in the prose before anyone opened an editor.</p>
 
-<p>Because neither side shares a common specification tool, important requirements slip through the cracks. Statutes such as the European Union Artificial Intelligence Act<sup><a href="#fn2">2</a></sup> and the Council of Europe Framework Convention on Artificial Intelligence<sup><a href="#fn3">3</a></sup> demand verifiable compliance by design. Yet lawyers write general duties while engineers receive tickets that mention database fields and button clicks.</p>
+<h2>When an incomplete contract meets a database ticket</h2>
 
-<p>The gap between those two descriptions stays hidden until auditors arrive months later. Fixing misunderstandings after code is deployed costs far more than catching them during initial design. Building public software without an agreed blueprint is like pouring concrete foundation footings while the town hall and the stonemasons argue over the height of the walls.</p>
+<p>Why can't a good legal team simply hand a law to a skilled software vendor and get faithful code back? In economics, Sanford Grossman and Oliver Hart (<a href="https://doi.org/10.1086/261404">Grossman and Hart 1986</a>) showed that big agreements run into what they called incomplete contracts: no buyer can spell out every real-world turn in advance, so whoever owns the unstated defaults winds up holding real power over what happens next.<sup><a href="#fn1">1</a></sup> Public tech tenders add steep asymmetric information on top of that gap. Together they set up a textbook principal-agent split paired with moral hazard. The private contractor gets paid to ship screens on time and deepen vendor lock-in for upkeep renewals, while ordinary people take the hit when an unstated rule threshold drops a family that qualified under the law.</p>
 
-<h2>What we propose</h2>
+<p>Think about renting a restaurant kitchen under a lease that simply promises enough fresh air for a Friday dinner rush, while the sheet-metal crew gets work slips listing only fan widths and duct lengths. Nobody checks how much grease smoke four fryers put out at eight o'clock until haze fills the dining room on opening night. Tearing out a finished ceiling costs ten times what an afternoon over one shared airflow plan would have cost at a worktable. Laws like the European Union Artificial Intelligence Act<sup><a href="#fn2">2</a></sup> and the Council of Europe Framework Convention on Artificial Intelligence<sup><a href="#fn3">3</a></sup> now demand verifiable compliance by design, yet we still pour concrete before the legal and code drawings even share the same units.</p>
 
-<p>We propose requiring standardized compliance-by-design artifact models in every public procurement tender. An artifact model provides structured templates that both lawyers and developers can read and edit. Teams map every statutory duty to a concrete software specification before programming starts.</p>
+<p>What happens if we put both guilds inside one structured file before anyone writes code? Software researchers Oleksandr Kosenkov, Davide Fucci, Michael Unterkalmsteiner, and Daniel Mendez (<a href="https://arxiv.org/abs/2611.03631">Kosenkov et al. 2026</a>) built and tested the Artifact Model for Regulatory Requirements Engineering (AM4RRE), turning legal duties into shared templates that lawyers and builders fill out side by side.<sup><a href="#fn4">4</a></sup> Most of the thirty-seven practitioners they surveyed backed the model for cross-team work. In a quasi-experiment putting thirty-four of those practitioners into ten groups, template-guided work gave higher spec quality in most groups where quality varied, and took shorter mean time when teams ran the template method first.</p>
 
-<p>Recent empirical work demonstrates that this structured coordination works. Software engineering researchers tested the Artifact Model for Regulatory Requirements Engineering across thirty-seven industry practitioners and ten cross-functional teams.<sup><a href="#fn1">1</a></sup> When teams used template-guided coordination, their total specification time dropped and the quality of their requirements improved significantly. Standardized templates give legal and engineering viewpoints a shared workspace.</p>
+<p>A team in France found the same payoff from the code side. When Denis Merigoux, Nicolas Chataing, and Jonathan Protzenko (<a href="https://doi.org/10.1145/3473582">Merigoux, Chataing, and Protzenko 2021</a>) built Catala to place each clause of French family-benefit law and US tax rules right above formal executable logic, encoding the family-benefit statute turned up a live math bug hiding inside the state's own legacy program.<sup><a href="#fn5">5</a></sup> Putting prose law and formal code on one page didn't bog the lawyers down; it let them see what the statute actually computed on hard corner cases.</p>
 
-<figure class="explainer" id="ex-artifact-models">
-  <style>
-    #ex-artifact-models {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #805113;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-artifact-models,
-    [data-theme="light"] #ex-artifact-models {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #805113;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-artifact-models {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #F0B87A;
-      }
-      :root:not([data-theme="light"]) #ex-artifact-models rect[fill="#FAF3EA"] { fill: #18161E; }
-    }
-    :root[data-theme="dark"] #ex-artifact-models,
-    [data-theme="dark"] #ex-artifact-models {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #F0B87A;
-    }
-    :root[data-theme="dark"] #ex-artifact-models rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-artifact-models rect[fill="#FAF3EA"] { fill: #18161E; }
-    :root[data-theme="light"] #ex-artifact-models rect[fill="#FAF3EA"],
-    [data-theme="light"] #ex-artifact-models rect[fill="#FAF3EA"] { fill: #FAF3EA; }
-    #ex-artifact-models svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-artifact-models .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-artifact-models .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-artifact-models .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-artifact-models figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-artifact-models .diagram-desktop { display: none; }
-      #ex-artifact-models .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-artifact-models .diagram-desktop { display: none; }
-      #ex-artifact-models .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 350" role="img" aria-labelledby="ex-artifact-title ex-artifact-desc">
-    <title id="ex-artifact-title">Vague prose compliance versus template-guided artifact models</title>
-    <desc id="ex-artifact-desc">Left panel shows vague legal prose and siloed engineering tickets causing late audit failures and rework. Right panel shows template-guided artifact models translating statutory clauses into shared specifications and automated continuous tests.</desc>
-    <line x1="350" y1="14" x2="350" y2="336" stroke="var(--ex-rule)" stroke-width="1"/>
-    <!-- Left panel: Siloed approach -->
-    <g>
-      <rect x="14" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="28" y="24" font-size="13" font-weight="700" fill="var(--ex-warn)" class="ex-mono">UNCOORDINATED SPECIFICATION</text>
-      <!-- Step 1 -->
-      <rect x="14" y="48" width="320" height="64" rx="4" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="26" y="72" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Abstract Legal Memos</text>
-      <text x="26" y="92" font-size="11" fill="var(--ex-muted)">General mandates without verifiable code limits</text>
-      <!-- Down arrow -->
-      <line x1="174" y1="112" x2="174" y2="136" stroke="var(--ex-muted)" stroke-width="1.5" stroke-dasharray="3 3"/>
-      <!-- Step 2 -->
-      <rect x="14" y="136" width="320" height="64" rx="4" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="26" y="160" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Siloed Technical Tickets</text>
-      <text x="26" y="180" font-size="11" fill="var(--ex-muted)">Developers build database schemas without legal tests</text>
-      <!-- Down arrow -->
-      <line x1="174" y1="200" x2="174" y2="224" stroke="var(--ex-muted)" stroke-width="1.5" stroke-dasharray="3 3"/>
-      <!-- Step 3 -->
-      <rect x="14" y="224" width="320" height="64" rx="4" fill="var(--ex-slip)" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <text x="26" y="248" font-size="12" font-weight="700" fill="var(--ex-warn)">3. Late Audit Failure</text>
-      <text x="26" y="268" font-size="11" fill="var(--ex-muted)">Violations found at launch causing expensive rebuilds</text>
-    </g>
-    <!-- Right panel: Artifact Model approach -->
-    <g>
-      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="380" y="24" font-size="13" font-weight="700" fill="var(--ex-signal)" class="ex-mono">TEMPLATE-GUIDED ARTIFACT MODEL</text>
-      <!-- Step 1 -->
-      <rect x="366" y="48" width="320" height="64" rx="4" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="378" y="72" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Viewpoint Coordination</text>
-      <text x="378" y="92" font-size="11" fill="var(--ex-muted)">Lawyers and engineers review shared rule templates</text>
-      <!-- Down arrow -->
-      <line x1="526" y1="112" x2="526" y2="136" stroke="var(--ex-accent)" stroke-width="1.5"/>
-      <!-- Step 2 -->
-      <rect x="366" y="136" width="320" height="64" rx="4" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="378" y="160" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Testable Specifications</text>
-      <text x="378" y="180" font-size="11" fill="var(--ex-muted)">Statutory duties become machine-checked assertions</text>
-      <!-- Down arrow -->
-      <line x1="526" y1="200" x2="526" y2="224" stroke="var(--ex-accent)" stroke-width="1.5"/>
-      <!-- Step 3 -->
-      <rect x="366" y="224" width="320" height="64" rx="4" fill="var(--ex-slip)" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <text x="378" y="248" font-size="12" font-weight="700" fill="var(--ex-signal)">3. Continuous Verification</text>
-      <text x="378" y="268" font-size="11" fill="var(--ex-muted)">Automated test suites catch compliance drift early</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 560" role="img" aria-labelledby="ex-artifact-mtitle ex-artifact-mdesc">
-    <title id="ex-artifact-mtitle">Vague prose compliance versus template-guided artifact models</title>
-    <desc id="ex-artifact-mdesc">Top panel shows uncoordinated legal memos leading to late audit failures. Bottom panel shows template-guided artifact models producing verifiable requirements and automated verification.</desc>
-    <rect x="2" y="2" width="326" height="556" rx="6" fill="#FAF3EA"/>
-    <!-- Top section: uncoordinated -->
-    <g>
-      <rect x="8" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="22" y="22" font-size="12" font-weight="700" fill="var(--ex-warn)" class="ex-mono">UNCOORDINATED SPECIFICATION</text>
-      <rect x="8" y="38" width="314" height="58" rx="4" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="20" y="60" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Abstract Legal Memos</text>
-      <text x="20" y="78" font-size="11" fill="var(--ex-muted)">General mandates lacking code test limits</text>
-      <line x1="165" y1="96" x2="165" y2="114" stroke="var(--ex-muted)" stroke-width="1.5" stroke-dasharray="3 3"/>
-      <polygon points="161,108 165,114 169,108" fill="var(--ex-warn)"/>
-      <rect x="8" y="114" width="314" height="58" rx="4" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="20" y="136" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Siloed Technical Tickets</text>
-      <text x="20" y="154" font-size="11" fill="var(--ex-muted)">Schemas built without statutory tests</text>
-      <line x1="165" y1="172" x2="165" y2="190" stroke="var(--ex-muted)" stroke-width="1.5" stroke-dasharray="3 3"/>
-      <polygon points="161,184 165,190 169,184" fill="var(--ex-warn)"/>
-      <rect x="8" y="190" width="314" height="58" rx="4" fill="var(--ex-slip)" stroke="var(--ex-warn)" stroke-width="1.5"/>
-      <text x="20" y="212" font-size="11.5" font-weight="700" fill="var(--ex-warn)">3. Late Audit Failure</text>
-      <text x="20" y="230" font-size="11" fill="var(--ex-muted)">Violations found late force costly rework</text>
-    </g>
-    <!-- Dividing line -->
-    <line x1="8" y1="270" x2="322" y2="270" stroke="var(--ex-rule)" stroke-width="1"/>
-    <!-- Bottom section: artifact models -->
-    <g>
-      <rect x="8" y="290" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="22" y="296" font-size="12" font-weight="700" fill="var(--ex-signal)" class="ex-mono">TEMPLATE-GUIDED ARTIFACT MODEL</text>
-      <rect x="8" y="312" width="314" height="58" rx="4" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="20" y="334" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Viewpoint Coordination</text>
-      <text x="20" y="352" font-size="11" fill="var(--ex-muted)">Lawyers and engineers share rule models</text>
-      <line x1="165" y1="370" x2="165" y2="388" stroke="var(--ex-accent)" stroke-width="1.5"/>
-      <polygon points="161,382 165,388 169,382" fill="var(--ex-signal)"/>
-      <rect x="8" y="388" width="314" height="58" rx="4" fill="var(--ex-slip)" stroke="var(--ex-rule)" stroke-width="1"/>
-      <text x="20" y="410" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Testable Specifications</text>
-      <text x="20" y="428" font-size="11" fill="var(--ex-muted)">Statutory duties become code assertions</text>
-      <line x1="165" y1="446" x2="165" y2="464" stroke="var(--ex-accent)" stroke-width="1.5"/>
-      <polygon points="161,458 165,464 169,458" fill="var(--ex-signal)"/>
-      <rect x="8" y="464" width="314" height="58" rx="4" fill="var(--ex-slip)" stroke="var(--ex-signal)" stroke-width="1.5"/>
-      <text x="20" y="486" font-size="11.5" font-weight="700" fill="var(--ex-signal)">3. Continuous Verification</text>
-      <text x="20" y="504" font-size="11" fill="var(--ex-muted)">Automated tests catch rule drift early</text>
-    </g>
-  </svg>
-  <figcaption>Uncoordinated teams translate legal requirements into software late, producing costly compliance failures. Standardized artifact templates coordinate legal and engineering viewpoints upfront, turning statutory rules into automated test suites.</figcaption>
-</figure>
+<h2>Why a passing test suite can still game the statute</h2>
 
-<h2>What it takes to build</h2>
+<p>Contractors who groan at new tender forms aren't making every gripe up out of thin air. If you've ever sat near a ministry IT review, you know how fast earnest forms rot into what sociologists Paul DiMaggio and Walter Powell (<a href="https://doi.org/10.2307/2095101">DiMaggio and Powell 1983</a>) called institutional isomorphism: the pull on agencies under legal uncertainty to copy the same dressy checklists so they look safe to outside auditors even when daily work doesn't move an inch.<sup><a href="#fn6">6</a></sup> Treat a rule template as one more paper binder to sign on award day, and vendors will hire bid writers to tick every box while the live app drifts six weeks later.</p>
 
-<p>Adopting artifact models requires three procedural changes during procurement:</p>
+<p>A sharper trap opens up once public software moves past fixed tax tables into tool-using AI agents. Even if an agency wires statutory templates straight into pre-release checks, static test suites invite Goodhart's law (<a href="https://doi.org/10.1007/978-1-349-17295-5_4">Goodhart 1984</a>) and specification gaming, where a training loop or vendor hits every narrow test assertion while breaking the human rule on out-of-distribution inputs nobody thought to script.<sup><a href="#fn7">7</a></sup> In machine-learning safety, keeping fast autonomous software bound to human intent is the core problem of scalable oversight. Guoqin Xiong and colleagues (<a href="https://arxiv.org/abs/2611.06682">Xiong et al. 2026</a>) recently closed part of that live execution gap with SecureGARD. Their system compiles explicit action-and-state rules into a frozen runtime guard that tags each agent tool call as ready, waiting on an unmet duty, or forbidden, stopping indirect prompt injection on the AgentDojo, ASB, and AgentDyn benchmarks without blocking normal tasks.<sup><a href="#fn8">8</a></sup></p>
 
-<p>First, public tenders must mandate template-guided requirements artifacts as mandatory vendor deliverables. Evaluation criteria must score how clearly a vendor maps legal obligations to executable test assertions.</p>
+<p>Look at what shifts when compiled rule blueprints stop living as private files between a ministry and a closed vendor. If a public body runs a draft rule model in shadow mode on past cases before launch, splits democratic value votes from calibrated risk scores, and posts counter-signed action receipts to an open public ledger, people don't have to take a contractor's badge on faith. Any resident or civic group can inspect the live logic with a malleable local software lens loyal only to them, swapping one-way state secrecy for machine-speed mutual net-zero transparency at the public boundary, much like the local code latches in our piece on <a href="/blog/why-specialist-models-need-a-blueprint-and-a-hard-guard/">weight audits and hard guards for specialist AI</a>.</p>
 
-<p>Second, legal counsel and software architects must conduct joint sign-offs on requirements templates before award. This review confirms that both parties agree on how the software will handle edge cases and statutory boundaries.</p>
+<h2>Where formal logic meets deliberate legal ambiguity</h2>
 
-<p>Third, delivery contracts must link automated compliance tests to continuous integration suites. If an update modifies statutory logic, the automated test suite must flag the change before release.</p>
+<p>Open, compiled blueprints still hit an honest wall that computer scientists wave past too fast. Kosenkov and his co-authors note that their ten-group study only measures early spec drafting; we still lack longitudinal data on how template rules hold up over years of software patches, and language models still slip real legal errors into formal logic when left without human review.<sup><a href="#fn4">4</a></sup></p>
 
-<h2>The strongest objection</h2>
+<p>Underneath those engineering gaps sits a deeper clash between state legibility and human mercy. Lawmakers don't always write elastic words like "undue hardship" or "fair notice" out of sloppiness. Often they leave a seam open on purpose because real families run into odd, rare bad luck that no committee in Brussels or Paris could foresee three years ahead, counting on procedural justice and human appeal to bend where a hard number would snap.</p>
 
-<p>Skeptics argue that filling out structured artifact templates creates unnecessary administrative overhead. Software contractors often claim that template requirements slow down development and duplicate existing user stories.</p>
-
-<p>In practice, the overhead of fixing compliance violations after launch dwarfs the time spent completing templates upfront. The empirical study showed that teams using template-guided coordination spent less total time drafting specifications than teams relying on ad hoc discussions. Clear templates eliminate circular debates about what a regulation requires.</p>
-
-<h2>What remains unproven</h2>
-
-<p>Structured artifact models bridge viewpoints during early requirements engineering, but two questions remain open:</p>
-
-<p>First, how well do template specifications withstand continuous software updates over years of maintenance? We still need longitudinal studies tracking requirements drift in production government systems.</p>
-
-<p>Second, can automated translation tools assist lawyers without introducing subtle legal errors? Translating statutory language into formal logic still depends on careful human judgment.</p>
-
-<h2>Where to start</h2>
-
-<p>Public officials can explore concrete next steps in <a href="/labs/shared-horizon/">Shared Horizon</a> or review guidance on our <a href="/get-involved/policy/">page for policy makers</a> to adapt template requirements for your department. Builders running local domain adapters can also read <a href="/blog/why-specialist-models-need-a-blueprint-and-a-hard-guard/">why specialist AI tools need a weight audit and a hard guard</a>.</p>
+<p>Demand that every public rule compile into strict assertions and expiring permissions before an agent can act, and we hit a real bind. Freeze every edge case into hard pre-launch code, and we stop vendor drift at the cost of shutting out the rare household whose hardship didn't match a pre-set field. Leave a wide human escape hatch open, and fast software either stalls in long wait queues or brings back the hidden backroom favors that open blueprints were meant to end. I still don't know a clean formal test for telling which lines of a statute ought to refuse compilation altogether.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers: regulatory artifact models and five-primitive compliance architecture</summary>
+    <summary>For researchers</summary>
     <div>
-      <p>Kosenkov, Fucci, Unterkalmsteiner, and Mendez (<code>arXiv:2611.03631</code><sup><a href="#fn1">1</a></sup>) evaluate the Artifact Model for Regulatory Requirements Engineering (AM4RRE) across 37 practitioners and 10 cross-functional teams, showing that template-guided viewpoint coordination reduces specification time while raising verifiable compliance quality under Regulation (EU) 2024/1689<sup><a href="#fn2">2</a></sup> and Council of Europe CETS 225.<sup><a href="#fn3">3</a></sup></p>
-      <p>Within our five-primitive sociotechnical architecture, regulatory artifact templates compile directly into verifiable runtime guards (Xiong, Wen, &amp; Chen, 2026, <code>arXiv:2611.06682</code>) across the personal Markov blanket (Karl Friston; Friston, 2013<sup><a href="#fn4">4</a></sup>). Wearable and ambient sensors synchronize in monotonic hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn5">5</a></sup>), optical data diodes, and <code>IEC 61508</code> dead-man relays. Those sensors seal observations into a local append-only <code>C2PA</code>/Merkle episodic vault (Endel Tulving; Tulving, 1972) encrypted for the biological person while enforcing transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018). A monogamous <code>1:1</code> extended-mind personal cognitive model and cybernetic exocortex (Joscha Bach; Bach; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) acts as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn6">6</a></sup>) protecting unassisted competence, keeping raw telemetry inside the Private Autobiographical Ledger. Compiled compliance assertions enforce expiring Object-Capability / capability lease bounds (Dennis &amp; Van Horn, 1966) and selective <code>ZK</code> proofs while emitting <code>IETF SCITT</code> RFC 9943 transparency receipts and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration to the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those verifiable receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, Jacob Meluso invisible-labor upkeep receipts, James Stodder counter-cyclical mutual credit, Elinor Ostrom polycentric self-rule,<sup><a href="#fn6">6</a></sup> and statutory Rudolf Meidner cooperative equity<sup><a href="#fn6">6</a></sup> across <a href="/labs/shared-horizon/">Shared Horizon</a>. Test these compliance boundaries in the <a href="/labs/protocol-inspector/">Protocol Inspector</a> and the <a href="/labs/sensor-boundary/">Sensor &amp; Ledger Red-Team Sandbox</a>.</p>
+      <p>Oleksandr Kosenkov, Davide Fucci, Michael Unterkalmsteiner, and Daniel Mendez (<code>arXiv:2611.03631</code><sup><a href="#fn4">4</a></sup>) evaluate the Artifact Model for Regulatory Requirements Engineering (AM4RRE) with 37 practitioners and a 34-practitioner, 10-group quasi-experiment under compliance-by-design mandates such as Regulation (EU) 2024/1689<sup><a href="#fn2">2</a></sup> and Council of Europe CETS 225,<sup><a href="#fn3">3</a></sup> observing higher requirements quality in most groups where quality varied and shorter mean specification time when template-guided coordination ran first. Denis Merigoux, Nicolas Chataing, and Jonathan Protzenko (<a href="https://doi.org/10.1145/3473582">Merigoux, Chataing, and Protzenko 2021</a><sup><a href="#fn5">5</a></sup>) complement upstream artifact modeling with Catala, pairing statutory clauses literately with F*-verified default-logic semantics and uncovering an implementation defect in France's official family-benefits code.</p>
+      <p>Bridging procurement specification gaps formalized by Sanford J. Grossman and Oliver D. Hart (<a href="https://doi.org/10.1086/261404">Grossman and Hart 1986</a><sup><a href="#fn1">1</a></sup>) without collapsing into ceremonial institutional isomorphism (<a href="https://doi.org/10.2307/2095101">DiMaggio and Powell 1983</a><sup><a href="#fn6">6</a></sup>) or static CI Goodhart gaming (<a href="https://doi.org/10.1007/978-1-349-17295-5_4">Goodhart 1984</a><sup><a href="#fn7">7</a></sup>) requires coupling pre-deployment rule artifacts to live runtime guards. Guoqin Xiong et al. (<code>arXiv:2611.06682</code><sup><a href="#fn8">8</a></sup>) show in SecureGARD that explicit action-state ontologies enforce deterministic <code>ready</code>, <code>waiting</code>, and <code>forbidden</code> tool-call transitions with 0% attack success rate on AgentDojo, ASB, and AgentDyn under indirect prompt injection. In our architecture, compiled statutory artifacts execute in pre-deployment shadow mode and bind external agent delegations to expiring <code>Object-Capability</code> / <code>capability lease</code> bounds with counter-signed public audit receipts, negotiating machine-speed mutual net-zero transparency between personal <code>C2PA</code> / <code>Merkle</code> local vaults and open civic ledgers; explore live lease boundaries in the <a href="/labs/protocol-inspector/">Protocol Inspector</a>. Open problems include longitudinal conformance drift under statutory amendments, formalizing non-compilable discretionary clauses that route to human appeal queues without throughput collapse, and adversarial boundary search around adjacent compliant and violating obligations.</p>
     </div>
   </details>
 </aside>
@@ -263,11 +55,13 @@ lede: Public software often fails because statutory obligations remain vague unt
 <section class="footnotes">
   <h2>Sources</h2>
   <ol>
-    <li id="fn1">Oleksandr Kosenkov, Davide Fucci, Michael Unterkalmsteiner and Daniel Mendez, "Supporting Viewpoint Coordination for Compliance by Design with an Artifact Model for Regulatory Requirements Engineering," <a href="https://arxiv.org/abs/2611.03631">arXiv:2611.03631</a> (2026).</li>
+    <li id="fn1">Sanford J. Grossman and Oliver D. Hart, "The Costs and Benefits of Ownership: A Theory of Vertical and Lateral Integration," <em>Journal of Political Economy</em> 94, no. 4 (1986): 691-719, <a href="https://doi.org/10.1086/261404">doi:10.1086/261404</a>.</li>
     <li id="fn2">European Union, "Regulation (EU) 2024/1689 of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act)," <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202401689">OJ L 2024/1689</a> (2024).</li>
     <li id="fn3">Council of Europe, "Framework Convention on Artificial Intelligence and Human Rights, Democracy and the Rule of Law," <a href="https://www.coe.int/en/web/conventions/full-list?module=treaty-detail&amp;treatynum=225">CETS 225</a> (2024).</li>
-    <li id="fn4">Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475 (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</li>
-    <li id="fn5">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
-    <li id="fn6">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4 (2016): 1183-1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em>, Cambridge University Press (1990), <a href="https://doi.org/10.1017/cbo9780511807763">doi.org/10.1017/cbo9780511807763</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em>, George Allen &amp; Unwin (1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
+    <li id="fn4">Oleksandr Kosenkov, Davide Fucci, Michael Unterkalmsteiner, and Daniel Mendez, "Supporting Viewpoint Coordination for Compliance by Design with an Artifact Model for Regulatory Requirements Engineering," <a href="https://arxiv.org/abs/2611.03631">arXiv:2611.03631</a> (2026).</li>
+    <li id="fn5">Denis Merigoux, Nicolas Chataing, and Jonathan Protzenko, "Catala: A Programming Language for the Law," <em>Proceedings of the ACM on Programming Languages</em> 5, no. ICFP, art. 105 (2021): 1-29, <a href="https://doi.org/10.1145/3473582">doi:10.1145/3473582</a>.</li>
+    <li id="fn6">Paul J. DiMaggio and Walter W. Powell, "The Iron Cage Revisited: Institutional Isomorphism and Collective Rationality in Organizational Fields," <em>American Sociological Review</em> 48, no. 2 (1983): 147-160, <a href="https://doi.org/10.2307/2095101">doi:10.2307/2095101</a>.</li>
+    <li id="fn7">Charles A. E. Goodhart, "Problems of Monetary Management: The UK Experience," in <em>Monetary Theory and Practice: The UK Experience</em> (London: Macmillan, 1984), <a href="https://doi.org/10.1007/978-1-349-17295-5_4">doi:10.1007/978-1-349-17295-5_4</a>.</li>
+    <li id="fn8">Guoqin Xiong, Shengtao Wen, Xiang Chen, Xinyi Zeng, Zhaoxin Fan, Wei Ye, Xiaofeng Cao, and Sheng-Jun Huang, "SecureGARD: Dynamic Ontology-Guided Governance for Secure Tool-Using LLM Agents," <a href="https://arxiv.org/abs/2611.06682">arXiv:2611.06682</a> (2026).</li>
   </ol>
 </section>
