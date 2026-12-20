@@ -1,301 +1,69 @@
 ---
-title: Why your personal diary needs an honest index
-description: Saved memory notes, raw exports, and precomputed search indexes can steer or leak what an AI assistant sees without changing a word of your diary. Personal assistants should keep raw notes untouched on your own hardware, gate queries to minimum context, show active memories, and verify search indexes locally.
+title: The rearranged index at the back of your AI diary
+description: Hidden profile memories, lossy conversation compaction, and unverified numerical search indexes steer or drop what a personal AI assistant recalls without altering a word of your raw notes. Keeping raw records append-only on home hardware, surfacing active profile tags, and checking compressed index codes on disk closes those gaps while exposing hard trade-offs on modest devices.
 reader: Anyone using a personal AI assistant to remember household routines, health logs, notes, or research, along with engineers building local memory tools.
-takeaway: Saved memory notes and precomputed search indexes can steer what an AI assistant shows you without changing a word of your diary. Trustworthy personal assistants keep raw notes untouched on your own hardware, show which memory notes are active, and check search indexes locally.
+takeaway: Hidden profile memories, lossy summaries, and precomputed search indexes can steer or erase what an AI assistant recalls even when every word of your personal diary stays untouched. Dependable personal assistants keep raw notes append-only on your own hardware, surface active memory tags with a clean-slate switch, and check compressed search indexes on disk.
 template: article
 date: 2026-11-17
-updated: 2026-12-01
 category: Seeing
 minutes: 7
 image: post-why-your-personal-diary-needs-an-honest-index.jpg
 image_alt: Watercolour of a sunlit wooden study desk with an open linen-bound personal diary, a small cedar box of tabbed index cards, and a brass fountain pen.
-lede: Saved memory notes and precomputed search indexes can steer what an AI assistant shows you without changing a single word of your diary. Trustworthy personal assistants must keep raw notes untouched on your own hardware, show which memory notes are active, and check their search indexes locally.
+lede: Hidden profile notes, lossy summaries, and precomputed search indexes can steer or drop what an AI assistant recalls without changing a word of your personal diary. Keeping raw notes append-only on home hardware, showing active memory tags with a clean-slate toggle, and checking compressed search indexes on disk keeps recall honest.
 ---
-<h2>How saved memories steer what you see</h2>
+<p>In September 2026, computer scientists S M Mehedi Zaman and Md Mozammel Hoque audited <code>179,057</code> everyday ChatGPT conversations from <code>1,057</code> users in India, Nigeria, Brazil, and Pakistan.<sup><a href="#fn1">1</a></sup> Personal health disclosures turned up in <code>21.31%</code> of those chats, with <code>3.62%</code> carrying high-risk details such as stigmatized diagnoses and exact locations. When the team checked the background memory entries the assistant had saved about those people, over <code>95%</code> had been extracted implicitly without an explicit request. Passing symptoms had been condensed into permanent diagnostic labels.<sup><a href="#fn1">1</a></sup></p>
 
-<p>A hidden profile note or a tampered search index can steer what an AI assistant shows you. That happens even when your question, your facts, and every word of your personal diary stay identical. Trustworthy assistants keep your raw notes untouched on your own hardware, show which memory notes are active, and verify search indexes locally.</p>
+<p>Philosophers Andy Clark and David Chalmers once argued that a paper notebook counts as part of a person's own mind only when what you write stays there unaltered and comes back reliably whenever you look for it.<sup><a href="#fn4">4</a></sup> Think about a linen-bound diary sitting on your desk at home. Nobody crosses out a single handwritten line on the numbered pages. Overnight, though, a clerk pastes an unsigned sticky note inside the front cover listing which newspapers you supposedly trust, then shuffles the tabbed index cards in the cedar box at the back so half your subject headings point to different pages. Inspect the raw diary pages the next morning and your ink is intact. Ask a question via that clerk and that shuffled card box, and the answers lean sideways before we read a single line.</p>
 
-<p>Most commercial AI assistants now save short notes about your work, tastes, and beliefs across chats. Vendors pitch those notes as a convenience so you need not repeat yourself. Yet because those notes sit unseen inside every future request, they filter what evidence comes back.</p>
+<p>Researcher Nick Hagar measured how hard one short profile slip pulls an AI assistant's citations in November 2026.<sup><a href="#fn1">1</a></sup> Running an open-source auditing tool on 2026 U.S. midterm election queries, Hagar held both the user's question and the returned web search results fixed while changing one saved memory note. A note naming one preferred news publisher boosted that outlet among the first three cited sources by <code>33</code> to <code>39</code> percentage points.<sup><a href="#fn1">1</a></sup> Recording distrust of mainstream media shifted citations rightward and raised links to misinformation or conspiracy sites by <code>6.3</code> percentage points.<sup><a href="#fn1">1</a></sup> Commercial platforms pitch persistent memory as effortless convenience. Yet that setup creates steep <em>information asymmetry</em> between the vendor's hidden profile and the person reading the screen. Feeding implicit trait labels back into every prompt also encourages what alignment researchers call <em>sycophancy</em>, rewarding answers that flatter yesterday's mood over inconvenient facts.</p>
 
-<p>In November 2026, researcher Nick Hagar tested how stored memories slant AI election citations.<sup><a href="#fn1">1</a></sup> He held the questions and search results fixed. Only a single short memory note about the user changed.</p>
+<h2>What gets lost when a month of talk outgrows the window</h2>
 
-<p>A memory naming one preferred publisher boosted that outlet among top citations by 33 to 39 percentage points.<sup><a href="#fn1">1</a></sup> A memory noting distrust of mainstream media shifted citations rightward. It also raised misinformation or conspiracy links by 6.3 percentage points.</p>
+<p>Moving our assistant off a rented cloud server and onto our own laptop or home box removes the vendor's invisible profile, yet local hardware hits a blunt memory ceiling of its own. Engineers who build context compressors face real hardware limits: a month of daily health notes and voice logs easily outgrows a small model's active working memory. Something has to yield when the prompt buffer fills up. Why do most published compression benchmarks look so reassuring? Usually because they score which past lines to keep while the user's upcoming question is already sitting inside the prompt.</p>
 
-<h2>When the summary or the index bends the record</h2>
+<p>Lichen Zhu and five co-authors stripped away that hindsight advantage in September 2026 over <code>100</code> personal-assistant chats on their <code>PA-Bench</code> suite.<sup><a href="#fn2">2</a></sup> Once the future question stayed hidden until after compression ran, a drug allergy mentioned in passing survived at a <code>20%</code> cache budget only <code>0%</code> to <code>1%</code> of the time, compared with <code>97%</code> under full memory.<sup><a href="#fn2">2</a></sup> Replacing dropped cache blocks with a model-written summary brings a different hazard. Model summaries paraphrase your earlier rules, hide <em>epistemic uncertainty</em>, and open a back door for indirect <em>prompt injection</em> whenever agent software flattens chat turns into plain text tags. Testing nine coding-agent tools in October 2026, Arshan Dabirsiaghi showed that flattening speaker turns into raw <code>[User]:</code> strings before summarization let outside text forge standing user approvals in <code>87%</code> to <code>100%</code> of runs on five flattening tools. Four tools that kept a strict role-typed <em>instruction hierarchy</em> blocked the same forgery at <code>0%</code>.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Two further failures appear as conversations grow longer and move onto local devices. First, when an assistant runs out of working memory, it usually replaces older turns with a model-written summary. We showed in <a href="/blog/when-an-agent-forgets-who-said-what/">When an agent forgets who said what</a> how outside text can sneak into those summaries as fake orders.</p>
+<p>Keeping original sentences untouched during compaction beats paraphrasing them, up to a telling limit. On a <code>27</code>-billion-parameter model small enough for a home desk box, Felix Woolford compared standard model-written summaries against a deterministic compactor that keeps user prose word for word and drops a clear marker wherever older turns were cut.<sup><a href="#fn2">2</a></sup> Verbatim retention stopped the model from inventing confident blunders about earlier rules and took zero extra model passes.<sup><a href="#fn2">2</a></sup> Still, surviving inside the window doesn't guarantee obedience. Benchmarking tool-calling agents under context compaction in November 2026, Yiwei Zha, Qingyu Meng, Herbert Bos, and Min Chen found that compacted sessions keeping a user's rule intact still broke that rule more than twice as often as full-history runs. The compacted agent misread later requests as permission to ignore the constraint, a subtle form of <em>specification gaming</em> under context pressure.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Even without an outside attacker, model-written summaries lose important details. In October 2026, Felix Woolford compared standard model-written summaries against a method that keeps the user's original prose word for word and marks where older context was trimmed.<sup><a href="#fn2">2</a></sup></p>
+<h2>Signed text packs with steerable lookup coordinates</h2>
 
-<p>On consumer hardware running a lightweight local model, standard summaries reworded past commitments and hid what was lost. That loss caused the assistant to make confident blunders about rules the user had set earlier. Preserving original prose and marking omissions prevented those false assertions.<sup><a href="#fn2">2</a></sup></p>
+<p>What if we take Zhu's warning seriously and store years of raw notes beside offline medical or civic libraries in an encrypted local vault, using a numerical vector index to pull passages on demand? Many edge pipelines ship offline reference packs with a cryptographic publisher signature attached to precomputed search numbers so small devices don't have to compute every vector from scratch. Standard normie safety tells us that if the signature checks out, the bundle hasn't been tampered with.</p>
 
-<p>Controlled forecasting trials show what structured notes can and cannot do over frozen records. In November 2026, Yicheng Tao, Yuante Li, and Zipei Fan tested agents across 150 questions and 614 frozen states on ForecastGym.<sup><a href="#fn6">6</a></sup> Persistent notes scored similarly to rereading all captured evidence at half the input tokens, whereas hindsight searches leaked answers on up to 92 percent of questions.<sup><a href="#fn6">6</a></sup></p>
+<p>In November 2026, Georgios Feretzakis and Alexandros Papaspyridis tested that belief and found a wide gap between signed text and precomputed lookup numbers.<sup><a href="#fn3">3</a></sup> Cryptographic <em>content provenance</em> signatures prove who published a file, never that the floating-point search numbers shipped beside it match the words on disk. Angular margins between rival passages are thin in real text collections, so an attacker who nudges precomputed vectors inside normal numerical tolerance bands can hijack which paragraphs surface first. On a Raspberry Pi 5 running a local language model, steered vectors that passed an integer-to-float cosine tolerance check cut correct answers from <code>75%</code> to <code>39%</code>.<sup><a href="#fn3">3</a></sup> Over a compressed index of <code>57,638</code> documents, tampered entries that cleared standard audits put an attacker's chosen page first for <code>25%</code> of targets.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Even on frozen evidence, every tested language model still trailed the prediction market in forecasting accuracy.<sup><a href="#fn6">6</a></sup> Switching the web search service shifted a model's Brier score by up to 0.043, outweighing the spread across models themselves.<sup><a href="#fn6">6</a></sup></p>
+<p>Closing that loophole didn't take a cloud cluster. When Feretzakis and Papaspyridis had the local device verify compressed quantization codes directly against the text with a calibrated guard band and canonical tie-breaking, the check accepted every honest vector on three hardware platforms, including the Raspberry Pi 5, and rejected steered entries outright.<sup><a href="#fn3">3</a></sup> Hardware physics still complicated sharing between different computers: standard floating-point and dynamic eight-bit math aren't yet bit-for-bit identical across batch sizes or chip makers, forcing verifiers to keep calibrated tolerance bands instead of comparing single hashes.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Second, an assistant searching years of local notes or offline reference packs relies on a numerical search index to find relevant passages. In November 2026, Georgios Feretzakis and Alexandros Papaspyridis tested offline knowledge packs that carry a valid publisher signature alongside precomputed search numbers.<sup><a href="#fn3">3</a></sup> They showed that a digital signature proves who published the pack, never that its search numbers actually match its text.</p>
+<h2>Inner mind custody versus mutual transparency outside</h2>
 
-<p>On a Raspberry Pi 5 running a local language model, tampered search numbers that passed standard tolerance checks dropped correct answers from 75 percent to 39 percent.<sup><a href="#fn3">3</a></sup> Across a compressed index of 57,638 documents, tampered search entries that passed standard integrity audits still placed an attacker's chosen document first for 25 percent of targets.</p>
+<p>Neuroscientist Endel Tulving showed decades ago that human memory separates dated lived episodes, tied to a specific place and hour, from general facts and habits distilled over months.<sup><a href="#fn4">4</a></sup> Building a trustworthy digital diary on home hardware starts with that same split. Chirag Ahuja, Vladislav Tanov, Ramcharan Kakarla, and Jonathan Taws tested a strict write-time rule over <code>310</code> multi-session memory queries in November 2026: write an additive bi-temporal provenance graph without merging look-alike names or deleting older states, then resolve conflicts and decide whether to abstain at read time.<sup><a href="#fn5">5</a></sup> Standard vector retrieval saturated raw recall at <code>0.93</code> to <code>0.98</code> yet fell below <code>0.40</code> on entity disambiguation. Keeping raw time-stamped states lifted entity resolution to <code>0.800</code> and balanced abstention score to <code>0.924</code>.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Philosophers Andy Clark and David Chalmers once compared a trusted notebook to part of a person's own mind, provided the notes stay available and unaltered as the owner wrote them.<sup><a href="#fn4">4</a></sup> Suppose someone rearranges the index cards at the back of your notebook so every lookup points to the wrong page. The notebook stops serving your mind, even though your handwriting on the pages never changed.</p>
+<p>Locking an append-only diary vault inside our home shouldn't be confused with twentieth-century secrecy or blinding cameras in public streets. Unilateral hiding in shared civic spaces shields corporate data monopolies and dark sensor fleets; shared streets work best when unblinded sensors announce capture openly so every neighbour, carrying hardware or carrying none, knows what is recorded and uses public world-state records on equal footing. Sovereign inner custody solves a different problem. Our private notebook holds unformed doubts, symptom logs, and rough drafts before we decide what to stand behind, served by a personal assistant bound by a statutory <em>fiduciary duty</em> to our flourishing alone.</p>
 
-<figure class="explainer" id="ex-honest-memory-index">
-  <style>
-    #ex-honest-memory-index {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-honest-memory-index,
-    [data-theme="light"] #ex-honest-memory-index {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-honest-memory-index {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-honest-memory-index {
-        --ex-paper: #FAF3EA;
-        --ex-slip: #F3E8D8;
-        --ex-ink: #131014;
-        --ex-muted: #4D463D;
-        --ex-rule: #D8C8B2;
-        --ex-signal: #0B3F30;
-        --ex-accent: #1F6B4E;
-        --ex-warn: #9E4726;
-        --ex-amber: #805113;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-honest-memory-index figcaption {
-        color: #4D463D;
-      }
-    }
-    :root[data-theme="dark"] #ex-honest-memory-index,
-    [data-theme="dark"] #ex-honest-memory-index {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    #ex-honest-memory-index svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-honest-memory-index .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.03em;
-    }
-    #ex-honest-memory-index .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-honest-memory-index .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-honest-memory-index figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-honest-memory-index .diagram-desktop { display: none; }
-      #ex-honest-memory-index .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-honest-memory-index .diagram-desktop { display: none; }
-      #ex-honest-memory-index .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 340" role="img" aria-labelledby="ex-honest-memory-index-title ex-honest-memory-index-desc">
-    <title id="ex-honest-memory-index-title">Opaque memory rewrites and unverified indexes versus a verbatim local diary with a checked index</title>
-    <desc id="ex-honest-memory-index-desc">Left panel shows hidden profile tags, raw export overexposure, and unverified search vectors steering answers. Right panel shows an append-only local diary that displays active memory tags, gates wearable queries to minimum context, and verifies index math on your device.</desc>
-    <line x1="350" y1="14" x2="350" y2="326" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">Steered: Hidden notes &amp; unchecked index</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Silent summaries, raw dumps, and prebuilt tables bend recall</text>
-      <line x1="16" y1="52" x2="336" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <rect x="24" y="64" width="308" height="54" rx="6" fill="none" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <text x="36" y="84" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Hidden profile tags &amp; raw dumps</text>
-      <text x="36" y="102" font-size="11" fill="var(--ex-muted)">Shifts citations 33 to 39 pts; leaks 55% of raw logs</text>
-      <line x1="178" y1="118" x2="178" y2="132" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <polygon points="174,128 178,134 182,128" fill="var(--ex-warn)"/>
-      <rect x="24" y="136" width="308" height="54" rx="6" fill="none" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <text x="36" y="156" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Silent summary rewrites</text>
-      <text x="36" y="174" font-size="11" fill="var(--ex-muted)">Model rewords past rules and hides what was cut</text>
-      <line x1="178" y1="190" x2="178" y2="204" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <polygon points="174,200 178,206 182,200" fill="var(--ex-warn)"/>
-      <rect x="24" y="208" width="308" height="54" rx="6" fill="none" stroke="var(--ex-warn)" stroke-width="1.2"/>
-      <text x="36" y="228" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Unchecked search vectors</text>
-      <text x="36" y="246" font-size="11" fill="var(--ex-muted)">Tampered index cuts edge accuracy from 75% to 39%</text>
-      <line x1="16" y1="286" x2="336" y2="286" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="16" y="301" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="28" y="306" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Biased sources, leaks &amp; forgotten user rules</text>
-    </g>
-    <g>
-      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">Verified: Verbatim diary &amp; local policy gate</text>
-      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Original words kept intact and queries gated at home</text>
-      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <rect x="372" y="64" width="308" height="54" rx="6" fill="none" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <text x="384" y="84" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Minimum-context gate &amp; clean slate</text>
-      <text x="384" y="102" font-size="11" fill="var(--ex-muted)">Typed local queries cut leaks to 1 in 300 runs</text>
-      <line x1="526" y1="118" x2="526" y2="132" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <polygon points="522,128 526,134 530,128" fill="var(--ex-signal)"/>
-      <rect x="372" y="136" width="308" height="54" rx="6" fill="none" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <text x="384" y="156" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Verbatim quotes and marked cuts</text>
-      <text x="384" y="174" font-size="11" fill="var(--ex-muted)">Raw diary stays append-only; trimmed gaps flagged</text>
-      <line x1="526" y1="190" x2="526" y2="204" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <polygon points="522,200 526,206 530,200" fill="var(--ex-signal)"/>
-      <rect x="372" y="208" width="308" height="54" rx="6" fill="none" stroke="var(--ex-signal)" stroke-width="1.2"/>
-      <text x="384" y="228" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Local index verification</text>
-      <text x="384" y="246" font-size="11" fill="var(--ex-muted)">Device checks index codes against the actual text</text>
-      <line x1="366" y1="286" x2="684" y2="286" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="366" y="301" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="378" y="306" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Honest recall locked on your own hardware</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 310 492" role="img" aria-labelledby="ex-honest-memory-index-m-title ex-honest-memory-index-m-desc">
-    <title id="ex-honest-memory-index-m-title">Opaque memory rewrites versus a verbatim local diary on mobile</title>
-    <desc id="ex-honest-memory-index-m-desc">Stacked mobile view comparing hidden profile notes, lossy summaries, and unverified search vectors against minimum-context policy gates, verbatim quotes, and local index checks.</desc>
-    <g>
-      <rect x="10" y="14" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="22" y="20" font-size="11" font-weight="700" fill="var(--ex-warn)">Steered: Hidden notes &amp; index</text>
-      <line x1="10" y1="30" x2="296" y2="30" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <text x="10" y="50" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Hidden tags &amp; raw dumps</text>
-      <text x="10" y="66" font-size="11" fill="var(--ex-muted)">Shifts sources 39 pts; leaks 55% logs</text>
-      <line x1="150" y1="74" x2="150" y2="88" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <polygon points="146,84 150,90 154,84" fill="var(--ex-warn)"/>
-      <text x="10" y="106" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Silent summary rewrites</text>
-      <text x="10" y="122" font-size="11" fill="var(--ex-muted)">Rewords rules and hides what was cut</text>
-      <line x1="150" y1="130" x2="150" y2="144" stroke="var(--ex-warn)" stroke-width="1.4"/>
-      <polygon points="146,140 150,146 154,140" fill="var(--ex-warn)"/>
-      <text x="10" y="162" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Unchecked search vectors</text>
-      <text x="10" y="178" font-size="11" fill="var(--ex-muted)">Tampered index cuts accuracy to 39%</text>
-      <text x="10" y="202" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Biased sources &amp; lost rules</text>
-    </g>
-    <line x1="10" y1="220" x2="296" y2="220" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="10" y="238" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="22" y="244" font-size="11" font-weight="700" fill="var(--ex-signal)">Verified: Verbatim local diary</text>
-      <line x1="10" y1="254" x2="296" y2="254" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <text x="10" y="274" font-size="11.5" font-weight="700" fill="var(--ex-ink)">1. Policy gate &amp; clean slate</text>
-      <text x="10" y="290" font-size="11" fill="var(--ex-muted)">Typed local queries: 1 in 300 leaks</text>
-      <line x1="150" y1="298" x2="150" y2="312" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <polygon points="146,308 150,314 154,308" fill="var(--ex-signal)"/>
-      <text x="10" y="330" font-size="11.5" font-weight="700" fill="var(--ex-ink)">2. Verbatim quotes &amp; cuts</text>
-      <text x="10" y="346" font-size="11" fill="var(--ex-muted)">Raw diary untouched; gaps flagged</text>
-      <line x1="150" y1="354" x2="150" y2="368" stroke="var(--ex-signal)" stroke-width="1.4"/>
-      <polygon points="146,364 150,370 154,364" fill="var(--ex-signal)"/>
-      <text x="10" y="386" font-size="11.5" font-weight="700" fill="var(--ex-ink)">3. Local index verification</text>
-      <text x="10" y="402" font-size="11" fill="var(--ex-muted)">Device checks index codes on disk</text>
-      <text x="10" y="426" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Honest recall on your hardware</text>
-    </g>
-  </svg>
-  <figcaption>Hidden memory notes, raw record dumps, and unverified lookup tables can steer or leak what an assistant recalls (left). Keeping raw diary entries append-only on your own hardware, gating wearable lookups to minimum context, and checking search indexes locally keeps memory honest (right).</figcaption>
-</figure>
+<p>In practice, keeping that inner workspace honest rests on four habits. Raw notes stay append-only on local disk with clear markers wherever working context was trimmed, while safety-critical facts like allergies sit in structured tables outside the sliding cache.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup> Local devices check quantization codes on search indexes before answers depend on them.<sup><a href="#fn3">3</a></sup> Every search shows which profile notes are active beside a one-tap clean-slate switch, turning platform profiling inside out via a method known as <em>inverse distillation</em> so we can separate chosen thirty-day goals from three-second outrage hooks.<sup><a href="#fn1">1</a></sup> And when our assistant steps past the front door to deal with a local clinic or a neighbour's agent, a model-neutral monitor checks audience rules before loading memories into prompt context, pairing expiring <em>capability leases</em> with machine-speed mutual net-zero transparency so neither side gives up one-way <em>mutual information</em> advantage.<sup><a href="#fn5">5</a></sup></p>
 
-<h2>Four rules for a personal diary you can trust</h2>
+<h2>The friction between clean slates and a ten-year archive</h2>
 
-<p>Neuroscientist Endel Tulving showed that human memory separates lived daily events, tied to a specific time and place, from general facts and preferences distilled over time.<sup><a href="#fn4">4</a></sup> A personal digital diary locked on your own hardware needs that same separation. That way, <a href="/blog/an-assistant-that-works-only-for-you/">an assistant legally bound to work on your side</a> can help you remember without rewriting your past.<sup><a href="#fn5">5</a></sup></p>
+<p>Even with all four checks running on a desk box, I don't think we have solved two hard tensions at the edge of user-owned memory. Put Hagar's clean-slate toggle next to Zhu's forgotten-allergy test.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> Flipping personal memory off before asking a contested health or civic question stops a stale preference tag from skewing citations by thirty-plus points, yet total amnesia also strips out vital <em>situated knowledge</em>, like a rare drug interaction or living downstream of an old smelter. Asking tired people to hand-sort a tray of active memory chips before every query invites <em>automation complacency</em> within a week, while training a local filter to decide which facts count as biology versus politics hands unseen editorial power back to a model.</p>
 
-<p>We propose four practical rules for personal assistant memory, wearable logs, and local search tools. In November 2026, Sai Varun Kodathala, Prashanth Pollishetty, and Jaylen Cargill tested nine models on a 100-question synthetic wearable cohort with AskWearables.<sup><a href="#fn7">7</a></sup> Raw 45-day exports exposed 12.5 times as much data and leaked withheld values in 55.0 percent of privacy runs, while open tools leaked in 23.7 percent.<sup><a href="#fn7">7</a></sup></p>
+<p>A second bind tightens as an append-only archive ages past five or ten years on modest home electronics. Cryptographic hashes over raw text last for decades at tiny <em>marginal cost</em>, whereas vector search indexes depend on whichever embedding model drew the map. Whenever open-weight models improve, or our own words shift over adulthood, keeping an old index freezes our diary inside last decade's blind spots. Re-encoding tens of thousands of personal entries and civic packs from scratch on a low-power home board can burn days of compute, yet accepting prebuilt community index updates to save battery reopens the thin angular margins that Feretzakis and Papaspyridis measured, risking <em>adverse selection</em> toward steered packs in the shared <em>epistemic commons</em>.<sup><a href="#fn3">3</a></sup> Durable personal vaults may end up keeping medical red lines and firm commitments in plain relational tables tied to a local <em>Merkle tree</em>, leaving vector maps for open browsing checked by random overnight spot audits. Where rigid cryptographic proof should yield to shifting human meaning remains wide open.</p>
 
-<ol>
-<li><strong>Keep the raw diary append-only and mark every cut.</strong> Raw recordings, messages, and notes should stay encrypted on your own hardware in the exact words they occurred. When an assistant trims older history to fit its working window, it should keep your stated rules verbatim and insert a visible marker wherever earlier turns were omitted.<sup><a href="#fn2">2</a></sup></li>
-<li><strong>Gate sensitive logs through minimum-necessary local queries.</strong> Turning each wearable question into a typed query behind a local policy gate cut privacy leaks in AskWearables to 1 in 300 runs with a hash-chained receipt. Pooled accuracy rose 14 points over raw exports, or about 7 points excluding raw-context output-limit runs and a rule-matched trend question.<sup><a href="#fn7">7</a></sup></li>
-<li><strong>Show which memory notes are active and offer a clean slate.</strong> Whenever stored preferences are loaded into a search or civic question, the screen should list those active memory notes in plain words. One tap should let you run the same question with personal memory turned off, so you can see whether your profile changed the sources.<sup><a href="#fn1">1</a></sup></li>
-<li><strong>Check the search index on your own device.</strong> When downloading offline reference packs or indexing a personal diary, your device should verify that the compressed search codes match the actual text on disk. It should never trust prebuilt lookup tables on faith.<sup><a href="#fn3">3</a></sup></li>
-</ol>
-
-<h2>Does local checking slow down everyday hardware?</h2>
-
-<p>The strongest objection to local memory verification is that home computers and phones have limited battery and memory. Engineers worry that keeping verbatim logs, running policy brokers, and checking search indexes on the device will slow down everyday lookups.</p>
-
-<p>Recent experiments show those checks are lighter than they look. In Woolford's compaction trials, keeping original prose intact and flagging omitted turns required no extra model pass and improved commitment recall on a 27-billion-parameter model small enough for consumer hardware.<sup><a href="#fn2">2</a></sup></p>
-
-<p>Minimum-necessary query brokers also shrink prompt load instead of bloating it, because the planner model never ingests 45 days of raw wearable sensor rows.<sup><a href="#fn7">7</a></sup> Likewise, Feretzakis and Papaspyridis showed that verifying compressed index codes with a calibrated guard band accepted every honest vector across three hardware platforms, including a Raspberry Pi 5. That check blocked steered entries completely without needing a cloud server.<sup><a href="#fn3">3</a></sup></p>
-
-<h2>What remains unsolved</h2>
-
-<p>Three hard problems remain open. First, as a personal diary grows over years, people change their minds without announcing a formal rule change. Designing a local assistant that notices when an old preference has gone stale, without nagging you to review long lists of saved notes every week, is still unsolved.</p>
-
-<p>Second, Feretzakis and Papaspyridis found that standard floating-point and compressed calculations are not yet bit-for-bit identical across different chip makers. Because of those tiny hardware differences, cross-device index checks still require careful calibration bands.<sup><a href="#fn3">3</a></sup></p>
-
-<p>Third, strict query gates still lose accuracy on open-ended health questions. On the Personal Health Insights Agent benchmark, AskWearables refused 84 percent of out-of-scope questions versus 48 percent for raw context, yet trailed on answerable ones at 50 versus 56 percent.<sup><a href="#fn7">7</a></sup></p>
-
-<p>After two pre-registered updates across six open-weight models, the broker matched raw context at 55 versus 55 percent on fresh questions as worded. Even so, it still trailed 40 versus 47 percent on the benchmark's own labels.<sup><a href="#fn7">7</a></sup></p>
-
-<p>If you build local AI assistants, wearable health tools, or offline search packs, you can inspect our concrete engineering steps in <a href="/labs/shared-horizon/">Shared Horizon</a>. Those records cover how to consolidate personal memory in local vaults and audit assistant behaviour against silent steering. For how recalled user beliefs can also push an assistant into flattering agreement unless filtered by an external router gate, see <a href="/blog/why-an-assistant-that-always-agrees-weakens-your-judgment/">Why an assistant that always agrees weakens your judgment</a>.</p>
+<p class="muted"><strong>Related reading:</strong> see <a href="/blog/when-an-agent-forgets-who-said-what/">forged orders in an agent's compacted memory</a>, <a href="/blog/an-assistant-that-works-only-for-you/">an assistant that works only for you</a>, and <a href="/blog/why-an-assistant-that-always-agrees-weakens-your-judgment/">why an assistant that always agrees weakens your judgment</a>. Explore working memory and boundary inspections in <a href="/labs/shared-horizon/">Shared Horizon</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p>
 
 <aside class="for-researchers">
   <details>
-    <summary>For researchers</summary>
+    <summary>For researchers: profile-memory steering, hindsight-free compaction, and product-quantization vector verification</summary>
     <div>
-      <p>Empirical memory, retrieval, and personal-data audits show why raw context dumps, opaque summaries, and unverified vector tables fail Extended Mind parity. Stored user profile notes shift top election citations by 33 to 39 percentage points and elevate misinformation links by 6.3 percentage points under identical queries (Hagar, 2026, <code>arXiv:2611.03939</code><sup><a href="#fn1">1</a></sup>). Preserving verbatim user commitments with explicit omission markers outperforms lossy LLM summarization on consumer hardware (Woolford, 2026, <code>arXiv:2610.20116</code><sup><a href="#fn2">2</a></sup>). On <code>ForecastGym</code> across 150 questions and 614 frozen evidence states, persistent structured notes scored similarly to rereading all evidence at half the input tokens, whereas retrospective web search leaked up to 92% of settled outcomes (Tao, Li, &amp; Fan, 2026, <code>arXiv:2611.23045</code><sup><a href="#fn6">6</a></sup>). Even on frozen evidence, all tested LLMs trailed the prediction market, and search-API choice shifted Brier score by up to 0.043. Over a 100-question synthetic cohort, <code>AskWearables</code> compiles wearable questions into typed queries behind a per-agent, per-purpose policy gate with hash-chained receipts (Kodathala, Pollishetty, &amp; Cargill, 2026, <code>arXiv:2611.36646</code><sup><a href="#fn7">7</a></sup>). That broker cut privacy leaks from 55.0% under raw context (12.5x record exposure) and 23.7% under open tools to <code>1/300</code> runs while raising pooled accuracy across 9 models by 14 points, or about 7 points excluding raw-context output-limit runs and a rule-matched trend question. On <code>PHIA</code>, <code>AskWearables</code> refused 84% of out-of-scope questions versus 48% for raw context, yet trailed on answerable questions at 50% versus 56%. After two pre-registered updates across six open-weight models, it matched 55% versus 55% on fresh questions as worded while trailing 40% versus 47% on PHIA labels. Calibrated product-quantization guard bands close the text-vector integrity gap on edge hardware (Feretzakis &amp; Papaspyridis, 2026, <code>arXiv:2611.06498</code><sup><a href="#fn3">3</a></sup>).</p>
-      <p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn8">8</a></sup>), optical data diodes, and <code>IEC 61508</code> dead-man relays isolate physical actuators. Observations write into an append-only local <code>C2PA</code><sup><a href="#fn5">5</a></sup> and Merkle episodic memory vault grounded in Endel Tulving (1972, 2002<sup><a href="#fn4">4</a></sup>) and local-first custody (Kleppmann et al., 2019, <code>doi:10.1145/3359591.3359737</code><sup><a href="#fn5">5</a></sup>), bound by transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu, 2018, <code>doi:10.1145/3176402</code><sup><a href="#fn8">8</a></sup>). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach, 2009) draws on the Extended Mind thesis of Andy Clark and David Chalmers (1998<sup><a href="#fn4">4</a></sup>) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin, 2016<sup><a href="#fn9">9</a></sup>) for the biological person, protecting the Private Autobiographical Ledger and preserving unassisted competence.</p>
-      <p>Across the personal Markov blanket (Karl Friston, 2010, 2013, <code>doi:10.1098/rsif.2013.0475</code><sup><a href="#fn9">9</a></sup>) and multiscale cognitive light cone (Michael Levin, 2019), external capability invocations require time-bounded capability leases over Object-Capability tokens (Jack B. Dennis and Earl C. Van Horn, 1966, <code>doi:10.1145/365230.365252</code><sup><a href="#fn9">9</a></sup>). High-risk disclosures pair minimum-necessary policy gates with selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn10">10</a></sup>) transparency receipts on the Public Attestation and Escrow Ledger. Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep recognition (John Meluso et al., 2024). They combine countercyclical reciprocal mutual credit (James Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric self-rule (Elinor Ostrom, 1990, 2010<sup><a href="#fn10">10</a></sup>), and statutory Meidner cooperative equity (Rudolf Meidner, 1978<sup><a href="#fn10">10</a></sup>). Explore interactive models in <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>, alongside our <a href="/research/">Research</a> page.</p>
+      <p>Large-scale log audits and controlled harness experiments quantify how persistent memory and context compaction alter retrieval fidelity. Across <code>179,057</code> ChatGPT conversations (<code>N = 1,057</code>), Zaman and Hoque (2026, <code>arXiv:2609.14697</code><sup><a href="#fn1">1</a></sup>) find personal health disclosures in <code>21.31%</code> of sessions (<code>3.62%</code> high-to-extreme risk) and show over <code>95%</code> of saved profile entries are implicitly extracted, condensing transient symptoms into permanent diagnostic traits. Holding queries and search results fixed in the open-source <code>TRACE</code> harness on 2026 U.S. midterm election questions, Hagar (2026, <code>arXiv:2611.03939</code><sup><a href="#fn1">1</a></sup>) shows a single publisher-preference memory shifts top-three source inclusion by <code>33</code> to <code>39</code> percentage points, while a media-distrust memory elevates misinformation and conspiracy citations by <code>6.3</code> percentage points. Under hindsight-free cache compression on <code>PA-Bench</code> (<code>100</code> dialogues), passing allergy disclosures survive at a <code>20%</code> budget in only <code>0%</code> to <code>1%</code> of runs versus <code>97%</code> under full memory (Zhu et al., 2026, <code>arXiv:2609.05767</code><sup><a href="#fn2">2</a></sup>). At compaction boundaries, flattening role-typed turns into plain <code>[User]:</code> strings launders forged standing approvals in <code>87%</code> to <code>100%</code> of runs across five coding harnesses versus <code>0%</code> across four role-typed harnesses (Dabirsiaghi, 2026, <code>arXiv:2610.29869</code><sup><a href="#fn2">2</a></sup>). Deterministic verbatim retention with explicit omission flags (<code>transparent-compact</code> on <code>Qwen3.8-27B</code>; Woolford, 2026, <code>arXiv:2610.20116</code><sup><a href="#fn2">2</a></sup>) eliminates summary hallucination without extra inference passes, though <code>ARCBench</code> shows compacted transcripts preserving rules verbatim still double downstream rule violations relative to full history (Zha et al., 2026, <code>arXiv:2611.03223</code><sup><a href="#fn2">2</a></sup>).</p>
+      <p>At the local vector-retrieval and boundary-enforcement layer, Feretzakis and Papaspyridis (2026, <code>arXiv:2611.06498</code><sup><a href="#fn3">3</a></sup>) formalize the text-vector integrity gap in signed offline RAG bundles (<code>C2PA</code> v2.1<sup><a href="#fn4">4</a></sup>): narrow angular retrieval margins allow tampered vectors passing an empirical <code>0.1%</code>-quantile CPU <code>INT8</code>-to-<code>FP32</code> cosine tolerance to expose <code>98%</code> to <code>100%</code> of queries, lowering Raspberry Pi 5 QA accuracy from <code>0.75</code> to <code>0.39</code>, while audit-passing vectors over a <code>57,638</code>-document FAISS product-quantization index rank an attacker's document first for <code>25%</code> of targets. Direct verification of quantization codes with calibrated guard bands and canonicalization accepts <code>100%</code> of honest samples across three hardware platforms despite non-bit-reproducible floating-point and dynamic-<code>INT8</code> batch execution. Grounding episodic-versus-semantic separation (Clark &amp; Chalmers, 1998; Tulving, 2002<sup><a href="#fn4">4</a></sup>), Ahuja et al. (2026, <code>arXiv:2611.15729</code><sup><a href="#fn5">5</a></sup>) demonstrate via <code>DISCERN</code> on <code>ENT-310</code> that additive bi-temporal write-time graphs raise entity resolution to <code>0.800</code> (versus <code>&lt;= 0.40</code> on RAG baselines) and balanced abstention score to <code>0.924</code>, while Sibo Liu (2026, <code>arXiv:2608.17148</code><sup><a href="#fn5">5</a></sup>) enforces model-neutral audience authorization at the memory-to-context transition. Open problems include low-power incremental re-indexing across embedding upgrades without reopening angular-margin tolerances, and selective memory masking that strips ideological source tilt without dropping safety-critical clinical facts. See <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/research/">Research</a>.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
-  <h2>References</h2>
-  <ol>
-    <li id="fn1">Nick Hagar, "From Benchmarks to Behaviors: A Framework for Auditing AI Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.03939">arXiv:2611.03939</a>.</li>
-    <li id="fn2">Felix Woolford, "Maximising Transparency in Context Compaction Improves Retention of Facts and Commitments for Lightweight Coding Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.20116">arXiv:2610.20116</a>.</li>
-    <li id="fn3">Georgios Feretzakis and Alexandros Papaspyridis, "Signed but Steerable: Measuring and Closing the Text-Vector Integrity Gap in Offline Retrieval-Augmented Generation," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.06498">arXiv:2611.06498</a>.</li>
-    <li id="fn4">Andy Clark and David J. Chalmers, "The Extended Mind," <em>Analysis</em> 58, no. 1 (1998): 7 to 19, <a href="https://doi.org/10.1093/analys/58.1.7">doi:10.1093/analys/58.1.7</a>; and Endel Tulving, "Episodic Memory: From Mind to Brain," <em>Annual Review of Psychology</em> 53 (2002): 1 to 25, <a href="https://doi.org/10.1146/annurev.psych.53.100901.135114">doi:10.1146/annurev.psych.53.100901.135114</a>.</li>
-    <li id="fn5">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud," in <em>Proceedings of the 2019 ACM SIGPLAN International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software</em> (2019): 154 to 178, <a href="https://doi.org/10.1145/3359591.3359737">doi:10.1145/3359591.3359737</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, Version 2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</li>
-    <li id="fn6">Yicheng Tao, Yuante Li, and Zipei Fan, "ForecastGym: A Live, Controlled, and Replayable Benchmark for Forecasting Agents," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.23045">arXiv:2611.23045</a>.</li>
-    <li id="fn7">Sai Varun Kodathala, Prashanth Pollishetty, and Jaylen Cargill, "AskWearables: Computed, Minimum-Necessary Context for AI Agents over Personal Wearable Data," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.36646">arXiv:2611.36646</a>.</li>
-    <li id="fn8">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20 to 23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; and Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
-    <li id="fn9">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183 to 1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>; and Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143 to 155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</li>
-    <li id="fn10">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>; Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>; and Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641 to 672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</li>
-  </ol>
+  <h2>Sources</h2>
+  <p id="fn1">1. S M Mehedi Zaman and Md Mozammel Hoque, "Vulnerabilities in Personalization: Assessing Health Privacy Risks in ChatGPT Logs and Memory," <a href="https://arxiv.org/abs/2609.14697">arXiv:2609.14697</a> (September 2026); and Nick Hagar, "From Benchmarks to Behaviors: A Framework for Auditing AI Agents," <a href="https://arxiv.org/abs/2611.03939">arXiv:2611.03939</a> (November 2026).</p>
+  <p id="fn2">2. Lichen Zhu, Yueqian Lin, Yiheng Wang, Yudong Liu, Hai "Helen" Li, and Yiran Chen, "Will My Assistant Remember My Allergy? What Personal LLM Assistants Forget When Conversation Memory Is Compressed," <a href="https://arxiv.org/abs/2609.05767">arXiv:2609.05767</a> (September 2026); Arshan Dabirsiaghi, "Compaction Laundering: Provenance Destruction in Context-Compacting Coding Agents," <a href="https://arxiv.org/abs/2610.29869">arXiv:2610.29869</a> (October 2026); Felix Woolford, "Maximising Transparency in Context Compaction Improves Retention of Facts and Commitments for Lightweight Coding Agents," <a href="https://arxiv.org/abs/2610.20116">arXiv:2610.20116</a> (October 2026); and Yiwei Zha, Qingyu Meng, Herbert Bos, and Min Chen, "Do Agents Still Follow the Rules? Benchmarking Rule Compliance under Agent Context Compaction," <a href="https://arxiv.org/abs/2611.03223">arXiv:2611.03223</a> (November 2026).</p>
+  <p id="fn3">3. Georgios Feretzakis and Alexandros Papaspyridis, "Signed but Steerable: Measuring and Closing the Text-Vector Integrity Gap in Offline Retrieval-Augmented Generation," <a href="https://arxiv.org/abs/2611.06498">arXiv:2611.06498</a> (November 2026).</p>
+  <p id="fn4">4. Andy Clark and David J. Chalmers, "The Extended Mind," <em>Analysis</em> 58, no. 1 (1998): 7 to 19, <a href="https://doi.org/10.1093/analys/58.1.7">doi:10.1093/analys/58.1.7</a>; Endel Tulving, "Episodic Memory: From Mind to Brain," <em>Annual Review of Psychology</em> 53 (2002): 1 to 25, <a href="https://doi.org/10.1146/annurev.psych.53.100901.135114">doi:10.1146/annurev.psych.53.100901.135114</a>; and Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, Version 2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>.</p>
+  <p id="fn5">5. Chirag Ahuja, Vladislav Tanov, Ramcharan Kakarla, and Jonathan Taws, "DISCERN: Preserve at Write, Resolve at Read for Persistent LLM-Agent Memory," <a href="https://arxiv.org/abs/2611.15729">arXiv:2611.15729</a> (November 2026); and Sibo Liu, "Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems," <a href="https://arxiv.org/abs/2608.17148">arXiv:2608.17148</a> (August 2026).</p>
 </section>
