@@ -1,268 +1,64 @@
 ---
-title: Why a signed sensor can still be fooled
-description: A cryptographic signature on a camera or microphone proves what software ran after a signal became numbers, never that the physical world before the lens was honest. Personal assistants need sensors that check each other on a shared hardware clock and lock raw recordings in a local diary you can still challenge.
+title: Signed sensors and the lie before the chip
+description: A cryptographic signature on a camera or sensor proves what firmware ran after voltage became numbers, never that the physical signal entering the wire was honest. Trustworthy personal assistants cross-check independent physical channels on one hardware clock, seal raw streams in a local vault, and treat sensor doubt as reason to pause instead of punish.
 reader: Anyone using wearable or home sensors with a personal AI assistant, along with hardware engineers and public officials who rely on sensor evidence.
-takeaway: A digital signature on a camera or sensor only proves what software ran after a physical signal became numbers. Trustworthy personal assistants cross-check separate physical sensors on one hardware clock, lock raw recordings in a private local diary, and keep every sensor reading open to human challenge.
+takeaway: A digital signature on a camera or sensor only proves what software ran after a physical signal became numbers. Trustworthy personal assistants cross-check independent physical channels on one hardware clock, seal raw streams in a local home vault, and keep every reading open to human challenge.
 template: article
 date: 2026-11-15
 category: Seeing
 minutes: 6
 image: post-why-a-signed-sensor-can-still-be-fooled.jpg
 image_alt: Watercolour of a sunlit wooden workbench holding a brass barometer, a spirit level, an optical lens, and a closed leather diary with a small brass key.
-lede: A digital signature on a camera or sensor only proves what software ran after a physical signal became numbers; it never proves the physical world in front of the lens was honest. Trustworthy personal assistants must cross-check separate physical sensors on one hardware clock, lock raw recordings in a private local diary, and keep every sensor reading open to human challenge.
+lede: A digital signature on a camera or sensor proves what software ran after voltage became numbers, never that the physical signal entering the wire was honest. Personal assistants need independent physical channels synchronized on one hardware clock, local home custody for raw recordings, and error bars that pause machines instead of penalizing people.
 ---
-<h2>When the lie happens before the chip</h2>
+<h2>When the lie precedes the chip</h2>
 
-<p>A digital signature on a camera or sensor only proves what software ran after a physical signal became numbers. Trustworthy personal assistants cross-check separate physical sensors on one hardware clock, lock raw recordings in a private local diary, and keep every sensor reading open to human challenge.</p>
+<p>In November 2026, Kun Wang and colleagues tested fourteen sensor models over six physical sensing methods after adding tiny analog tweaks to internal amplifiers.<sup><a href="#fn1">1</a></sup> During normal bench tests, the altered parts matched ordinary behaviour over 97 percent of the time, while noise and drift shifted by less than 5 percent. Once hit by a tuned sound or radio pulse, they sent false readings in over 95 percent of runs.<sup><a href="#fn1">1</a></sup> Every chip signature still checked out clean. The silicon never knew.</p>
 
-<p>If glare, heat, or an outside signal fools a sensor before conversion, the chip still signs that false reading as authentic.</p>
+<p>What did that cryptographic seal prove? Hardware makers often pitch content provenance stamps as a cure for fake media, and we show in <a href="/blog/postmarks-for-the-real-world/">Postmarks for the real world</a> why tamper-evident receipts help once a photo sits in flash memory. Yet a stamp can't see past its own pin. As personal AI assistants move onto eyeglasses and home tools, a harder problem opens up before voltage turns into numbers.</p>
 
-<p>Hardware makers increasingly advertise cryptographic stamps as a cure for fake media and bad data. We explain in <a href="/blog/postmarks-for-the-real-world/">Postmarks for the real world</a> why tamper-evident stamps matter once a photo or recording is stored on a device. Yet as personal AI assistants move onto eyeglasses, earpieces, and workshop tools, a harder problem appears right at the physical boundary.</p>
+<p>Chip designers are right that hardware remote attestation stops a hijacked phone from altering saved bytes. Picture how an office clerk works at noon: a notary inside a windowless room presses hot wax onto a signed witness page. That wax proves the clerk was on duty and nobody scraped ink off the sheet later. Still, the notary wasn't out in the sleet to see whether the witness wore fogged glasses or had a bright lamp aimed at his eyes.</p>
 
-<p>Computer scientists Kevin Fu and Wenyuan Xu demonstrated in 2018 that physical sensors can be tricked before their signals ever reach digital memory.<sup><a href="#fn1">1</a></sup> High-frequency sound waves can make a motion sensor think a level drone is tilting. Radio interference can also shift the baseline of a medical monitor. Because the distortion occurs in analog wiring before the signal becomes numbers, every digital security check downstream reports that nothing was altered.</p>
+<p>Security engineers call that pre-digital gap the analog-to-digital transduction boundary, or the analog hole. In WALNUT tests on tiny motion chips, Timothy Trippel and colleagues played tuned sound waves that shook internal proof masses at resonance until the analog wire fed fake tilt curves to the converter.<sup><a href="#fn2">2</a></sup> Even when Risa Nonaka and co-authors randomized laser pulse timing and height inside a 65-nanometer LiDAR chip, hardware checks saved 73 percent of the depth map under laser attack, up from zero on standard receivers.<sup><a href="#fn3">3</a></sup></p>
 
-<p>In 2026, Kun Wang, Wenyuan Xu, and colleagues tested this boundary across fourteen sensor models and six physical sensing methods.<sup><a href="#fn2">2</a></sup> Tiny analog modifications inside sensor amplifiers stayed dormant during normal factory tests, matching ordinary behaviour over 97 percent of the time.</p>
+<p>In alignment work, Goodhart's law warns that once a proxy score becomes a target, pressure pries open every gap between the proxy and truth. If we treat a chip stamp as proof of the world outside, we hand attackers an information asymmetry. Anyone who shapes the sound or light in a room can feed our assistant a lie wearing a valid badge.</p>
 
-<p>When triggered by an outside sound or radio pulse, the sensors produced false readings in over 95 percent of trials while every digital signature stayed intact.<sup><a href="#fn2">2</a></sup></p>
+<h2>Cross-checking independent physics on one crystal clock</h2>
 
-<p>Think of a notary stamping a witness statement at a wooden desk. The wax stamp proves the page was signed at noon and that nobody erased a line afterward. Still, the notary was never out on the street to see whether the witness's glasses were fogged.</p>
+<p>Walk down icy steps at dusk and your brain doesn't trust one sense alone. Your eyes read the step as flat, yet your inner ear feels a quick slip and your boot loses grip, so your hand grabs the rail before you finish thinking. We model that cross-check as a Byzantine quorum over separate laws of physics: faking light and motion alongside laser depth forces an attacker to bend clashing channels in lockstep.</p>
 
-<h2>Checking different senses on one clock</h2>
+<p>Timing has to lock in silicon before software touches a frame. On most phones, camera shots and motion samples get time tags only after waiting in busy queues, which leaves enough millisecond slop to hide a spoofed spike. Project Aria glasses built by Jakob Engel and colleagues beat that drift by latching each camera and motion sample to one shared crystal clock at the instant of capture.<sup><a href="#fn4">4</a></sup></p>
 
-<p>No single sensor deserves blind trust. When you walk down icy steps at dusk, your brain compares what your eyes see against the tilt in your inner ear and the crunch under your boots. If your eyes say the stairs are flat while your inner ear feels a sudden slip, you grab the handrail.</p>
+<p>After conversion, the wire to the processor still needs a guard against bad drivers. On an open RISC-V core running at 100 megahertz with a motion chip, Hamid Noori and Carlton Shepherd built a one-way bus lock and two hardware cipher units.<sup><a href="#fn5">5</a></sup> A custom chip command checks the tag and replay count in 51.9 microseconds before loading a number into a register, so broken kernel code cannot forge samples.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Personal assistants that help people in the physical world need the same habit. Single cameras or microphones cannot verify the physical world alone. Wearable glasses and room sensors should combine channels that rely on different physics: optical light, motion and acceleration, depth ranging, and sound.</p>
+<p>Small local models can now score those streams on your own device without sending raw video to a rented cloud. Ellis Brown and co-authors found that placing vision blocks early inside the main model matches a separate vision tower and cuts response delay.<sup><a href="#fn6">6</a></sup> For sound, Solano Amadori built Marimba on a frozen 0.6-billion-parameter speech model that flags spoken words with a calibration error of 0.08 or less.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Two practical rules make that cross-check work on everyday hardware:</p>
+<p>Even on Marimba, word scores slip from 0.92 to 0.97 on clean read speech down to 0.80 to 0.92 in messy talks.<sup><a href="#fn7">7</a></sup> Splitting ordinary sun glare or room echo, known in machine learning as aleatoric uncertainty, from out-of-distribution spoofing takes clear confidence bars on every short clip. When two channels clash, nearby machines must stop via a hardware dead-man relay, as we lay out in <a href="/blog/why-a-robot-arm-needs-a-gravity-brake/">Why a robot arm needs a gravity brake</a>.</p>
 
-<ul>
-<li><strong>Stamp every sensor on one hardware clock.</strong> On a standard phone, camera frames and motion readings get timestamps only after busy operating-system queues. Stamping every frame against one shared crystal clock inside the hardware aligns all channels to the millisecond.<sup><a href="#fn3">3</a></sup></li>
-<li><strong>Record when a sensor cannot see.</strong> A camera blinded by winter sun or a muffled microphone should attach an uncertainty bar to its reading. When sensors disagree, connected machines should pause via the physical cutoff relays in <a href="/blog/why-a-robot-arm-needs-a-gravity-brake/">Why a robot arm needs a gravity brake</a>.</li>
-</ul>
+<h2>Open capture beacons outside, local vaults at home</h2>
 
-<p>Recent hardware and model experiments show that small devices can run these checks locally without streaming raw life to cloud servers. On an open RISC-V chip, Hamid Noori and Carlton Shepherd built a one-way hardware switch that locks sensor bus ownership after boot and encrypts each motion sample before memory.<sup><a href="#fn6">6</a></sup></p>
+<p>Multi-sensor checks build detailed maps of homes and public clinics. Locking those feeds inside one vendor cloud hands a company one-way power over everyone in view, since <a href="/blog/why-blurring-a-face-no-longer-hides-who-was-in-the-room/">blurring a face ends the old myth of privacy</a>. Blinding cameras solves nothing. Private fleets already scan the street in secret, so we think shared civic sensors should stay unblinded, send open capture beacons, and flag silent rogue recorders as data leaks.</p>
 
-<p>A custom processor instruction checks the packet tag and counter in about 52 microseconds before releasing the reading to a register.<sup><a href="#fn6">6</a></sup> That keeps compromised operating-system drivers from forging samples after conversion.</p>
+<p>Open beacons let any person on the block, even someone carrying zero hardware, see what is recorded and use that shared view via a personal or neighbourhood agent. At home, raw clips and logs seal into an append-only Merkle tree diary on gear you own, where your model can <a href="/blog/why-your-assistant-should-test-its-advice-in-a-local-notebook/">test its advice in a local notebook</a>. Keys stay with you and <a href="/blog/an-assistant-that-works-only-for-you/">an assistant legally bound to work on your side</a> under a fiduciary duty of loyalty.</p>
 
-<p>On the model side, Ellis Brown and colleagues showed that local assistants do not need a heavy, separate vision tower. Placing compact vision layers inside the first eight blocks of the main model matches separate encoders while cutting added response delay to 37 milliseconds.<sup><a href="#fn7">7</a></sup></p>
+<p>Suppose we ask that assistant to prove one narrow fact outside, like showing a water co-op that a shared pipe froze last night. Raw room audio never leaves the house. Our agent and theirs strike mutual net-zero transparency at machine speed with a zero-knowledge proof and a short permission slip, so neither side gets a one-way peek at the other.<sup><a href="#fn8">8</a></sup></p>
 
-<p>For sound, Solano Amadori showed that a frozen 0.6-billion-parameter speech model checks eight-second local audio windows in one pass. It spots turn endings in 13 to 16 milliseconds and scores spoken terms with a calibration error of 0.08 or less, holding uncertain windows for human review.<sup><a href="#fn8">8</a></sup></p>
+<h2>Misprinted rulers and the power-versus-friction squeeze</h2>
 
-<figure class="explainer" id="ex-sensor-cross-check">
-  <style>
-    #ex-sensor-cross-check {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-accent: #1F6B4E;
-      --ex-warn: #9E4726;
-      --ex-amber: #9E6820;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-sensor-cross-check {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-accent: #8FD4B6;
-        --ex-warn: #F09D82;
-        --ex-amber: #D4963E;
-      }
-    }
-    :root[data-theme="dark"] #ex-sensor-cross-check,
-    [data-theme="dark"] #ex-sensor-cross-check {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #A8A095;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-accent: #8FD4B6;
-      --ex-warn: #F09D82;
-      --ex-amber: #D4963E;
-    }
-    #ex-sensor-cross-check svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-sensor-cross-check .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-sensor-cross-check .diagram-desktop {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    #ex-sensor-cross-check .diagram-mobile {
-      display: none;
-      width: 100%;
-      height: auto;
-    }
-    #ex-sensor-cross-check figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-sensor-cross-check .diagram-desktop { display: none; }
-      #ex-sensor-cross-check .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-sensor-cross-check .diagram-desktop { display: none; }
-      #ex-sensor-cross-check .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 340" role="img" aria-labelledby="ex-sensor-cross-check-title ex-sensor-cross-check-desc">
-    <title id="ex-sensor-cross-check-title">Single signed sensor versus cross-checked sensors and a private local diary</title>
-    <desc id="ex-sensor-cross-check-desc">Left panel shows a single sensor fooled by analog interference before digitization, producing a valid signature on a false reading. Right panel shows optical, motion, and acoustic sensors synchronized on one hardware clock, cross-checking physics before sealing events into a local encrypted diary.</desc>
-    <line x1="350" y1="14" x2="350" y2="326" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="16" y="18" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="30" y="24" font-size="11" font-weight="700" fill="var(--ex-warn)">FRAGILE: SINGLE SIGNED SENSOR</text>
-      <text x="16" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Analog spoofing happens before the digital seal</text>
-      <line x1="16" y1="52" x2="336" y2="52" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="25" y1="68" x2="25" y2="232" stroke="var(--ex-warn)" stroke-width="1" stroke-dasharray="3 3"/>
-      <polygon points="22,138 25,144 28,138" fill="var(--ex-warn)"/>
-      <polygon points="22,216 25,222 28,216" fill="var(--ex-warn)"/>
-      <rect x="22" y="67" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Unchecked Physical Input</text>
-      <text x="38" y="91" font-size="11" fill="var(--ex-muted)">Glare, sound, or radio pulse shifts analog wire</text>
-      <line x1="38" y1="134" x2="336" y2="134" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="145" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="152" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Valid Chip Signature</text>
-      <text x="38" y="169" font-size="11" fill="var(--ex-muted)">Chip signs the distorted numbers as authentic</text>
-      <line x1="38" y1="212" x2="336" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="22" y="223" width="6" height="6" fill="var(--ex-warn)"/>
-      <text x="38" y="230" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Cloud Stream &amp; Auto-Action</text>
-      <text x="38" y="247" font-size="11" fill="var(--ex-muted)">Raw feed leaves home; false reading treated as fact</text>
-      <line x1="16" y1="298" x2="336" y2="298" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="16" y="307" width="5" height="5" fill="var(--ex-warn)"/>
-      <text x="28" y="312" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Signed falsehood &amp; exposed private life</text>
-    </g>
-    <g>
-      <rect x="366" y="18" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="380" y="24" font-size="11" font-weight="700" fill="var(--ex-signal)">GROUNDED: CROSS-CHECKED LOCAL DIARY</text>
-      <text x="366" y="42" font-size="11.5" font-weight="600" fill="var(--ex-muted)">Separate senses checked on one hardware clock</text>
-      <line x1="366" y1="52" x2="684" y2="52" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="375" y1="68" x2="375" y2="232" stroke="var(--ex-signal)" stroke-width="1"/>
-      <polygon points="372,138 375,144 378,138" fill="var(--ex-signal)"/>
-      <polygon points="372,216 375,222 378,216" fill="var(--ex-signal)"/>
-      <rect x="372" y="67" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="388" y="74" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Shared Clock &amp; Multi-Sense Check</text>
-      <text x="388" y="91" font-size="11" fill="var(--ex-muted)">Camera, motion, and sound compared in step</text>
-      <line x1="388" y1="134" x2="684" y2="134" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="372" y="145" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="388" y="152" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Confidence Bars &amp; Local Diary</text>
-      <text x="388" y="169" font-size="11" fill="var(--ex-muted)">Encrypted on your hardware; flags blocked views</text>
-      <line x1="388" y1="212" x2="684" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="372" y="223" width="6" height="6" fill="var(--ex-signal)"/>
-      <text x="388" y="230" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Minimal Proof &amp; Human Appeal</text>
-      <text x="388" y="247" font-size="11" fill="var(--ex-muted)">Shares narrow answers; readings stay contestable</text>
-      <line x1="366" y1="298" x2="684" y2="298" stroke="var(--ex-rule)" stroke-width="1"/>
-      <rect x="366" y="307" width="5" height="5" fill="var(--ex-signal)"/>
-      <text x="378" y="312" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Spoofing caught early &amp; diary stays yours</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 430" role="img" aria-labelledby="ex-sensor-cross-check-mobile-title ex-sensor-cross-check-mobile-desc">
-    <title id="ex-sensor-cross-check-mobile-title">Mobile comparison of a single signed sensor and a cross-checked local diary</title>
-    <desc id="ex-sensor-cross-check-mobile-desc">Top panel shows how analog spoofing fools a single sensor before its chip signs a false reading. Bottom panel shows how camera, motion, and sound sensors checked on one clock catch spoofing while storing events in an encrypted home diary.</desc>
-    <rect x="0" y="0" width="310" height="430" fill="#FAF3EA" opacity="0.01"/>
-    <g>
-      <rect x="12" y="16" width="6" height="6" fill="var(--ex-warn)"/>
-      <text class="ex-mono" x="24" y="22" font-size="11" font-weight="700" fill="var(--ex-warn)">FRAGILE: SINGLE SIGNED SENSOR</text>
-      <line x1="12" y1="32" x2="308" y2="32" stroke="var(--ex-warn)" stroke-width="1.25"/>
-      <line x1="8" y1="56" x2="8" y2="92" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
-      <polygon points="5,91 8,97 11,91" fill="var(--ex-warn)"/>
-      <line x1="8" y1="100" x2="8" y2="136" stroke="var(--ex-warn)" stroke-width="1.25" stroke-dasharray="3 3"/>
-      <polygon points="5,135 8,141 11,135" fill="var(--ex-warn)"/>
-      <text x="16" y="54" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Unchecked Physical Input</text>
-      <text x="16" y="70" font-size="11" fill="var(--ex-muted)">Glare or sound shifts wire before conversion</text>
-      <text x="16" y="98" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Valid Chip Signature</text>
-      <text x="16" y="114" font-size="11" fill="var(--ex-muted)">Chip signs distorted numbers as authentic</text>
-      <text x="16" y="142" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Cloud Stream &amp; Auto-Action</text>
-      <text x="16" y="158" font-size="11" fill="var(--ex-muted)">Raw feed leaves home; false reading trusted</text>
-      <text x="12" y="186" font-size="11" font-weight="700" fill="var(--ex-warn)">Result: Signed falsehood &amp; exposed life</text>
-    </g>
-    <line x1="12" y1="212" x2="308" y2="212" stroke="var(--ex-rule)" stroke-width="1"/>
-    <g>
-      <rect x="12" y="232" width="6" height="6" fill="var(--ex-signal)"/>
-      <text class="ex-mono" x="24" y="238" font-size="11" font-weight="700" fill="var(--ex-signal)">GROUNDED: CROSS-CHECKED DIARY</text>
-      <line x1="12" y1="248" x2="308" y2="248" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <line x1="8" y1="274" x2="8" y2="310" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="5,309 8,315 11,309" fill="var(--ex-signal)"/>
-      <line x1="8" y1="318" x2="8" y2="354" stroke="var(--ex-signal)" stroke-width="1.25"/>
-      <polygon points="5,353 8,359 11,353" fill="var(--ex-signal)"/>
-      <text x="16" y="272" font-size="12" font-weight="700" fill="var(--ex-ink)">1. Shared Clock &amp; Multi-Sense Check</text>
-      <text x="16" y="288" font-size="11" fill="var(--ex-muted)">Camera, motion, and sound checked in step</text>
-      <text x="16" y="316" font-size="12" font-weight="700" fill="var(--ex-ink)">2. Confidence Bars &amp; Local Diary</text>
-      <text x="16" y="332" font-size="11" fill="var(--ex-muted)">Encrypted at home; flags blocked views</text>
-      <text x="16" y="360" font-size="12" font-weight="700" fill="var(--ex-ink)">3. Minimal Proof &amp; Human Appeal</text>
-      <text x="16" y="376" font-size="11" fill="var(--ex-muted)">Shares narrow facts; readings stay contestable</text>
-      <text x="12" y="404" font-size="11" font-weight="700" fill="var(--ex-signal)">Result: Spoofing caught &amp; diary stays yours</text>
-    </g>
-  </svg>
-  <figcaption>A single sensor can sign a distorted signal before digitization (left). Synchronizing separate physical channels on one hardware clock and storing events in a private local diary catches single-channel spoofing while keeping household life at home (right).</figcaption>
-</figure>
+<p>Does cross-checking three sensors settle the matter? Separate sensors still agree on a wrong number when they share a skewed factory calibration curve. In a 2020 study of paired hospital readings, Michael Sjoding and colleagues found that pulse oximeters missed low blood oxygen about three times as often in Black patients as in white patients.<sup><a href="#fn9">9</a></sup> Because the light lookup curve had been fit mostly on pale skin, every monitor signed off on bad numbers.</p>
 
-<h2>A private diary locked on your own hardware</h2>
+<p>High-stakes health and city tools therefore need hardware from separate makers paired with open demographic audits. Doubt has to flip on its head. When a block has fewer street sensors or an old lens drifts after months of sweat and heat, software should widen its own error bar and call a human reviewer. No patient or worker should lose a benefit on the word of a signed sensor, and pricey personal gear won't buy extra civic weight.</p>
 
-<p>Cross-checking cameras, microphones, and motion sensors produces a rich record of shared spaces. Locking that stream inside a vendor's closed cloud silo gives one company unilateral maps without reciprocal public access, especially because <a href="/blog/why-blurring-a-face-no-longer-hides-who-was-in-the-room/">blurring a face ends the old myth of privacy</a>.</p>
+<p>Power budgets bite next. On the RISC-V test board built by Noori and Shepherd, encrypting one motion bus pushed power from 118 up to 368 milliwatts.<sup><a href="#fn5">5</a></sup> That jump drains small glasses or earpieces fast, yet sleeping the cipher between checks reopens short blind spots where heat drift or a quick pulse can slip past.</p>
 
-<p>We propose keeping raw sensor streams and event summaries inside a private digital diary encrypted on hardware you control at home, where your assistant can <a href="/blog/why-your-assistant-should-test-its-advice-in-a-local-notebook/">test its advice in a local notebook</a>. Only you and <a href="/blog/an-assistant-that-works-only-for-you/">an assistant legally bound to work on your side</a> hold the keys to read that diary.<sup><a href="#fn4">4</a></sup></p>
-
-<p>Suppose you ask your assistant to prove a narrow fact to an outside party, such as confirming that a heating pipe stayed below freezing overnight. The assistant never hands over raw video or audio of your living room. It crosses a strict privacy boundary with a short, expiring proof that checks out against independent sensors while leaving your private diary untouched.</p>
-
-<h2>When the whole ruler is misprinted</h2>
-
-<p>The hardest objection to sensor cross-checking is that multiple sensors can still fail together if they share the same factory flaw or biased calibration table.</p>
-
-<p>In 2020, Michael Sjoding and colleagues examined tens of thousands of paired hospital oxygen readings in the <em>New England Journal of Medicine</em>.<sup><a href="#fn5">5</a></sup> Fingertip pulse oximeters missed dangerously low blood oxygen roughly three times as often in Black patients as in white patients.</p>
-
-<p>That gap happened because the optical sensors had been calibrated mainly on lighter skin tones. No cryptographic chip signature inside a hospital monitor could catch that error, because the calibration curve itself was skewed.</p>
-
-<p>For that reason, we propose three guardrails whenever sensors touch public services, healthcare, or shared infrastructure:</p>
-
-<ol>
-<li><strong>Independent makers and calibration audits.</strong> High-stakes checks must combine sensors from different manufacturers and physical methods, and devices must pass published accuracy audits across diverse populations.</li>
-<li><strong>Wider error bars never punish the resident.</strong> If a neighbourhood has fewer public sensors or a wearable reports low confidence, the system must widen its own uncertainty bar and ask for human review. Costly personal hardware must never buy extra civic weight or faster access to public services.</li>
-<li><strong>An anomaly starts a conversation, never an automatic penalty.</strong> No resident, worker, or patient should lose a benefit, permit, or job solely because a signed sensor flagged a number. Every reading must remain open to human inspection and reversal.</li>
-</ol>
-
-<h2>What remains unsolved</h2>
-
-<p>Two practical problems remain open in our research. First, compact vision blocks, small speech probes, and RISC-V ciphers make local checks practical, yet eyeglasses and hearing aids run on tiny batteries.</p>
-
-<p>On Noori and Shepherd's prototype board, continuous hardware sensor encryption raised estimated power from 118 to 368 milliwatts.<sup><a href="#fn6">6</a></sup> Second, catching slow calibration drift over months of daily wear without tedious test routines remains unsolved.</p>
-
-<p>If you build wearable hardware, robotics, or local AI tools, you can inspect our concrete engineering steps in <a href="/labs/shared-horizon/">Shared Horizon</a>. Those records include practical steps for defending sensors against analog hardware tampering and consolidating personal memory in local vaults.</p>
+<p>A harder puzzle sits right behind those milliwatts. If glare or stray street ultrasound widens an error bar and halts a tool, how do we stop a cheap buzzer from freezing a shop floor or training tired workers to mash override without looking? If you build wearable sensors or local perception code, we share our test rigs and open questions in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Our perceptual grounding and episodic memory vault specifications pair multimodal egocentric and ambient perceptual sensorium streams synchronized in hardware <code>Device Time</code> (<code>TimeDomain.DEVICE_TIME</code>; Engel et al., 2023) with self-assessed observation confidence and silicon peripheral attestation via <code>PUF</code>, <code>DMTF SPDM</code> (<code>DSP0274</code>), <code>TCG DICE</code> key derivation, and <code>IETF RATS</code> (<code>RFC 9334</code>). Actuators remain separated from sensing by an optical data diode and optical data diodes plus <code>IEC 61508</code> dead-man relays under transduction realism. They also incorporate sensor-to-register Ascon-128a bus protection on open RISC-V cores (<code>SensorGuard-RV</code>; Noori &amp; Shepherd, 2026, <code>arXiv:2611.08380</code>; Thompson, 1984). Captured event summaries are sealed into a local append-only Merkle and <code>C2PA</code> v2.1 episodic memory vault (Endel Tulving, Tulving, 1972). That vault is encrypted exclusively for the biological person and their monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Clark &amp; Chalmers, 1998) acting as a statutory <code>information fiduciary</code> (Jack Balkin, Balkin, 2016) that preserves unassisted competence via Good Regulator causal <code>do(x)</code> modeling (Conant &amp; Ashby, 1970; Pearl, 2009).<sup><a href="#fn9">9</a></sup></p>
-      <p>To defend the analog-to-digital transduction boundary (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018; Wang et al., 2026, <code>arXiv:2611.06103</code>), the runtime enforces cross-modal kinematic consistency checks across orthogonal physical channels and attaches explicit observation confidence intervals. Local perception pairs early in-fusion vision modules (37 ms added TTFT; Brown et al., 2026, <code>arXiv:2611.17334</code>) with Platt-calibrated 0.6B speech probes and abstention gates (ECE &le; 0.08; Amadori, 2026, <code>arXiv:2611.18330</code>). Across the personal <code>Markov blanket</code> boundary (Karl Friston, Friston, 2010; Friston, 2013), zero-knowledge (<code>ZK</code>) proofs partition the <strong>Private Autobiographical Ledger</strong> from the <strong>Public Attestation and Escrow Ledger</strong> (<strong>Public Attestation &amp; Escrow Ledger</strong>). The boundary applies Proof-Carrying lineage (Necula, 1997), public <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts, expiring Object-Capability leases (<code>capability lease</code>; Jack B. Dennis and Earl C. Van Horn, Dennis &amp; Van Horn, 1966), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Those verified proofs coordinate on the <strong>Wide Network Ledger</strong> for <code>Universal Basic Services</code>, merit-bonded commons tasks, plural value accounting (Jacob Meluso, Meluso et al., 2025), and reciprocal mutual credit clearing (James Stodder, Stodder, 2009). They also support statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric <code>Ostrom</code> self-rule across overlapping cognitive light cones (Elinor Ostrom, Ostrom, 1990, 2010; Michael Levin, Levin, 2019).<sup><a href="#fn9">9</a></sup> Open problems, interactive simulations in the <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/sensor-boundary/">Sensor &amp; Diary Wind Tunnel</a>, and engineering cards in <a href="/labs/shared-horizon/">Shared Horizon</a> are documented on our <a href="/research/">Research</a> page.</p>
+      <p>Our perceptual grounding and episodic memory vault specifications synchronize heterogeneous optical, inertial, dToF LiDAR, and acoustic streams in hardware <code>Device Time</code> (<code>TimeDomain.DEVICE_TIME</code>; Engel et al., 2023, <code>arXiv:2308.13561</code>) paired with silicon peripheral attestation via <code>PUF</code>, <code>TCG DICE</code> key derivation, and <code>DMTF SPDM</code> (<code>DSP0274</code>). Physical actuators remain isolated behind unidirectional optical data diodes and <code>IEC 61508</code> dead-man relays. Sensor-to-register bus integrity incorporates write-once SPI ownership and dual Ascon-128a authenticated encryption on open RISC-V cores (<code>SensorGuard-RV</code>, 51.9 &micro;s latency, 118 to 368 mW power envelope; Noori &amp; Shepherd, 2026, <code>arXiv:2611.08380</code>). Event summaries seal into a local append-only Merkle and <code>C2PA</code> v2.1 vault under sovereign principal custody.<sup><a href="#fn8">8</a></sup></p>
+      <p>To mitigate pre-digitization analog signal injection across the analog-to-digital transduction boundary (Trippel et al., 2017, <code>doi:10.1109/EuroSP.2017.42</code>; <code>SenTrojan</code> LRD/PED amplifier triggers across 14 sensors, Wang et al., 2026, <code>arXiv:2611.06103</code>; dual-domain pulse-pair LiDAR authentication at 3.1 mW/channel, Nonaka et al., 2026, <code>arXiv:2610.03562</code>), local runtimes combine early in-fusion vision modules (Brown et al., 2026, <code>arXiv:2611.17334</code>), calibrated 0.6B speech probes (<code>ECE &le; 0.08</code>; Amadori, 2026, <code>arXiv:2611.18330</code>), and demographic calibration audits against correlated bias (Sjoding et al., 2020, <code>doi:10.1056/NEJMc2029240</code>). Across the personal <code>Markov blanket</code> boundary, Proof-Carrying zero-knowledge claims (Necula, 1997) and expiring Object-Capability leases negotiate machine-speed mutual net-zero transparency (<code>&Delta;I = 0</code>) under independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Interactive testbeds in the <a href="/labs/sensor-boundary/">Sensor &amp; Diary Wind Tunnel</a> and engineering cards in <a href="/labs/shared-horizon/">Shared Horizon</a> are documented on our <a href="/research/">Research</a> page.</p>
     </div>
   </details>
 </aside>
@@ -270,14 +66,14 @@ lede: A digital signature on a camera or sensor only proves what software ran af
 <section class="footnotes">
   <h2>References</h2>
   <ol>
-    <li id="fn1">Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>.</li>
-    <li id="fn2">Kun Wang, Ruochen Zhou, Wenjun Zhu, Shilin Xiao, Kai Wang, Chen Yan, Xiaoyu Ji, and Wenyuan Xu, "SenTrojan: Revealing Analog Hardware Trojan Attacks on Sensors," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.06103">arXiv:2611.06103</a>.</li>
-    <li id="fn3">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture," Internet Engineering Task Force, RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334.html">rfc-editor.org/rfc/rfc9334.html</a>; and Distributed Management Task Force, "Security Protocol and Data Model (SPDM) Specification," DSP0274 (2024), <a href="https://www.dmtf.org/standards/spdm">dmtf.org/standards/spdm</a>.</li>
-    <li id="fn4">Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, Version 2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>; and George C. Necula, "Proof-Carrying Code," in <em>Proceedings of the 24th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages</em> (1997): 106–119, <a href="https://doi.org/10.1145/263699.263712">doi:10.1145/263699.263712</a>.</li>
-    <li id="fn5">Michael W. Sjoding, Robert P. Dickson, Theodore J. Iwashyna, Steven E. Gay, and Thomas S. Valley, "Racial Bias in Pulse Oximetry Measurement," <em>New England Journal of Medicine</em> 383, no. 25 (2020): 2477–2478, <a href="https://doi.org/10.1056/NEJMc2029240">doi:10.1056/NEJMc2029240</a>.</li>
-    <li id="fn6">Hamid Noori and Carlton Shepherd, "SensorGuard-RV: Sensor-to-Register Data Protection for Resource-Constrained RISC-V Devices," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.08380">arXiv:2611.08380</a>.</li>
-    <li id="fn7">Ellis Brown, Chris Hoang, Shengyi Qian, Shang-Wen Li, Mike Lewis, Marjan Ghazvininejad, Luke Zettlemoyer, Lucas Beyer, Mengye Ren, Jakob Verbeek, Saining Xie, and Hu Xu, "Unbundling Multimodal Vision Encoding," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.17334">arXiv:2611.17334</a>.</li>
-    <li id="fn8">Solano Amadori, "Marimba: A System One Model for Speech," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.18330">arXiv:2611.18330</a>.</li>
-    <li id="fn9">Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/issues/49/4/lecture/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234; Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475; Henk Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943">IETF RFC 9943: An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</a> (2026); Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (1978); and Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons</em></a> (Cambridge University Press, 1990).</li>
+    <li id="fn1">Kun Wang, Ruochen Zhou, Wenjun Zhu, Shilin Xiao, Kai Wang, Chen Yan, Xiaoyu Ji, and Wenyuan Xu, "SenTrojan: Revealing Analog Hardware Trojan Attacks on Sensors," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.06103">arXiv:2611.06103</a>.</li>
+    <li id="fn2">Timothy Trippel, Ofir Weisse, Wenyuan Xu, Peter Honeyman, and Kevin Fu, "WALNUT: Waging Doubt on the Integrity of MEMS Accelerometers with Acoustic Injection Attacks," in <em>2017 IEEE European Symposium on Security and Privacy (EuroS&amp;P)</em> (2017): 3–18, <a href="https://doi.org/10.1109/EuroSP.2017.42">doi:10.1109/EuroSP.2017.42</a>.</li>
+    <li id="fn3">Risa Nonaka, Ryoya Matsuno, Shota Nagai, Satomi Miyagi, Yuki Hayakawa, Ryo Suzuki, Kazuma Ikeda, Ozora Sako, Rokuto Nagata, Ryo Yoshida, Shimpei Ando, Wenlun Zhang, and Kentaro Yoshioka, "A Secure dToF LiDAR SoC with Dual-Domain Fingerprinting and Event-Driven AFE Circuit Achieving Sensor-Level Attack Resilience," arXiv preprint (2026), <a href="https://arxiv.org/abs/2610.03562">arXiv:2610.03562</a>.</li>
+    <li id="fn4">Jakob Engel, Kiran Somasundaram, Michael Goesele, et al., "Project Aria: A New Tool for Egocentric Multi-Modal AI Research," arXiv preprint (2023), <a href="https://arxiv.org/abs/2308.13561">arXiv:2308.13561</a>.</li>
+    <li id="fn5">Hamid Noori and Carlton Shepherd, "SensorGuard-RV: Sensor-to-Register Data Protection for Resource-Constrained RISC-V Devices," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.08380">arXiv:2611.08380</a>.</li>
+    <li id="fn6">Ellis Brown, Chris Hoang, Shengyi Qian, Shang-Wen Li, Mike Lewis, Marjan Ghazvininejad, Luke Zettlemoyer, Lucas Beyer, Mengye Ren, Jakob Verbeek, Saining Xie, and Hu Xu, "Unbundling Multimodal Vision Encoding," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.17334">arXiv:2611.17334</a>.</li>
+    <li id="fn7">Solano Amadori, "Marimba: A System One Model for Speech," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.18330">arXiv:2611.18330</a>.</li>
+    <li id="fn8">Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, Version 2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; Distributed Management Task Force, "Security Protocol and Data Model (SPDM) Specification," DSP0274 (2024), <a href="https://www.dmtf.org/standards/spdm">dmtf.org/standards/spdm</a>; and George C. Necula, "Proof-Carrying Code," in <em>Proceedings of the 24th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages</em> (1997): 106–119, <a href="https://doi.org/10.1145/263699.263712">doi:10.1145/263699.263712</a>.</li>
+    <li id="fn9">Michael W. Sjoding, Robert P. Dickson, Theodore J. Iwashyna, Steven E. Gay, and Thomas S. Valley, "Racial Bias in Pulse Oximetry Measurement," <em>New England Journal of Medicine</em> 383, no. 25 (2020): 2477–2478, <a href="https://doi.org/10.1056/NEJMc2029240">doi:10.1056/NEJMc2029240</a>.</li>
   </ol>
 </section>
