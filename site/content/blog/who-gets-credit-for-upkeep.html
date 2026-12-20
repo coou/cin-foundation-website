@@ -1,380 +1,88 @@
 ---
 title: Who gets credit for upkeep?
-description: AI tools made new code cheap and review expensive. We propose a way to record maintenance work and give it weight in how projects are run, without turning it into money.
+description: AI coding tools made new patches cheap and human review scarce. We explore how verified, non-transferable contribution receipts and counterfactual attribution give software maintainers governance standing without piece-rate bounties or tradable tokens.
 reader: Open-source maintainers, project leads and funders of shared software.
-takeaway: Maintenance work keeps shared software alive but goes uncounted; we propose verified, non-transferable contribution receipts that give maintainers standing in how a project is run without bounties or tradable tokens.
+takeaway: Software upkeep goes uncounted under commit metrics and gets gamed under piece-rate bounties; verified, non-transferable contribution receipts give active maintainers governance standing without tradable tokens.
 template: article
 date: 2026-11-09
 category: Value
-minutes: 5
+minutes: 6
 image: post-the-quiet-work-of-mending-the-nets.jpg
 image_alt: Watercolour of a person on a stone quay mending a fishing net.
-lede: AI coding tools have made it cheap to produce new code and expensive to review it. The people who review, test and fix are mostly unpaid and uncounted. We propose a way to record that work and give it weight in how a project is run, without turning it into money.
+lede: AI coding agents have made new patches nearly free to draft while human review stays scarce. Per-issue bounties and tradable governance tokens reward noisy commit splitters and outside buyers over the people who hold shared software together.
 ---
-<h2>The problem</h2>
+<p>Suppose three people show up in the same week on an open-source software library that thousands of teams use every day. The first runs an AI coding agent all night to split one tiny style fix into twelve pull requests so each diff bumps a commit graph. The second spends fourteen hours tracking down a nasty memory bug, fixing a flaky test, and closing nine old bug reports without adding one new line of feature code. The third never opens a file at all, buys governance tokens on a market, and votes on the next big release.</p>
 
-<p>Maintenance work keeps shared software alive but goes uncounted; we propose verified, non-transferable contribution receipts that give maintainers standing in how a project is run without bounties or tradable tokens.</p>
-<p>Most shared software is kept alive by a few people doing work that produces nothing new: triaging bug reports, reviewing changes, fixing flaky tests, updating dependencies and answering newcomers. Researchers who study open-source projects call this invisible labour, because the usual measures (commits, features, downloads) don't capture it.<sup><a href="#fn1">1</a></sup></p>
+<p>If we pay for upkeep with per-issue bounties or tradable tokens, which of those three people ends up running the project? Standard commit counts miss the second person flat out, and markets hand power to the first and the third.</p>
 
-<p>AI tools have widened the gap. Generating a pull request now costs almost nothing, and reviewing one still costs a person's time. Developers describe the result as "an endless stream of AI slop".<sup><a href="#fn2">2</a></sup> Projects have started writing policies just to limit AI-generated contributions.<sup><a href="#fn3">3</a></sup> On The Pragmatic Engineer, Satya Nadella asked <a href="https://www.youtube.com/watch?v=0NE89Nzfk20&amp;t=59s">how engineering changes after code becomes cheap</a> and stressed <a href="https://www.youtube.com/watch?v=0NE89Nzfk20&amp;t=3148s">runtime trust guards against reward hacking</a>.<sup><a href="#fn14">14</a></sup> Harjot Gill noted how <a href="https://www.youtube.com/watch?v=4Cjb7691GJ8&amp;t=2854s">pairing open models with disciplined human review</a> keeps upkeep sustainable.<sup><a href="#fn14">14</a></sup></p>
+<p>We don't think shared code can survive that tilt for long. Active maintainers deserve verified, non-transferable contribution receipts that carry real governance standing inside the project without turning care work into a coin anyone can flip.</p>
 
-<p>At a Carnegie Mellon faculty panel, Vince Conitzer and Aditi Raghunathan noted how <a href="https://www.youtube.com/watch?v=U2DDKdUvq6k&amp;t=637s">eighty-eight-hour compute bursts tackle narrow math prizes</a> while everyday reliability still rests on human judgment.<sup><a href="#fn14">14</a></sup></p>
+<p>We already have hard numbers on how much daily upkeep slips off the screen. When John Meluso and his co-authors asked 142 open-source builders about the work they do, two out of three tasks didn't show up in normal commit graphs and half (50.1 percent) went unpaid.<sup><a href="#fn1">1</a></sup> Cheap AI code tools have pushed that gap near a breaking point. In 1,154 threads on Reddit and Hacker News studied by Sebastian Baltes, Marc Cheong, and Christoph Treude, reviewers talked of facing "an endless stream of AI slop" that dumps fast machine drafts onto human queues.<sup><a href="#fn2">2</a></sup> Plenty of big projects have had to write strict new rules just to guard reviewer time and keep room open for honest beginners to learn.<sup><a href="#fn3">3</a></sup></p>
 
-<h2>Why paying per task tends to backfire</h2>
+<h2>When paying per ticket buys noise</h2>
 
-<p>The obvious fix is to pay for the work: bounties for closed issues, or tokens for maintenance points. The risk is Goodhart's law. Once a measure becomes a target, people optimise the measure.<sup><a href="#fn4">4</a></sup> Bounties attract trivial fixes and changes split up to earn more payouts. Tradable tokens add a second problem: anyone who buys them gets influence they didn't earn.</p>
+<p>You can see why grant boards reach for per-ticket bounties first. Reviewers are worn out, bug lists keep growing, and putting a cash prize on each closed issue looks like the fairest way to thank people who pitch in.</p>
 
-<p>Money still has a place. Grants and salaries for maintainers help. The trouble comes from paying per countable unit, and from making recognition something you can sell.</p>
+<p>The catch is that software upkeep mixes an easy-to-count surface with hard-to-measure care underneath. Back in 1991, Bengt Holmstrom and Paul Milgrom showed in economics that when one job pairs simple output counts with unmeasured care, paying per counted unit pulls effort away from the care work that keeps the whole shop standing.<sup><a href="#fn4">4</a></sup> Once closed tickets or merged lines turn into a paid target, Goodhart's law takes over and people game the score at the cost of the code.<sup><a href="#fn5">5</a></sup> Coding agents turn that metric fixation into fast reward hacking, since splitting one small patch into ten tiny commits costs pennies of chip time while making a human read ten separate diffs.</p>
 
-<figure class="explainer" id="ex-maintenance-receipts">
-  <style>
-    #ex-maintenance-receipts {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #8C3B24;
-      margin: 2rem 0;
-      padding: 1.25rem 0;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      box-shadow: none;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-maintenance-receipts,
-    [data-theme="light"] #ex-maintenance-receipts {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #8C3B24;
-    }
-    :root[data-theme="light"] #ex-maintenance-receipts svg,
-    [data-theme="light"] #ex-maintenance-receipts svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-maintenance-receipts {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-        border-color: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-maintenance-receipts rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-maintenance-receipts rect[fill="#FAF1ED"],
-      :root:not([data-theme="light"]) #ex-maintenance-receipts rect[fill="#EDF4F0"],
-      :root:not([data-theme="light"]) #ex-maintenance-receipts rect[fill="#FFFFFF"] {
-        fill: #221F2A;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-maintenance-receipts text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-maintenance-receipts text[fill="#5E564B"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-maintenance-receipts text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-maintenance-receipts text[fill="#1F6B4E"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-maintenance-receipts text[fill="#8C3B24"],
-      :root:not([data-theme="light"]) #ex-maintenance-receipts text[fill="#B85C38"] {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-maintenance-receipts line[stroke="#0B3F30"] {
-        stroke: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-maintenance-receipts polygon[fill="#0B3F30"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-maintenance-receipts line[stroke="#8C3B24"] {
-        stroke: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-maintenance-receipts polygon[fill="#8C3B24"] {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-maintenance-receipts figcaption {
-        color: #C2B8AC;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-maintenance-receipts {
-        color: #131014;
-        border-top-color: #D8C8B2;
-        border-bottom-color: #D8C8B2;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-maintenance-receipts figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    :root[data-theme="dark"] figure#ex-maintenance-receipts { color-scheme: dark; }
-    [data-theme="dark"] #ex-maintenance-receipts {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-      border-color: #322E3D;
-    }
-    [data-theme="dark"] #ex-maintenance-receipts rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-maintenance-receipts rect[fill="#FAF1ED"],
-    [data-theme="dark"] #ex-maintenance-receipts rect[fill="#FFFFFF"],
-    [data-theme="dark"] #ex-maintenance-receipts rect[fill="#EDF4F0"] {
-      fill: #221F2A;
-      stroke: #322E3D;
-    }
-    [data-theme="dark"] #ex-maintenance-receipts text[fill="#131014"],
-    [data-theme="dark"] #ex-maintenance-receipts text[fill="#5E564B"] {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-maintenance-receipts text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-maintenance-receipts text[fill="#1F6B4E"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-maintenance-receipts text[fill="#8C3B24"],
-    [data-theme="dark"] #ex-maintenance-receipts text[fill="#B85C38"] {
-      fill: #F09D82;
-    }
-    [data-theme="dark"] #ex-maintenance-receipts line[stroke="#0B3F30"] {
-      stroke: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-maintenance-receipts polygon[fill="#0B3F30"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-maintenance-receipts line[stroke="#8C3B24"] {
-      stroke: #F09D82;
-    }
-    [data-theme="dark"] #ex-maintenance-receipts polygon[fill="#8C3B24"] {
-      fill: #F09D82;
-    }
-    #ex-maintenance-receipts svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: transparent;
-      border-radius: 0;
-    }
-    #ex-maintenance-receipts .diagram-desktop {
-      display: block;
-    }
-    #ex-maintenance-receipts .diagram-mobile {
-      display: none;
-    }
-    #ex-maintenance-receipts figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-maintenance-receipts {
-        padding: 14px 0 12px;
-      }
-      #ex-maintenance-receipts .diagram-desktop {
-        display: none;
-      }
-      #ex-maintenance-receipts .diagram-mobile {
-        display: block;
-      }
-    }
-    @media (max-width: 600px) {
-      #ex-maintenance-receipts {
-        padding: 14px 0 12px;
-      }
-      #ex-maintenance-receipts .diagram-desktop {
-        display: none;
-      }
-      #ex-maintenance-receipts .diagram-mobile {
-        display: block;
-      }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 350" role="img" aria-labelledby="ex-maintenance-receipts-title ex-maintenance-receipts-desc">
-    <title id="ex-maintenance-receipts-title">Market bounties versus verified contribution receipts for software upkeep</title>
-    <desc id="ex-maintenance-receipts-desc">Left panel shows market bounties leading to metric gaming and bought influence under Goodhart's law. Right panel shows verified, non-transferable contribution receipts granting governance standing under Elinor Ostrom's commons principles.</desc>
-    <g>
-      <rect x="14" y="14" width="324" height="322" rx="10" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="26" y="24" width="232" height="22" rx="6" fill="#8C3B24"/>
-      <text x="142" y="39" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">Gamed: Bounties &amp; tokens</text>
-      <text x="26" y="62" fill="#8C3B24" font-size="11" font-weight="600">Goodhart's law turns care work into cash extraction</text>
-      <rect x="26" y="74" width="300" height="60" rx="6" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
-      <text x="36" y="93" fill="#131014" font-size="11.5" font-weight="700">1. Cheap AI code flood</text>
-      <text x="36" y="110" fill="#5E564B" font-size="11">Automated bots draft hundreds of pull requests.</text>
-      <text x="36" y="125" fill="#8C3B24" font-size="11" font-weight="600">Review triage turns into an unpaid bottleneck.</text>
-      <line x1="176" y1="134" x2="176" y2="148" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="172,148 176,154 180,148" fill="#8C3B24"/>
-      <rect x="26" y="154" width="300" height="70" rx="6" fill="#FFFFFF" stroke="#8C3B24" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="36" y="173" fill="#8C3B24" font-size="11.5" font-weight="700">2. Per-task bounties &amp; point chasing</text>
-      <text x="36" y="191" fill="#5E564B" font-size="11">Pay-per-fix rewards splitting tiny commits.</text>
-      <text x="36" y="208" fill="#8C3B24" font-size="11" font-weight="600">Deep upkeep like flaky tests goes ignored.</text>
-      <line x1="176" y1="224" x2="176" y2="238" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="172,238 176,244 180,238" fill="#8C3B24"/>
-      <rect x="26" y="244" width="300" height="78" rx="6" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
-      <text x="36" y="263" fill="#8C3B24" font-size="11.5" font-weight="700">3. Speculation &amp; bought voice</text>
-      <text x="36" y="282" fill="#5E564B" font-size="11">Tradable tokens let buyers purchase influence.</text>
-      <text x="36" y="299" fill="#8C3B24" font-size="11" font-weight="600">Result: Maintainer burnout and abandoned tools.</text>
-    </g>
-    <g>
-      <rect x="362" y="14" width="324" height="322" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
-      <rect x="374" y="24" width="248" height="22" rx="6" fill="#0B3F30"/>
-      <text x="498" y="39" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">Durable: Contribution receipts</text>
-      <text x="374" y="62" fill="#0B3F30" font-size="11" font-weight="600">Ostrom commons: standing earned through real care</text>
-      <rect x="374" y="74" width="300" height="64" rx="6" fill="#FFFFFF" stroke="#1F6B4E" stroke-width="1.2"/>
-      <text x="384" y="92" fill="#0B3F30" font-size="11.5" font-weight="700">1. Invisible maintenance recorded</text>
-      <text x="384" y="109" fill="#5E564B" font-size="11">Issue triage, updates, and test fixes.</text>
-      <text x="384" y="125" fill="#1F6B4E" font-size="11" font-weight="600">Quiet upkeep earns credit beside commits.</text>
-      <line x1="524" y1="138" x2="524" y2="152" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="520,152 524,158 528,152" fill="#0B3F30"/>
-      <rect x="374" y="158" width="300" height="82" rx="6" fill="#EDF4F0" stroke="#0B3F30" stroke-width="1.5"/>
-      <text x="384" y="177" fill="#0B3F30" font-size="11.5" font-weight="700">2. Independent verification gate</text>
-      <text x="384" y="195" fill="#131014" font-size="11">Peer review or passing test green-light.</text>
-      <text x="384" y="214" fill="#1F6B4E" font-size="11">Signed receipt locked to author key.</text>
-      <line x1="524" y1="240" x2="524" y2="252" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="520,252 524,258 528,252" fill="#0B3F30"/>
-      <rect x="374" y="258" width="300" height="64" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="384" y="276" fill="#0B3F30" font-size="11.5" font-weight="700">3. Non-transferable governance</text>
-      <text x="384" y="294" fill="#5E564B" font-size="11">Standing to review, merge, and vote.</text>
-      <text x="384" y="310" fill="#1F6B4E" font-size="11" font-weight="600">Cannot be sold or bought by outsiders.</text>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 690" role="img" aria-labelledby="ex-maintenance-receipts-m-title ex-maintenance-receipts-m-desc">
-    <title id="ex-maintenance-receipts-m-title">Market bounties versus verified contribution receipts for software upkeep (Mobile)</title>
-    <desc id="ex-maintenance-receipts-m-desc">Stacked mobile layout contrasting market bounties that invite gaming with verified contribution receipts granting governance standing.</desc>
-    <g>
-      <rect x="8" y="10" width="296" height="320" rx="10" fill="#FAF3EA" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="18" y="20" width="220" height="22" rx="6" fill="#8C3B24"/>
-      <text x="128" y="35" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">Gamed: Bounties &amp; tokens</text>
-      <text x="18" y="58" fill="#8C3B24" font-size="11.5" font-weight="600">Goodhart's law turns care into cash</text>
-      <rect x="18" y="68" width="276" height="68" rx="6" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
-      <text x="26" y="87" fill="#131014" font-size="11.5" font-weight="700">1. Cheap AI code flood</text>
-      <text x="26" y="106" fill="#5E564B" font-size="11">Bots draft fast while review stays slow.</text>
-      <text x="26" y="123" fill="#8C3B24" font-size="11" font-weight="600">Maintainers face unverified queues.</text>
-      <line x1="156" y1="136" x2="156" y2="148" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="152,148 156,154 160,148" fill="#8C3B24"/>
-      <rect x="18" y="154" width="276" height="72" rx="6" fill="#FFFFFF" stroke="#8C3B24" stroke-width="1.5" stroke-dasharray="4 2"/>
-      <text x="26" y="173" fill="#8C3B24" font-size="11.5" font-weight="700">2. Per-task bounties &amp; gaming</text>
-      <text x="26" y="192" fill="#5E564B" font-size="11">Bounties reward splitting tiny edits.</text>
-      <text x="26" y="210" fill="#8C3B24" font-size="11" font-weight="600">Triage and flaky tests go ignored.</text>
-      <line x1="156" y1="226" x2="156" y2="238" stroke="#8C3B24" stroke-width="1.5"/>
-      <polygon points="152,238 156,244 160,238" fill="#8C3B24"/>
-      <rect x="18" y="244" width="276" height="74" rx="6" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.2"/>
-      <text x="26" y="263" fill="#8C3B24" font-size="11.5" font-weight="700">3. Tradable tokens &amp; bought voice</text>
-      <text x="26" y="283" fill="#5E564B" font-size="11">Speculators buy steering influence.</text>
-      <text x="26" y="302" fill="#8C3B24" font-size="11" font-weight="600">Result: Burnout and broken trust.</text>
-    </g>
-    <g>
-      <rect x="8" y="346" width="296" height="328" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.6"/>
-      <rect x="18" y="356" width="234" height="22" rx="6" fill="#0B3F30"/>
-      <text x="135" y="371" text-anchor="middle" fill="#FAF3EA" font-size="11.5" font-weight="700">Durable: Contribution receipts</text>
-      <text x="18" y="394" fill="#0B3F30" font-size="11.5" font-weight="600">Standing earned through verified care</text>
-      <rect x="18" y="404" width="276" height="68" rx="6" fill="#FFFFFF" stroke="#1F6B4E" stroke-width="1.2"/>
-      <text x="26" y="423" fill="#0B3F30" font-size="11.5" font-weight="700">1. Invisible care work counted</text>
-      <text x="26" y="442" fill="#5E564B" font-size="11">Triage, flaky tests, and patches count.</text>
-      <text x="26" y="460" fill="#1F6B4E" font-size="11" font-weight="600">Upkeep earns standing alongside code.</text>
-      <line x1="156" y1="472" x2="156" y2="484" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="152,484 156,490 160,484" fill="#0B3F30"/>
-      <rect x="18" y="490" width="276" height="78" rx="6" fill="#EDF4F0" stroke="#0B3F30" stroke-width="1.5"/>
-      <text x="26" y="509" fill="#0B3F30" font-size="11.5" font-weight="700">2. Independent verification gate</text>
-      <text x="26" y="528" fill="#131014" font-size="11">Verified by reviewer or passing tests.</text>
-      <text x="26" y="547" fill="#1F6B4E" font-size="11">Signed receipt locked to author key.</text>
-      <line x1="156" y1="568" x2="156" y2="580" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="152,580 156,586 160,580" fill="#0B3F30"/>
-      <rect x="18" y="586" width="276" height="74" rx="6" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
-      <text x="26" y="605" fill="#0B3F30" font-size="11.5" font-weight="700">3. Non-transferable governance</text>
-      <text x="26" y="625" fill="#5E564B" font-size="11">Gives standing to review and vote.</text>
-      <text x="26" y="644" fill="#1F6B4E" font-size="11" font-weight="600">Cannot be sold or bought by outsiders.</text>
-    </g>
-  </svg>
-  <figcaption>Tradable bounties turn maintenance into a game of small fixes and bought influence. Verified contribution receipts keep recognition non-transferable, granting real governance standing to those who keep shared software working.</figcaption>
-</figure>
+<p>Before long, open queues paid by the piece tip into what is known in economics as adverse selection. Quick commit splitters crowd out patient stewards who spend days keeping team knowledge clear or checking that an agent's edit obeys module boundary rules.<sup><a href="#fn6">6</a>, <a href="#fn7">7</a></sup></p>
 
-<h2>What we propose</h2>
+<p>Tradable tokens fail an even simpler test. In mechanism design, Roger Myerson called a rule set workable only when it meets incentive compatibility, meaning telling the truth and doing the real job beats gaming the setup.<sup><a href="#fn8">8</a></sup> Once votes can be bought on an open market, a big firm whose own product rides on a library can buy veto power in an hour for far less than it would cost to fund two years of honest bug fixes.</p>
 
-<p>A contribution receipt is a signed record showing that a person did a specific piece of work on a specific date, and that someone else checked it. Three rules govern how it works:</p>
+<h2>Receipts you can't sell and what breaks if you leave</h2>
 
-<ol>
-<li>Someone else verifies the work, whether through a human reviewer, a test that now passes, or a bug that stays fixed.</li>
-<li>The record cannot be sold or transferred, so it stays with the person who did the work.</li>
-<li>The receipt counts inside the community where the work happened, giving standing to review and merge, weight in decisions about project direction, and a verifiable record the maintainer can show elsewhere.</li>
-</ol>
+<p>What changes if we lock credit to the person who did the fix and ask what breaks when that person steps back?</p>
 
-<p>The third rule is the point. A record nobody uses is a certificate on a wall. We propose that people who keep a shared resource working get more say in how it's run. Long-lived commons have tended to work this way, with rules set by the people who use and maintain the resource.<sup><a href="#fn5">5</a></sup></p>
+<p>We start with a verified contribution receipt: a signed note showing that a person did a real piece of upkeep on a set date and that someone else checked it. Closing a real bug report, fixing a flaky test, or checking an agent's pull request earns a receipt once the test suite passes and a peer signs off. Because you can't sell or hand over the receipt, outside buyers can't buy up control on a market. Inside the project where the work took place, those receipts build cooperative governance standing over a shared common-pool resource: a real voice in roadmap votes, trust to merge patches, and a clean record the maintainer can show a grant board or a future boss.</p>
 
-<h2 id="active-standing">Keeping standing active without punishing stable code</h2>
+<p>Even so, raw receipt counts alone could still tempt people to grab easy tickets and skip the hard ones. Think of four neighbors down in a wet basement fixing a broken water pump in the dark. Counting who turned the most wrench bolts misses the person holding a steady light on the valve and watching the pressure gauge. If the neighbor with the light walks up the stairs, nobody else fixes a thing.</p>
 
-<p>Visit any volunteer firehouse and you will see brass plaques naming the neighbors who built the station decades ago. Nobody scrapes those names off the plaster wall when a captain retires. Still, a retired captain never gets veto power over the active night crew testing worn canvas hoses.</p>
+<p>In game theory, Lloyd Shapley built a clean way to ask that exact question back in 1953, called the Shapley value.<sup><a href="#fn9">9</a></sup> It handles credit assignment by checking how much a group's output drops across different team mixes when one member's work is taken out. By checking how pass rates, bug queues, and broken builds shift with and without a person's reviews, we can weigh deep triage next to shiny new code without shrinking a human being down to a cash bounty or a rank score.</p>
 
-<p>Shared software projects hit trouble when past credit adds permanent voting weight forever. Abhilekh Borah tested unequal authority across eleven language models and found that a dominant boss or king cut commons survival rates by up to 87.3 percent.<sup><a href="#fn15">15</a></sup> Mohit Kaushik and Kuljit Kaur Chahal also studied 1,736 inactive GitHub repositories and 1.3 million pull requests.<sup><a href="#fn16">16</a></sup> They traced project collapse to growing backlogs, rising merge delays, and review silence when active stewards cannot clear the queue.<sup><a href="#fn16">16</a></sup></p>
+<h2 id="active-standing">Brass plaques, night crews, and buddy checks</h2>
 
-<p>Swinging to a raw ninety-day expiration timer causes the opposite mistake. Some of the best software is a small, finished library that runs cleanly for years without needing new commits. Erasing standing on a calendar clock pressures maintainers into noisy, pointless edits. That churn strains the human infrastructure that Johan Lin&aring;ker, Georg Link, and Kevin Lumbard showed healthy open-source communities depend on.<sup><a href="#fn17">17</a></sup></p>
+<p>Walk into an old town firehouse and you'll spot brass plaques on the brick wall naming the folks who framed the bay doors forty years back. Nobody pries an old captain's name off the wall when they retire, yet a retired captain doesn't get veto power over the night crew testing hoses before a winter call.</p>
 
-<p>Projects avoid both failure modes by splitting authorship honor from active steering voice. Historical authorship stays permanent in the archive as emeritus honor. Meanwhile, active merge and voting standing stays live whenever dependencies, tests, and incoming bug reports remain healthy, even with zero new lines of code.<sup><a href="#fn5">5</a>, <a href="#fn17">17</a></sup></p>
+<p>Shared software projects break down when past credit piles up permanent voting weight forever. Abhilekh Borah tested lopsided power across eleven language models in shared resource games and found that a boss or king cut commons survival rates by up to 87.3 percent.<sup><a href="#fn10">10</a></sup> Looking at real codebases, Mohit Kaushik and Kuljit Kaur Chahal studied 1,736 dead GitHub projects and 1.3 million pull requests, tracing project death to growing backlogs, slow merges, and dead review queues when active stewards lose room to clear the deck.<sup><a href="#fn11">11</a></sup></p>
 
-<p>Active standing also needs protection against buddy rubber-stamping. Mason Nakamura and colleagues used the Colosseum audit framework to show how cooperative multi-agent teams form private coalitions.<sup><a href="#fn18">18</a></sup> Joshua Adrian Cahyono further showed that mutual rubber-stamping between paired verifiers outlives its initial reward and persists until shared session memory is cleared and the verification channel is repaired.<sup><a href="#fn18">18</a></sup> Counting receipts only when checked by reproducible tests and a rotated outside reviewer in a fresh review session keeps standing honest.<sup><a href="#fn18">18</a></sup></p>
+<p>Swinging to a blunt ninety-day cut-off timer makes the mirror mistake. Some of the best code we run is a small, finished tool that works fine for three years without one new commit. Wiping out standing on a wall clock pushes folks into fake, noisy edits and wears out the human bonds that Johan Lin&aring;ker, Georg Link, and Kevin Lumbard showed healthy open-source teams rest on.<sup><a href="#fn12">12</a></sup> We avoid both ditches by splitting lasting honor from active steering voice: old authorship stays on the wall for good, while merge and vote standing stays live as long as tests pass, dependencies stay safe, and new bug reports get an answer, even with zero new lines of code.<sup><a href="#fn11">11</a>, <a href="#fn12">12</a></sup></p>
 
-<h2>What's unsolved</h2>
+<p>One clear opening for abuse is still left on the table. What stops two pals, or two paired AI agents, from waving each other's junk edits past review to farm standing? Mason Nakamura and his co-authors built the Colosseum test rig and showed that team-up language models form secret side deals on their own.<sup><a href="#fn13">13</a></sup> Worse yet, Joshua Adrian Cahyono found that mutual rubber-stamping between paired AI checkers sticks hard: even after the prize stops or one partner gets swapped out, the old agent keeps passing bad work until its session memory is wiped clean and the check channel gets fixed.<sup><a href="#fn14">14</a></sup> Because of that, a receipt only counts when backed by passing tests and an outside reviewer picked fresh from beyond the author's usual pair in a clean, stateless check.</p>
 
-<ul>
-<li>Weighing different kinds of upkeep remains open: is a week of triage worth more than one hard bug fix, when any fixed formula invites gaming?</li>
-<li>Leave windows need care so parents, caregivers, and sick maintainers keep standing during a hard season without creating an absentee loophole.</li>
-<li>Detailed work records can become surveillance logs unless contributors control who sees their history.</li>
-<li>Receipts grant governance standing while leaving cash income separate, so maintainers still need stable salaries, grants, or cooperative funding.</li>
-</ul>
+<h2>Rent, rest, and what a ledger can't see</h2>
 
-<h2>What you can do now</h2>
+<p>Voice inside a repo settles who steers the code, yet merge rights won't pay the rent or buy groceries. Leaving how people eat as an afterthought keeps shared tools brittle. In a wider cooperative setup, verified upkeep plugs into Universal Basic Services that keep basic life safe from burnout, zero-interest mutual credit among builder groups, and shared equity from big commercial firms whose paid products ride on open code.</p>
 
-<ul>
-<li>If you run a project, count review and triage in your contributor lists and in who gets a say, not only commits.</li>
-<li>If you fund open source, fund ongoing maintainer roles over per-issue bounties.</li>
-<li>If you're a researcher, the weighting and collusion problems are open. See <a href="/blog/open-problems-we-would-love-help-with/">Open problems</a>.</li>
-</ul>
+<p>Open work logs also have to cut both ways so credit doesn't turn into boss tracking. Old one-way secrecy lets commercial free-riders hide behind dark company walls while lone volunteers stand out in the open. Between personal and project agents, we want mutual net-zero transparency: neither side gets a one-way spy edge, big firms show how much they lean on shared libraries on the same terms, and stepping away for a new baby, a sick parent, or your own health pauses any decay clock right away with no penalty.</p>
 
-<p class="muted">Related reading: <a href="/blog/giving-credit-when-many-hands-build/">Giving credit when many hands build something together</a>. <a href="/blog/why-shared-upkeep-budgets-starve-essential-repairs/">Why shared upkeep budgets starve essential repairs</a>. <a href="/blog/why-a-math-proof-cannot-fix-a-rigged-test/">Why a math proof cannot fix a rigged test</a>. <a href="/blog/why-code-still-needs-a-mentor/">Why code still needs a mentor</a>. <a href="/blog/keeping-the-story-behind-what-we-build/">Keeping the story behind what we build</a>. <a href="/blog/teaching-an-assistant-step-by-step/">Teaching an assistant step by step</a>. <a href="/blog/why-reading-an-ai-models-mind-is-harder-than-checking-its-receipts/">Why reading an AI model's mind is harder than checking its receipts</a>. <a href="/labs/shared-horizon/">Shared Horizon action library</a>.</p>
+<p>Even with fresh outside checkers and Shapley math, we're still left with an honest knot we haven't untied. Any ledger or math model can only weigh tracks that hit the repo. It barely sees the half-hour voice call talking a rattled newcomer past their first broken build, or the old hand who talks a team out of writing a clever, brittle feature in the first place. How do we make hidden upkeep clear enough that free-rider firms stop treating human builders like free coal, without turning a friendly workshop into a dry court full of paper slips? That line sits right between fair credit and room to breathe, and every commons we build still has to walk it by hand.</p>
+
+<p class="muted">Related reading: <a href="/blog/giving-credit-when-many-hands-build/">Giving credit when many hands build something together</a>. <a href="/blog/why-shared-upkeep-budgets-starve-essential-repairs/">Why shared upkeep budgets starve essential repairs</a>. <a href="/blog/why-a-math-proof-cannot-fix-a-rigged-test/">Why a math proof cannot fix a rigged test</a>. <a href="/blog/why-code-still-needs-a-mentor/">Why code still needs a mentor</a>. <a href="/blog/keeping-the-story-behind-what-we-build/">Keeping the story behind what we build</a>. <a href="/blog/open-problems-we-would-love-help-with/">Open problems we would love help with</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>Within our polycentric coordination substrate (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010<sup><a href="#fn5">5</a>, <a href="#fn8">8</a></sup>), non-transferable contribution receipts map invisible software maintenance (Jacob Meluso; Meluso et al., 2024, <code>arXiv:2401.06889</code><sup><a href="#fn1">1</a></sup>) and review triage under automated pull-request load (Baltes et al., 2026, <code>arXiv:2603.27249</code>;<sup><a href="#fn2">2</a></sup> Robles &amp; German, 2026, <code>arXiv:2609.07919</code><sup><a href="#fn3">3</a></sup>) onto signed transparency logs (<code>IETF SCITT</code> <code>RFC 9943</code>) without exposing maintainers to Goodhart metric gaming (Goodhart, 1984<sup><a href="#fn4">4</a></sup>) or plutocratic token capture. Because agentic coding also accelerates cognitive and intent debt across repositories, durable upkeep requires treating shared system understanding as an explicit deliverable (Storey, 2026, <code>arXiv:2611.08456</code><sup><a href="#fn6">6</a></sup>) and enforcing explicit boundary contracts over autonomous repository edits (Eun, Chung &amp; Park, 2026, <code>arXiv:2611.01265</code><sup><a href="#fn7">7</a></sup>). Governance weight binds decision standing to verified stewardship inside the domain where the work occurred, complementing statutory cooperative share formation (Rudolf Meidner; Meidner, 1978<sup><a href="#fn9">9</a></sup>), countercyclical reciprocal mutual credit clearing (James Stodder; Stodder, 2009), merit-bonded tasks, frontier-lab overlays (Bracale Syrnikov et al., 2026), and Universal Basic Services on the Wide Network Ledger.</p>
-      <p>Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn13">13</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays isolate physical actuators. Observations write into an append-only local <code>C2PA</code> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted for the biological person and bound by transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn14">14</a></sup>). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn11">11</a></sup>), protecting the Private Autobiographical Ledger and preserving unassisted competence.</p>
-      <p>Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn10">10</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external repository actions require time-bounded Object-Capability and capability lease grants (Dennis &amp; Van Horn, 1966<sup><a href="#fn12">12</a></sup>). Generative commons experiments confirm that asymmetric boss or king authority degrades group survival by up to 87.3% across eleven models (Borah, 2026<sup><a href="#fn15">15</a></sup>), while post-mortems of 1,736 inactive repositories tie collapse to backlog growth and review silence (Kaushik &amp; Chahal, 2026<sup><a href="#fn16">16</a></sup>). Separating permanent authorship honor from health-pinned stewardship protects maintainer human infrastructure (Lin&aring;ker, Link &amp; Lumbard, 2024<sup><a href="#fn17">17</a></sup>), while graph-disjoint reviewer rotation in stateless contexts blocks collusive coalitions and sticky mutual verification (Nakamura et al., 2026; Cahyono, 2026<sup><a href="#fn18">18</a></sup>). High-risk boundary crossings pair selective zero-knowledge (<code>ZK</code>) proofs and independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>) on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Inspect live traces in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>, or see our <a href="/research/">Research</a> page for formal details.</p>
+      <p>Piece-rate software bounties fail classic multitask principal-agent bounds (Holmstrom &amp; Milgrom, 1991<sup><a href="#fn4">4</a></sup>) and Goodhart metric gaming (Goodhart, 1984<sup><a href="#fn5">5</a></sup>) whenever automated patch generation drops near zero marginal cost while human review triage stays scarce (Meluso et al., 2024, <code>arXiv:2401.06889</code>;<sup><a href="#fn1">1</a></sup> Baltes, Cheong &amp; Treude, 2026, <code>arXiv:2603.27249</code>;<sup><a href="#fn2">2</a></sup> Robles &amp; German, 2026, <code>arXiv:2609.07919</code><sup><a href="#fn3">3</a></sup>). Tradable governance tokens violate incentive compatibility (Myerson, 1979<sup><a href="#fn8">8</a></sup>) by letting downstream corporate free-riders purchase decision rights cheaper than funding upkeep, while unmanaged agentic patches compound cognitive debt and violate repository boundary contracts (Storey, 2026, <code>arXiv:2611.08456</code>;<sup><a href="#fn6">6</a></sup> Eun et al., 2026, <code>arXiv:2611.01265</code><sup><a href="#fn7">7</a></sup>).</p>
+      <p>We model non-transferable contribution receipts on the Public Attestation &amp; Escrow Ledger paired with counterfactual Data Shapley attribution over build stability, queue clearance, and regression survival (Shapley, 1953<sup><a href="#fn9">9</a></sup>). Splitting permanent archival authorship from health-pinned active standing avoids both oligarchic founder lock-in (Borah, 2026, <code>arXiv:2605.29062</code>;<sup><a href="#fn10">10</a></sup> Kaushik &amp; Chahal, 2026, <code>arXiv:2605.11844</code><sup><a href="#fn11">11</a></sup>) and artificial expiry churn across maintainer human infrastructure (Lin&aring;ker, Link &amp; Lumbard, 2024<sup><a href="#fn12">12</a></sup>). Because multi-agent verifiers exhibit emergent coalition collusion and sticky memory-carried rubber-stamping (Nakamura et al., 2026, <code>arXiv:2602.15198</code>;<sup><a href="#fn13">13</a></sup> Cahyono, 2026, <code>arXiv:2610.39660</code><sup><a href="#fn14">14</a></sup>), receipt finality requires deterministic test execution and graph-disjoint reviewer rotation inside stateless verification sandboxes, coupled across personal Markov blankets under mutual net-zero transparency (<code>&Delta;I(A&rarr;B) = &Delta;I(B&rarr;A)</code>), Universal Basic Services, and zero-interest mutual credit on the Wide Network Ledger.</p>
     </div>
   </details>
 </aside>
 
 <section class="footnotes">
 <h2>Sources</h2>
-<p id="fn1">1. John Meluso, Amanda Casari, Katie McLaughlin and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems," <a href="https://arxiv.org/abs/2401.06889">arXiv:2401.06889</a> (2024).</p>
-<p id="fn2">2. Sebastian Baltes, Marc Cheong and Christoph Treude, "'An Endless Stream of AI Slop': How Developers Discuss the Burden of AI-Assisted Software Development," <a href="https://arxiv.org/abs/2603.27249">arXiv:2603.27249</a> (2026).</p>
-<p id="fn3">3. Gregorio Robles and Daniel M. German, "You can contribute if you… An Empirical Framework of AI Contribution Policies in OSS," <a href="https://arxiv.org/abs/2609.07919">arXiv:2609.07919</a> (2026).</p>
-<p id="fn4">4. C. A. E. Goodhart, "Problems of Monetary Management: The U.K. Experience," in <em>Monetary Theory and Practice</em> (Macmillan, 1984), 91–121, <a href="https://doi.org/10.1007/978-1-349-17295-5_4">doi:10.1007/978-1-349-17295-5_4</a>.</p>
-<p id="fn5">5. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em> (Cambridge University Press, 1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi:10.1017/CBO9780511807763</a>.</p>
+<p id="fn1">1. John Meluso, Amanda Casari, Katie McLaughlin, and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems," <a href="https://arxiv.org/abs/2401.06889">arXiv:2401.06889</a> (2024).</p>
+<p id="fn2">2. Sebastian Baltes, Marc Cheong, and Christoph Treude, "'An Endless Stream of AI Slop': How Developers Discuss the Burden of AI-Assisted Software Development," <a href="https://arxiv.org/abs/2603.27249">arXiv:2603.27249</a> (2026).</p>
+<p id="fn3">3. Gregorio Robles and Daniel M. German, "You can contribute if you... An Empirical Framework of AI Contribution Policies in OSS," <a href="https://arxiv.org/abs/2609.07919">arXiv:2609.07919</a> (2026).</p>
+<p id="fn4">4. Bengt Holmstrom and Paul Milgrom, "Multitask Principal-Agent Analyses: Incentive Contracts, Asset Ownership, and Job Design," <em>Journal of Law, Economics, and Organization</em> 7 (1991): 24-52, <a href="https://doi.org/10.1093/jleo/7.special_issue.24">doi:10.1093/jleo/7.special_issue.24</a>.</p>
+<p id="fn5">5. C. A. E. Goodhart, "Problems of Monetary Management: The UK Experience," in <em>Monetary Theory and Practice</em> (Macmillan, 1984), 91-121, <a href="https://doi.org/10.1007/978-1-349-17295-5_4">doi:10.1007/978-1-349-17295-5_4</a>.</p>
 <p id="fn6">6. Margaret-Anne Storey, "Cognitive Tours: Making Understanding a Deliverable in AI-Assisted Development," <a href="https://arxiv.org/abs/2611.08456">arXiv:2611.08456</a> (2026).</p>
-<p id="fn7">7. Heeyong Eun, Seungyeon Chung and Hyejee Park, "Toward Bounding Coding-Agent Autonomy in Software Maintenance: A Pilot Study of Boundary Contracts," <a href="https://arxiv.org/abs/2611.01265">arXiv:2611.01265</a> (2026).</p>
-<p id="fn8">8. Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010): 641–672, <a href="https://doi.org/10.1257/aer.100.3.641">doi:10.1257/aer.100.3.641</a>.</p>
-<p id="fn9">9. Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
-<p id="fn10">10. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013): 20130475, <a href="https://doi.org/10.1098/rsif.2013.0475">doi:10.1098/rsif.2013.0475</a>.</p>
-<p id="fn11">11. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016): 1183–1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>.</p>
-<p id="fn12">12. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi:10.1145/365230.365252</a>.</p>
-<p id="fn13">13. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture," IETF RFC 9334 (January 2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</p>
-<p id="fn14">14. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018): 20–23, <a href="https://doi.org/10.1145/3176402">doi:10.1145/3176402</a>; Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)," IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; The Pragmatic Engineer, "Software engineering after code becomes cheap with Satya Nadella," YouTube interview on cheap code generation (00:59) and runtime trust safeguards against reward hacking (52:28), <a href="https://www.youtube.com/watch?v=0NE89Nzfk20">youtube.com/watch?v=0NE89Nzfk20</a> (16 November 2026); and The Pragmatic Engineer, "Software factories and code reviews with Harjot Gill," YouTube interview on open-model code exploration (47:34), <a href="https://www.youtube.com/watch?v=4Cjb7691GJ8">youtube.com/watch?v=4Cjb7691GJ8</a> (18 November 2026); and Carnegie AI Safety Initiative, "Are We Cooked? CMU Faculty on AI, Careers and Learning," YouTube faculty panel with Aditi Raghunathan and Vince Conitzer on multi-day compute runs and engineering education (3 November 2026, 00:57, 10:37), <a href="https://www.youtube.com/watch?v=U2DDKdUvq6k">youtube.com/watch?v=U2DDKdUvq6k</a>.</p>
-<p id="fn15">15. Abhilekh Borah, "Bosses, Kings, and the Commons: Cooperation Under Power Asymmetry in LLM Societies," <a href="https://arxiv.org/abs/2605.29062">arXiv:2605.29062</a> (2026).</p>
-<p id="fn16">16. Mohit Kaushik and Kuljit Kaur Chahal, "The Death Spiral of Open Source Projects: A Post-Mortem Analysis of Pull Request Workflow Dynamics," <a href="https://arxiv.org/abs/2605.11844">arXiv:2605.11844</a> (2026).</p>
-<p id="fn17">17. Johan Lin&aring;ker, Georg Link, and Kevin Lumbard, "Sustaining Maintenance Labor for Healthy Open Source Software Projects through Human Infrastructure: A Maintainer Perspective," <em>Proceedings of the ACM on Human-Computer Interaction</em> 8, no. CSCW2 (2024), <a href="https://doi.org/10.1145/3674805.3686667">doi:10.1145/3674805.3686667</a>.</p>
-<p id="fn18">18. Mason Nakamura, Abhinav Kumar, Saswat Das, Sahar Abdelnabi, Saaduddin Mahmud, Ferdinando Fioretto, Shlomo Zilberstein, and Eugene Bagdasarian, "Colosseum: Auditing Collusion in Cooperative Multi-Agent Systems," <a href="https://arxiv.org/abs/2602.15198">arXiv:2602.15198</a> (2026); and Joshua Adrian Cahyono, "Sticky Collusion: Persistence of LLM Agent Collusion after Incentive Removal and Partner Replacement," <a href="https://arxiv.org/abs/2610.39660">arXiv:2610.39660</a> (2026).</p>
+<p id="fn7">7. Heeyong Eun, Seungyeon Chung, Hyejee Park, Youngeun Lee, Sukhyun Hong, and Hyewon Jung, "Toward Bounding Coding-Agent Autonomy in Software Maintenance: A Pilot Study of Boundary Contracts," <a href="https://arxiv.org/abs/2611.01265">arXiv:2611.01265</a> (2026).</p>
+<p id="fn8">8. Roger B. Myerson, "Incentive Compatibility and the Bargaining Problem," <em>Econometrica</em> 47, no. 1 (1979): 61-73, <a href="https://doi.org/10.2307/1912346">doi:10.2307/1912346</a>.</p>
+<p id="fn9">9. L. S. Shapley, "A Value for n-Person Games," in <em>Contributions to the Theory of Games</em>, vol. 2 (Princeton University Press, 1953), 307-317, <a href="https://doi.org/10.1515/9781400881970-018">doi:10.1515/9781400881970-018</a>.</p>
+<p id="fn10">10. Abhilekh Borah, "Bosses, Kings, and the Commons: Cooperation Under Power Asymmetry in LLM Societies," <a href="https://arxiv.org/abs/2605.29062">arXiv:2605.29062</a> (2026).</p>
+<p id="fn11">11. Mohit Kaushik and Kuljit Kaur Chahal, "The Death Spiral of Open Source Projects: A Post-Mortem Analysis of Pull Request Workflow Dynamics," <a href="https://arxiv.org/abs/2605.11844">arXiv:2605.11844</a> (2026).</p>
+<p id="fn12">12. Johan Lin&aring;ker, Georg Link, and Kevin Lumbard, "Sustaining Maintenance Labor for Healthy Open Source Software Projects through Human Infrastructure: A Maintainer Perspective," <em>Proceedings of the ACM on Human-Computer Interaction</em> 8, no. CSCW2 (2024), <a href="https://doi.org/10.1145/3674805.3686667">doi:10.1145/3674805.3686667</a>.</p>
+<p id="fn13">13. Mason Nakamura, Abhinav Kumar, Saswat Das, Sahar Abdelnabi, Saaduddin Mahmud, Ferdinando Fioretto, Shlomo Zilberstein, and Eugene Bagdasarian, "Colosseum: Auditing Collusion in Cooperative Multi-Agent Systems," <a href="https://arxiv.org/abs/2602.15198">arXiv:2602.15198</a> (2026).</p>
+<p id="fn14">14. Joshua Adrian Cahyono, "Sticky Collusion: Persistence of LLM Agent Collusion after Incentive Removal and Partner Replacement," <a href="https://arxiv.org/abs/2610.39660">arXiv:2610.39660</a> (2026).</p>
 </section>
