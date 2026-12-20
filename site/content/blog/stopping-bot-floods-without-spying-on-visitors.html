@@ -1,314 +1,75 @@
 ---
-title: Stopping bot floods without spying on visitors
-description: Web services can stop automated scraper floods without surveillance by checking anonymous cryptographic tokens instead of tracking user identities or IP addresses.
-reader: A community organizer or website builder deciding whether to put a phone check or proof of identity in front of a public forum.
-takeaway: Websites can stop automated bot floods by checking anonymous cryptographic tokens instead of tracking visitor identities or IP addresses.
+title: Rate-limiting the scraper flood without a visitor roster
+description: Public archives and civic forums can throttle automated AI crawlers with Chaumian blind signatures and hardware-enclave rate counters while routing commercial agent fleets onto accountable rails.
+reader: A community sysadmin or civic archive maintainer weighing whether to put phone verification or commercial botwalls in front of an open public forum.
+takeaway: Civic websites can throttle automated scraper floods using blind signatures and hardware enclave counters that protect human reading privacy without granting commercial AI crawlers anonymous cover.
 template: article
 date: 2026-11-12
 order: 70
 category: Governing
-minutes: 7
+minutes: 8
 image: post-stopping-bot-floods-without-spying-on-visitors.jpg
 image_alt: A vintage wooden subway turnstile with brass tokens resting in a ceramic bowl beside a sunny open doorway, soft pastel wash fading into cream margins.
-lede: Public websites do not need to identify visitors to protect themselves from automated flood attacks. Verifying unlinkable access tokens inside sealed hardware lets servers count traffic while learning nothing about who is browsing.
+lede: Automated training crawlers now hammer community servers hard enough to push volunteer operators toward phone gates and browser fingerprinting. Splitting token issuance from enclave-backed rate checks lets a public site cap request volume per human visitor while keeping commercial agent fleets on accountable, explicitly contracted lanes.
 ---
 
-<p>Websites can stop automated bot floods by checking anonymous cryptographic tokens, with zero tracking of visitor identities or IP addresses. When public libraries, clinics, or civic forums demand phone numbers or ID cards to block scrapers, cautious residents and whistleblowers walk away. Sealed hardware counters protect open servers while keeping every reader anonymous.</p>
+<p>In April 2025, infrastructure engineers at the Wikimedia Foundation published an uncomfortable post-mortem on their bandwidth bills: multimedia downloads from Wikimedia Commons had jumped 50 percent since January 2024, even though human readership had barely shifted.<sup><a href="#fn1">1</a></sup> People tend to read the news together, so nearby edge caches absorb sudden human crowds cheaply. AI training bots behave differently. Automated crawlers walk through millions of obscure, uncached archive pages at near-zero marginal cost to whoever launched the job, making up roughly 35 percent of Wikimedia's total page views yet 65 percent of its most expensive origin-server requests.<sup><a href="#fn1">1</a></sup> When that same scraper flood hits a volunteer civic wiki or a local health archive without Wikimedia's budget, the database locks up.</p>
 
-<figure class="explainer" id="ex-anonymous-rate-limits">
-  <style>
-    #ex-anonymous-rate-limits {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-warn: #8C3B24;
-      margin: 2rem 0;
-      padding: 1.25rem 0;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-anonymous-rate-limits,
-    [data-theme="light"] #ex-anonymous-rate-limits {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-warn: #8C3B24;
-    }
-    :root[data-theme="light"] #ex-anonymous-rate-limits svg,
-    [data-theme="light"] #ex-anonymous-rate-limits svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-anonymous-rate-limits {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-        border-color: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-anonymous-rate-limits rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-anonymous-rate-limits rect[fill="#FAF1ED"],
-      :root:not([data-theme="light"]) #ex-anonymous-rate-limits rect[fill="#F0F6F2"],
-      :root:not([data-theme="light"]) #ex-anonymous-rate-limits rect[fill="#F6EFE5"],
-      :root:not([data-theme="light"]) #ex-anonymous-rate-limits rect[fill="#E5EFE8"],
-      :root:not([data-theme="light"]) #ex-anonymous-rate-limits rect[fill="#FFFFFF"] {
-        fill: #221F2A;
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-anonymous-rate-limits text[fill="#1B1814"],
-      :root:not([data-theme="light"]) #ex-anonymous-rate-limits text[fill="#5E564B"] {
-        fill: #EDE6DC;
-      }
-      :root:not([data-theme="light"]) #ex-anonymous-rate-limits text[fill="#1F6B4E"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-anonymous-rate-limits text[fill="#8C3B24"] {
-        fill: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-anonymous-rate-limits figcaption {
-        color: #C2B8AC;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-anonymous-rate-limits {
-        color: #131014;
-        border-top-color: #E1D3C0;
-        border-bottom-color: #E1D3C0;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-anonymous-rate-limits figcaption {
-        color: #4D463D;
-        border-top-color: #E1D3C0;
-      }
-    }
-    :root[data-theme="dark"] #ex-anonymous-rate-limits,
-    [data-theme="dark"] #ex-anonymous-rate-limits {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-      border-color: #322E3D;
-    }
-    [data-theme="dark"] #ex-anonymous-rate-limits rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-anonymous-rate-limits rect[fill="#FAF1ED"],
-    [data-theme="dark"] #ex-anonymous-rate-limits rect[fill="#F0F6F2"],
-    [data-theme="dark"] #ex-anonymous-rate-limits rect[fill="#F6EFE5"],
-    [data-theme="dark"] #ex-anonymous-rate-limits rect[fill="#E5EFE8"],
-    [data-theme="dark"] #ex-anonymous-rate-limits rect[fill="#FFFFFF"] {
-      fill: #221F2A;
-      stroke: #322E3D;
-    }
-    [data-theme="dark"] #ex-anonymous-rate-limits text[fill="#1B1814"],
-    [data-theme="dark"] #ex-anonymous-rate-limits text[fill="#5E564B"] {
-      fill: #EDE6DC;
-    }
-    [data-theme="dark"] #ex-anonymous-rate-limits text[fill="#1F6B4E"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-anonymous-rate-limits text[fill="#8C3B24"] {
-      fill: #F09D82;
-    }
-    #ex-anonymous-rate-limits svg {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-anonymous-rate-limits .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-anonymous-rate-limits .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-anonymous-rate-limits figcaption {
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-anonymous-rate-limits .diagram-desktop { display: none; }
-      #ex-anonymous-rate-limits .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-anonymous-rate-limits .diagram-desktop { display: none; }
-      #ex-anonymous-rate-limits .diagram-mobile { display: block; }
-    }
-  </style>
+<p>Put an exhausted sysadmin and a municipal whistleblower in the same room and you can feel why the usual fix misfires. To keep a common-pool resource upright under congestion externalities, administrators reach for what commercial security vendors sell off the shelf: browser fingerprinting, SMS phone gates, or mandatory sign-in walls. Why let nameless scripts drain bandwidth meant for neighbours?</p>
 
-  <!-- Desktop SVG (viewBox 0 0 700 350) -->
-  <svg class="diagram-desktop" viewBox="0 0 700 350" width="100%" height="auto" role="img" aria-labelledby="ex-arl-title ex-arl-desc">
-    <title id="ex-arl-title">Contrasting surveillance rate limiting with anonymous enclave tokens</title>
-    <desc id="ex-arl-desc">Two-panel diagram comparing invasive identity tracking with privacy-preserving anonymous rate-limiting tokens verified inside a hardware enclave.</desc>
-    <rect x="2" y="2" width="696" height="346" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-    <g transform="translate(14, 14)">
-      <rect x="0" y="0" width="328" height="322" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="10" y="10" width="308" height="26" rx="4" fill="#8C3B24"/>
-      <text x="164" y="27" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.03em">Intrusive: Identity tracking</text>
-      <text x="164" y="56" text-anchor="middle" fill="#8C3B24" font-size="12" font-weight="600">Logs visitor identities to stop bots</text>
-      <rect x="16" y="72" width="296" height="66" rx="6" fill="#FFFFFF" stroke="#E1D3C0" stroke-width="1"/>
-      <text x="26" y="92" fill="#1B1814" font-size="11" font-weight="600">1. IP logging &amp; fingerprinting</text>
-      <text x="26" y="110" fill="#5E564B" font-size="11">Records network addresses and browser specs</text>
-      <text x="26" y="126" fill="#8C3B24" font-size="11">Result: Leaves permanent browsing trail</text>
-      <rect x="16" y="148" width="296" height="66" rx="6" fill="#FFFFFF" stroke="#E1D3C0" stroke-width="1"/>
-      <text x="26" y="168" fill="#1B1814" font-size="11" font-weight="600">2. Mandatory personal logins</text>
-      <text x="26" y="186" fill="#5E564B" font-size="11">Demands phone numbers or email accounts</text>
-      <text x="26" y="202" fill="#8C3B24" font-size="11">Result: Excludes whistleblowers and readers</text>
-      <rect x="16" y="224" width="296" height="78" rx="6" fill="#F6EFE5" stroke="#8C3B24" stroke-width="1" stroke-dasharray="3 3"/>
-      <text x="26" y="246" fill="#8C3B24" font-size="11" font-weight="700">Failure mode: Chilled participation</text>
-      <text x="26" y="266" fill="#5E564B" font-size="11">Open community forums turn into surveillance</text>
-      <text x="26" y="284" fill="#5E564B" font-size="11">checkpoints. Cautious participants walk away.</text>
-    </g>
-    <g transform="translate(358, 14)">
-      <rect x="0" y="0" width="328" height="322" rx="8" fill="#F0F6F2" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="10" y="10" width="308" height="26" rx="4" fill="#1F6B4E"/>
-      <text x="164" y="27" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.03em">Private: Anonymous enclave tokens</text>
-      <text x="164" y="56" text-anchor="middle" fill="#1F6B4E" font-size="12" font-weight="600">Counts traffic without tracking who visits</text>
-      <rect x="16" y="72" width="296" height="66" rx="6" fill="#FFFFFF" stroke="#C3D9CB" stroke-width="1"/>
-      <text x="26" y="92" fill="#1B1814" font-size="11" font-weight="600">1. Blinded cryptographic tokens</text>
-      <text x="26" y="110" fill="#5E564B" font-size="11">Client receives unlinkable challenge ticket</text>
-      <text x="26" y="126" fill="#1F6B4E" font-size="11">Result: Valid access proved without identity</text>
-      <rect x="16" y="148" width="296" height="66" rx="6" fill="#FFFFFF" stroke="#C3D9CB" stroke-width="1"/>
-      <text x="26" y="168" fill="#1B1814" font-size="11" font-weight="600">2. Sealed hardware enclave rate limits</text>
-      <text x="26" y="186" fill="#5E564B" font-size="11">Server counts rate budgets in isolated memory</text>
-      <text x="26" y="202" fill="#1F6B4E" font-size="11">Result: Sub-millisecond checks, zero IP logs</text>
-      <rect x="16" y="224" width="296" height="78" rx="6" fill="#E5EFE8" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="26" y="246" fill="#1F6B4E" font-size="11" font-weight="700">Outcome: Protected public commons</text>
-      <text x="26" y="266" fill="#5E564B" font-size="11">Servers throttle scraper floods instantly</text>
-      <text x="26" y="284" fill="#5E564B" font-size="11">while reading privacy remains absolute.</text>
-      <line x1="164" y1="138" x2="164" y2="148" stroke="#1F6B4E" stroke-width="1.5"/>
-      <polygon points="160,145 164,149 168,145" fill="#1F6B4E"/>
-      <line x1="164" y1="214" x2="164" y2="224" stroke="#1F6B4E" stroke-width="1.5"/>
-      <polygon points="160,221 164,225 168,221" fill="#1F6B4E"/>
-    </g>
-    <line x1="178" y1="152" x2="178" y2="162" stroke="#8C3B24" stroke-width="1.5"/>
-    <polygon points="174,159 178,163 182,159" fill="#8C3B24"/>
-  </svg>
+<p>Volunteer maintainers aren't wrong about one thing: a dead server helps nobody. Yet turning the front door of a public library into an identity checkpoint changes who walks inside.</p>
 
-  <!-- Mobile SVG (viewBox 0 0 330 640) -->
-  <svg class="diagram-mobile" viewBox="0 0 330 640" width="100%" height="auto" role="img" aria-labelledby="ex-arl-m-title ex-arl-m-desc">
-    <title id="ex-arl-m-title">Contrasting surveillance rate limiting with anonymous enclave tokens</title>
-    <desc id="ex-arl-m-desc">Two-panel diagram comparing invasive identity tracking with privacy-preserving anonymous rate-limiting tokens verified inside a hardware enclave.</desc>
-    <rect x="2" y="2" width="326" height="636" rx="10" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1.5"/>
-    <line x1="165" y1="142" x2="165" y2="150" stroke="#8C3B24" stroke-width="1.5"/>
-    <polygon points="161,147 165,151 169,147" fill="#8C3B24"/>
-    <line x1="165" y1="454" x2="165" y2="462" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,459 165,463 169,459" fill="#1F6B4E"/>
-    <line x1="165" y1="524" x2="165" y2="532" stroke="#1F6B4E" stroke-width="1.5"/>
-    <polygon points="161,529 165,533 169,529" fill="#1F6B4E"/>
-    <g transform="translate(12, 12)">
-      <rect x="0" y="0" width="306" height="300" rx="8" fill="#FAF1ED" stroke="#8C3B24" stroke-width="1.5"/>
-      <rect x="10" y="10" width="286" height="26" rx="4" fill="#8C3B24"/>
-      <text x="153" y="27" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.03em">Intrusive: Identity tracking</text>
-      <text x="153" y="54" text-anchor="middle" fill="#8C3B24" font-size="11.5" font-weight="600">Logs visitor identities to stop bots</text>
-      <rect x="12" y="68" width="282" height="62" rx="6" fill="#FFFFFF" stroke="#E1D3C0" stroke-width="1"/>
-      <text x="22" y="88" fill="#1B1814" font-size="11" font-weight="600">1. IP logging &amp; fingerprinting</text>
-      <text x="22" y="104" fill="#5E564B" font-size="11">Records addresses and browser specs</text>
-      <text x="22" y="120" fill="#8C3B24" font-size="11">Result: Leaves permanent trail</text>
-      <rect x="12" y="138" width="282" height="62" rx="6" fill="#FFFFFF" stroke="#E1D3C0" stroke-width="1"/>
-      <text x="22" y="158" fill="#1B1814" font-size="11" font-weight="600">2. Mandatory personal logins</text>
-      <text x="22" y="174" fill="#5E564B" font-size="11">Demands phone numbers or accounts</text>
-      <text x="22" y="190" fill="#8C3B24" font-size="11">Result: Excludes whistleblowers</text>
-      <rect x="12" y="208" width="282" height="80" rx="6" fill="#F6EFE5" stroke="#8C3B24" stroke-width="1" stroke-dasharray="3 3"/>
-      <text x="22" y="228" fill="#8C3B24" font-size="11" font-weight="700">Failure mode: Chilled speech</text>
-      <text x="22" y="248" fill="#5E564B" font-size="11">Forums turn into checkpoints.</text>
-      <text x="22" y="268" fill="#5E564B" font-size="11">Cautious participants walk away.</text>
-    </g>
-    <g transform="translate(12, 324)">
-      <rect x="0" y="0" width="306" height="300" rx="8" fill="#F0F6F2" stroke="#1F6B4E" stroke-width="1.5"/>
-      <rect x="10" y="10" width="286" height="26" rx="4" fill="#1F6B4E"/>
-      <text x="153" y="27" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.03em">Private: Anonymous tokens</text>
-      <text x="153" y="54" text-anchor="middle" fill="#1F6B4E" font-size="11.5" font-weight="600">Counts traffic without tracking users</text>
-      <rect x="12" y="68" width="282" height="62" rx="6" fill="#FFFFFF" stroke="#C3D9CB" stroke-width="1"/>
-      <text x="22" y="88" fill="#1B1814" font-size="11" font-weight="600">1. Blinded cryptographic tokens</text>
-      <text x="22" y="104" fill="#5E564B" font-size="11">Client gets unlinkable ticket</text>
-      <text x="22" y="120" fill="#1F6B4E" font-size="11">Result: Access proved without identity</text>
-      <rect x="12" y="138" width="282" height="62" rx="6" fill="#FFFFFF" stroke="#C3D9CB" stroke-width="1"/>
-      <text x="22" y="158" fill="#1B1814" font-size="11" font-weight="600">2. Hardware enclave rate limits</text>
-      <text x="22" y="174" fill="#5E564B" font-size="11">Counters tracked in sealed memory</text>
-      <text x="22" y="190" fill="#1F6B4E" font-size="11">Result: Fast checks, zero IP logs</text>
-      <rect x="12" y="208" width="282" height="80" rx="6" fill="#E5EFE8" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="22" y="228" fill="#1F6B4E" font-size="11" font-weight="700">Outcome: Protected commons</text>
-      <text x="22" y="248" fill="#5E564B" font-size="11">Servers throttle floods instantly</text>
-      <text x="22" y="268" fill="#5E564B" font-size="11">while reading privacy remains intact.</text>
-    </g>
-  </svg>
-  <figcaption>Identity tracking logs visitor network addresses and chills open participation, whereas blinded hardware tokens throttle bot floods without learning who visits.</figcaption>
-</figure>
+<p>When legal scholar Jonathon Penney studied Wikipedia traffic after the June 2013 surveillance disclosures, views on privacy-sensitive legal and political pages fell sharply right away and kept trending downward.<sup><a href="#fn2">2</a></sup> Once we suspect our lookups are being logged, we censor ourselves fast. Under Goodhart's law, making verified user accounts the target for server survival selects against the exact visitors an epistemic commons exists to shelter, from tenants reading up on eviction law to city staff checking their legal rights before reporting fraud.</p>
 
-<h2>When scrapers knock over community servers</h2>
+<h2>Splitting token issuance from origin redemption</h2>
 
-<p>Community archives, civic wikis, and local deliberation boards often wake up to crushing traffic spikes. Large language models and aggressive crawlers scrape web pages in parallel. These swarms drain server bandwidth and freeze databases. A small community project cannot pay for giant cloud firewalls to absorb the surge.</p>
+<p>Does a web server actually need to know who you are to know that you have already asked for two hundred pages this minute? In 1983, cryptographer David Chaum worked out a cleaner cut using what he called blind signatures.<sup><a href="#fn3">3</a></sup> Suppose you slip a blank paper ticket and a sheet of carbon paper inside a sealed envelope, then hand it to a clerk who verifies your library card once at the front desk. The clerk stamps the outside of the envelope. Pressure pushes the ink seal through the carbon onto your ticket inside, yet the clerk never sees the random serial number printed on your slip. Later, when you peel open the envelope and drop that stamped slip into a reading-room turnstile, the gatekeeper checks the clerk's genuine stamp and counts one entry without having any way to trace the slip back to who stood at the desk.</p>
 
-<p>Faced with constant downtime, many site administrators put up defensive barriers. They install third-party captcha widgets that log network addresses and device fingerprints. Other sites demand email sign-ups, telephone numbers, or government identity cards before letting anyone read. These barriers protect servers, but they destroy the open web.</p>
+<p>That split is no longer just a blackboard puzzle. Standardized in 2024 under the Privacy Pass architecture, modern web clients separate the service you want to read (the origin) from an attester that checks device or personhood state and an issuer that signs blinded cryptographic tokens.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup> Your browser blinds a random value locally before asking the issuer for a signature, unblinds the returned token on your own machine, and spends it later at the civic website.</p>
 
-<p>When a civic forum requires personal credentials, vulnerable participants step away. Whistleblowers cannot report local corruption if every page visit ties to a verified phone number. Independent researchers and cautious readers lose access to public knowledge. A site that collects identities to defend against bots ends up logging who reads every topic.</p>
+<p>Neither server sees the whole picture. The attester knows a real client requested a small batch of passes this morning, though it never learns which websites you visit afterward. The civic forum learns that an unspent token was just redeemed, though it receives zero network identifiers or persistent cookies linking tonight's lookup to yesterday's visit. Personhood credential designs extend the same unlinkable boundary so a human reader can prove they aren't a script without handing over a home address or government ID number.<sup><a href="#fn6">6</a></sup></p>
 
-<h2>Tokens instead of fingerprints</h2>
+<h2>Trusted execution enclaves and silicon limits</h2>
 
-<p>A better approach separates traffic volume from visitor identity. A service needs to know how many requests arrive within an hour. It does not need to know the names, home addresses, or browsing history of the people making those requests.</p>
+<p>Early anonymous rate-limiting designs ran into a brutal CPU bottleneck. If every single page load or image request forces a small server to verify a heavy zero-knowledge proof, the defense itself becomes an easy denial-of-service amplifier. The math worked, mostly. Small servers still melted under load.</p>
 
-<p>Think of a mechanical turnstile that accepts plain brass tokens from a wooden bowl. The turnstile turns once each time someone drops a valid token into the slot. It keeps an accurate tally of visitors and stops a mob from rushing through the gate. Yet the turnstile learns nothing about who held the coin. It leaves no record of where the visitor walked from or where they go next.</p>
+<p>Hardware isolation shifts that bottleneck. In October 2026, Kosei Akama and colleagues introduced STAR, an anonymous rate-limiter that runs request counters inside server-side secure enclaves using trusted execution hardware.<sup><a href="#fn7">7</a></sup> Before handing over encrypted rate state, a client checks via remote attestation that the enclave code matches published open-source builds, isolating active session tallies from the host operating system and dropping the fragile assumption that web hosts and token issuers won't collude.<sup><a href="#fn7">7</a></sup> Even if the server operator's root account is subpoenaed or broken into, encrypted enclave memory hides which requests came from the same browsing session while still cutting off floods that cross the per-window cap.</p>
 
-<p>Modern cryptographic standards bring this model to network traffic. Through protocols like Privacy Pass, an independent signer issues blinded tokens to client devices.<sup><a href="#fn1">1</a></sup> The client proves it holds a valid token without revealing which specific token it received. Researchers have shown how these unlinkable credentials separate proof of human presence from personal identity.<sup><a href="#fn2">2</a></sup></p>
+<p>We shouldn't oversell what silicon isolation buys us, though. Relying on a secure enclave moves trust off the local sysadmin and onto the chip maker. In 2018, Jo Van Bulck and colleagues showed with the Foreshadow attack that transient out-of-order execution bugs let an untrusted host read plain secrets straight out of an Intel chip's L1 data cache, pulling out enclave keys and forging hardware proofs cleanly.<sup><a href="#fn8">8</a></sup> Enclaves raise the cost of casual logging, yet they can't repeal silicon physics.</p>
 
-<h2>Hardware locks and blinded tickets</h2>
+<p>And as John Douceur proved in his 2002 paper on the Sybil attack, no network protocol can stop identity multiplication without tying issuance to some scarce external check.<sup><a href="#fn9">9</a></sup> Make token minting too loose and a scraper shop rents a rack of cheap phones to harvest passes in bulk; make minting too strict and we rebuild the exclusionary ID gate one step upstream.</p>
 
-<p>Traditional anonymous token schemes struggled with speed. Verifying complex mathematical proofs for every single web asset overwhelmed small servers. This created a new way for attackers to cause outages. The cryptographic math was simply too slow for high-speed web traffic.</p>
+<h2>Human reading sanctuary versus commercial agent traffic</h2>
 
-<p>Recent engineering solves this bottleneck by moving rate tracking into sealed hardware memory. In 2026, researchers designed STAR, an anonymous rate-limiting architecture that runs inside server-side hardware enclaves.<sup><a href="#fn3">3</a></sup> The enclave maintains visitor request counters in encrypted memory isolated from the host operating system.</p>
+<p>Peel back the cryptography and a deeper confusion sits underneath most bot-defense debates. Legacy web architecture treats every HTTP request as the same kind of creature, forcing operators into a false binary between surveilling everyone and blinding themselves to everyone. Philosopher Helen Nissenbaum argued in 2004 that privacy makes little sense as blanket secrecy; what matters is contextual integrity, where the norm governing an information flow depends on who the actors are and what power or duty sits between them.<sup><a href="#fn10">10</a></sup> When a biological person reads an oncology study or downloads a municipal procurement ledger, protecting their private inner inquiry from institutional legibility is vital. Nobody should owe a public dossier just to think and read.</p>
 
-<p>Clients present blinded challenge tickets during their sessions. The hardware enclave updates rate budgets in less than a millisecond and blocks request floods right away. Because the memory stays cryptographically sealed, neither the server operator nor an eavesdropper can link successive requests to the same device.</p>
+<p>Commercial AI crawlers and corporate software fleets stand in the exact opposite position. Letting a frontier training cluster or a commercial data broker slip through anonymous turnstiles meant for human readers turns civic sanctuary into a free subsidy for one-way information asymmetry. Automated multi-agent traffic doesn't belong on anonymous human web lanes at all. It belongs on dedicated machine rails where external agents name their operator openly, carry a time-bounded capability lease, and trade signed provenance receipts so neither side holds a one-way view over the other.</p>
 
-<h2>Where the design reaches its limits</h2>
-
-<p>Anonymous rate limiting does not cure every denial-of-service attack. Two real limits remain.</p>
-
-<p>First, hardware enclaves depend on trust in chip manufacturers. If an attacker discovers physical side-channel flaws in the processor silicon, they might extract session counters or leak token metadata. While modern enclaves resist remote attacks, they require continuous firmware audits.</p>
-
-<p>Second, distributed bot swarms can still exhaust shared quotas if attackers acquire thousands of legitimate tokens. Splitting token issuance from origin redemption under the Privacy Pass architecture caps per-device minting without letting either server link visits.<sup><a href="#fn12">12</a></sup> Even so, an adversary with vast budgets can still buy many independent devices, keeping abuse defense an active engineering trade-off.</p>
-
-<p>To see how community archives and open-source gateways configure anonymous access tokens, explore the action cards in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>Where does that leave a personal AI assistant working strictly for one human being? Here two principles we care about pull straight against each other. Suppose I ask my own local assistant at midnight to fetch forty zoning filings and twelve toxicology papers so no outside site can guess my family's health worry. To the archive's rate-limiter, my personal software delegate looks just like an automated scraper, yet forcing my assistant onto a named public agent ledger would give away the very human reading trail that blind tokens exist to shield. Let personal assistants spend human-minted anonymous passes at machine speed, though, and what stops an AI lab from paying ten thousand people pocket change to rent out their idle overnight token quotas as a scraping proxy? That grey borderland, where our private human curiosity borrows machine speed, is still an open mechanism-design puzzle that neither ID walls nor blind signatures settle alone.</p>
 
 <aside class="for-researchers">
 <details>
 <summary>For researchers</summary>
 <div>
 <p>
-Anonymous rate limiting reconciles abuse prevention with contextual integrity across the personal Markov blanket (Friston, 2013<sup><a href="#fn5">5</a></sup>), allowing a personal cognitive model acting as a statutory information fiduciary (Balkin, 2016<sup><a href="#fn6">6</a></sup>) to present capability-scoped tokens (Dennis and Van Horn, 1966<sup><a href="#fn7">7</a></sup>) without leaking private autobiographical browsing history.
-Standard cryptographic token protocols like Privacy Pass split-issuer architectures and issuance protocols (IETF RFC 9576<sup><a href="#fn12">12</a></sup>; IETF RFC 9578<sup><a href="#fn1">1</a></sup>) allow clients to redeem unlinkable attestations without disclosing persistent device identifiers, while personhood credential frameworks (Adler et al., 2024<sup><a href="#fn2">2</a></sup>) and W3C privacy principles (W3C, 2024<sup><a href="#fn4">4</a></sup>) formalize identity unlinkability across service contexts.
+Chaumian blind signatures (Chaum, 1983<sup><a href="#fn3">3</a></sup>) and split-issuer anonymous token protocols standardized in IETF Privacy Pass (<code>RFC 9576</code><sup><a href="#fn4">4</a></sup>; <code>RFC 9578</code><sup><a href="#fn5">5</a></sup>) decouple client attestation from origin redemption so servers enforce request quotas without linking sessions across origins or compiling visitor reading logs that trigger empirical chilling effects (Penney, 2016<sup><a href="#fn2">2</a></sup>). Personhood credential designs (Adler et al., 2024<sup><a href="#fn6">6</a></sup>) extend unlinkable issuance to proof-of-personhood checks under high-volume AI crawler load (Mueller, Danis, and Lavagetto, 2025<sup><a href="#fn1">1</a></sup>).
 </p>
 <p>
-Recent architectures like STAR (Akama et al., 2026<sup><a href="#fn3">3</a></sup>) leverage server-side Trusted Execution Environments verified via remote hardware attestation (Birkholz et al., 2023, IETF RFC 9334<sup><a href="#fn8">8</a></sup>) to process rate checks in sub-millisecond hardware enclaves, while respecting physical side-channel and transduction limits at the silicon boundary (Fu and Xu, 2018<sup><a href="#fn9">9</a></sup>) and enabling polycentric commons governance of shared civic bandwidth (Ostrom, 2010<sup><a href="#fn10">10</a></sup>). Practical deployment steps and civic safeguard cards are detailed in <a href="/labs/shared-horizon/">Shared Horizon</a>.
-</p>
-<p>
-Within our five-primitive sociotechnical architecture, heterogeneous wearable and room sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in monotonic hardware <code>Device Time</code> with self-assessed observation confidence. Silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> RFC 9334<sup><a href="#fn8">8</a></sup>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays isolate physical actuators. Observations write into an append-only local <code>C2PA</code><sup><a href="#fn11">11</a></sup> and Merkle episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person and their personal cognitive model while obeying transduction realism (<em>Signed Is Not True</em> across the analog hole; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn9">9</a></sup>). A monogamous <code>1:1</code> principal-bound personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009) draws on the Extended Mind thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal models <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) as a statutory information fiduciary (Jack Balkin; Balkin, 2016<sup><a href="#fn6">6</a></sup>) protecting the Private Autobiographical Ledger and preserving unassisted competence. Across the personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn5">5</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), external crossings require expiring Object-Capability and capability lease tokens (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966<sup><a href="#fn7">7</a></sup>). High-risk actions pair selective zero-knowledge (<code>ZK</code>) proofs, independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and signed <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn11">11</a></sup>) transparency receipts on the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Those receipts couple sovereign dyads to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep (Jacob Meluso). They combine reciprocal mutual credit (James Stodder), statutory cooperative equity (Rudolf Meidner; Meidner, 1978<sup><a href="#fn11">11</a></sup>), frontier-lab overlays (Bracale Syrnikov et al., 2026), and polycentric self-rule (Elinor Ostrom; Ostrom, 1990; Ostrom, 2010<sup><a href="#fn10">10</a></sup>). Inspect interactive boundaries in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/sensor-boundary/">Sensor Boundary</a>.
+To avoid per-request zero-knowledge proof overhead and issuer-origin non-collusion assumptions, STAR (Akama et al., 2026<sup><a href="#fn7">7</a></sup>) executes anonymous rate counters inside server-side Trusted Execution Environments (<code>Intel SGX</code> / <code>AMD SEV-SNP</code>). Open engineering tensions include transient-execution L1 cache side channels against hardware enclave attestation roots (Van Bulck et al., 2018<sup><a href="#fn8">8</a></sup>), physical device-farm Sybil bounds at the attester tier (Douceur, 2002<sup><a href="#fn9">9</a></sup>), and enforcing Nissenbaum contextual integrity (Nissenbaum, 2004<sup><a href="#fn10">10</a></sup>) at the boundary where principal-bound personal cognitive models fetch public web documents across the personal Markov blanket without creating transferable token-rental markets for commercial crawlers.
 </p>
 </div>
 </details>
 </aside>
 
 <section class="footnotes">
-  <p id="fn1">1. Sofia Celi, Alex Davidson, Armando Faz-Hernandez, Steven Valdez, and Christopher A. Wood, <em>Privacy Pass Issuance Protocols</em>, IETF RFC 9578, June 2024. <a href="https://datatracker.ietf.org/doc/rfc9578/">datatracker.ietf.org/doc/rfc9578/</a></p>
-  <p id="fn2">2. Steven Adler et al., <em>Personhood Credentials: Artificial Intelligence and the Value of Privacy-Preserving Tools to Distinguish Who Is Real Online</em>, arXiv:2408.07892, August 2024. <a href="https://arxiv.org/abs/2408.07892">arxiv.org/abs/2408.07892</a></p>
-  <p id="fn3">3. Kosei Akama et al., <em>STAR: Scalable TEE-based Anonymous Rate-limiter</em>, arXiv:2610.38602, October 2026. <a href="https://arxiv.org/abs/2610.38602">arxiv.org/abs/2610.38602</a></p>
-  <p id="fn4">4. World Wide Web Consortium (W3C) Technical Architecture Group, <em>Privacy Principles</em>, W3C Statement, 2024. <a href="https://www.w3.org/TR/privacy-principles/">w3.org/TR/privacy-principles/</a></p>
-  <p id="fn5">5. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475, September 2013. <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a></p>
-  <p id="fn6">6. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4, pp. 1183–1234, April 2016. <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a></p>
-  <p id="fn7">7. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, vol. 9, no. 3, pp. 143–155, March 1966. <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a></p>
-  <p id="fn8">8. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334, January 2023. <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a></p>
-  <p id="fn9">9. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em>, vol. 61, no. 2, pp. 20–23, February 2018. <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a></p>
-  <p id="fn10">10. Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em>, vol. 100, no. 3, pp. 641–672, June 2010. <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a></p>
-  <p id="fn11">11. Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification</em>, v2.1 (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org</a>; Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, <em>An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>; and Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (London: George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
-  <p id="fn12">12. Alex Davidson, Jana Iyengar, and Christopher A. Wood, <em>The Privacy Pass Architecture</em>, IETF RFC 9576, June 2024. <a href="https://www.rfc-editor.org/rfc/rfc9576">rfc-editor.org/rfc/rfc9576</a></p>
+  <p id="fn1">1. Birgit Mueller, Chris Danis, and Giuseppe Lavagetto, "How crawlers impact the operations of the Wikimedia projects," Wikimedia Foundation <em>Diff</em>, April 1, 2025. <a href="https://diff.wikimedia.org/2025/04/01/how-crawlers-impact-the-operations-of-the-wikimedia-projects/">diff.wikimedia.org/2025/04/01/how-crawlers-impact-the-operations-of-the-wikimedia-projects/</a></p>
+  <p id="fn2">2. Jonathon W. Penney, "Chilling Effects: Online Surveillance and Wikipedia Use," <em>Berkeley Technology Law Journal</em>, vol. 31, no. 1, pp. 117–182, 2016. <a href="https://doi.org/10.15779/Z38SS13">doi.org/10.15779/Z38SS13</a></p>
+  <p id="fn3">3. David Chaum, "Blind Signatures for Untraceable Payments," in <em>Advances in Cryptology: Proceedings of Crypto 82</em>, Springer, pp. 199–203, 1983. <a href="https://doi.org/10.1007/978-1-4757-0602-4_18">doi.org/10.1007/978-1-4757-0602-4_18</a></p>
+  <p id="fn4">4. Alex Davidson, Jana Iyengar, and Christopher A. Wood, <em>The Privacy Pass Architecture</em>, IETF RFC 9576, June 2024. <a href="https://www.rfc-editor.org/rfc/rfc9576">rfc-editor.org/rfc/rfc9576</a></p>
+  <p id="fn5">5. Sofia Celi, Alex Davidson, Armando Faz-Hernandez, Steven Valdez, and Christopher A. Wood, <em>Privacy Pass Issuance Protocols</em>, IETF RFC 9578, June 2024. <a href="https://datatracker.ietf.org/doc/rfc9578/">datatracker.ietf.org/doc/rfc9578/</a></p>
+  <p id="fn6">6. Steven Adler et al., <em>Personhood credentials: Artificial intelligence and the value of privacy-preserving tools to distinguish who is real online</em>, arXiv:2408.07892, August 2024. <a href="https://arxiv.org/abs/2408.07892">arxiv.org/abs/2408.07892</a></p>
+  <p id="fn7">7. Kosei Akama, Yoshimichi Nakatsuka, Koichi Moriyama, and Keisuke Uehara, <em>STAR: Scalable TEE-based Anonymous Rate-limiter</em>, arXiv:2610.38602, October 2026. <a href="https://arxiv.org/abs/2610.38602">arxiv.org/abs/2610.38602</a></p>
+  <p id="fn8">8. Jo Van Bulck et al., "Foreshadow: Extracting the Keys to the Intel SGX Kingdom with Transient Out-of-Order Execution," <em>Proceedings of the 27th USENIX Security Symposium</em>, pp. 991–1008, August 2018. <a href="https://www.usenix.org/conference/usenixsecurity18/presentation/bulck">usenix.org/conference/usenixsecurity18/presentation/bulck</a></p>
+  <p id="fn9">9. John R. Douceur, "The Sybil Attack," in <em>Peer-to-Peer Systems (IPTPS 2002)</em>, Lecture Notes in Computer Science, vol. 2429, pp. 251–260, 2002. <a href="https://doi.org/10.1007/3-540-45748-8_24">doi.org/10.1007/3-540-45748-8_24</a></p>
+  <p id="fn10">10. Helen Nissenbaum, "Privacy as Contextual Integrity," <em>Washington Law Review</em>, vol. 79, no. 1, pp. 119–157, 2004. <a href="https://digitalcommons.law.uw.edu/wlr/vol79/iss1/10/">digitalcommons.law.uw.edu/wlr/vol79/iss1/10/</a></p>
 </section>
