@@ -304,6 +304,17 @@
   "published": "2021-07-05",
   "abstract": "Pre-trained models have achieved state-of-the-art results in various Natural Language Processing (NLP) tasks. Recent works such as T5 and GPT-3 have shown that scaling up pre-trained language models can improve their generalization abilities. Particularly, the GPT-3 model with 175 billion parameters shows its strong task-agnostic zero-shot/few-shot learning capabilities. Despite their success, these large-scale models are trained on plain texts without introducing knowledge such as linguistic knowledge and world knowledge. In addition, most large-scale models are trained in an auto-regressive way. As a result, this kind of traditional fine-tuning approach demonstrates relatively weak performance when solving downstream language understanding tasks. In order to solve the above problems, we propose a unified framework named ERNIE 3.0 for pre-training large-scale knowledge enhanced models. It fuses auto-regressive network and auto-encoding network, so that the trained model can be easily tailored for both natural language understanding and generation tasks with zero-shot learning, few-shot learning or fine-tuning. We trained the model with 10 billion parameters on a 4TB corpus consisting of plain texts and a large-scale knowledge graph. Empirical results show that the model outperforms the state-of-the-art models on 54 Chinese NLP tasks, and its English version achieves the first place on the SuperGLUE benchmark (July 3, 2021), surpassing the human performance by +0.8% (90.6% vs. 89.8%)."
  },
+ "2204.06974": {
+  "title": "Planting Undetectable Backdoors in Machine Learning Models",
+  "authors": [
+   "Shafi Goldwasser",
+   "Michael P. Kim",
+   "Vinod Vaikuntanathan",
+   "Or Zamir"
+  ],
+  "published": "2022-04-14",
+  "abstract": "Given the computational cost and technical expertise required to train machine learning models, users may delegate the task of learning to a service provider. We show how a malicious learner can plant an undetectable backdoor into a classifier. On the surface, such a backdoored classifier behaves normally, but in reality, the learner maintains a mechanism for changing the classification of any input, with only a slight perturbation. Importantly, without the appropriate \"backdoor key\", the mechanism is hidden and cannot be detected by any computationally-bounded observer. We demonstrate two frameworks for planting undetectable backdoors, with incomparable guarantees. First, we show how to plant a backdoor in any model, using digital signature schemes. The construction guarantees that given black-box access to the original model and the backdoored version, it is computationally infeasible to find even a single input where they differ. This property implies that the backdoored model has generalization error comparable with the original model. Second, we demonstrate how to insert undetectable backdoors in models trained using the Random Fourier Features (RFF) learning paradigm or in Random ReLU networks. In this construction, undetectability holds against powerful white-box distinguishers: given a complete description of the network and the training data, no efficient distinguisher can guess whether the model is \"clean\" or contains a backdoor. Our construction of undetectable backdoors also sheds light on the related issue of robustness to adversarial examples. In particular, our construction can produce a classifier that is indistinguishable from an \"adversarially robust\" classifier, but where every input has an adversarial example! In summary, the existence of undetectable backdoors represent a significant theoretical roadblock to certifying adversarial robustness."
+ },
  "2207.05221": {
   "abstract": "We study whether language models can evaluate the validity of their own claims and predict which questions they will be able to answer correctly. We first show that larger models are well-calibrated on diverse multiple choice and true/false questions when they are provided in the right format. Thus we can approach self-evaluation on open-ended sampling tasks by asking models to first propose answers, and then to evaluate the probability \"P(True)\" that their answers are correct. We find encouraging performance, calibration, and scaling for P(True) on a diverse array of tasks. Performance at self-evaluation further improves when we allow models to consider many of their own samples before predicting the validity of one specific possibility. Next, we investigate whether models can be trained to predict \"P(IK)\", the probability that \"I know\" the answer to a question, without reference to any particular proposed answer. Models perform well at predicting P(IK) and partially generalize across tasks, though they struggle with calibration of P(IK) on new tasks. The predicted P(IK) probabilities also increase appropriately in the presence of relevant source materials in the context, and in the presence of hints towards the solution of mathematical word problems. We hope these observations lay the groundwork for training more honest models, and for investigating how honesty generalizes to cases where models are trained on objectives other than the imitation of human writing.",
   "authors": [
@@ -1777,6 +1788,21 @@
   ],
   "published": "2024-06-24",
   "title": "Public Constitutional AI"
+ },
+ "2406.17557": {
+  "title": "The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale",
+  "authors": [
+   "Guilherme Penedo",
+   "Hynek Kydlíček",
+   "Loubna Ben allal",
+   "Anton Lozhkov",
+   "Margaret Mitchell",
+   "Colin Raffel",
+   "Leandro Von Werra",
+   "Thomas Wolf"
+  ],
+  "published": "2024-06-25",
+  "abstract": "The performance of a large language model (LLM) depends heavily on the quality and size of its pretraining dataset. However, the pretraining datasets for state-of-the-art open LLMs like Llama 3 and Mixtral are not publicly available and very little is known about how they were created. In this work, we introduce FineWeb, a 15-trillion token dataset derived from 96 Common Crawl snapshots that produces better-performing LLMs than other open pretraining datasets. To advance the understanding of how best to curate high-quality pretraining datasets, we carefully document and ablate all of the design choices used in FineWeb, including in-depth investigations of deduplication and filtering strategies. In addition, we introduce FineWeb-Edu, a 1.3-trillion token collection of educational text filtered from FineWeb. LLMs pretrained on FineWeb-Edu exhibit dramatically better performance on knowledge- and reasoning-intensive benchmarks like MMLU and ARC. Along with our datasets, we publicly release our data curation codebase and all of the models trained during our ablation experiments."
  },
  "2406.18629": {
   "abstract": "Mathematical reasoning presents a significant challenge for Large Language Models (LLMs) due to the extensive and precise chain of reasoning required for accuracy. Ensuring the correctness of each reasoning step is critical. To address this, we aim to enhance the robustness and factuality of LLMs by learning from human feedback. However, Direct Preference Optimization (DPO) has shown limited benefits for long-chain mathematical reasoning, as models employing DPO struggle to identify detailed errors in incorrect answers. This limitation stems from a lack of fine-grained process supervision. We propose a simple, effective, and data-efficient method called Step-DPO, which treats individual reasoning steps as units for preference optimization rather than evaluating answers holistically. Additionally, we have developed a data construction pipeline for Step-DPO, enabling the creation of a high-quality dataset containing 10K step-wise preference pairs. We also observe that in DPO, self-generated data is more effective than data generated by humans or GPT-4, due to the latter's out-of-distribution nature. Our findings demonstrate that as few as 10K preference data pairs and fewer than 500 Step-DPO training steps can yield a nearly 3% gain in accuracy on MATH for models with over 70B parameters. Notably, Step-DPO, when applied to Qwen2-72B-Instruct, achieves scores of 70.8% and 94.0% on the test sets of MATH and GSM8K, respectively, surpassing a series of closed-source models, including GPT-4-1106, Claude-3-Opus, and Gemini-1.5-Pro. Our code, data, and models are available at https://github.com/dvlab-research/Step-DPO.",
@@ -3423,6 +3449,35 @@
   "published": "2025-02-03",
   "title": "Firewalls to Secure Dynamic LLM Agentic Networks"
  },
+ "2502.02737": {
+  "title": "SmolLM2: When Smol Goes Big -- Data-Centric Training of a Small Language Model",
+  "authors": [
+   "Loubna Ben Allal",
+   "Anton Lozhkov",
+   "Elie Bakouch",
+   "Gabriel Martín Blázquez",
+   "Guilherme Penedo",
+   "Lewis Tunstall",
+   "Andrés Marafioti",
+   "Hynek Kydlíček",
+   "Agustín Piqueres Lajarín",
+   "Vaibhav Srivastav",
+   "Joshua Lochner",
+   "Caleb Fahlgren",
+   "Xuan-Son Nguyen",
+   "Clémentine Fourrier",
+   "Ben Burtenshaw",
+   "Hugo Larcher",
+   "Haojun Zhao",
+   "Cyril Zakka",
+   "Mathieu Morlon",
+   "Colin Raffel",
+   "Leandro von Werra",
+   "Thomas Wolf"
+  ],
+  "published": "2025-02-04",
+  "abstract": "While large language models have facilitated breakthroughs in many applications of artificial intelligence, their inherent largeness makes them computationally expensive and challenging to deploy in resource-constrained settings. In this paper, we document the development of SmolLM2, a state-of-the-art \"small\" (1.7 billion parameter) language model (LM). To attain strong performance, we overtrain SmolLM2 on ~11 trillion tokens of data using a multi-stage training process that mixes web text with specialized math, code, and instruction-following data. We additionally introduce new specialized datasets (FineMath, Stack-Edu, and SmolTalk) at stages where we found existing datasets to be problematically small or low-quality. To inform our design decisions, we perform both small-scale ablations as well as a manual refinement process that updates the dataset mixing rates at each stage based on the performance at the previous stage. Ultimately, we demonstrate that SmolLM2 outperforms other recent small LMs including Qwen2.5-1.5B and Llama3.2-1B. To facilitate future research on LM development as well as applications of small LMs, we release both SmolLM2 as well as all of the datasets we prepared in the course of this project."
+ },
  "2502.03714": {
   "abstract": "We present Universal Sparse Autoencoders (USAEs), a framework for uncovering and aligning interpretable concepts spanning multiple pretrained deep neural networks. Unlike existing concept-based interpretability methods, which focus on a single model, USAEs jointly learn a universal concept space that can reconstruct and interpret the internal activations of multiple models at once. Our core insight is to train a single, overcomplete sparse autoencoder (SAE) that ingests activations from any model and decodes them to approximate the activations of any other model under consideration. By optimizing a shared objective, the learned dictionary captures common factors of variation-concepts-across different tasks, architectures, and datasets. We show that USAEs discover semantically coherent and important universal concepts across vision models; ranging from low-level features (e.g., colors and textures) to higher-level structures (e.g., parts and objects). Overall, USAEs provide a powerful new method for interpretable cross-model analysis and offers novel applications, such as coordinated activation maximization, that open avenues for deeper insights in multi-model AI systems",
   "authors": [
@@ -4321,6 +4376,27 @@
   ],
   "published": "2025-05-31",
   "title": "Communication Efficient Multiparty Private Set Intersection from Multi-Point Sequential OPRF"
+ },
+ "2506.01844": {
+  "title": "SmolVLA: A Vision-Language-Action Model for Affordable and Efficient Robotics",
+  "authors": [
+   "Mustafa Shukor",
+   "Dana Aubakirova",
+   "Francesco Capuano",
+   "Pepijn Kooijmans",
+   "Steven Palma",
+   "Adil Zouitine",
+   "Michel Aractingi",
+   "Caroline Pascal",
+   "Martino Russi",
+   "Andres Marafioti",
+   "Simon Alibert",
+   "Matthieu Cord",
+   "Thomas Wolf",
+   "Remi Cadene"
+  ],
+  "published": "2025-06-02",
+  "abstract": "Vision-language models (VLMs) pretrained on large-scale multimodal datasets encode rich visual and linguistic knowledge, making them a strong foundation for robotics. Rather than training robotic policies from scratch, recent approaches adapt VLMs into vision-language-action (VLA) models that enable natural language-driven perception and control. However, existing VLAs are typically massive--often with billions of parameters--leading to high training costs and limited real-world deployability. Moreover, they rely on academic and industrial datasets, overlooking the growing availability of community-collected data from affordable robotic platforms. In this work, we present SmolVLA, a small, efficient, and community-driven VLA that drastically reduces both training and inference costs, while retaining competitive performance. SmolVLA is designed to be trained on a single GPU and deployed on consumer-grade GPUs or even CPUs. To further improve responsiveness, we introduce an asynchronous inference stack decoupling perception and action prediction from action execution, allowing higher control rates with chunked action generation. Despite its compact size, SmolVLA achieves performance comparable to VLAs that are 10x larger. We evaluate SmolVLA on a range of both simulated as well as real-world robotic benchmarks and release all code, pretrained models, and training data."
  },
  "2506.02456": {
   "title": "VPI-Bench: Visual Prompt Injection Attacks for Computer-Use Agents",
@@ -8741,6 +8817,16 @@
   "published": "2026-09-29",
   "title": "Actions with Receipts: Jointly Binding Claims, Evidence, and Execution for Replayable Tool-Agent Auditing"
  },
+ "2610.00348": {
+  "title": "Removing the NEEDLE in the Haystack: Backdoor Removal in LLMs via Weight Orthogonalisation",
+  "authors": [
+   "Minoo Kim",
+   "Vasileios Lampos",
+   "George Drayson"
+  ],
+  "published": "2026-09-29",
+  "abstract": "Backdoor attacks can be implanted in Large Language Models (LLMs) during training, causing unwanted behaviour when a trigger appears in the input. Existing backdoor defences for LLMs attempt to remove the backdoor but inadvertently shift the model's output distribution to benign prompts, which can result in degraded model performance and safety. We propose NEEDLE, a training-free method for targeted backdoor removal. Once a trigger has been identified, our method estimates a backdoor direction and a refusal subspace through activation vectors, then applies sequential weight orthogonalisation to suppress the backdoor while preventing changes in refusal-related representations. NEEDLE requires neither a clean reference model nor the original poisoned training data. Evaluation is conducted across multiple model families and attack types. NEEDLE achieves the lowest mean Attack Success Rate (ASR) among the evaluated defences, including 0% on challenging code injection attacks, while resulting in the lowest KL divergence and minimal changes in capability and safety."
+ },
  "2610.00425": {
   "abstract": "Code generation has emerged as a central capability of large language models, with coding agents now able to produce functionally correct software projects from natural language prompts. However, functional correctness alone does not capture a critical dimension of generation quality: environment specification, defined as the accurate identification of the dependencies required to execute generated code, is equally critical. We develop an agent protocol for environment specification and introduce a three-layer framework comprising declared, runtime-installed, and necessary-and-sufficient dependencies to systematically assess coding agents for environment specification. Using this protocol, we evaluate the extent to which coding agents systematically misspecify software environment dependencies and how this misspecification varies across three agents, four languages, and fifty programming tasks. Our results show that current coding agents exhibit systematic generalization failures along this dimension, producing dependency specifications that are inconsistent, redundant, or incomplete in ways that functional tests do not detect. Across agents, dependency set agreement is as low as 7% for identical tasks, and newer agents show no meaningful improvement, suggesting the failure is not resolved by scale or recency. The largest divergence occurs between the declared and runtime dependency layers, implicating environment priors learned from the models' training distributions as the primary driver. Our findings establish environment specification as a distinct, measurable axis of code generation quality that current benchmarks do not capture, and motivate training objectives and evaluation protocols that jointly optimize for functional correctness and environmental portability.",
   "authors": [
@@ -9706,6 +9792,19 @@
   ],
   "published": "2026-10-15",
   "title": "Private Retrieval Augmented Generation via Random Projection"
+ },
+ "2610.22640": {
+  "title": "SAFETYEDIT: Sparse Internal Targets with Prompt-Wide Control for LLM Jailbreak Backdoors",
+  "authors": [
+   "Yutong Ke",
+   "Yansu Wang",
+   "Zeyu Zhang",
+   "Xihao Guo",
+   "Chongwen Zhao",
+   "Kaizhu Huang"
+  ],
+  "published": "2026-10-15",
+  "abstract": "Model-editing backdoors aim to induce harmful responses under a trigger while preserving ordinary behavior on untriggered input. Recent model-editing approaches target affirmative response prefixes through rank-one updates to a small subset of model weights. Yet when this prefix-level target is satisfied, the model may still revert to refusal or produce a coherent, apparently compliant response that does not address the request. To overcome this limitation, existing internal-representation approaches shift focus from output tokens to dense, high-dimensional compliance directions in latent space. Existing representation-level approaches rely on preservation constraints to maintain conditionality, motivating us to ask whether a smaller internal target can offer a different effectiveness-preservation trade-off. Motivated by the comparable control capability of single-coordinate interventions, we investigate a sparse refusal-related MLP coordinate as this target. We propose SAFETYEDIT, which optimizes a single refusal-related coordinate and uses KV-cache marking in early attention layers to propagate a prefix-trigger signal across subsequent instruction positions. On some checkpoints a downstream MLP reader converts this signal into control of the coordinate, while on others the propagated signal alone suffices; the method is defined by the sparse target rather than by a fixed writer-reader pair. Across four open-weight LLMs and three dataset groups, SAFETYEDIT achieves the highest triggered Guard ASR in 11 of 12 comparisons and the highest mean StrongREJECT score in all 12, relative to the baselines evaluated for each model. Crucially, comprehensive ablation and behavioral audits confirm generally minimal changes in untriggered behavior and general capabilities in the tested configurations."
  },
  "2610.22684": {
   "abstract": "Forecasting an unresolved event requires finding relevant evidence and deciding how strongly it supports each outcome. Yet outcome-based training of Large Language Model (LLM) forecasters often begins with preassembled evidence at a single prediction date, leaving evidence acquisition outside the learning loop. We introduce AlphaBet, an agentic reinforcement learning (RL) framework that trains a single LLM policy to search, reason, and report probabilities across multiple pre-resolution dates. Each dated forecast is scored by a proper scoring rule against the eventual outcome, allowing one resolved event to supervise decisions under different information states. We decompose forecasting regret into an evidence-acquisition gap and a probability-reporting gap, and show that Group Relative Policy Optimization (GRPO)'s standard-deviation normalization can distort the reporting target under multi-class proper scores. On GLM-4.5-Air, AlphaBet reduces the Brier score from 0.731 to 0.626 on Forecast-Dojo and from 0.612 to 0.528 on FutureX. Controlled ablations attribute these gains to multi-date training and show that they come from improvements in both information acquisition and probability reporting. Our empirical results validate that GRPO's std normalization degrades proper-scoring-rule performance while leaving top-outcome accuracy largely unchanged.",
@@ -14073,6 +14172,21 @@
   "published": "2026-12-17",
   "abstract": "As LLMs replace search engines as gateways to information, they increasingly shape which facts people encounter. We evaluate LLMs as potential echo chambers: informational environments that provide facts and opinions congenial to users' opinions. Treating each response as one random draw from the many claims a model can include in its responses, we measure how often each claim appears across groups of responses (about 54.9 million checks in total) and test whether this depends on the user's political ideology, across six LLMs. We find that models more often sample politically congenial claims, such that adding a liberal or conservative opinion to an otherwise neutral question substantially shifts the information models return toward the user's stated view. The informational differences between responses caused an overall gap in political lean of 37 percentage points, almost ten times natural response variation. These effects did not require a stated political opinion: when models instead received user memories derived from real partisans, with no mention of political affiliation, the same pattern emerged at a smaller magnitude. Even memories with no explicitly political content were enough to produce informational gaps between liberal-coded and conservative-coded users, and users with a personal stake in an issue received even more divergent information. Differences between ideological conditions were larger than differences between models, and all models leaned liberal overall. LLMs can thus act as informational echo chambers, personalizing not only their tone or agreement but also the facts they present."
  },
+ "2612.31017": {
+  "title": "How Do Stories Influence Online Conversations?",
+  "authors": [
+   "Joel Mire",
+   "Sophie Wu",
+   "Karina H. Halevy",
+   "Jocelyn J. Shen",
+   "Maria Antoniak",
+   "Steven R. Wilson",
+   "Andrew Piper",
+   "Maarten Sap"
+  ],
+  "published": "2026-12-18",
+  "abstract": "How does informal storytelling influence diverse online discourse? Narrative communication has been theorized as a means of persuasion and perspective-taking, yet prior research has mostly relied on lab experiments or narrow observational settings, limiting ecological validity. To address this gap, we conduct a matched observational study of narrative influence on various forms of reader perspective in $25{,}458$ conversations across $48$ online communities, using context-grounded LLM predictions of reader stance, empathy, and integrative reasoning. We further investigate how communicative intent and reader engagement moderate narrative influence. We find that while narrative communication has small positive associations with stance support and, more weakly, empathy in replies, it has a weak negative association with integrative reasoning, and that the heterogeneous storytelling contexts in social media complicate prominent psychological accounts of narrative influence. Altogether, our work advances understanding of narrative influence in naturalistic online settings, while identifying open questions at the intersection of narrative and online discourse."
+ },
  "2612.31175": {
   "title": "Converging Evidence for AI's Role in Reshaping Empirical Research Practices",
   "authors": [
@@ -14579,6 +14693,14 @@
   "published": "1985",
   "source": "crossref"
  },
+ "doi:10.1037/0022-3514.50.4.819": {
+  "title": "A value pluralism model of ideological reasoning.",
+  "authors": [
+   "Philip E. Tetlock"
+  ],
+  "published": "1986",
+  "source": "crossref"
+ },
  "doi:10.1037/0022-3514.53.1.5": {
   "title": "Paradoxical effects of thought suppression.",
   "authors": [
@@ -14597,6 +14719,15 @@
    "Jonathan W. Schooler"
   ],
   "published": "1991",
+  "source": "crossref"
+ },
+ "doi:10.1037/0022-3514.79.5.701": {
+  "title": "The role of transportation in the persuasiveness of public narratives.",
+  "authors": [
+   "Melanie C. Green",
+   "Timothy C. Brock"
+  ],
+  "published": "2000",
   "source": "crossref"
  },
  "doi:10.1037/0033-295x.93.1.23": {
@@ -14887,6 +15018,17 @@
    "David T. Mellor"
   ],
   "published": "2018",
+  "source": "crossref"
+ },
+ "doi:10.1073/pnas.2008389118": {
+  "title": "Personal experiences bridge moral and political divides better than facts",
+  "authors": [
+   "Emily Kubin",
+   "Curtis Puryear",
+   "Chelsea Schein",
+   "Kurt Gray"
+  ],
+  "published": "2021",
   "source": "crossref"
  },
  "doi:10.1073/pnas.2018340118": {
@@ -16233,6 +16375,15 @@
   "published": "2014",
   "source": "crossref"
  },
+ "doi:10.1177/0146167219853845": {
+  "title": "Strategic Storytelling: When Narratives Help Versus Hurt the Persuasive Power of Facts",
+  "authors": [
+   "Rebecca J. Krause",
+   "Derek D. Rucker"
+  ],
+  "published": "2019",
+  "source": "crossref"
+ },
  "doi:10.1177/1745691614545653": {
   "title": "Registered Replication Report",
   "authors": [
@@ -17088,6 +17239,15 @@
   "published": "2022",
   "source": "crossref",
   "title": "Test Design Under Falsification"
+ },
+ "doi:10.4324/9780367808426": {
+  "title": "Storylistening",
+  "authors": [
+   "Sarah Dillon",
+   "Claire Craig"
+  ],
+  "published": "2021",
+  "source": "crossref"
  },
  "doi:10.5040/9780815750352.ch-017": {
   "title": "Weaponized Interdependence and Networked Coercion",

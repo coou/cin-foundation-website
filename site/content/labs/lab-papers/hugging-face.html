@@ -1,377 +1,161 @@
 ---
 title: Hugging Face: Alignment and Governance Paper
-heading: Hardening the Hugging Face open-model hub with signed safetensors headers, poisoned-adapter scans, and federated cooperative mirrors
+heading: Canonical safetensors payload digests, sink capability leases, and Xet cooperative mirrors for Hugging Face
 eyebrow: Lab Technical Paper
-description: Five-part blueprint showing how Hugging Face extends safetensors, SmolLM, FineWeb, and LeRobot with signed provenance headers, leased sandboxes, and cooperative hub mirrors.
-reader: Leadership, Hub security, safetensors, SmolLM, and LeRobot maintainers at Hugging Face, open-source builders, and safety institutes.
-takeaway: Hugging Face can turn global open-weight distribution into a tamper-evident public commons by embedding signed safety receipts in safetensors headers, gating LeRobot actuators behind dead-man leases, and federating cooperative hub mirrors.
+description: Independent five-part wire-level study of Hugging Face auditing safetensors byte-offset signing, planted weight backdoors, UART servo braking, enclave canary checks, and Xet library mirrors.
+reader: Hub security and safetensors maintainers at Hugging Face, SmolLM and LeRobot builders, safety testers, and public procurement officers.
+takeaway: Hugging Face's safetensors loader and SmolLM2 or LeRobot releases anchor local open AI, while hard containment needs canonical tensor-slice digests, sink capability leases, UART servo brakes, and Xet library mirrors.
 template: page
 layout: wide
 section: labs
-lede: Hugging Face can turn global open-weight distribution into a tamper-evident public commons by embedding signed safety receipts in safetensors headers, gating LeRobot actuators behind dead-man leases, and federating cooperative hub mirrors.
+lede: Zero-code safetensors loading stops pickle exploits yet leaves planted weight backdoors and shared Spaces exposed, until detached byte-slice digests pair with 30-second sink leases, enclave canaries, and Xet mirrors.
 ---
 <section class="wrap">
   <nav class="lp-breadcrumb" aria-label="Lab paper navigation"><a href="/labs/">← All Interactive Labs</a><span>·</span><a href="/labs/lab-papers/">All Lab Papers</a><span>·</span><a href="/get-involved/labs/">For AI Labs</a><span>·</span><a href="/research/">Research Workspace</a></nav>
 
   <div class="prose wrap-narrow">
-    <p class="big">A neighborhood tool library thrives when every saw carries an inspected safety tag and local branches hold backup stock if the main warehouse floods.</p>
-    <p>Hugging Face built the distribution backbone of open-science AI. Safetensors stopped arbitrary pickle code execution during weight loading, while SmolLM, FineWeb, Transformers.js, and LeRobot let ordinary builders run models locally. Embedding cryptographic provenance in safetensors headers, gating LeRobot motors behind hardware dead-man leases, and mirroring the Hub across cooperative registries turns open distribution into resilient public infrastructure.</p>
+    <p class="big">Pull any <code>safetensors</code> file off the Hugging Face Hub, and check the first eight bytes that cross our local socket.</p>
+    <p>An 8-byte little-endian integer <code>N</code> frames <code>N</code> bytes of UTF-8 JSON listing tensor shapes and byte offsets plus string <code>__metadata__</code> keys. Our client reads that header via HTTP <code>Range</code> calls before raw tensor bytes map at offset <code>8 + N</code>. In Paris and New York, Hugging Face killed Python <code>pickle</code> loader exploits while putting out the 15-trillion-token <code>FineWeb</code> corpus<sup><a href="#fn1">1</a></sup> and 1.7B <code>SmolLM2</code> nets trained on 11 trillion tokens.<sup><a href="#fn2">2</a></sup> Browser WebGPU <code>Transformers.js</code> apps and <code>hf_xet</code> chunk storage ship right beside <code>LeRobot</code> arms run by <code>SmolVLA</code>.<sup><a href="#fn3">3</a></sup></p>
+    <p>Stopping loader code only shuts our outer door. Four deeper fault lines stay wide open on the wire for us. Custom Hub repos still ask callers for <code>trust_remote_code=True</code>, while weight blends and 4-bit rounding wake hidden triggers inside valid files. Shared <code>Spaces</code> boxes face tool-call breakouts and hobbyist <code>UART</code> servos lack brake stops. On top of that, one US Delaware C-Corp domain routes global open weights. Let's walk each fault down to the byte level.</p>
   </div>
 
   <div class="lp-dossier" role="region" aria-label="Hugging Face technical dossier">
     <div class="lp-dossier-head">
       <span>Global Open Model Hub, Safetensors &amp; Small-Model Lab</span>
-      <span>Jurisdiction: United States · Independent reading, no affiliation</span>
+      <span>Jurisdiction: United States &amp; France · Independent reading, no affiliation</span>
     </div>
     <div class="lp-dossier-grid">
       <div class="lp-dossier-cell">
         <span class="lp-dossier-label">Core Architecture</span>
-        <p>Open Model and Dataset Hub, safetensors zero-code loader, SmolLM and Transformers.js local runtimes, FineWeb open corpora, and LeRobot robotics kits.</p>
+        <p>Open Model and Dataset Hub on hf_xet chunks, safetensors zero-code loader, FineWeb 15T-token data, paired with SmolLM2, WebGPU Transformers.js, plus LeRobot or Reachy kits.</p>
       </div>
       <div class="lp-dossier-cell">
         <span class="lp-dossier-label">Primary Bottlenecks</span>
-        <p>Community adapter merges risk covert backdoors or safety erosion. Public leaderboards face gaming, and single-company hosting creates a central chokepoint.</p>
+        <p>trust_remote_code scripts and hidden weight or 4-bit backdoors, paired with archived gamed leaderboards, Spaces breakouts, unbraked UART arms, and single-company CDN chokepoints.</p>
       </div>
       <div class="lp-dossier-cell">
         <span class="lp-dossier-label">Existing Convergence</span>
-        <p>Safetensors eliminates loader code execution by design, while SmolLM, FineWeb, and LeRobot champion inspectable local intelligence with a 91/100 Atlas score.</p>
+        <p>Zero-code safetensors HTTP Range headers and open FineWeb or SmolLM2 data recipes, paired with Lighteval test runners and low-cost open robot hardware.</p>
       </div>
       <div class="lp-dossier-cell">
-        <span class="lp-dossier-label">CIN Integration Target</span>
-        <p>Signed safetensors safety headers, capability-leased sandbox profiles, LeRobot dead-man relay guards, and federated cooperative Hub mirrors.</p>
+        <span class="lp-dossier-label">What we propose</span>
+        <p>Canonical byte-slice Sigstore slips and 1:1 home vaults with 30-second sink leases, paired with UART brake watchdogs, open capture beacons, enclave canaries, and Xet library mirrors.</p>
       </div>
     </div>
   </div>
 
   <nav class="lp-toc" aria-label="Paper sections"><a href="#sec-1">01 · Alignment Bottlenecks</a><a href="#sec-2">02 · CIN Technical Integration</a><a href="#sec-3">03 · Inter-Lab Options</a><a href="#sec-4">04 · Government Options</a><a href="#sec-5">05 · Shared Economy</a></nav>
 
-  <figure class="explainer lp-arch-fig" id="ex-lp-hugging-face">
-    <style>
-      #ex-lp-hugging-face {
-        --ex-rule: #D6CBB8;
-        --ex-ink: #131014;
-        --ex-muted: #4A433A;
-        margin: 2rem 0 2.25rem;
-        padding: 1.35rem 0 1.15rem;
-        background: transparent;
-        border: 0;
-        border-top: 1px solid var(--ex-rule);
-        border-bottom: 1px solid var(--ex-rule);
-        border-radius: 0;
-        box-shadow: none;
-        color: var(--ex-ink);
-      }
-      #ex-lp-hugging-face .diagram-desktop { width: 100%; height: auto; display: block; }
-      #ex-lp-hugging-face .diagram-mobile { width: 100%; height: auto; display: none; }
-      @media (max-width: 640px) {
-        #ex-lp-hugging-face .diagram-desktop { display: none; }
-        #ex-lp-hugging-face .diagram-mobile { display: block; }
-      }
-      #ex-lp-hugging-face figcaption {
-        margin-top: 0.9rem;
-        padding-top: 0.7rem;
-        border-top: 1px solid var(--ex-rule);
-        font-size: 0.9rem;
-        line-height: 1.5;
-        color: var(--ex-muted);
-        text-align: left;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) #ex-lp-hugging-face {
-          --ex-rule: #322E3D;
-          --ex-ink: #EDE6DC;
-          --ex-muted: #A8A095;
-        }
-        :root:not([data-theme="light"]) #ex-lp-hugging-face rect[fill="#FAF3EA"],
-        :root:not([data-theme="light"]) #ex-lp-hugging-face rect[fill="#FFFDF9"],
-        :root:not([data-theme="light"]) #ex-lp-hugging-face rect[fill="#F4EBDD"] {
-          fill: #221F2A;
-        }
-        :root:not([data-theme="light"]) #ex-lp-hugging-face text[fill="#131014"],
-        :root:not([data-theme="light"]) #ex-lp-hugging-face text[fill="#4A433A"] {
-          fill: #EDE6DC;
-        }
-        :root:not([data-theme="light"]) #ex-lp-hugging-face text[fill="#0B3F30"] { fill: #8FD4B6; }
-        :root:not([data-theme="light"]) #ex-lp-hugging-face text[fill="#963E1D"] { fill: #F09D82; }
-        :root:not([data-theme="light"]) #ex-lp-hugging-face rect[stroke="#0B3F30"],
-        :root:not([data-theme="light"]) #ex-lp-hugging-face line[stroke="#0B3F30"] { stroke: #8FD4B6; }
-        :root:not([data-theme="light"]) #ex-lp-hugging-face rect[stroke="#963E1D"],
-        :root:not([data-theme="light"]) #ex-lp-hugging-face line[stroke="#963E1D"] { stroke: #F09D82; }
-        :root:not([data-theme="light"]) #ex-lp-hugging-face polygon[fill="#0B3F30"] { fill: #8FD4B6; }
-        :root:not([data-theme="light"]) #ex-lp-hugging-face polygon[fill="#963E1D"] { fill: #F09D82; }
-      }
-      [data-theme="dark"] #ex-lp-hugging-face {
-        --ex-rule: #322E3D;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-      }
-      [data-theme="dark"] #ex-lp-hugging-face rect[fill="#FAF3EA"],
-      [data-theme="dark"] #ex-lp-hugging-face rect[fill="#FFFDF9"],
-      [data-theme="dark"] #ex-lp-hugging-face rect[fill="#F4EBDD"] {
-        fill: #221F2A;
-      }
-      [data-theme="dark"] #ex-lp-hugging-face text[fill="#131014"],
-      [data-theme="dark"] #ex-lp-hugging-face text[fill="#4A433A"] {
-        fill: #EDE6DC;
-      }
-      [data-theme="dark"] #ex-lp-hugging-face text[fill="#0B3F30"] { fill: #8FD4B6; }
-      [data-theme="dark"] #ex-lp-hugging-face text[fill="#963E1D"] { fill: #F09D82; }
-      [data-theme="dark"] #ex-lp-hugging-face rect[stroke="#0B3F30"],
-      [data-theme="dark"] #ex-lp-hugging-face line[stroke="#0B3F30"] { stroke: #8FD4B6; }
-      [data-theme="dark"] #ex-lp-hugging-face rect[stroke="#963E1D"],
-      [data-theme="dark"] #ex-lp-hugging-face line[stroke="#963E1D"] { stroke: #F09D82; }
-      [data-theme="dark"] #ex-lp-hugging-face polygon[fill="#0B3F30"] { fill: #8FD4B6; }
-      [data-theme="dark"] #ex-lp-hugging-face polygon[fill="#963E1D"] { fill: #F09D82; }
-    </style>
-    <svg class="diagram-desktop" viewBox="0 0 920 260" role="img" aria-labelledby="ex-lp-hf-title ex-lp-hf-desc">
-      <title id="ex-lp-hf-title">Signed safetensors headers, SmolLM 1:1 local sandboxes, LeRobot dead-man relays, and federated Hub mirrors</title>
-      <desc id="ex-lp-hf-desc">Four-stage supply-chain architecture attaching SCITT provenance to safetensors headers, isolating SmolLM and Spaces inside AgentBound leases, gating LeRobot motors with dead-man relays, and mirroring weights across cooperative registries.</desc>
-      <rect x="0" y="0" width="920" height="260" fill="#FAF3EA"/>
-      <rect x="20" y="28" width="196" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
-      <text x="34" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 SAFETENSORS SCITT</text>
-      <text x="34" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Signed Weight Header</text>
-      <text x="34" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">FineWeb lineage hash</text>
-      <text x="34" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Adapter merge audits</text>
-      <text x="34" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Creator opt-out tags</text>
-
-      <line x1="216" y1="130" x2="252" y2="130" stroke="#0B3F30" stroke-width="2"/>
-      <polygon points="252,125 262,130 252,135" fill="#0B3F30"/>
-
-      <rect x="264" y="28" width="196" height="204" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
-      <text x="278" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 SANDBOX &amp; LEROBOT</text>
-      <text x="278" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Leased Execution</text>
-      <text x="278" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">AgentBound Spaces</text>
-      <text x="278" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">ACLE tool manifests</text>
-      <text x="278" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">IEC 61508 motor stops</text>
-
-      <line x1="460" y1="130" x2="496" y2="130" stroke="#963E1D" stroke-width="2"/>
-      <polygon points="496,125 506,130 496,135" fill="#963E1D"/>
-
-      <rect x="508" y="28" width="184" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
-      <text x="522" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 SMOLLM 1:1 EDGE</text>
-      <text x="522" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Zero-Egress Twin</text>
-      <text x="522" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Browser &amp; phone local</text>
-      <text x="522" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Sealed C2PA vault</text>
-      <text x="522" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Local speech scrub</text>
-
-      <line x1="692" y1="130" x2="728" y2="130" stroke="#0B3F30" stroke-width="2"/>
-      <polygon points="728,125 738,130 728,135" fill="#0B3F30"/>
-
-      <rect x="740" y="28" width="160" height="204" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
-      <text x="752" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 CO-OP MIRRORS</text>
-      <text x="752" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Federated Commons</text>
-      <text x="752" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Library Hub mirrors</text>
-      <text x="752" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Upkeep merit receipts</text>
-      <text x="752" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Mutual GPU clearing</text>
-    </svg>
-    <svg class="diagram-mobile" viewBox="0 0 320 536" role="img" aria-labelledby="ex-lp-hf-m-title ex-lp-hf-m-desc">
-      <title id="ex-lp-hf-m-title">Mobile four-stage CIN supply-chain and cooperative mirror blueprint for Hugging Face</title>
-      <desc id="ex-lp-hf-m-desc">Vertical mobile stack pairing SCITT-signed safetensors headers with AgentBound and LeRobot hardware leases, zero-egress SmolLM personal agents, and federated library mirrors.</desc>
-      <rect x="0" y="0" width="320" height="536" fill="#FAF3EA"/>
-      <rect x="10" y="10" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
-      <text x="24" y="34" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 SAFETENSORS SCITT</text>
-      <text x="24" y="56" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Signed Weight Header</text>
-      <text x="24" y="76" fill="#4A433A" font-family="sans-serif" font-size="11">FineWeb lineage hash</text>
-      <text x="24" y="94" fill="#4A433A" font-family="sans-serif" font-size="11">Adapter merge audits</text>
-      <text x="24" y="112" fill="#4A433A" font-family="sans-serif" font-size="11">Creator opt-out tags</text>
-
-      <line x1="160" y1="124" x2="160" y2="136" stroke="#0B3F30" stroke-width="2"/>
-      <polygon points="155,134 160,142 165,134" fill="#0B3F30"/>
-
-      <rect x="10" y="142" width="300" height="114" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
-      <text x="24" y="166" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 SANDBOX &amp; LEROBOT</text>
-      <text x="24" y="188" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Leased Execution</text>
-      <text x="24" y="208" fill="#4A433A" font-family="sans-serif" font-size="11">AgentBound Spaces</text>
-      <text x="24" y="226" fill="#4A433A" font-family="sans-serif" font-size="11">ACLE tool manifests</text>
-      <text x="24" y="244" fill="#4A433A" font-family="sans-serif" font-size="11">IEC 61508 motor stops</text>
-
-      <line x1="160" y1="256" x2="160" y2="268" stroke="#963E1D" stroke-width="2"/>
-      <polygon points="155,266 160,274 165,266" fill="#963E1D"/>
-
-      <rect x="10" y="274" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
-      <text x="24" y="298" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 SMOLLM 1:1 EDGE</text>
-      <text x="24" y="320" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Zero-Egress Twin</text>
-      <text x="24" y="340" fill="#4A433A" font-family="sans-serif" font-size="11">Browser &amp; phone local</text>
-      <text x="24" y="358" fill="#4A433A" font-family="sans-serif" font-size="11">Sealed C2PA vault</text>
-      <text x="24" y="376" fill="#4A433A" font-family="sans-serif" font-size="11">Local speech scrub</text>
-
-      <line x1="160" y1="388" x2="160" y2="400" stroke="#0B3F30" stroke-width="2"/>
-      <polygon points="155,398 160,406 165,398" fill="#0B3F30"/>
-
-      <rect x="10" y="406" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
-      <text x="24" y="430" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 CO-OP MIRRORS</text>
-      <text x="24" y="452" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Federated Commons</text>
-      <text x="24" y="472" fill="#4A433A" font-family="sans-serif" font-size="11">Library Hub mirrors</text>
-      <text x="24" y="490" fill="#4A433A" font-family="sans-serif" font-size="11">Upkeep merit receipts</text>
-      <text x="24" y="508" fill="#4A433A" font-family="sans-serif" font-size="11">Mutual GPU clearing</text>
-    </svg>
-    <figcaption>Extending safetensors with signed supply-chain provenance and federating Hub mirrors protects local builders from poisoned adapters and platform outages.</figcaption>
-  </figure>
-
   <section class="lp-sec" id="sec-1">
     <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Architecture and Alignment Bottlenecks</p>
-    <h2>Adapter supply-chain poisoning, shared-sandbox escapes, and central Hub chokepoints</h2>
+    <h2>Weight-space backdoors, archived leaderboards, Spaces escapes, and UART servo faults</h2>
     <div class="prose wrap-narrow">
-      <p>Hugging Face serves millions of open checkpoints, datasets, and browser-ready runtimes across universities, hospitals, and startups. Replacing unsafe Python pickle files with the zero-code safetensors format closed a major security hole. Yet three supply-chain risks now confront the Hub at scale.</p>
-      <p>Community weight merges and fine-tuned adapters can erode refusal circuits or plant covert triggers inside clean base models without triggering file-format scanners.<sup><a href="#fn1">1</a></sup> Public leaderboards also suffer from test-set contamination and sybil voting rings that push brittle models to the top.</p>
-      <p>Multi-tenant Spaces sandboxes face lateral breakout attempts when autonomous coding agents share host networks.<sup><a href="#fn2">2</a></sup> Venture-backed hosting also concentrates global open-weight distribution behind one commercial domain and export jurisdiction.</p>
-      <div class="lp-options-grid">
-        <div class="lp-option lp-option--warn">
-          <h3>Unverified adapter and merge lineage</h3>
-          <p>Subspace model merges and community adapters can strip safety guards or inject triggers without cryptographic parent-to-child audit trails.<sup><a href="#fn1">1</a></sup></p>
-        </div>
-        <div class="lp-option lp-option--warn">
-          <h3>Multi-tenant agent sandbox escapes</h3>
-          <p>Hosted Spaces and evaluation runners face lateral network attacks unless strict execution boundaries isolate every agent tool call.<sup><a href="#fn2">2</a></sup></p>
-        </div>
-        <div class="lp-option lp-option--warn">
-          <h3>Unbounded LeRobot hobbyist actuators</h3>
-          <p>Low-cost open robotic arms bring embodied AI into homes and classrooms where software crashes create moral crumple zones without hardware stops.<sup><a href="#fn4">4</a></sup></p>
-        </div>
-        <div class="lp-option lp-option--warn">
-          <h3>Single-platform distribution chokepoint</h3>
-          <p>Relying on one commercial registry leaves schools, clinics, and co-ops exposed to outages, takedowns, or investor policy pivots.</p>
-        </div>
-      </div>
-      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Weight-space model merging (Yang et al., 2024<sup><a href="#fn1">1</a></sup>) and multi-tenant agent execution (Bühler et al., 2025<sup><a href="#fn2">2</a></sup>) require cryptographic lineage verification before loading weights into a monogamous <code>1:1</code> extended-mind assistant (Clark &amp; Chalmers, 1998<sup><a href="#fn8">8</a></sup>; Bach, 2009) bound as a statutory information fiduciary (Balkin, 2016).</p></div></details></aside>
+      <p>To give Hugging Face's builders fair credit first, swapping Python <code>pickle</code> files for memory-mapped <code>safetensors</code> killed code execution on tensor load. Sharing full filter code for <code>FineWeb</code> over 96 Common Crawl dumps<sup><a href="#fn1">1</a></sup> plus <code>SmolLM2</code> data-mix tests<sup><a href="#fn2">2</a></sup> also broke the closed-data secrecy of big cloud labs.</p>
+      <p>Does banning <code>pickle</code> bytecode inside a weight file mean a Hub download is safe for us to run?</p>
+      <p>Not at all. Thousands of custom repos still ask users to pass <code>trust_remote_code=True</code>, pulling live Python scripts straight onto host cards. Pure tensor buffers hide weight attacks too. Task-math blends<sup><a href="#fn4">4</a></sup> and single-slot MLP edits<sup><a href="#fn5">5</a></sup> slip right past file parsers. Worse, Kazuki Egashira's team showed that a 16-bit Hub checkpoint can act clean in full precision yet turn hostile once users run 4-bit <code>GGUF</code> or <code>AWQ</code> rounding.<sup><a href="#fn6">6</a></sup></p>
+      <p>Black-box Hub upload checks can't catch every sleeper trigger either. Shafi Goldwasser's team proved that planted cryptographic backdoors in neural weights stay hidden from black-box tests.<sup><a href="#fn7">7</a></sup> Once open files land on our local disk, Andy Arditi's group showed over thirteen chat nets up to 72 billion weights that refusal sits on one linear stream vector erased in minutes.<sup><a href="#fn8">8</a></sup></p>
+      <p>Public scoreboards buckled next under Goodhart's law, where any public score turned into a prize target gets gamed hard until it fails as a yardstick. Leaked test sets and blend spam forced Hugging Face to archive both Open LLM Leaderboard v1 and v2.</p>
+      <p>Hosted <code>Spaces</code> boxes and community tool servers open a sharp live fault too. Poisoned dataset rows or model cards slip hidden orders into our feed via indirect prompt injection. Our coding bot then acts as a confused deputy, defined in security as a trusted tool tricked into spending owner rights on bad input. Checking 296 popular tool servers, Christoph Bühler's team found wide-open host access left lateral escapes easy.<sup><a href="#fn9">9</a></sup></p>
+      <p>Hardware and registry bottlenecks close out our risk map. Low-cost 3D-printed <code>LeRobot</code> <code>SO-100</code> and <code>SO-101</code> arms wire unchecked 1 Mbps half-duplex TTL <code>UART</code> chains to Feetech <code>STS3215</code> servos and USB <code>UVC</code> webcams. Fast <code>SmolVLA</code> action chunks keep firing if vision stalls.<sup><a href="#fn3">3</a></sup> That gap puts teachers and students in moral crumple zones where humans take blame for unbraked machine faults.<sup><a href="#fn10">10</a></sup> Routing global open weights from one venture-backed US Delaware C-Corp also locks in a principal-agent split between investor exit goals and commons uptime.</p>
+      <aside class="for-researchers"><details><summary>For researchers: planted backdoor hardness, rank-one refusal ablation, MCP sandbox escapes, and UART robotics buses</summary><div><p>While <code>safetensors</code> blocks deserialization RCE and <code>FineWeb</code> (15T tokens; Penedo et al., 2024, <code>arXiv:2406.17557</code><sup><a href="#fn1">1</a></sup>) plus <code>SmolLM2</code> (1.7B weights on 11T tokens; Ben Allal et al., 2025, <code>arXiv:2502.02737</code><sup><a href="#fn2">2</a></sup>) establish reproducible small-model baselines, weight-space <code>LoRA</code> and <code>TIES-Merging</code> blends (Yang et al., 2024, <code>arXiv:2408.07666</code><sup><a href="#fn4">4</a></sup>), sparse MLP refusal edits (<code>SAFETYEDIT</code>; Ke et al., 2026, <code>arXiv:2610.22640</code><sup><a href="#fn5">5</a></sup>), and quantization-activated backdoors (Egashira et al., 2024, <code>arXiv:2405.18137</code><sup><a href="#fn6">6</a></sup>) evade format parsers. Black-box upload probing faces formal planted-backdoor undetectability (Goldwasser et al., 2022, <code>arXiv:2204.06974</code><sup><a href="#fn7">7</a></sup>), and residual-stream refusal directions succumb to rank-one orthogonal projection (Arditi et al., 2024, <code>arXiv:2406.11717</code><sup><a href="#fn8">8</a></sup>). Multi-tenant tool hosts expose unrestricted <code>MCP</code> execution boundaries (296-server audit; Bühler et al., 2025, <code>arXiv:2510.21236</code><sup><a href="#fn9">9</a></sup>), while asynchronous <code>SmolVLA</code> chunked control (Shukor et al., 2025, <code>arXiv:2506.01844</code><sup><a href="#fn3">3</a></sup>) over unauthenticated 1 Mbps TTL <code>UART</code> servo chains creates moral-crumple-zone liability traps (Elish, 2019<sup><a href="#fn10">10</a></sup>).</p></div></details></aside>
     </div>
   </section>
 
   <section class="lp-sec" id="sec-2">
     <p class="lp-sec-kicker">Section 02 · CIN Technical Integration</p>
-    <h2>Signed safetensors headers, SmolLM 1:1 vaults, and LeRobot dead-man relays</h2>
+    <h2>Canonical byte-offset signing, sink capability leases, UART braking, and open capture beacons</h2>
     <div class="prose wrap-narrow">
-      <p>Safetensors already stores clean JSON metadata at the start of every weight file. Embedding signed supply-chain receipts inside that header lets any offline laptop verify FineWeb dataset lineage, creator opt-outs, and post-merge safety checks before loading tensors.</p>
-      <p>Compact SmolLM language weights, browser-native Transformers.js pipelines, and fast local speech models<sup><a href="#fn3">3</a></sup> run inside zero-egress household vaults. Outward network or filesystem actions require explicit capability leases.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></p>
-      <p>For LeRobot kits, shipping a reference passive hardware dead-man relay inline with servo power drops hobbyist and classroom arms safe when a local lease expires.<sup><a href="#fn4">4</a></sup></p>
-      <div class="lp-options-grid">
-        <div class="lp-option">
-          <h3>Supply-chain receipts in safetensors headers</h3>
-          <p>Embed verifiable dataset hashes, merge parent digests, and safety evaluation receipts directly inside safetensors JSON headers.</p>
-        </div>
-        <div class="lp-option">
-          <h3>Zero-egress SmolLM and speech twins</h3>
-          <p>Run compact SmolLM and local speech models inside browser and mobile vaults with zero cloud call-home.<sup><a href="#fn3">3</a>,<a href="#fn13">13</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Capability-leased Spaces manifests</h3>
-          <p>Ship default execution-boundary profiles and expiring capability leases alongside every Hub agent template and tool server.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>LeRobot hardware dead-man reference</h3>
-          <p>Pair open LeRobot servo boards with optical telemetry isolation and physical dead-man relays so operators never bear unfair liability.<sup><a href="#fn4">4</a></sup></p>
-        </div>
-      </div>
-      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>LeRobot cameras, tactile sensors, and local microphones synchronize in hardware <code>Device Time</code> under <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn9">9</a></sup> silicon attestation. Unidirectional optical data diodes and <code>IEC 61508</code> dead-man relays separate servo motor rails while enforcing transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018<sup><a href="#fn10">10</a></sup>). Across the personal Markov blanket (Friston, 2013<sup><a href="#fn11">11</a></sup>), a local <code>C2PA</code>/Merkle vault stays on the Private Autobiographical Ledger. Expiring <code>ACLE-MCP</code><sup><a href="#fn5">5</a></sup> Object-Capability leases (capability lease), selective zero-knowledge (ZK) proofs, and <code>k &gt;= 3f + 1</code> independent Byzantine corroboration govern the Public Attestation &amp; Escrow Ledger across <a href="/labs/sensor-boundary/">Sensor Boundary</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p></div></details></aside>
+      <p>Why can't we write a supply-chain signature straight into <code>safetensors</code> <code>__metadata__</code> and call our file sealed?</p>
+      <p>Check the byte math. Writing a signature string inside the UTF-8 JSON header changes header byte length <code>N</code>, shifting tensor start offset <code>8 + N</code> and mutating our outer SHA-256 hash. Detached OIDC <code>Sigstore</code> slips<sup><a href="#fn11">11</a></sup> and public transparency receipts<sup><a href="#fn12">12</a></sup> must instead sign the canonical tensor byte slice <code>[8 + N .. EOF]</code> sorted by tensor key. Clients pull and check that receipt via HTTP <code>Range</code> headers before weights map into RAM.</p>
+      <p>What stops an unplugged user from stripping detached receipts, passing <code>trust_remote_code=True</code>, or repacking tensors into unsigned <code>GGUF</code> shards?</p>
+      <p>Nothing on that offline box. Five lines of Python skip any voluntary header tag once weights leave the Hub. Think of foil batch seals crimped onto hospital drug vials paired with hard dose locks on bedside IV pumps. Foil seals on glass bottles don't stop someone in a garage from prying a cap loose.</p>
+      <p>Clinic nurses still check intact lot seals so wards never hang fake stock by mistake, while smart bedside pumps block rogue syringes right at the patient's line. Our byte-slice digests protect honest clinics and builders from poisoned Hub pulls, while stripped offline forks hit hard locks at live execution sinks.</p>
+      <p>Compact 1.7B <code>SmolLM2</code> files<sup><a href="#fn2">2</a></sup> and fast speech nets<sup><a href="#fn13">13</a></sup> plus WebGPU <code>Transformers.js</code> apps run on unified home RAM.<sup><a href="#fn14">14</a></sup> Each model sits inside a <code>1:1</code> vault built as an information fiduciary, defined in law as an agent loyal to one person alone with zero cloud call-home.<sup><a href="#fn15">15</a></sup> Household vaults and hosted <code>Spaces</code> boxes both drop standing keys.</p>
+      <p>Declarative <code>AgentBound</code> rules, built from server code at 80.9 percent accuracy,<sup><a href="#fn9">9</a></sup> pair with 30-second sink capability leases, defined as short passes scoped strictly to one file path or socket.<sup><a href="#fn16">16</a>,<a href="#fn17">17</a></sup> Dual-parser taint tracking<sup><a href="#fn18">18</a></sup> pens repo text in data slots, and leftover key-value caches are wiped clean whenever a bad step rolls back.<sup><a href="#fn19">19</a></sup></p>
+      <p>Classroom <code>LeRobot</code> kits need real bus fixes instead of fake server chips. Low-cost <code>SO-100</code> and <code>SO-101</code> arms with USB <code>UVC</code> webcams don't carry enclave silicon, and cutting raw 12-volt power mid-reach drops a heavy arm onto a student's hand under gravity. We put an inline microcontroller watchdog on the 1 Mbps TTL <code>UART</code> servo bus behind one-way optical telemetry isolation. When a local lease expires, our chip runs <code>STS3215</code> damping ramps before cutting torque, locks mechanical holding brakes on <code>Reachy</code> joints, and trips the backup hardware dead-man power relay.</p>
+      <p>As <code>LeRobot</code> and <code>Reachy</code> cameras enter schools and clinics, we don't blind lenses or scrub room audio into closed vendor clouds. Active robots send open capture beacons over local radio so every student or guest, even someone carrying zero gear, knows capture is live and checks shared room logs via a personal or school agent. School and household agents settle perception feeds under mutual net-zero transparency at machine speed, while campus radio receivers flag silent cameras and bar unagreed harvesters from shared clearing.</p>
+      <aside class="for-researchers"><details><summary>For researchers: canonical [8+N..EOF] Sigstore/SCITT digests, 1:1 fiduciary sandboxes, UART braking relays, and open capture beacons</summary><div><p>To avoid JSON header length mutation, detached <code>Sigstore</code> OIDC bundles (Newman, Meyers, &amp; Torres-Arias, 2022<sup><a href="#fn11">11</a></sup>) and <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn12">12</a></sup>) receipts sign canonicalized tensor byte slices <code>[8 + N .. EOF]</code>. Local <code>1:1</code> fiduciary vaults audited under <code>SovereignPA-Bench</code> (Liu, 2026, <code>arXiv:2607.05363</code><sup><a href="#fn15">15</a></sup>) execute <code>SmolLM2</code><sup><a href="#fn2">2</a></sup> and <code>Marimba</code> speech models (Amadori, 2026, <code>arXiv:2611.18330</code><sup><a href="#fn13">13</a></sup>) on unified edge memory (<code>EdgeAgent</code>; Long et al., 2026, <code>arXiv:2610.03394</code><sup><a href="#fn14">14</a></sup>) above an append-only <code>C2PA</code> vault. Execution sinks enforce <code>AgentBound</code> profiles (80.9% synthesis accuracy; Bühler et al., 2025<sup><a href="#fn9">9</a></sup>), <code>ACLE-MCP</code> <code>Object-Capability</code> leases (Ding et al., 2026, <code>arXiv:2609.02690</code><sup><a href="#fn16">16</a></sup>; <a href="/labs/protocol-inspector/">Protocol Inspector</a>), <code>CapScope</code> harnesses (Bouras, Dai, &amp; Mechtaev, 2026, <code>arXiv:2609.08371</code><sup><a href="#fn17">17</a></sup>), <code>CaMeL</code> taint separation (Debenedetti et al., 2025, <code>arXiv:2503.18813</code><sup><a href="#fn18">18</a></sup>), and <code>KV-cache</code> rollback wipes (Zhang &amp; Yang, 2026, <code>arXiv:2608.15939</code><sup><a href="#fn19">19</a></sup>). On <code>LeRobot</code> 1 Mbps TTL <code>UART</code> chains, optical data diodes and damped-ramp microcontrollers precede <code>IEC 61508</code> dead-man relays (with mechanical holding brakes on <code>Reachy</code>), while embodied sensors broadcast open capture beacons negotiating machine-speed mutual net-zero transparency (<code>Delta I = 0</code>) across the Markov blanket (<a href="/labs/sensor-boundary/">Sensor Boundary</a>).</p></div></details></aside>
     </div>
   </section>
 
   <section class="lp-sec" id="sec-3">
     <p class="lp-sec-kicker">Section 03 · Inter-Lab Coordination Options</p>
-    <h2>Tamper-evident leaderboard proofs and automated post-merge safety scanning</h2>
+    <h2>Replacing zkLLM upload vaporware with enclave canary suites and white-box weight audits</h2>
     <div class="prose wrap-narrow">
-      <p>The Open LLM Leaderboard shapes engineering priorities across hundreds of open-weight teams, making evaluation integrity a first-order safety lever. Moving from static public test splits to rotating, cryptographically attested evaluation harnesses stops benchmark gaming cold.</p>
-      <p>Pairing Hub upload pipelines with zero-knowledge evaluation proofs<sup><a href="#fn6">6</a></sup> and automated post-merge refusal checks<sup><a href="#fn1">1</a></sup> flags poisoned community adapters before downstream developers pull them into production.</p>
-      <p>Cross-lab incident sharing around hosted agent sandboxes also hardens container egress rules across every open-source registry and cloud runner.<sup><a href="#fn2">2</a></sup></p>
-      <div class="lp-options-grid">
-        <div class="lp-option">
-          <h3>Automated post-merge safety retention</h3>
-          <p>Scan uploaded fine-tune adapters and merged checkpoints automatically to flag degraded refusal boundaries or backdoor triggers.<sup><a href="#fn1">1</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Held-out zero-knowledge leaderboard receipts</h3>
-          <p>Grade flagship releases on sealed canary splits and pin zero-knowledge evaluation receipts directly onto model cards.<sup><a href="#fn6">6</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Cross-registry sandbox egress rules</h3>
-          <p>Standardize network-isolated container profiles across Hub Spaces and peer research clouds to block lateral agent breakouts.<sup><a href="#fn2">2</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Creator consent and opt-out digests</h3>
-          <p>Publish machine-verifiable opt-out compliance proofs across FineWeb and community dataset cards so labs honor artist and writer choices.</p>
-        </div>
-      </div>
-      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Binding safetensors model cards to <code>zkLLM</code><sup><a href="#fn6">6</a></sup> evaluation proofs and post-merge audits (Yang et al., 2024<sup><a href="#fn1">1</a></sup>) on <code>IETF SCITT</code> RFC 9943<sup><a href="#fn12">12</a></sup> transparency logs gives open-weight ecosystems cryptographic supply-chain parity with audited aviation software.</p></div></details></aside>
+      <p>Can <code>zkLLM</code> zero-knowledge proofs grade community files across Hub upload queues and public leaderboards?</p>
+      <p>Not by five orders of magnitude. Making one <code>zkLLM</code> proof<sup><a href="#fn20">20</a></sup> for a single pass of a dense 13-billion-weight net burns about fifteen minutes of GPU time. Proof circuits lack multi-token decoding or 4-bit <code>GGUF</code> kernels and break on floating-point batch drift across GPU tensor cores.<sup><a href="#fn21">21</a></sup></p>
+      <p>We swap dead per-token proofs for hardware remote attestation, defined as chip quotes proving exact container code and sealed RAM inside confidential GPU rooms.<sup><a href="#fn22">22</a></sup> Peer labs run Hugging Face <code>Lighteval</code> suites over rotating canary splits inside double-blind chip enclaves.<sup><a href="#fn23">23</a></sup> Each run prints sampled replay slips that caught 1,275 of 1,280 hidden weight swaps in trials while keeping canary questions shut in chip RAM.<sup><a href="#fn24">24</a></sup> That stops adverse selection, meaning honest open teams getting buried on poisoned scoreboards by test-set cheaters.</p>
+      <p>Since Goldwasser's hardness bound<sup><a href="#fn7">7</a></sup> rules out black-box trigger proof on public uploads, our Hub checks use scalable oversight so fast automated monitors screen untrusted forks before model-card badges pin.<sup><a href="#fn25">25</a></sup> Orphan blends missing parent-to-child byte digests and reproducible merge scripts<sup><a href="#fn4">4</a></sup> are flagged on sight.</p>
+      <p>Upload runners next compare 16-bit and 4-bit outputs on canary prompts to catch rounding-woken payloads.<sup><a href="#fn6">6</a></sup> White-box scanners also check inner residual-stream vectors and sparse MLP slots for refusal cuts or hijacked paths.<sup><a href="#fn5">5</a>,<a href="#fn26">26</a></sup> Clean runs then log public transparency slips<sup><a href="#fn12">12</a></sup> beside verified <code>FineWeb</code> creator opt-out hashes.<sup><a href="#fn1">1</a></sup></p>
+      <aside class="for-researchers"><details><summary>For researchers: zkLLM prover intractability, RATS double-blind Lighteval enclaves, OPCSR receipts, and white-box subspace scans</summary><div><p>Because <code>zkLLM</code> requires ~15 GPU-minutes per single 13B forward pass (Sun, Li, &amp; Zhang, 2024, <code>arXiv:2404.16109</code><sup><a href="#fn20">20</a></sup>) and fails under <code>IEEE-754</code> batch non-determinism (Yuan et al., 2025, <code>arXiv:2506.09501</code><sup><a href="#fn21">21</a></sup>), post-Leaderboard-v2 evaluations run <code>Lighteval</code> inside <code>IETF RATS</code> (<code>RFC 9334</code>) attested <code>Intel TDX</code> + <code>NVIDIA H100</code> enclaves (Wang et al., 2026, <code>arXiv:2607.19353</code><sup><a href="#fn22">22</a></sup>; Trask et al., 2026, <code>arXiv:2611.12604</code><sup><a href="#fn23">23</a></sup>) emitting <code>Optimistic Proof-Carrying Sampled Replay</code> receipts (<code>OPCSR</code>; 1,275/1,280 tamper detection; Hu et al., 2026, <code>arXiv:2610.00327</code><sup><a href="#fn24">24</a></sup>) onto <code>IETF SCITT</code> logs.<sup><a href="#fn12">12</a></sup> Upload checks under <code>AI Control</code> monitors (Greenblatt et al., 2023, <code>arXiv:2312.06942</code><sup><a href="#fn25">25</a></sup>) pair 4-bit quantization differential suites (Egashira et al., 2024<sup><a href="#fn6">6</a></sup>) with white-box weight orthogonalisation and sparse MLP audits (<code>NEEDLE</code>; Kim, Lampos, &amp; Drayson, 2026, <code>arXiv:2610.00348</code><sup><a href="#fn26">26</a></sup>; Ke et al., 2026<sup><a href="#fn5">5</a></sup>).</p></div></details></aside>
     </div>
   </section>
 
   <section class="lp-sec" id="sec-4">
     <p class="lp-sec-kicker">Section 04 · Government and Sovereign Engagement Options</p>
-    <h2>Federated public-library Hub mirrors and zero-burden open-source compliance</h2>
+    <h2>Chunk-deduplicated Xet library mirrors, maintainer safe harbor, and signed Hub bot lanes</h2>
     <div class="prose wrap-narrow">
-      <p>Broad regulatory rules written for trillion-parameter commercial clouds can crush student researchers and volunteer maintainers if every small adapter upload requires costly legal filings. Automated cryptographic model cards protect open science while giving regulators real provenance.</p>
-      <p>National libraries, public universities, and EuroHPC or NAIRR centers can co-host federated content-addressed mirrors of audited safetensors and FineWeb archives. Schools and municipal agencies then never depend on a single corporate host.</p>
-      <p>Autonomous Hub webhooks and deployment agents travel over signed Second Road machine channels carrying accountable sponsor credentials.<sup><a href="#fn7">7</a></sup></p>
-      <div class="lp-options-grid">
-        <div class="lp-option">
-          <h3>Federated national library mirrors</h3>
-          <p>Mirror content-addressed safetensors and FineWeb releases across public universities and national libraries for sovereign resilience.</p>
-        </div>
-        <div class="lp-option">
-          <h3>Automated EU AI Act lineage cards</h3>
-          <p>Generate machine-readable training summary and safety receipts automatically so small open-source teams meet transparency rules effortlessly.</p>
-        </div>
-        <div class="lp-option">
-          <h3>Safe harbor for open-weight maintainers</h3>
-          <p>Keep liability anchored on reckless downstream deployers when upstream maintainers publish honest signed capability bounds.<sup><a href="#fn4">4</a>,<a href="#fn7">7</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Signed machine lanes for automated hub bots</h3>
-          <p>Require automated scraping, build, and deployment agents to authenticate over signed machine lanes with revocable leases.<sup><a href="#fn7">7</a></sup></p>
-        </div>
-      </div>
-      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Accountable agent governance (Kolt, 2025<sup><a href="#fn7">7</a></sup>) and automated <code>IETF SCITT</code> RFC 9943<sup><a href="#fn12">12</a></sup> provenance headers protect volunteer open-source contributors from moral-crumple-zone liability shifts (Elish, 2019<sup><a href="#fn4">4</a></sup>) across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
+      <p>Who pays the petabyte cloud egress bill if cash-strapped public libraries try to mirror the Hugging Face Hub?</p>
+      <p>Raw S3 bucket copies would drain college and library budgets in weeks. Follow the chunks. Hugging Face's <code>hf_xet</code> engine fixes that wire cost by slicing weight files and <code>FineWeb</code> Parquet shards into content-defined 64-kilobyte chunks packed in immutable blocks. Fine-tuned forks and 4-bit variants share almost all base byte chunks. Linking <code>hf_xet</code> chunk caches over <code>EuroHPC</code> or <code>NAIRR</code> hubs, national libraries, and zero-peering campus pipes like <code>GÉANT</code> or <code>Internet2</code> slashes replication marginal cost while breaking single-domain US outage risk.</p>
+      <p>Thick compliance forms built for giant cloud monopolies invite regulatory capture when big vendors push rules that crush unpaid open-source coders. Blank exemptions bring moral hazard on the flip side, meaning careless commercial deployers pocket fast profit while shifting harm onto neighbors. Automated lineage cards built straight from canonical <code>safetensors</code> byte receipts let student teams meet EU AI Act summary rules at zero legal cost. Statutory liability stays pinned on high-risk commercial deployers.<sup><a href="#fn10">10</a>,<a href="#fn27">27</a></sup></p>
+      <p>Automated Hub scrapers and CI build or webhook bots ride signed machine lanes tied to named human sponsors<sup><a href="#fn27">27</a></sup> and short capability leases.<sup><a href="#fn16">16</a></sup> Abusive crawler floods are cut in milliseconds without blocking human readers. When public clinics or city desks run open Hub models, Nicholas Caputo's Scrutable State bar<sup><a href="#fn28">28</a></sup> enforces summary vacatur. Any automated city ruling missing a verified byte digest and replay slip<sup><a href="#fn24">24</a></sup> is void on sight.</p>
+      <aside class="for-researchers"><details><summary>For researchers: hf_xet content-defined chunk federation, deployer-anchored safe harbor, and Scrutable State vacatur</summary><div><p>Content-defined 64 KB chunk deduplication in <code>hf_xet</code> eliminates redundant multi-cloud S3 egress across derivative checkpoints on academic research backbones (<code>GÉANT</code>, <code>Internet2</code>, <code>EuroHPC</code>, <code>NAIRR</code>). Automated <code>IETF SCITT</code> (<code>RFC 9943</code><sup><a href="#fn12">12</a></sup>) lineage manifests protect upstream volunteer maintainers from moral-crumple-zone liability transfers (Elish, 2019<sup><a href="#fn10">10</a></sup>), while automated Hub agents authenticate over signed <code>MCP</code>/<code>A2A</code> QUIC channels with human principal accountability (Kolt, 2025, <code>arXiv:2501.07913</code><sup><a href="#fn27">27</a></sup>) and <code>ACLE-MCP</code> leases.<sup><a href="#fn16">16</a></sup> Public-sector deployments enforce Scrutable State summary vacatur on unattested model rulings (Caputo, 2026, <code>arXiv:2602.09678</code><sup><a href="#fn28">28</a></sup>) across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
     </div>
   </section>
 
   <section class="lp-sec" id="sec-5">
     <p class="lp-sec-kicker">Section 05 · Safe Frontier Adoption and Macroeconomic Stability</p>
-    <h2>Federated cooperative registries, maintainer upkeep receipts, and mutual GPU clearing</h2>
+    <h2>Local-first civic tools, classroom solo-flight drills, and procurement-tied Meidner equity</h2>
     <div class="prose wrap-narrow">
-      <p>Thousands of unpaid maintainers clean datasets, fix tokenizer bugs, quantize SmolLM checkpoints, and calibrate LeRobot arms that commercial firms monetize daily.<sup><a href="#fn14">14</a></sup> Sustaining that invisible labor directly keeps the open AI commons healthy and independent.</p>
-      <p>Public compute utilities and enterprise users fund upstream dataset, safety, and library stewards through non-transferable upkeep receipts<sup><a href="#fn14">14</a></sup> recorded transparently alongside local-first community software tools.<sup><a href="#fn13">13</a></sup></p>
-      <p>Shared model registries can transition toward multi-stakeholder cooperative governance backed by statutory Rudolf Meidner equity. Regional mutual credit clearing<sup><a href="#fn16">16</a></sup> then ensures that open intelligence enriches every neighborhood.</p>
-      <div class="lp-options-grid">
-        <div class="lp-option">
-          <h3>Non-transferable maintainer receipts</h3>
-          <p>Direct public and enterprise upkeep funding to safetensors, tokenizer, dataset, and safety-eval maintainers with zero speculative tokens.<sup><a href="#fn14">14</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Browser-local zero-rent civic tools</h3>
-          <p>Empower schools, clinics, and co-ops to run offline Transformers.js and SmolLM assistants on modest hardware rent-free.<sup><a href="#fn13">13</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Multi-stakeholder mirror cooperatives</h3>
-          <p>Anchor long-term Hub stewardship in builder, educator, and library cooperatives reinforced by statutory Meidner equity trusts.</p>
-        </div>
-        <div class="lp-option">
-          <h3>Reciprocal GPU and dataset clearing</h3>
-          <p>Let regional labs, makerspaces, and co-ops exchange evaluation compute and localized speech corpora via zero-interest mutual credit.<sup><a href="#fn16">16</a></sup></p>
-        </div>
-      </div>
-      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>On the Wide Network Ledger, local-first software execution (Kleppmann et al., 2019<sup><a href="#fn13">13</a></sup>) and non-transferable open-source upkeep receipts (Meluso et al., 2024<sup><a href="#fn14">14</a></sup>) anchor Universal Basic Services. Statutory Rudolf Meidner (1978) cooperative equity, polycentric commons governance (Ostrom, 2010<sup><a href="#fn15">15</a></sup>), and counter-cyclical mutual credit clearing (Stodder, 2009<sup><a href="#fn16">16</a></sup>) prevent enclosure of the open-weight commons.</p></div></details></aside>
+      <p>Pairing Apache-2.0 <code>SmolLM2</code><sup><a href="#fn2">2</a></sup> and browser <code>Transformers.js</code> or <code>LeRobot</code> kits<sup><a href="#fn3">3</a></sup> with library GPU racks run as Universal Basic Services slashes Coasean transaction cost on the software buy-or-build split.<sup><a href="#fn29">29</a>,<a href="#fn30">30</a></sup> Schools and rural clinics or worker co-ops build and own local-first tools<sup><a href="#fn31">31</a></sup> instead of paying monthly SaaS API economic rent.<sup><a href="#fn32">32</a></sup></p>
+      <p>Smooth local bots still set a learning trap under the ironies of automation. Students who lean all week on <code>SmolLM2</code> code hints or pre-trained <code>SmolVLA</code> arm scripts suffer deskilling right before a servo binds or camera aim drifts. Our school and clinic setups schedule weekly solo-flight hours plus quick self-check prompts, cutting mental offloading roughly in half in controlled runs.<sup><a href="#fn33">33</a></sup></p>
+      <p>Open stacks rest on unseen care work too: polls show 50.1 percent of open-source upkeep tasks get zero pay.<sup><a href="#fn32">32</a></sup> Non-traded upkeep slips logged on verified <code>safetensors</code> or tokenizer and <code>LeRobot</code> commits route public support to coders without crypto coins or scalar social scores. Regional colleges and makerspaces then settle spare night GPU hours for local speech or robot datasets over zero-interest mutual credit clearinghouses.<sup><a href="#fn34">34</a></sup></p>
+      <p>How can a venture-backed Delaware C-Corp registry move toward cooperative ownership without setting off cross-border capital flight?</p>
+      <p>History warns us. Lone home share taxes fail. When Sweden's 1983 to 1991 <em>Löntagarfonder</em> tied Rudolf Meidner's profit stock pools<sup><a href="#fn35">35</a></sup> to domestic charters alone, boards fought dilution and shifted new cash and IP abroad until repeal. Under polycentric commons rules<sup><a href="#fn34">34</a></sup> on <a href="/labs/shared-horizon/">Shared Horizon</a>, statutory Rudolf Meidner stock streaming binds instead to immobile club goods, defined in economics as shared market perks reserved for members who pay in. Those perks cover college and city bid standing,<sup><a href="#fn35">35</a></sup> zero-peering campus transit for enterprise Hub tiers, plus court audit-log clearing.<sup><a href="#fn12">12</a></sup></p>
+      <p>Even with Xet library mirrors and bid-tied stock trusts live, Hugging Face's small-model path leaves one sharp boundary knot open for us. Every data-centric jump that packs stronger code and lab or robot skill into sub-2B files frees rural clinics from three-lab cloud cartels.</p>
+      <p>That exact squeeze drops the hardware floor for an unplugged user to cut refusal vectors<sup><a href="#fn8">8</a></sup> or plant hidden triggers<sup><a href="#fn7">7</a></sup> on one home laptop beyond any mirror's sight. Suppose weight edits keep outrunning white-box vector checks.<sup><a href="#fn26">26</a></sup> Open-science coders and library co-ops will then face a hard call between raw <code>safetensors</code> downloads and enclave-checked town mirrors without rebuilding the closed API cartel open weights set out to break.</p>
+      <aside class="for-researchers"><details><summary>For researchers: Coasean local-first synthesis, anti-deskilling solo practice, OSS upkeep attribution, and club-good Meidner equity</summary><div><p>Local <code>SmolLM2</code><sup><a href="#fn2">2</a></sup> and WebGPU <code>Transformers.js</code> deployments over local-first <code>CRDT</code> storage (Kleppmann et al., 2019, <code>doi:10.1145/3359591.3359737</code><sup><a href="#fn31">31</a></sup>) lower Coasean software buy-or-build thresholds (Klotz, 2026, <code>arXiv:2604.26482</code><sup><a href="#fn29">29</a></sup>; Malo, Yu, &amp; Qiu, 2026, <code>arXiv:2610.30307</code><sup><a href="#fn30">30</a></sup>) while countering automation rent concentration (Korinek &amp; Stiglitz, 2017, <code>doi:10.3386/w24174</code><sup><a href="#fn32">32</a></sup>). Deployments pair anti-deskilling solo practice (<code>OR = 0.47</code>; Maier et al., 2026, <code>arXiv:2609.20143</code><sup><a href="#fn33">33</a></sup>) with <code>Data Shapley</code> invisible-upkeep attribution (50.1% unpaid OSS tasks; Meluso et al., 2024, <code>arXiv:2401.06889</code><sup><a href="#fn32">32</a></sup>) and counter-cyclical mutual credit under polycentric governance (Stodder, 2009, <code>doi:10.1016/j.jebo.2009.06.002</code><sup><a href="#fn34">34</a></sup>; Ostrom, 2010, <code>doi:10.1257/aer.100.3.641</code><sup><a href="#fn34">34</a></sup>). Binding Rudolf Meidner (1978<sup><a href="#fn35">35</a></sup>) share issuance to public-procurement club goods (Johnson et al., 2024, <code>arXiv:2411.04994</code><sup><a href="#fn35">35</a></sup>), academic backbone peering, and <code>IETF SCITT</code> clearing<sup><a href="#fn12">12</a></sup> counters 1983 to 1991 Swedish <em>Löntagarfonder</em> Delaware C-Corp flight while leaving the sub-2B raw-download versus enclave-mirror threshold open.</p></div></details></aside>
     </div>
   </section>
 
   <div class="prose wrap-narrow">
     <section class="footnotes">
       <ol>
-        <li id="fn1">Enneng Yang, Li Shen, and Guibing Guo, "Model Merging in LLMs, MLLMs, and Beyond: Methods, Theories, Applications and Opportunities" (2024), <a href="https://arxiv.org/abs/2408.07666">arxiv.org/abs/2408.07666</a>.</li>
-        <li id="fn2">Christoph Bühler, Matteo Biagiola, and Luca Di Grazia, "AgentBound: Securing Execution Boundaries of AI Agents" (2025), <a href="https://arxiv.org/abs/2510.21236">arxiv.org/abs/2510.21236</a>.</li>
-        <li id="fn3">Solano Amadori, "Marimba: A System One Model for Speech" (2026), <a href="https://arxiv.org/abs/2611.18330">arxiv.org/abs/2611.18330</a>.</li>
-        <li id="fn4">Madeleine Clare Elish, "Moral Crumple Zones: Cautionary Tales in Human-Robot Interaction" (2019), <a href="https://doi.org/10.17351/ests2019.260">doi.org/10.17351/ests2019.260</a>.</li>
-        <li id="fn5">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
-        <li id="fn6">Haochen Sun, Jason Li, and Hongyang Zhang, "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
-        <li id="fn7">Noam Kolt, "Governing AI Agents" (2025), <a href="https://arxiv.org/abs/2501.07913">arxiv.org/abs/2501.07913</a>.</li>
-        <li id="fn8">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
-        <li id="fn9">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
-        <li id="fn10">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
-        <li id="fn11">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</li>
+        <li id="fn1">Guilherme Penedo, Hynek Kydlíček, Loubna Ben allal, Anton Lozhkov, Margaret Mitchell, Colin Raffel, Leandro Von Werra, and Thomas Wolf, "The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale" (2024), <a href="https://arxiv.org/abs/2406.17557">arxiv.org/abs/2406.17557</a>.</li>
+        <li id="fn2">Loubna Ben Allal, Anton Lozhkov, Elie Bakouch, Gabriel Martín Blázquez, Guilherme Penedo, Lewis Tunstall, et al., "SmolLM2: When Smol Goes Big -- Data-Centric Training of a Small Language Model" (2025), <a href="https://arxiv.org/abs/2502.02737">arxiv.org/abs/2502.02737</a>.</li>
+        <li id="fn3">Mustafa Shukor, Dana Aubakirova, Francesco Capuano, Pepijn Kooijmans, Steven Palma, Adil Zouitine, et al., "SmolVLA: A Vision-Language-Action Model for Affordable and Efficient Robotics" (2025), <a href="https://arxiv.org/abs/2506.01844">arxiv.org/abs/2506.01844</a>.</li>
+        <li id="fn4">Enneng Yang, Li Shen, Guibing Guo, Xingwei Wang, Xiaochun Cao, Jie Zhang, and Dacheng Tao, "Model Merging in LLMs, MLLMs, and Beyond: Methods, Theories, Applications and Opportunities" (2024), <a href="https://arxiv.org/abs/2408.07666">arxiv.org/abs/2408.07666</a>.</li>
+        <li id="fn5">Yutong Ke, Yansu Wang, Zeyu Zhang, Xihao Guo, Chongwen Zhao, Kaizhu Huang, et al., "SAFETYEDIT: Sparse Internal Targets with Prompt-Wide Control for LLM Jailbreak Backdoors" (2026), <a href="https://arxiv.org/abs/2610.22640">arxiv.org/abs/2610.22640</a>.</li>
+        <li id="fn6">Kazuki Egashira, Mark Vero, Robin Staab, Jingxuan He, and Martin Vechev, "Exploiting LLM Quantization" (2024), <a href="https://arxiv.org/abs/2405.18137">arxiv.org/abs/2405.18137</a>.</li>
+        <li id="fn7">Shafi Goldwasser, Michael P. Kim, Vinod Vaikuntanathan, and Or Zamir, "Planting Undetectable Backdoors in Machine Learning Models" (2022), <a href="https://arxiv.org/abs/2204.06974">arxiv.org/abs/2204.06974</a>.</li>
+        <li id="fn8">Andy Arditi, Oscar Obeso, Aaquib Syed, Daniel Paleka, Nina Panickssery, Wes Gurnee, and Neel Nanda, "Refusal in Language Models Is Mediated by a Single Direction" (2024), <a href="https://arxiv.org/abs/2406.11717">arxiv.org/abs/2406.11717</a>.</li>
+        <li id="fn9">Christoph Bühler, Matteo Biagiola, Luca Di Grazia, and Guido Salvaneschi, "AgentBound: Securing Execution Boundaries of AI Agents" (2025), <a href="https://arxiv.org/abs/2510.21236">arxiv.org/abs/2510.21236</a>.</li>
+        <li id="fn10">Madeleine Clare Elish, "Moral Crumple Zones: Cautionary Tales in Human-Robot Interaction" (2019), <a href="https://doi.org/10.17351/ests2019.260">doi.org/10.17351/ests2019.260</a>.</li>
+        <li id="fn11">Zachary Newman, John Speed Meyers, and Santiago Torres-Arias, "Sigstore: Software Signing for Everybody" (2022), <a href="https://doi.org/10.1145/3548606.3560596">doi.org/10.1145/3548606.3560596</a>.</li>
         <li id="fn12">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
-        <li id="fn13">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud" (2019), <a href="https://doi.org/10.1145/3359591.3359737">doi.org/10.1145/3359591.3359737</a>.</li>
-        <li id="fn14">John Meluso, Amanda Casari, Katie McLaughlin, and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems" (2024), <a href="https://arxiv.org/abs/2401.06889">arxiv.org/abs/2401.06889</a>.</li>
-        <li id="fn15">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
-        <li id="fn16">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+        <li id="fn13">Solano Amadori, "Marimba: A System One Model for Speech" (2026), <a href="https://arxiv.org/abs/2611.18330">arxiv.org/abs/2611.18330</a>.</li>
+        <li id="fn14">Yuhai Long, Yuanxin Wei, Kai Wu, et al., "EdgeAgent: Orchestrating On-Device LLM inference for End-User Multi-Agent Systems on CPU-GPU Unified Memory Architectures" (2026), <a href="https://arxiv.org/abs/2610.03394">arxiv.org/abs/2610.03394</a>.</li>
+        <li id="fn15">Dylan Zongmin Liu, "SovereignPA-Bench: Evaluating User-Owned Personal Agents under Evolving Intent, Platform Mediation, and Consent Constraints" (2026), <a href="https://arxiv.org/abs/2607.05363">arxiv.org/abs/2607.05363</a>.</li>
+        <li id="fn16">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+        <li id="fn17">Dimitrios Stamatios Bouras, Yihan Dai, and Sergey Mechtaev, "Authority Is Not a String: A Capability-Scoped Harness for Prompt-Injection-Resistant Coding Agents" (2026), <a href="https://arxiv.org/abs/2609.08371">arxiv.org/abs/2609.08371</a>.</li>
+        <li id="fn18">Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, et al., "Defeating Prompt Injections by Design" (2025), <a href="https://arxiv.org/abs/2503.18813">arxiv.org/abs/2503.18813</a>.</li>
+        <li id="fn19">Guijia Zhang and Harry Yang, "Aborted but Not Forgotten: KV-Cache Retention Breaks Rollback Consistency in Language Agents" (2026), <a href="https://arxiv.org/abs/2608.15939">arxiv.org/abs/2608.15939</a>.</li>
+        <li id="fn20">Haochen Sun, Jason Li, and Hongyang Zhang, "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
+        <li id="fn21">Jiayi Yuan, Hao Li, Xinheng Ding, Wenya Xie, Yu-Jhe Li, Wentian Zhao, Kun Wan, Jing Shi, et al., "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference" (2025), <a href="https://arxiv.org/abs/2506.09501">arxiv.org/abs/2506.09501</a>.</li>
+        <li id="fn22">Wei Wang, Abdul Hyee Waqas, Burns Smith, et al., "Benchmarking Confidential GPU Inference on NVIDIA H100 under Intel TDX" (2026), <a href="https://arxiv.org/abs/2607.19353">arxiv.org/abs/2607.19353</a>; see also Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+        <li id="fn23">Andrew Trask, Sol Messing, Vai Pahwa, Pegah Maham, Rene Kolga, et al., "Double Blind Evals: Resolving the Dual Confidentiality Dilemma in AI Safety Auditing" (2026), <a href="https://arxiv.org/abs/2611.12604">arxiv.org/abs/2611.12604</a>.</li>
+        <li id="fn24">Miaobo Hu, Shuhao Hu, Xiaobo Guo, Xin Wang, Bokun Wang, Yina Sa, and Daren Zha, "Actions with Receipts: Jointly Binding Claims, Evidence, and Execution for Replayable Tool-Agent Auditing" (2026), <a href="https://arxiv.org/abs/2610.00327">arxiv.org/abs/2610.00327</a>.</li>
+        <li id="fn25">Ryan Greenblatt, Buck Shlegeris, Kshitij Sachan, and Fabien Roger, "AI Control: Improving Safety Despite Intentional Subversion" (2023), <a href="https://arxiv.org/abs/2312.06942">arxiv.org/abs/2312.06942</a>.</li>
+        <li id="fn26">Minoo Kim, Vasileios Lampos, and George Drayson, "Removing the NEEDLE in the Haystack: Backdoor Removal in LLMs via Weight Orthogonalisation" (2026), <a href="https://arxiv.org/abs/2610.00348">arxiv.org/abs/2610.00348</a>.</li>
+        <li id="fn27">Noam Kolt, "Governing AI Agents" (2025), <a href="https://arxiv.org/abs/2501.07913">arxiv.org/abs/2501.07913</a>.</li>
+        <li id="fn28">Nicholas Caputo, "Administrative Law's Fourth Settlement: AI and the Scrutable State" (2026), <a href="https://arxiv.org/abs/2602.09678">arxiv.org/abs/2602.09678</a>.</li>
+        <li id="fn29">David Klotz, "The Buy-or-Build Decision, Revisited: How Agentic AI Changes the Economics of Enterprise Software" (2026), <a href="https://arxiv.org/abs/2604.26482">arxiv.org/abs/2604.26482</a>.</li>
+        <li id="fn30">Ripon Chandra Malo, Zimeng Yu, and Tong Qiu, "The Customer Is the Builder: How AI Coding Agents Are Rewriting the Economics of Software" (2026), <a href="https://arxiv.org/abs/2610.30307">arxiv.org/abs/2610.30307</a>.</li>
+        <li id="fn31">Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, and Mark McGranaghan, "Local-first software: you own your data, in spite of the cloud" (2019), <a href="https://doi.org/10.1145/3359591.3359737">doi.org/10.1145/3359591.3359737</a>.</li>
+        <li id="fn32">John Meluso, Amanda Casari, Katie McLaughlin, and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems" (2024), <a href="https://arxiv.org/abs/2401.06889">arxiv.org/abs/2401.06889</a>; see also Anton Korinek and Joseph E. Stiglitz, "Artificial Intelligence and Its Implications for Income Distribution and Unemployment" (2017), <a href="https://doi.org/10.3386/w24174">doi.org/10.3386/w24174</a>.</li>
+        <li id="fn33">Sebastian Maier, Kai Schwabe, Manuel Schneider, and Stefan Feuerriegel, "Designing Against Deskilling: Metacognitive Feedback Reduces Cognitive Offloading to LLM Assistants" (2026), <a href="https://arxiv.org/abs/2609.20143">arxiv.org/abs/2609.20143</a>.</li>
+        <li id="fn34">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>; see also Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
+        <li id="fn35">Nari Johnson, Elise Silva, Harrison Leon, Motahhare Eslami, Beth Schwanke, Ravit Dotan, and Hoda Heidari, "Legacy Procurement Practices Shape How U.S. Cities Govern AI: Understanding Government Employees' Practices, Challenges, and Needs" (2024), <a href="https://arxiv.org/abs/2411.04994">arxiv.org/abs/2411.04994</a>; see also Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (George Allen &amp; Unwin, 1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
       </ol>
     </section>
   </div>
