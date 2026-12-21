@@ -1,21 +1,21 @@
 ---
 title: Allen Institute for AI (Ai2): Alignment and Governance Paper
-heading: Scaling Ai2 OLMo, Dolma, and Molmo open-science baselines with public compute federations and capability-leased GUI sandboxes
+heading: Open-data recipes, offline weight forks, and sink-side brakes for Ai2's OLMo, Tülu, and Molmo stack
 eyebrow: Lab Technical Paper
-description: Five-part blueprint showing how the Allen Institute for AI (Ai2) anchors open-science verification with signed Dolma corpora, leased Molmo GUI sandboxes, and federated public compute.
-reader: Researchers and engineers at Ai2, NAIRR and EuroHPC public compute directors, open-science evaluators, and public procurement teams.
-takeaway: Ai2 can anchor reproducible public-interest AI worldwide by pairing signed OLMo and Dolma training lineage with capability-leased Molmo GUI sandboxes and federated public supercomputing.
+description: Independent five-part reading of the Allen Institute for AI (Ai2), testing OLMo 2, Dolma, Tülu 3, Molmo, hardware capability leases, and split public compute.
+reader: Researchers and engineers at Ai2, NAIRR and EuroHPC compute leads, open-science auditors, and public procurement lawyers.
+takeaway: Open weights and token-level training lists end black-box API secrecy, yet real safety and scale rest on hardware sink leases and split public clusters.
 template: page
 layout: wide
 section: labs
-lede: Ai2 can anchor reproducible public-interest AI worldwide by pairing signed OLMo and Dolma training lineage with capability-leased Molmo GUI sandboxes and federated public supercomputing.
+lede: Sharing weights, step-by-step checkpoints, and full training text makes AI contestable in public, once local device sinks bound screen clicks and public pods split jobs by wire speed.
 ---
 <section class="wrap">
   <nav class="lp-breadcrumb" aria-label="Lab paper navigation"><a href="/labs/">← All Interactive Labs</a><span>·</span><a href="/labs/lab-papers/">All Lab Papers</a><span>·</span><a href="/get-involved/labs/">For AI Labs</a><span>·</span><a href="/research/">Research Workspace</a></nav>
 
   <div class="prose wrap-narrow">
-    <p class="big">A public seed bank labels every jar with exact soil origin, harvest year, and germination tests so any farmer or botanist can verify what grows.</p>
-    <p>The Allen Institute for AI sets the global benchmark for scientific openness. It publishes OLMo weights alongside exact Dolma training corpora, intermediate checkpoints, Tülu post-training code, and Semantic Scholar literature graphs. Federating public supercomputers behind Ai2 recipes and wrapping Molmo visual agents inside hardware capability leases turns non-profit science into durable civic infrastructure.</p>
+    <p class="big">Critics of open AI press a sharp two-part challenge: anyone with a home workstation can fine-tune Apache-2.0 weights offline to strip refusal habits, while nonprofit chip budgets trail giant cloud labs.</p>
+    <p>Both halves of that case name real hard limits, and waving either one away turns open science into wishful talk. At the Allen Institute for AI, teams publish OLMo 2 models trained on up to six trillion open tokens,<sup><a href="#fn1">1</a></sup> Tülu 3 post-training code,<sup><a href="#fn2">2</a></sup> Molmo screen-pointing weights,<sup><a href="#fn3">3</a></sup> and Semantic Scholar's 200-million-paper graph. We think open recipes fix an audit blind spot closed clouds can't patch, once we put hard brakes at the device sink and match public clusters to real wire speed.</p>
   </div>
 
   <div class="lp-dossier" role="region" aria-label="Allen Institute for AI technical dossier">
@@ -26,352 +26,102 @@ lede: Ai2 can anchor reproducible public-interest AI worldwide by pairing signed
     <div class="lp-dossier-grid">
       <div class="lp-dossier-cell">
         <span class="lp-dossier-label">Core Architecture</span>
-        <p>OLMo fully open language models, Dolma inspectable pretraining corpora, Tülu open post-training suites, Molmo visual pointing models, and Semantic Scholar.</p>
+        <p>OLMo 2 dense 7B to 32B models, Dolma open text sets, Tülu 3 post-training code, Molmo PixMo pointing models, and Semantic Scholar.</p>
       </div>
       <div class="lp-dossier-cell">
         <span class="lp-dossier-label">Primary Bottlenecks</span>
-        <p>Philanthropic compute budgets lag commercial clusters. Molmo GUI-pointing agents need execution sandboxes, and open weights lack built-in downstream lease gates.</p>
+        <p>Nonprofit chip pods trail giant cloud labs. Offline copies of open weights can be stripped of refusal rules, and Molmo screen clicks face visual traps.</p>
       </div>
       <div class="lp-dossier-cell">
         <span class="lp-dossier-label">Existing Convergence</span>
-        <p>Ai2 publishes weights, exact training data, intermediate checkpoints, and training code under non-profit public-good governance with a 100/100 Atlas alignment score.</p>
+        <p>Ai2 puts out weights, full training text, step checkpoints, and code under Apache-2.0 public-good rules with a 100/100 Atlas score.</p>
       </div>
       <div class="lp-dossier-cell">
-        <span class="lp-dossier-label">CIN Integration Target</span>
-        <p>Signed Dolma and OLMo lineage baselines, capability-leased Molmo desktop sandboxes, NAIRR and EuroHPC public compute pooling, and sybil-free civic corpus governance.</p>
+        <span class="lp-dossier-label">What we propose</span>
+        <p>Hardware capability leases and dead-man relays at the action sink, isolated 1:1 local models, single-site base runs, and wide-area post-training pools.</p>
       </div>
     </div>
   </div>
 
   <nav class="lp-toc" aria-label="Paper sections"><a href="#sec-1">01 · Alignment Bottlenecks</a><a href="#sec-2">02 · CIN Technical Integration</a><a href="#sec-3">03 · Inter-Lab Options</a><a href="#sec-4">04 · Government Options</a><a href="#sec-5">05 · Shared Economy</a></nav>
 
-  <figure class="explainer lp-arch-fig" id="ex-lp-ai2">
-    <style>
-      #ex-lp-ai2 {
-        --ex-rule: #D6CBB8;
-        --ex-ink: #131014;
-        --ex-muted: #4A433A;
-        margin: 2rem 0 2.25rem;
-        padding: 1.35rem 0 1.15rem;
-        background: transparent;
-        border: 0;
-        border-top: 1px solid var(--ex-rule);
-        border-bottom: 1px solid var(--ex-rule);
-        border-radius: 0;
-        box-shadow: none;
-        color: var(--ex-ink);
-      }
-      #ex-lp-ai2 .diagram-desktop { width: 100%; height: auto; display: block; }
-      #ex-lp-ai2 .diagram-mobile { width: 100%; height: auto; display: none; }
-      @media (max-width: 640px) {
-        #ex-lp-ai2 .diagram-desktop { display: none; }
-        #ex-lp-ai2 .diagram-mobile { display: block; }
-      }
-      #ex-lp-ai2 figcaption {
-        margin-top: 0.9rem;
-        padding-top: 0.7rem;
-        border-top: 1px solid var(--ex-rule);
-        font-size: 0.9rem;
-        line-height: 1.5;
-        color: var(--ex-muted);
-        text-align: left;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) #ex-lp-ai2 {
-          --ex-rule: #322E3D;
-          --ex-ink: #EDE6DC;
-          --ex-muted: #A8A095;
-        }
-        :root:not([data-theme="light"]) #ex-lp-ai2 rect[fill="#FAF3EA"],
-        :root:not([data-theme="light"]) #ex-lp-ai2 rect[fill="#FFFDF9"],
-        :root:not([data-theme="light"]) #ex-lp-ai2 rect[fill="#F4EBDD"] {
-          fill: #221F2A;
-        }
-        :root:not([data-theme="light"]) #ex-lp-ai2 text[fill="#131014"],
-        :root:not([data-theme="light"]) #ex-lp-ai2 text[fill="#4A433A"] {
-          fill: #EDE6DC;
-        }
-        :root:not([data-theme="light"]) #ex-lp-ai2 text[fill="#0B3F30"] { fill: #8FD4B6; }
-        :root:not([data-theme="light"]) #ex-lp-ai2 text[fill="#963E1D"] { fill: #F09D82; }
-        :root:not([data-theme="light"]) #ex-lp-ai2 rect[stroke="#0B3F30"],
-        :root:not([data-theme="light"]) #ex-lp-ai2 line[stroke="#0B3F30"] { stroke: #8FD4B6; }
-        :root:not([data-theme="light"]) #ex-lp-ai2 rect[stroke="#963E1D"],
-        :root:not([data-theme="light"]) #ex-lp-ai2 line[stroke="#963E1D"] { stroke: #F09D82; }
-        :root:not([data-theme="light"]) #ex-lp-ai2 polygon[fill="#0B3F30"] { fill: #8FD4B6; }
-        :root:not([data-theme="light"]) #ex-lp-ai2 polygon[fill="#963E1D"] { fill: #F09D82; }
-      }
-      [data-theme="dark"] #ex-lp-ai2 {
-        --ex-rule: #322E3D;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #A8A095;
-      }
-      [data-theme="dark"] #ex-lp-ai2 rect[fill="#FAF3EA"],
-      [data-theme="dark"] #ex-lp-ai2 rect[fill="#FFFDF9"],
-      [data-theme="dark"] #ex-lp-ai2 rect[fill="#F4EBDD"] {
-        fill: #221F2A;
-      }
-      [data-theme="dark"] #ex-lp-ai2 text[fill="#131014"],
-      [data-theme="dark"] #ex-lp-ai2 text[fill="#4A433A"] {
-        fill: #EDE6DC;
-      }
-      [data-theme="dark"] #ex-lp-ai2 text[fill="#0B3F30"] { fill: #8FD4B6; }
-      [data-theme="dark"] #ex-lp-ai2 text[fill="#963E1D"] { fill: #F09D82; }
-      [data-theme="dark"] #ex-lp-ai2 rect[stroke="#0B3F30"],
-      [data-theme="dark"] #ex-lp-ai2 line[stroke="#0B3F30"] { stroke: #8FD4B6; }
-      [data-theme="dark"] #ex-lp-ai2 rect[stroke="#963E1D"],
-      [data-theme="dark"] #ex-lp-ai2 line[stroke="#963E1D"] { stroke: #F09D82; }
-      [data-theme="dark"] #ex-lp-ai2 polygon[fill="#0B3F30"] { fill: #8FD4B6; }
-      [data-theme="dark"] #ex-lp-ai2 polygon[fill="#963E1D"] { fill: #F09D82; }
-    </style>
-    <svg class="diagram-desktop" viewBox="0 0 920 260" role="img" aria-labelledby="ex-lp-ai2-title ex-lp-ai2-desc">
-      <title id="ex-lp-ai2-title">Signed Dolma corpora, inspectable 1:1 OLMo agents, Molmo GUI airlocks, and federated public compute</title>
-      <desc id="ex-lp-ai2-desc">Four-stage open-science stack linking SCITT-signed Dolma and Semantic Scholar corpora to inspectable 1:1 OLMo home vaults, ACLE-leased Molmo GUI sandboxes, and NAIRR-EuroHPC public supercomputing.</desc>
-      <rect x="0" y="0" width="920" height="260" fill="#FAF3EA"/>
-      <rect x="20" y="28" width="196" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
-      <text x="34" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 DOLMA LINEAGE</text>
-      <text x="34" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Signed Open Corpus</text>
-      <text x="34" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">SCITT dataset hashes</text>
-      <text x="34" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Creator opt-out logs</text>
-      <text x="34" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Open checkpoint tree</text>
-
-      <line x1="216" y1="130" x2="252" y2="130" stroke="#0B3F30" stroke-width="2"/>
-      <polygon points="252,125 262,130 252,135" fill="#0B3F30"/>
-
-      <rect x="264" y="28" width="196" height="204" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
-      <text x="278" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 MOLMO GUI AIRLOCK</text>
-      <text x="278" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Bounded Visual Act</text>
-      <text x="278" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Control OSWorld gates</text>
-      <text x="278" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Expiring ACLE leases</text>
-      <text x="278" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Robotic dead-man lock</text>
-
-      <line x1="460" y1="130" x2="496" y2="130" stroke="#963E1D" stroke-width="2"/>
-      <polygon points="496,125 506,130 496,135" fill="#963E1D"/>
-
-      <rect x="508" y="28" width="184" height="204" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
-      <text x="522" y="56" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 1:1 TULU RUNTIME</text>
-      <text x="522" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Scrutable Home Twin</text>
-      <text x="522" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">Zero mystery weights</text>
-      <text x="522" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Sealed C2PA vault</text>
-      <text x="522" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Sybil-free feedback</text>
-
-      <line x1="692" y1="130" x2="728" y2="130" stroke="#0B3F30" stroke-width="2"/>
-      <polygon points="728,125 738,130 728,135" fill="#0B3F30"/>
-
-      <rect x="740" y="28" width="160" height="204" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
-      <text x="752" y="56" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 PUBLIC CLUSTERS</text>
-      <text x="752" y="84" fill="#131014" font-family="sans-serif" font-size="13" font-weight="700">Federated Science</text>
-      <text x="752" y="108" fill="#4A433A" font-family="sans-serif" font-size="11.5">NAIRR &amp; EuroHPC runs</text>
-      <text x="752" y="128" fill="#4A433A" font-family="sans-serif" font-size="11.5">Civic agency audits</text>
-      <text x="752" y="148" fill="#4A433A" font-family="sans-serif" font-size="11.5">Co-op scholar commons</text>
-    </svg>
-    <svg class="diagram-mobile" viewBox="0 0 320 536" role="img" aria-labelledby="ex-lp-ai2-m-title ex-lp-ai2-m-desc">
-      <title id="ex-lp-ai2-m-title">Mobile four-stage CIN open-science and public-compute stack for Allen Institute for AI</title>
-      <desc id="ex-lp-ai2-m-desc">Vertical mobile stack connecting SCITT-signed Dolma datasets, capability-leased Molmo GUI sandboxes, inspectable 1:1 OLMo runtimes, and federated public supercomputing.</desc>
-      <rect x="0" y="0" width="320" height="536" fill="#FAF3EA"/>
-      <rect x="10" y="10" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="2"/>
-      <text x="24" y="34" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">01 DOLMA LINEAGE</text>
-      <text x="24" y="56" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Signed Open Corpus</text>
-      <text x="24" y="76" fill="#4A433A" font-family="sans-serif" font-size="11">SCITT dataset hashes</text>
-      <text x="24" y="94" fill="#4A433A" font-family="sans-serif" font-size="11">Creator opt-out logs</text>
-      <text x="24" y="112" fill="#4A433A" font-family="sans-serif" font-size="11">Open checkpoint tree</text>
-
-      <line x1="160" y1="124" x2="160" y2="136" stroke="#0B3F30" stroke-width="2"/>
-      <polygon points="155,134 160,142 165,134" fill="#0B3F30"/>
-
-      <rect x="10" y="142" width="300" height="114" rx="4" fill="#F4EBDD" stroke="#963E1D" stroke-width="1.8"/>
-      <text x="24" y="166" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">02 MOLMO GUI AIRLOCK</text>
-      <text x="24" y="188" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Bounded Visual Act</text>
-      <text x="24" y="208" fill="#4A433A" font-family="sans-serif" font-size="11">Control OSWorld gates</text>
-      <text x="24" y="226" fill="#4A433A" font-family="sans-serif" font-size="11">Expiring ACLE leases</text>
-      <text x="24" y="244" fill="#4A433A" font-family="sans-serif" font-size="11">Robotic dead-man lock</text>
-
-      <line x1="160" y1="256" x2="160" y2="268" stroke="#963E1D" stroke-width="2"/>
-      <polygon points="155,266 160,274 165,266" fill="#963E1D"/>
-
-      <rect x="10" y="274" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#0B3F30" stroke-width="1.8"/>
-      <text x="24" y="298" fill="#0B3F30" font-family="monospace" font-size="11" font-weight="700">03 1:1 TULU RUNTIME</text>
-      <text x="24" y="320" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Scrutable Home Twin</text>
-      <text x="24" y="340" fill="#4A433A" font-family="sans-serif" font-size="11">Zero mystery weights</text>
-      <text x="24" y="358" fill="#4A433A" font-family="sans-serif" font-size="11">Sealed C2PA vault</text>
-      <text x="24" y="376" fill="#4A433A" font-family="sans-serif" font-size="11">Sybil-free feedback</text>
-
-      <line x1="160" y1="388" x2="160" y2="400" stroke="#0B3F30" stroke-width="2"/>
-      <polygon points="155,398 160,406 165,398" fill="#0B3F30"/>
-
-      <rect x="10" y="406" width="300" height="114" rx="4" fill="#FFFDF9" stroke="#963E1D" stroke-width="1.5"/>
-      <text x="24" y="430" fill="#963E1D" font-family="monospace" font-size="11" font-weight="700">04 PUBLIC CLUSTERS</text>
-      <text x="24" y="452" fill="#131014" font-family="sans-serif" font-size="12.5" font-weight="700">Federated Science</text>
-      <text x="24" y="472" fill="#4A433A" font-family="sans-serif" font-size="11">NAIRR &amp; EuroHPC runs</text>
-      <text x="24" y="490" fill="#4A433A" font-family="sans-serif" font-size="11">Civic agency audits</text>
-      <text x="24" y="508" fill="#4A433A" font-family="sans-serif" font-size="11">Co-op scholar commons</text>
-    </svg>
-    <figcaption>Federating public supercomputers behind Ai2's open-data OLMo stack gives science and public agencies an auditable alternative to black-box clouds.</figcaption>
-  </figure>
-
   <section class="lp-sec" id="sec-1">
     <p class="lp-sec-kicker lp-sec-kicker--warn">Section 01 · Architecture and Alignment Bottlenecks</p>
-    <h2>Philanthropic compute gaps, unleased GUI pointing, and downstream fine-tune drift</h2>
+    <h2>Where open recipes meet giant cloud pods and pixel-to-action risk</h2>
     <div class="prose wrap-narrow">
-      <p>The Allen Institute for AI is one of the few labs on Earth publishing foundation weights alongside exact pretraining documents, intermediate checkpoints, and reproducible post-training code. That scientific candor earns a full alignment score in our Institutional Atlas while facing three ecosystem pressures.</p>
-      <p>Philanthropic and university GPU budgets remain smaller than commercial megaclusters, widening the compute divide between inspectable public science and closed corporate runs.<sup><a href="#fn1">1</a></sup> Without pooled public supercomputing, open-data baselines risk trailing proprietary models on long-horizon reasoning.</p>
-      <p>Visual pointing models such as Molmo also click desktop buttons and steer robotic arms directly from screen pixels.<sup><a href="#fn2">2</a></sup> Those capabilities create GUI control risks unless bounded by execution sandboxes. Downstream fine-tuners can likewise strip Tülu safety post-training without leaving a verifiable lineage receipt.</p>
-      <div class="lp-options-grid">
-        <div class="lp-option lp-option--warn">
-          <h3>Philanthropic compute scale gap</h3>
-          <p>Non-profit GPU budgets lag commercial megaclusters unless sovereign research clouds pool capacity behind open-data training runs.<sup><a href="#fn1">1</a></sup></p>
-        </div>
-        <div class="lp-option lp-option--warn">
-          <h3>Unbounded GUI and robotic pointing</h3>
-          <p>Pixel-level Molmo screen actions can click deceptive prompts or trigger unsafe physical motion without hardware-leased sandboxes.<sup><a href="#fn2">2</a></sup></p>
-        </div>
-        <div class="lp-option lp-option--warn">
-          <h3>Unattested downstream fine-tune forks</h3>
-          <p>Third parties can strip Tülu refusal training from open weights unless deployment gateways verify signed post-training lineage.</p>
-        </div>
-        <div class="lp-option lp-option--warn">
-          <h3>Synthetic pollution of civic corpora</h3>
-          <p>Web-scraped pretraining and preference pools face bot flooding unless civic and regional-language corpora carry verified human roots.<sup><a href="#fn3">3</a>,<a href="#fn7">7</a></sup></p>
-        </div>
-      </div>
-      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Bridging the academic compute divide (Ahmed &amp; Wahed, 2020<sup><a href="#fn1">1</a></sup>) while containing visual GUI computer-use agents (Sanchez del Rio &amp; Terekhov, 2026<sup><a href="#fn2">2</a></sup>) requires pairing Ai2's open-recipe transparency with monogamous <code>1:1</code> extended-mind runtimes (Clark &amp; Chalmers, 1998<sup><a href="#fn8">8</a></sup>; Bach, 2009) bound under a statutory information fiduciary duty (Balkin, 2016).</p></div></details></aside>
+      <p>Most firms that call a model "open" put out final weights while hiding the web scrape and reward logs used to shape them. Ai2 took the harder road. On its Augusta H100 pod, OLMo 2 models from 7B to 32B parameters were trained on up to six trillion open tokens, with checkpoints saved every thousand steps.<sup><a href="#fn1">1</a></sup> In Tülu 3, math and code outputs are checked by hard test scripts so open post-training can match closed small models.<sup><a href="#fn2">2</a></sup></p>
+      <p>Does giving away the full recipe buy scale parity or safe use on its own?</p>
+      <p>No, it doesn't. University and nonprofit chip budgets sit far below hundred-thousand-GPU commercial pods, widening the compute divide tracked by Ahmed and Wahed.<sup><a href="#fn4">4</a></sup> If reasoning gains track raw rollout hours, open baselines risk falling behind closed APIs unless public funds back them. Apache-2.0 terms also let an offline user rent one consumer card for a few hours and strip Tülu refusal rules. That modified copy then runs outside any web gateway.</p>
+      <p>Screen pointing raises the stakes even more. Built on human-labeled PixMo images on the 1,024-H100 Jupiter pod, Molmo puts out screen points that click desktop buttons or steer shop arms straight from raw pixels.<sup><a href="#fn3">3</a></sup> Picture handing a courier a master key to your shop, only for a stranger to tape a fake note on the door. In machine learning, a trap hidden in a web page triggers indirect prompt injection, turning the model into a confused deputy that spends your power on someone else's order.<sup><a href="#fn5">5</a></sup></p>
+      <aside class="for-researchers"><details><summary>For researchers: open-weight threat model and post-training verification</summary><div><p>OLMo 2 (Team OLMo, Walsh et al., 2025, <code>arXiv:2501.00656</code><sup><a href="#fn1">1</a></sup>), Tülu 3 Reinforcement Learning with Verifiable Rewards (<code>RLVR</code>; Lambert et al., 2024, <code>arXiv:2411.15124</code><sup><a href="#fn2">2</a></sup>), and Molmo/PixMo (Deitke et al., 2024, <code>arXiv:2409.17146</code><sup><a href="#fn3">3</a></sup>) counter pretraining opacity under the compute divide (Ahmed &amp; Wahed, 2020, <code>arXiv:2010.15581</code><sup><a href="#fn4">4</a></sup>). Because offline <code>LoRA</code> runs strip refusal weights, bounds must sit in OS control harnesses (Sanchez del Rio &amp; Terekhov, 2026, <code>arXiv:2610.03818</code><sup><a href="#fn5">5</a></sup>).</p></div></details></aside>
     </div>
   </section>
 
   <section class="lp-sec" id="sec-2">
     <p class="lp-sec-kicker">Section 02 · CIN Technical Integration</p>
-    <h2>Scrutable 1:1 OLMo home runtimes and capability-leased Molmo GUI sandboxes</h2>
+    <h2>Putting hard brakes at the action sink and keeping 1:1 personal models apart</h2>
     <div class="prose wrap-narrow">
-      <p>Fully inspectable OLMo and Tülu checkpoints make a strong reference brain for a household or clinic 1:1 personal assistant. Auditors can trace every behavior back to exact Dolma documents and post-training steps. Zero mystery weights sit between the person and their local memory vault.</p>
-      <p>When a Molmo visual agent points at a browser form, medical chart, or workshop robot, an execution airlock wraps every click and actuator command inside an expiring hardware capability lease.<sup><a href="#fn2">2</a>,<a href="#fn4">4</a></sup> Untrusted screen pixels never gain direct authority to move money or machinery.</p>
-      <p>Community preference updates for regional languages and civic consultations aggregate through privacy-preserving personhood credentials so bot farms cannot skew Tülu alignment datasets.<sup><a href="#fn3">3</a>,<a href="#fn7">7</a></sup></p>
-      <div class="lp-options-grid">
-        <div class="lp-option">
-          <h3>Reference 1:1 scrutable OLMo twins</h3>
-          <p>Pair fully open OLMo and Tülu checkpoints with local encrypted vaults so owners verify zero hidden telemetry or ad steering.</p>
-        </div>
-        <div class="lp-option">
-          <h3>Capability-leased Molmo GUI airlocks</h3>
-          <p>Ship Control OSWorld and capability-lease profiles alongside Molmo weights so every desktop click stays revocable and bounded.<sup><a href="#fn2">2</a>,<a href="#fn4">4</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Signed Dolma and Tülu lineage manifests</h3>
-          <p>Pin exact dataset digests, creator opt-outs, and intermediate checkpoint hashes onto append-only supply-chain transparency logs.</p>
-        </div>
-        <div class="lp-option">
-          <h3>Sybil-resistant civic corpus curation</h3>
-          <p>Weight democratic consultation and regional-language post-training sets with verified human personhood roots.<sup><a href="#fn3">3</a>,<a href="#fn7">7</a></sup></p>
-        </div>
-      </div>
-      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Embodied Molmo cameras and lab peripherals synchronize in hardware <code>Device Time</code> under <code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334<sup><a href="#fn9">9</a></sup> silicon attestation, separated from robotic actuators by optical data diodes and <code>IEC 61508</code> dead-man relays while enforcing transduction realism (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018<sup><a href="#fn10">10</a></sup>). Across the personal Markov blanket (Friston, 2013<sup><a href="#fn11">11</a></sup>), a local <code>C2PA</code>/Merkle vault stays on the Private Autobiographical Ledger. Expiring <code>ACLE-MCP</code><sup><a href="#fn4">4</a></sup> Object-Capability leases (capability lease), selective zero-knowledge (ZK) proofs, and <code>k &gt;= 3f + 1</code> independent Byzantine corroboration govern the Public Attestation &amp; Escrow Ledger across <a href="/labs/sensor-boundary/">Sensor Boundary</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p></div></details></aside>
+      <p>We propose splitting weight receipts from action gates so safety never bets on a bad actor leaving refusal layers alone. Signed build logs help honest clinics and schools check that an OLMo file matches Ai2's exact Dolma run. Yet a file hash can't stop a stripped copy running on an unplugged box and feeding pixel clicks straight into desktop scripts or motor lines.</p>
+      <p>Where can a real brake actually hold?</p>
+      <p>It has to sit at the local sink that owns the browser window, bank transfer, or motor drive. Under our design, desktop input buses and shop controllers drop raw pixel clicks unless each call carries a short capability lease checked via hardware remote attestation right when the action fires.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup> Heavy shop tools add a one-way optical data diode between visual planners and safety logic, wired to a hardware dead-man relay that cuts power if lease beats stop or force limits trip.</p>
+      <p>Open OLMo and Tülu weights also fix a hidden leak inside shared cloud bots. Gupta and co-authors tested an OLMo-3-7B model serving two rival clients over shared chat memory; cached goals leaked in middle layers and bent choices in 22 percent of runs.<sup><a href="#fn7">7</a></sup> Keeping a model strictly 1:1 on home hardware over a locked vault gives us an information fiduciary, defined as an agent bound by an undivided duty of loyalty to one person. Regular solo practice hours then guard against deskilling.</p>
+      <p>Gathering local-language and civic feedback for Tülu hits one more trap. Open web forms draw bot floods, yet tying personhood badges<sup><a href="#fn9">9</a></sup> to one state ID locks out dissidents and people without papers, while one iris-scan firm creates a private tollbooth. Worse, real badge holders can still be paid by click farms. We pair multi-issuer vouches from public libraries and city clerks with bridging filters on open feedback sets<sup><a href="#fn8">8</a></sup> so paid mobs can't tilt model weights.</p>
+      <aside class="for-researchers"><details><summary>For researchers: sink-enforced ACLE-MCP leases and KV-cache state isolation</summary><div><p>Sink gates pair <code>Control OSWorld</code> sandboxes (Sanchez del Rio &amp; Terekhov, 2026<sup><a href="#fn5">5</a></sup>) and <code>ACLE-MCP</code> Object-Capability leases (Ding et al., 2026, <code>arXiv:2609.02690</code><sup><a href="#fn6">6</a></sup>) with optical data diodes and <code>IEC 61508</code> dead-man relays in <a href="/labs/protocol-inspector/">Protocol Inspector</a>. Per-user vault isolation blocks the 22% KV-cache goal leak measured on OLMo-3-7B-Instruct (Gupta, Krier, &amp; Matlin, 2026, <code>arXiv:2610.17365</code><sup><a href="#fn7">7</a></sup>), while multi-issuer credentials (Adler, Hitzig, &amp; Jain, 2024, <code>arXiv:2408.07892</code><sup><a href="#fn9">9</a></sup>) harden <code>GDN-CC</code> sets (Lequeu, Labat, &amp; Cave, 2026, <code>arXiv:2601.14944</code><sup><a href="#fn8">8</a></sup>).</p></div></details></aside>
     </div>
   </section>
 
   <section class="lp-sec" id="sec-3">
     <p class="lp-sec-kicker">Section 03 · Inter-Lab Coordination Options</p>
-    <h2>Canonical open-science calibration baselines for closed-lab evaluation claims</h2>
+    <h2>Testing leak probes on open checkpoints without overselling zero-knowledge proofs</h2>
     <div class="prose wrap-narrow">
-      <p>Closed commercial labs frequently publish self-graded benchmark charts that outside scientists cannot reproduce because both the training mixture and intermediate checkpoints stay secret. Ai2's open checkpoint trees solve that measurement blind spot for the entire field.</p>
-      <p>Safety institutes and peer labs can calibrate interpretability probes, contamination detectors, and zero-knowledge evaluation circuits<sup><a href="#fn5">5</a></sup> on OLMo checkpoints first. Ground-truth training exposure is known there down to the exact token.</p>
-      <p>Semantic Scholar also provides a neutral, open citation graph to verify scientific provenance automatically across working papers, safety cases, and pre-deployment disclosures.</p>
-      <div class="lp-options-grid">
-        <div class="lp-option">
-          <h3>Ground-truth contamination baselines</h3>
-          <p>Use Dolma and OLMo intermediate checkpoints to calibrate benchmark-leakage and memorization detectors applied to closed frontier models.</p>
-        </div>
-        <div class="lp-option">
-          <h3>Zero-knowledge safety circuit suite</h3>
-          <p>Validate zero-knowledge evaluation circuits openly on Tülu recipes before requiring closed labs to submit matching cryptographic proofs.<sup><a href="#fn5">5</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Semantic Scholar provenance anchors</h3>
-          <p>Cross-check every safety case and regulatory citation against open Semantic Scholar literature graphs to halt hallucinated references.</p>
-        </div>
-        <div class="lp-option">
-          <h3>Shared GUI control benchmark drills</h3>
-          <p>Run joint cross-lab evaluations on visual pointing sandboxes so desktop and mobile agents obey uniform safety stops.<sup><a href="#fn2">2</a></sup></p>
-        </div>
-      </div>
-      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Calibrating <code>zkLLM</code><sup><a href="#fn5">5</a></sup> circuits and GUI control monitors (Sanchez del Rio &amp; Terekhov, 2026<sup><a href="#fn2">2</a></sup>) against reproducible OLMo checkpoint series anchored on <code>IETF SCITT</code> RFC 9943<sup><a href="#fn12">12</a></sup> prevents evaluation gaming across proprietary labs.</p></div></details></aside>
+      <p>When closed labs grade their own models on public charts, test scores fast hit Goodhart's law, meaning that once a metric becomes a sales target, test leaks ruin what it measures. Outside reviewers often hope black-box statistical probes can catch leaked test items after a model ships. Fresh trials show how often that shortcut fails us.</p>
+      <p>In a 335-run audit over 25 models including OLMo 2, Zarzecki's team tested three top leak probes and got right calls on only 201 runs.<sup><a href="#fn10">10</a></sup> Shifts in text style caused false positives, and small test splits left black-box checks blind. Because Dolma text and every thousand-step OLMo save are open to all, safety teams can tune leak probes against known token counts first. Then we can measure error variance honestly before we audit closed APIs.</p>
+      <p>Here we've got to be just as frank about cryptographic proof speed. Some policy drafts ask closed labs to prove safety scores with full-model zero-knowledge proofs like zkLLM.<sup><a href="#fn11">11</a></sup> Yet zkLLM burns more than fifteen minutes of GPU time to prove one token step on a 13B model, so multi-thousand-token tests on 70B or 405B models simply won't run at scale today. Workable inter-lab checks should pair fast weight hashes with small sampled layer checks tuned on Tülu runs, while citations are checked against Semantic Scholar.</p>
     </div>
   </section>
 
   <section class="lp-sec" id="sec-4">
     <p class="lp-sec-kicker">Section 04 · Government and Sovereign Engagement Options</p>
-    <h2>Federating NAIRR, EuroHPC, and Fugaku compute behind Scrutable State baselines</h2>
+    <h2>Matching public clusters to wire physics under a Scrutable State rule</h2>
     <div class="prose wrap-narrow">
-      <p>Courts, benefits agencies, and public hospitals lose accountability when they delegate citizen decisions to opaque commercial APIs.<sup><a href="#fn6">6</a></sup> Secret training data and silent model updates cannot be inspected under oath.</p>
-      <p>Public procurement rules can designate open-data, open-recipe models such as OLMo and Tülu as the default baseline for administrative triage, legislative drafting, and citizen consultation summaries.<sup><a href="#fn3">3</a>,<a href="#fn6">6</a></sup> Every agency decision remains reproducible and contestable by affected residents.</p>
-      <p>Pooling multi-year GPU allocations across NAIRR, EuroHPC, UK AIRR, and Japan's Fugaku behind non-profit open-data training runs closes the compute gap without surrendering public sovereignty.</p>
-      <div class="lp-options-grid">
-        <div class="lp-option">
-          <h3>Federated public supercomputer grants</h3>
-          <p>Pool NAIRR, EuroHPC, and allied national research clusters so non-profit open-recipe models train at competitive frontier scale.<sup><a href="#fn1">1</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Scrutable State procurement default</h3>
-          <p>Require public benefits, tax, and municipal agencies to favor inspectable open-data models with reproducible audit trails.<sup><a href="#fn6">6</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Auditable citizen consultation corpora</h3>
-          <p>Clarify and summarize public rulemaking comments using open GDN-CC and Tülu pipelines that citizens can inspect line by line.<sup><a href="#fn3">3</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Signed Second Road research agents</h3>
-          <p>Equip automated literature and procurement agents with revocable supply-chain credentials so public portals never face anonymous bot scraping.</p>
-        </div>
-      </div>
-      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>Deploying fully reproducible Dolma/OLMo pipelines satisfies the <code>Scrutable State</code> administrative-law standard (Caputo, 2026<sup><a href="#fn6">6</a></sup>) and democratic corpus clarification norms (Lequeu et al., 2026<sup><a href="#fn3">3</a></sup>) with verifiable <code>IETF SCITT</code> RFC 9943<sup><a href="#fn12">12</a></sup> receipts across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p></div></details></aside>
+      <p>Courts and public benefits offices invite moral hazard when they hand case triage over to closed cloud APIs whose vendors pay nothing for wrong denials. Under Nicholas Caputo's Scrutable State rule in public law, basic legibility means a person hit by a ruling can question the training data and version trail under oath.<sup><a href="#fn12">12</a></sup> Open Dolma, OLMo, and Tülu runs meet that bar when agencies sum up draft bills or public comments.<sup><a href="#fn8">8</a>,<a href="#fn12">12</a></sup></p>
+      <p>Can allied states close the chip gap just by linking NAIRR or EuroHPC pods with Japan's Fugaku into one giant pretraining job?</p>
+      <p>That neat slogan breaks on wire physics and border law. Tight pretraining needs sub-two-microsecond local InfiniBand or NVLink wires inside one hall; ocean cables stall weight sync steps by orders of magnitude. Worse, those public pods mix clashing chip lines, from NVIDIA GH200 racks and AMD ROCm rigs to Fugaku's Arm A64FX nodes that lack FP8 tensor cores. Export rules and data laws add steep transaction cost whenever raw text crosses borders.</p>
+      <p>A sound public compute pact splits work along real wire limits. Base dense runs belong on single-site national pods funded by multi-year grants, trading tiny NAIRR pilot vouchers for one whole cluster per open base run.<sup><a href="#fn4">4</a></sup> Partner pods in European and Japanese labs can then share loose parallel jobs that don't mind ocean lag. Those jobs include cleaning synthetic text, running Tülu reward rollouts,<sup><a href="#fn2">2</a></sup> red-teaming local tongues, and re-running saved checkpoints for replication.</p>
     </div>
   </section>
 
   <section class="lp-sec" id="sec-5">
     <p class="lp-sec-kicker">Section 05 · Safe Frontier Adoption and Macroeconomic Stability</p>
-    <h2>Public-good scholar commons, local agency software, and maintainer upkeep</h2>
+    <h2>Public-good weights, shared GPU clearing, and guards against spin-out flight</h2>
     <div class="prose wrap-narrow">
-      <p>When universities, rural hospitals, and worker cooperatives build on fully open models and open literature graphs, communities retain 100 percent of the resulting institutional know-how.<sup><a href="#fn13">13</a></sup> Public tax dollars stop leaking into recurring proprietary API rents.</p>
-      <p>Dataset curators, regional-language translators, and open evaluation maintainers receive direct recognition and funding through non-transferable upkeep receipts<sup><a href="#fn14">14</a></sup> backed by public science endowments and municipal compute utilities.</p>
-      <p>Universal Basic Compute access to OLMo and Semantic Scholar commons pairs with statutory Rudolf Meidner cooperative equity in commercial spin-outs. Regional mutual credit clearing<sup><a href="#fn16">16</a></sup> then turns open science into broad household security.</p>
-      <div class="lp-options-grid">
-        <div class="lp-option">
-          <h3>Zero-rent civic and academic software</h3>
-          <p>Let schools, clinics, and libraries synthesize durable local software over open OLMo weights with zero vendor lock-in.<sup><a href="#fn13">13</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Curator and translator upkeep receipts</h3>
-          <p>Sustain open dataset cleaners, benchmark builders, and regional-language stewards through verified upkeep receipts.<sup><a href="#fn14">14</a></sup></p>
-        </div>
-        <div class="lp-option">
-          <h3>Commercial spin-out Meidner shares</h3>
-          <p>Channel statutory cooperative equity from commercial enterprises built on public open-science breakthroughs into civic wealth trusts.</p>
-        </div>
-        <div class="lp-option">
-          <h3>University and co-op compute clearing</h3>
-          <p>Share idle academic, library, and cooperative GPU hours across regions via zero-interest mutual credit clearing.<sup><a href="#fn16">16</a></sup></p>
-        </div>
-      </div>
-      <aside class="for-researchers"><details><summary>For researchers: formal protocol and verification details</summary><div><p>On the Wide Network Ledger, customer-owned software synthesis (Klotz, 2026<sup><a href="#fn13">13</a></sup>) and non-transferable open-source upkeep receipts (Meluso et al., 2024<sup><a href="#fn14">14</a></sup>) anchor Universal Basic Services. Statutory Rudolf Meidner (1978) cooperative equity, polycentric knowledge commons governance (Ostrom, 2010<sup><a href="#fn15">15</a></sup>), and counter-cyclical mutual credit clearing (Stodder, 2009<sup><a href="#fn16">16</a></sup>) sustain public-good research without speculative tokens.</p></div></details></aside>
+      <p>In economics, open weights and Semantic Scholar graphs act as non-rival public goods: a rural clinic or a worker cooperative can run an OLMo file without leaving less of it for the next town. When local groups build and host their own day-to-day tools on open recipes, as David Klotz tracks in firm build-or-buy shifts,<sup><a href="#fn13">13</a></sup> they break free of recurring SaaS vendor lock-in and keep skill in house.</p>
+      <p>Power megawatts and human data care, by contrast, are scarce rival goods. Open-source projects often burn out the unseen work of data cleaners and regional translators tracked by Meluso's team.<sup><a href="#fn14">14</a></sup> Counting open science models and paper graphs as Universal Basic Services holds up only when public funds pay maintainers straight via non-traded upkeep receipts, with zero crypto coins. Schools and co-ops can then swap idle night GPU hours via zero-interest mutual credit.<sup><a href="#fn15">15</a></sup></p>
+      <p>What stops a startup built on public Ai2 work from keeping all gains or moving abroad if asked to share stock?</p>
+      <p>Past trials warn us off lone home profit taxes: Sweden's 1983 to 1991 wage-earner funds set off dilution fights and pushed fresh plant spending abroad because firms saw a one-way tax with no gain. Under polycentric commons rules, Rudolf Meidner stock sharing has to tie straight into voluntary club perks on <a href="/labs/shared-horizon/">Shared Horizon</a>. Firms that place a small share slice into public science trusts earn mutual GPU clearing rights and fast-lane qualification for Scrutable State public contracts.<sup><a href="#fn12">12</a>,<a href="#fn15">15</a></sup></p>
+      <p>Even that two-way deal leaves a hard boundary condition we shouldn't hide. As open reasoning weights cross higher skill bars in code writing and wet-lab planning, science leads will feel sharper strain between full token openness and dual-use spread that can't be called back. Whether hardware sink leases can hold that line fast enough to keep base weights wide open is the real test waiting for public AI.</p>
+      <aside class="for-researchers"><details><summary>For researchers: club-good compute reciprocity and maintainer attribution</summary><div><p>Pairing user-built local software (Klotz, 2026, <code>arXiv:2604.26482</code><sup><a href="#fn13">13</a></sup>) and non-transferable upkeep receipts (Meluso et al., 2024, <code>arXiv:2401.06889</code><sup><a href="#fn14">14</a></sup>) with counter-cyclical mutual credit GPU clearing (Stodder, 2009<sup><a href="#fn15">15</a></sup>) and Scrutable State procurement access (Caputo, 2026, <code>arXiv:2602.09678</code><sup><a href="#fn12">12</a></sup>) counters the 1983–1991 Swedish <em>Löntagarfonder</em> flight failure mode without speculative tokens.</p></div></details></aside>
     </div>
   </section>
 
   <div class="prose wrap-narrow">
     <section class="footnotes">
       <ol>
-        <li id="fn1">Nur Ahmed and Muntasir Wahed, "The De-democratization of AI: Deep Learning and the Compute Divide in Artificial Intelligence Research" (2020), <a href="https://arxiv.org/abs/2010.15581">arxiv.org/abs/2010.15581</a>.</li>
-        <li id="fn2">Maria Sanchez del Rio and Mikhail Terekhov, "Control OSWorld: An AI Control Environment for GUI Computer Use Agents" (2026), <a href="https://arxiv.org/abs/2610.03818">arxiv.org/abs/2610.03818</a>.</li>
-        <li id="fn3">Pierre-Antoine Lequeu, Léo Labat, and Laurène Cave, "The GDN-CC Dataset: Automatic Corpus Clarification for AI-enhanced Democratic Citizen Consultations" (2026), <a href="https://arxiv.org/abs/2601.14944">arxiv.org/abs/2601.14944</a>.</li>
-        <li id="fn4">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
-        <li id="fn5">Haochen Sun, Jason Li, and Hongyang Zhang, "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
-        <li id="fn6">Nicholas Caputo, "Administrative Law's Fourth Settlement: AI and the Scrutable State" (2026), <a href="https://arxiv.org/abs/2602.09678">arxiv.org/abs/2602.09678</a>.</li>
-        <li id="fn7">Steven Adler, Zoë Hitzig, and Shrey Jain, "Personhood credentials: Artificial intelligence and the value of privacy-preserving tools to distinguish who is real online" (2024), <a href="https://arxiv.org/abs/2408.07892">arxiv.org/abs/2408.07892</a>.</li>
-        <li id="fn8">Andy Clark and David Chalmers, "The Extended Mind" (1998), <a href="https://doi.org/10.1093/analys/58.1.7">doi.org/10.1093/analys/58.1.7</a>.</li>
-        <li id="fn9">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, "Remote ATtestation procedureS (RATS) Architecture" (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
-        <li id="fn10">Kevin Fu and Wenyuan Xu, "Risks of trusting the physics of sensors" (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</li>
-        <li id="fn11">Karl Friston, "Life as we know it" (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</li>
-        <li id="fn12">Henk Birkholz, Antoine Delignat-Lavaud, Cedric Fournet, Yogesh Deshpande, and Steve Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT)" (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
+        <li id="fn1">Team OLMo, Pete Walsh, Luca Soldaini, Dirk Groeneveld, Kyle Lo, et al., "2 OLMo 2 Furious" (2025), <a href="https://arxiv.org/abs/2501.00656">arxiv.org/abs/2501.00656</a>.</li>
+        <li id="fn2">Nathan Lambert, Jacob Morrison, Valentina Pyatkin, Shengyi Huang, Hamish Ivison, et al., "Tulu 3: Pushing Frontiers in Open Language Model Post-Training" (2024), <a href="https://arxiv.org/abs/2411.15124">arxiv.org/abs/2411.15124</a>.</li>
+        <li id="fn3">Matt Deitke, Christopher Clark, Sangho Lee, Rohun Tripathi, Yue Yang, et al., "Molmo and PixMo: Open Weights and Open Data for State-of-the-Art Vision-Language Models" (2024), <a href="https://arxiv.org/abs/2409.17146">arxiv.org/abs/2409.17146</a>.</li>
+        <li id="fn4">Nur Ahmed and Muntasir Wahed, "The De-democratization of AI: Deep Learning and the Compute Divide in Artificial Intelligence Research" (2020), <a href="https://arxiv.org/abs/2010.15581">arxiv.org/abs/2010.15581</a>.</li>
+        <li id="fn5">Maria Sanchez del Rio and Mikhail Terekhov, "Control OSWorld: An AI Control Environment for GUI Computer Use Agents" (2026), <a href="https://arxiv.org/abs/2610.03818">arxiv.org/abs/2610.03818</a>.</li>
+        <li id="fn6">Zhiyang Ding, Yang Luo, Guangpu Chen, Qingni Shen, and Zhonghai Wu, "ACLE-MCP: Attested Capability Leases for Execution-Time Trust in Remote LLM Tool Use" (2026), <a href="https://arxiv.org/abs/2609.02690">arxiv.org/abs/2609.02690</a>.</li>
+        <li id="fn7">Saloni Gupta, Sébastien Krier, and Glenn Matlin, "When Goals Leak Across Relationships: How Cached Goal Representations Shape Cross-Client Decisions" (2026), <a href="https://arxiv.org/abs/2610.17365">arxiv.org/abs/2610.17365</a>.</li>
+        <li id="fn8">Pierre-Antoine Lequeu, Léo Labat, and Laurène Cave, "The GDN-CC Dataset: Automatic Corpus Clarification for AI-enhanced Democratic Citizen Consultations" (2026), <a href="https://arxiv.org/abs/2601.14944">arxiv.org/abs/2601.14944</a>.</li>
+        <li id="fn9">Steven Adler, Zoë Hitzig, and Shrey Jain, "Personhood credentials: Artificial intelligence and the value of privacy-preserving tools to distinguish who is real online" (2024), <a href="https://arxiv.org/abs/2408.07892">arxiv.org/abs/2408.07892</a>.</li>
+        <li id="fn10">Wojciech Zarzecki, Jan Dubiński, and Sebastian Cygert, "The Reliability Gap in Benchmark Auditing: Distribution Shift and Scale as Failure Modes of Contamination Detection" (2026), <a href="https://arxiv.org/abs/2606.03305">arxiv.org/abs/2606.03305</a>.</li>
+        <li id="fn11">Haochen Sun, Jason Li, and Hongyang Zhang, "zkLLM: Zero Knowledge Proofs for Large Language Models" (2024), <a href="https://arxiv.org/abs/2404.16109">arxiv.org/abs/2404.16109</a>.</li>
+        <li id="fn12">Nicholas Caputo, "Administrative Law's Fourth Settlement: AI and the Scrutable State" (2026), <a href="https://arxiv.org/abs/2602.09678">arxiv.org/abs/2602.09678</a>.</li>
         <li id="fn13">David Klotz, "The Buy-or-Build Decision, Revisited: How Agentic AI Changes the Economics of Enterprise Software" (2026), <a href="https://arxiv.org/abs/2604.26482">arxiv.org/abs/2604.26482</a>.</li>
         <li id="fn14">John Meluso, Amanda Casari, Katie McLaughlin, and Milo Z. Trujillo, "Invisible Labor in Open Source Software Ecosystems" (2024), <a href="https://arxiv.org/abs/2401.06889">arxiv.org/abs/2401.06889</a>.</li>
-        <li id="fn15">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems" (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
-        <li id="fn16">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
+        <li id="fn15">James Stodder, "Complementary credit networks and macroeconomic stability: Switzerland's Wirtschaftsring" (2009), <a href="https://doi.org/10.1016/j.jebo.2009.06.002">doi.org/10.1016/j.jebo.2009.06.002</a>.</li>
       </ol>
     </section>
   </div>
