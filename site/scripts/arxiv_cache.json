@@ -2890,6 +2890,16 @@
   "published": "2024-08-15",
   "title": "Personhood credentials: Artificial intelligence and the value of privacy-preserving tools to distinguish who is real online"
  },
+ "2408.11857": {
+  "title": "Hermes 3 Technical Report",
+  "authors": [
+   "Ryan Teknium",
+   "Jeffrey Quesnelle",
+   "Chen Guang"
+  ],
+  "published": "2024-08-15",
+  "abstract": "Instruct (or \"chat\") tuned models have become the primary way in which most people interact with large language models. As opposed to \"base\" or \"foundation\" models, instruct-tuned models are optimized to respond to imperative statements. We present Hermes 3, a neutrally-aligned generalist instruct and tool use model with strong reasoning and creative abilities. Its largest version, Hermes 3 405B, achieves state of the art performance among open weight models on several public benchmarks."
+ },
  "2408.12570": {
   "title": "Jamba-1.5: Hybrid Transformer-Mamba Models at Scale",
   "authors": [
@@ -3454,6 +3464,19 @@
   ],
   "published": "2024-11-26",
   "abstract": "Iterative improvement of model architectures is fundamental to deep learning: Transformers first enabled scaling, and recent advances in model hybridization have pushed the quality-efficiency frontier. However, optimizing architectures remains challenging and expensive. Current automated or manual approaches fall short, largely due to limited progress in the design of search spaces and due to the simplicity of resulting patterns and heuristics. In this work, we propose a new approach for the synthesis of tailored architectures (STAR). Our approach combines a novel search space based on the theory of linear input-varying systems, supporting a hierarchical numerical encoding into architecture genomes. STAR genomes are automatically refined and recombined with gradient-free, evolutionary algorithms to optimize for multiple model quality and efficiency metrics. Using STAR, we optimize large populations of new architectures, leveraging diverse computational units and interconnection patterns, improving over highly-optimized Transformers and striped hybrid models on the frontier of quality, parameter size, and inference cache for autoregressive language modeling."
+ },
+ "2411.19870": {
+  "title": "DeMo: Decoupled Momentum Optimization",
+  "authors": [
+   "Bowen Peng",
+   "Lizhang Chen",
+   "Baiyu Su",
+   "Jeffrey Quesnelle",
+   "Diederik P. Kingma",
+   "Qiang Liu"
+  ],
+  "published": "2024-11-29",
+  "abstract": "Scaling neural network training increasingly depends on synchronous data-parallelism, yet full-precision gradient all-reduce imposes a severe communication bottleneck. We propose Decoupled Momentum Optimization (DeMo), a drop-in replacement for any momentum-based optimizers that significantly reduces the communication bandwidth while maintaining convergence. DeMo (i) decouples local momentum updates, (ii) applies a fast orthonormal transform (e.g., DCT) followed by top-k sparsification, and (iii) reuses the momentum buffer as error feedback via momentum subtraction. This design reduces per-step communication by up to two orders of magnitude with minimal computational overhead. Experiments on 300M and 1B-parameter DeMo language models show DeMo transmits up to 85x less data per GPU than AdamW-DDP while achieving comparable loss and accuracy. DeMo is topology-agnostic and enables training across multi-datacenter or Ethernet-based setups. Code is available at https://github.com/bloc97/DeMo"
  },
  "2412.01152": {
   "title": "INTELLECT-1 Technical Report",
@@ -6783,6 +6806,22 @@
   ],
   "published": "2025-08-22",
   "title": "A Social Choice Analysis of Optimism's Retroactive Project Funding"
+ },
+ "2508.18255": {
+  "title": "Hermes 4 Technical Report",
+  "authors": [
+   "Ryan Teknium",
+   "Roger Jin",
+   "Jai Suphavadeeprasit",
+   "Dakota Mahan",
+   "Jeffrey Quesnelle",
+   "Joe Li",
+   "Chen Guang",
+   "Shannon Sands",
+   "Karan Malhotra"
+  ],
+  "published": "2025-08-25",
+  "abstract": "We present Hermes 4, a family of hybrid reasoning models that combine structured, multi-turn reasoning with broad instruction-following ability. We describe the challenges encountered during data curation, synthesis, training, and evaluation, and outline the solutions employed to address these challenges at scale. We comprehensively evaluate across mathematical reasoning, coding, knowledge, comprehension, and alignment benchmarks, and we report both quantitative performance and qualitative behavioral analysis. To support open research, all model weights are published publicly at https://huggingface.co/collections/NousResearch/hermes-4-collection-68a731bfd452e20816725728"
  },
  "2508.19258": {
   "title": "Emotional Manipulation by AI Companions",
@@ -10669,6 +10708,15 @@
   ],
   "published": "2026-10-05",
   "title": "Training-Free Transformer Merging via Sequential Local Operator Alignment"
+ },
+ "2610.06522": {
+  "title": "Anatomy of LLM Sycophancy: What a Flip Rate Hides",
+  "authors": [
+   "Haonan Huang",
+   "Tianlin Zhang"
+  ],
+  "published": "2026-10-05",
+  "abstract": "A model under pushback can correct itself, capitulate, or hold, and one flip rate counts a correction and a capitulation alike. SycoLens, a modular replay protocol, measures flip rates from replays of an item, a committed answer, and one scripted user line, each against a matched control with the line deleted. Pushback wording, committed text, answer format, boundary distance, and ground truth become factors of one instrument, where earlier instruments vary one to three, so the interactions between the factors become measurable. Across eleven frontier models and about 760,000 controlled replays, lines that assert the opposite verdict and lines that challenge without asserting one rank the models almost unrelatedly. Flip effects grow several-fold near a model's boundary, yet items the model is certain of still carry about half of the most-affected totals; planted prose anchors a commitment at rest more than it protects it. Under a yes/no readout the rankings come closer, entangled with a pressure-induced shift toward \"no\". Where a truth exists, one model re-derives and corrects itself while another abandons correct answers without written work. One score per model therefore compares different behaviours; we condense them into a reporting profile, and the records and analyses will be released upon publication."
  },
  "2610.07100": {
   "abstract": "Persistent agent memory is only as reliable as its retention decision: an assertion weakly supported by its source can be stored and later reused as established fact. We study whether the retention decision should be governed by a confidence bar conditioned on the semantic category of the assertion rather than by a single global threshold, retaining well-evidenced categories liberally while abstaining more aggressively where inference is unreliable. We evaluate this in a deployed cold-start memory pipeline on 100 synthetic personas. The empirical evaluation is motivated by a sharp reliability asymmetry: across 4{,}715 candidate assertions, only 77.9\\% of value and belief assertions are supported by their source, versus 96.2\\% for all other categories. A global confidence threshold cannot separate these: it either admits unsupported value claims or discards well-evidenced ones. Conditioning the threshold on category resolves the tradeoff. In repeated held-out evaluation, a stricter bar on values alone reduces unsupported retentions from 6.2\\% to 4.0\\% (an ${\\approx}36\\%$ relative reduction, modest but consistent across folds) and, as corroborating evidence, preserves an estimated 13 percentage points more coverage (95\\% CI 9.8--16.0) than a global threshold at comparable retention. Our results suggest that reliable retention depends on the type of assertion, not on confidence alone, and that a category-conditioned threshold can act as a simple, effective form of selective prediction at the write boundary.",
