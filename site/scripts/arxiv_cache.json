@@ -4672,6 +4672,21 @@
   "published": "2025-01-20",
   "abstract": "We introduce Zep, a novel memory layer service for AI agents that outperforms the current state-of-the-art system, MemGPT, in the Deep Memory Retrieval (DMR) benchmark. Additionally, Zep excels in more comprehensive and challenging evaluations than DMR that better reflect real-world enterprise use cases. While existing retrieval-augmented generation (RAG) frameworks for large language model (LLM)-based agents are limited to static document retrieval, enterprise applications demand dynamic knowledge integration from diverse sources including ongoing conversations and business data. Zep addresses this fundamental limitation through its core component Graphiti -- a temporally-aware knowledge graph engine that dynamically synthesizes both unstructured conversational data and structured business data while maintaining historical relationships. In the DMR benchmark, which the MemGPT team established as their primary evaluation metric, Zep demonstrates superior performance (94.8% vs 93.4%). Beyond DMR, Zep's capabilities are further validated through the more challenging LongMemEval benchmark, which better reflects enterprise use cases through complex temporal reasoning tasks. In this evaluation, Zep achieves substantial results with accuracy improvements of up to 18.5% while simultaneously reducing response latency by 90% compared to baseline implementations. These results are particularly pronounced in enterprise-critical tasks such as cross-session information synthesis and long-term context maintenance, demonstrating Zep's effectiveness for deployment in real-world applications."
  },
+ "2501.16007": {
+  "title": "TOPLOC: A Locality Sensitive Hashing Scheme for Trustless Verifiable Inference",
+  "authors": [
+   "Jack Min Ong",
+   "Matthew Di Ferrante",
+   "Aaron Pazdera",
+   "Ryan Garner",
+   "Sami Jaghouar",
+   "Manveer Basra",
+   "Max Ryabinin",
+   "Johannes Hagemann"
+  ],
+  "published": "2025-01-27",
+  "abstract": "Large language models (LLMs) have proven to be very capable, but access to frontier models currently relies on inference providers. This introduces trust challenges: how can we be sure that the provider is using the model configuration they claim? We propose TOPLOC, a novel method for verifiable inference that addresses this problem. TOPLOC leverages a compact locality-sensitive hashing mechanism for intermediate activations, which can detect unauthorized modifications to models, prompts, or precision with 100% accuracy, achieving no false positives or negatives in our empirical evaluations. Our approach is robust across diverse hardware configurations, GPU types, and algebraic reorderings, which allows for validation speeds significantly faster than the original inference. By introducing a polynomial encoding scheme, TOPLOC minimizes the memory overhead of the generated proofs by $1000\\times$, requiring only 258 bytes of storage per 32 new tokens, compared to the 262 KB requirement of storing the token embeddings directly for Llama 3.1-8B-Instruct. Our method empowers users to verify LLM inference computations efficiently, fostering greater trust and transparency in open ecosystems and laying a foundation for decentralized, verifiable and trustless AI services."
+ },
  "2501.16946": {
   "title": "Gradual Disempowerment: Systemic Existential Risks from Incremental AI Development",
   "authors": [
@@ -5778,6 +5793,27 @@
   ],
   "published": "2025-05-08",
   "title": "Reasoning Models Don't Always Say What They Think"
+ },
+ "2505.07291": {
+  "title": "INTELLECT-2: A Reasoning Model Trained Through Globally Decentralized Reinforcement Learning",
+  "authors": [
+   " Prime Intellect Team",
+   "Sami Jaghouar",
+   "Justus Mattern",
+   "Jack Min Ong",
+   "Jannik Straube",
+   "Manveer Basra",
+   "Aaron Pazdera",
+   "Kushal Thaman",
+   "Matthew Di Ferrante",
+   "Felix Gabriel",
+   "Fares Obeid",
+   "Kemal Erdem",
+   "Michael Keiblinger",
+   "Johannes Hagemann"
+  ],
+  "published": "2025-05-12",
+  "abstract": "We introduce INTELLECT-2, the first globally distributed reinforcement learning (RL) training run of a 32 billion parameter language model. Unlike traditional centralized training efforts, INTELLECT-2 trains a reasoning model using fully asynchronous RL across a dynamic, heterogeneous swarm of permissionless compute contributors. To enable a training run with this unique infrastructure, we built various components from scratch: we introduce PRIME-RL, our training framework purpose-built for distributed asynchronous reinforcement learning, based on top of novel components such as TOPLOC, which verifies rollouts from untrusted inference workers, and SHARDCAST, which efficiently broadcasts policy weights from training nodes to inference workers. Beyond infrastructure components, we propose modifications to the standard GRPO training recipe and data filtering techniques that were crucial to achieve training stability and ensure that our model successfully learned its training objective, thus improving upon QwQ-32B, the state of the art reasoning model in the 32B parameter range. We open-source INTELLECT-2 along with all of our code and data, hoping to encourage and enable more open research in the field of decentralized training."
  },
  "2505.09388": {
   "title": "Qwen3 Technical Report",
