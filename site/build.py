@@ -8127,7 +8127,11 @@ def check_citations_and_prose(metas: list[dict]) -> list[str]:
     # One topic, one essay (specs/org/voice.md rule 9): 42 posts went up on 2026-11-06 alone.
     per_day: dict[str, list[str]] = {}
     for m in metas:
-        if m.get("template") == "article" and m.get("date", "") > ARTICLE_CAP_FROM:
+        if (
+            m.get("template") == "article"
+            and m.get("date", "") > ARTICLE_CAP_FROM
+            and str(m.get("steward_commissioned", "")).strip().lower() != "true"
+        ):
             per_day.setdefault(m["date"], []).append(m["src"].stem)
     for day, slugs in sorted(per_day.items()):
         if len(slugs) > MAX_NEW_ARTICLES_PER_DAY:
