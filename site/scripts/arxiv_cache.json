@@ -331,6 +331,18 @@
   "published": "2021-07-05",
   "abstract": "Pre-trained models have achieved state-of-the-art results in various Natural Language Processing (NLP) tasks. Recent works such as T5 and GPT-3 have shown that scaling up pre-trained language models can improve their generalization abilities. Particularly, the GPT-3 model with 175 billion parameters shows its strong task-agnostic zero-shot/few-shot learning capabilities. Despite their success, these large-scale models are trained on plain texts without introducing knowledge such as linguistic knowledge and world knowledge. In addition, most large-scale models are trained in an auto-regressive way. As a result, this kind of traditional fine-tuning approach demonstrates relatively weak performance when solving downstream language understanding tasks. In order to solve the above problems, we propose a unified framework named ERNIE 3.0 for pre-training large-scale knowledge enhanced models. It fuses auto-regressive network and auto-encoding network, so that the trained model can be easily tailored for both natural language understanding and generation tasks with zero-shot learning, few-shot learning or fine-tuning. We trained the model with 10 billion parameters on a 4TB corpus consisting of plain texts and a large-scale knowledge graph. Empirical results show that the model outperforms the state-of-the-art models on 54 Chinese NLP tasks, and its English version achieves the first place on the SuperGLUE benchmark (July 3, 2021), surpassing the human performance by +0.8% (90.6% vs. 89.8%)."
  },
+ "2108.09293": {
+  "title": "Asleep at the Keyboard? Assessing the Security of GitHub Copilot's Code Contributions",
+  "authors": [
+   "Hammond Pearce",
+   "Baleegh Ahmad",
+   "Benjamin Tan",
+   "Brendan Dolan-Gavitt",
+   "Ramesh Karri"
+  ],
+  "published": "2021-08-20",
+  "abstract": "There is burgeoning interest in designing AI-based systems to assist humans in designing computing systems, including tools that automatically generate computer code. The most notable of these comes in the form of the first self-described `AI pair programmer', GitHub Copilot, a language model trained over open-source GitHub code. However, code often contains bugs - and so, given the vast quantity of unvetted code that Copilot has processed, it is certain that the language model will have learned from exploitable, buggy code. This raises concerns on the security of Copilot's code contributions. In this work, we systematically investigate the prevalence and conditions that can cause GitHub Copilot to recommend insecure code. To perform this analysis we prompt Copilot to generate code in scenarios relevant to high-risk CWEs (e.g. those from MITRE's \"Top 25\" list). We explore Copilot's performance on three distinct code generation axes -- examining how it performs given diversity of weaknesses, diversity of prompts, and diversity of domains. In total, we produce 89 different scenarios for Copilot to complete, producing 1,689 programs. Of these, we found approximately 40% to be vulnerable."
+ },
  "2204.06974": {
   "title": "Planting Undetectable Backdoors in Machine Learning Models",
   "authors": [
@@ -1434,6 +1446,19 @@
   ],
   "published": "2024-03-20",
   "abstract": "Printing custom DNA sequences is essential to scientific and biomedical research, but the technology can be used to manufacture plagues as well as cures. Just as ink printers recognize and reject attempts to counterfeit money, DNA synthesizers and assemblers should deny unauthorized requests to make viral DNA that could be misused. There are three complications. First, we don't need to quickly update printers to deal with newly discovered currencies, whereas we regularly learn of new potential pandemic viruses and other biological threats. Second, convincing counterfeit bills can't be printed in small pieces and taped together, while preventing the distributed synthesis and subsequent re-assembly of controlled sequences will require tracking which DNA fragments have been ordered across all providers and benchtop devices while protecting legitimate customer privacy. Finally, counterfeiting can at worst undermine faith in currency, whereas unauthorized DNA synthesis could be used to deliberately cause pandemics. Here we describe SecureDNA, a free, privacy-preserving, and fully automated system capable of verifiably screening all DNA synthesis orders of 30+ nucleotides against an up-to-date database of controlled sequences, and its operational performance and specificity when applied to 67 million nucleotides of DNA synthesized by providers in the United States, Europe, and China."
+ },
+ "2403.14720": {
+  "title": "Defending Against Indirect Prompt Injection Attacks With Spotlighting",
+  "authors": [
+   "Keegan Hines",
+   "Gary Lopez",
+   "Matthew Hall",
+   "Federico Zarfati",
+   "Yonatan Zunger",
+   "Emre Kiciman"
+  ],
+  "published": "2024-03-20",
+  "abstract": "Large Language Models (LLMs), while powerful, are built and trained to process a single text input. In common applications, multiple inputs can be processed by concatenating them together into a single stream of text. However, the LLM is unable to distinguish which sections of prompt belong to various input sources. Indirect prompt injection attacks take advantage of this vulnerability by embedding adversarial instructions into untrusted data being processed alongside user commands. Often, the LLM will mistake the adversarial instructions as user commands to be followed, creating a security vulnerability in the larger system. We introduce spotlighting, a family of prompt engineering techniques that can be used to improve LLMs' ability to distinguish among multiple sources of input. The key insight is to utilize transformations of an input to provide a reliable and continuous signal of its provenance. We evaluate spotlighting as a defense against indirect prompt injection attacks, and find that it is a robust defense that has minimal detrimental impact to underlying NLP tasks. Using GPT-family models, we find that spotlighting reduces the attack success rate from greater than {50}\\% to below {2}\\% in our experiments with minimal impact on task efficacy."
  },
  "2403.19887": {
   "title": "Jamba: A Hybrid Transformer-Mamba Language Model",
@@ -3383,6 +3408,40 @@
   "published": "2024-12-06",
   "title": "Frontier Models are Capable of In-context Scheming"
  },
+ "2412.08905": {
+  "title": "Phi-4 Technical Report",
+  "authors": [
+   "Marah Abdin",
+   "Jyoti Aneja",
+   "Harkirat Behl",
+   "Sébastien Bubeck",
+   "Ronen Eldan",
+   "Suriya Gunasekar",
+   "Michael Harrison",
+   "Russell J. Hewett",
+   "Mojan Javaheripi",
+   "Piero Kauffmann",
+   "James R. Lee",
+   "Yin Tat Lee",
+   "Yuanzhi Li",
+   "Weishung Liu",
+   "Caio C. T. Mendes",
+   "Anh Nguyen",
+   "Eric Price",
+   "Gustavo de Rosa",
+   "Olli Saarikivi",
+   "Adil Salim",
+   "Shital Shah",
+   "Xin Wang",
+   "Rachel Ward",
+   "Yue Wu",
+   "Dingli Yu",
+   "Cyril Zhang",
+   "Yi Zhang"
+  ],
+  "published": "2024-12-12",
+  "abstract": "We present phi-4, a 14-billion parameter language model developed with a training recipe that is centrally focused on data quality. Unlike most language models, where pre-training is based primarily on organic data sources such as web content or code, phi-4 strategically incorporates synthetic data throughout the training process. While previous models in the Phi family largely distill the capabilities of a teacher model (specifically GPT-4), phi-4 substantially surpasses its teacher model on STEM-focused QA capabilities, giving evidence that our data-generation and post-training techniques go beyond distillation. Despite minimal changes to the phi-3 architecture, phi-4 achieves strong performance relative to its size -- especially on reasoning-focused benchmarks -- due to improved data, training curriculum, and innovations in the post-training scheme."
+ },
  "2412.09565": {
   "title": "Obfuscated Activations Bypass LLM Latent-Space Defenses",
   "authors": [
@@ -4343,6 +4402,89 @@
   ],
   "published": "2025-02-21",
   "title": "Superintelligent Agents Pose Catastrophic Risks: Can Scientist AI Offer a Safer Path?"
+ },
+ "2503.01743": {
+  "title": "Phi-4-Mini Technical Report: Compact yet Powerful Multimodal Language Models via Mixture-of-LoRAs",
+  "authors": [
+   "Microsoft",
+   ":",
+   "Abdelrahman Abouelenin",
+   "Atabak Ashfaq",
+   "Adam Atkinson",
+   "Hany Awadalla",
+   "Nguyen Bach",
+   "Jianmin Bao",
+   "Alon Benhaim",
+   "Martin Cai",
+   "Vishrav Chaudhary",
+   "Congcong Chen",
+   "Dong Chen",
+   "Dongdong Chen",
+   "Junkun Chen",
+   "Weizhu Chen",
+   "Yen-Chun Chen",
+   "Yi-ling Chen",
+   "Qi Dai",
+   "Xiyang Dai",
+   "Ruchao Fan",
+   "Mei Gao",
+   "Min Gao",
+   "Amit Garg",
+   "Abhishek Goswami",
+   "Junheng Hao",
+   "Amr Hendy",
+   "Yuxuan Hu",
+   "Xin Jin",
+   "Mahmoud Khademi",
+   "Dongwoo Kim",
+   "Young Jin Kim",
+   "Gina Lee",
+   "Jinyu Li",
+   "Yunsheng Li",
+   "Chen Liang",
+   "Xihui Lin",
+   "Zeqi Lin",
+   "Mengchen Liu",
+   "Yang Liu",
+   "Gilsinia Lopez",
+   "Chong Luo",
+   "Piyush Madan",
+   "Vadim Mazalov",
+   "Arindam Mitra",
+   "Ali Mousavi",
+   "Anh Nguyen",
+   "Jing Pan",
+   "Daniel Perez-Becker",
+   "Jacob Platin",
+   "Thomas Portet",
+   "Kai Qiu",
+   "Bo Ren",
+   "Liliang Ren",
+   "Sambuddha Roy",
+   "Ning Shang",
+   "Yelong Shen",
+   "Saksham Singhal",
+   "Subhojit Som",
+   "Xia Song",
+   "Tetyana Sych",
+   "Praneetha Vaddamanu",
+   "Shuohang Wang",
+   "Yiming Wang",
+   "Zhenghao Wang",
+   "Haibin Wu",
+   "Haoran Xu",
+   "Weijian Xu",
+   "Yifan Yang",
+   "Ziyi Yang",
+   "Donghan Yu",
+   "Ishmam Zabir",
+   "Jianwen Zhang",
+   "Li Lyna Zhang",
+   "Yunan Zhang",
+   "Xiren Zhou"
+  ],
+  "published": "2025-03-03",
+  "abstract": "We introduce Phi-4-Mini and Phi-4-Multimodal, compact yet highly capable language and multimodal models. Phi-4-Mini is a 3.8-billion-parameter language model trained on high-quality web and synthetic data, significantly outperforming recent open-source models of similar size and matching the performance of models twice its size on math and coding tasks requiring complex reasoning. This achievement is driven by a carefully curated synthetic data recipe emphasizing high-quality math and coding datasets. Compared to its predecessor, Phi-3.5-Mini, Phi-4-Mini features an expanded vocabulary size of 200K tokens to better support multilingual applications, as well as group query attention for more efficient long-sequence generation. Phi-4-Multimodal is a multimodal model that integrates text, vision, and speech/audio input modalities into a single model. Its novel modality extension approach leverages LoRA adapters and modality-specific routers to allow multiple inference modes combining various modalities without interference. For example, it now ranks first in the OpenASR leaderboard to date, although the LoRA component of the speech/audio modality has just 460 million parameters. Phi-4-Multimodal supports scenarios involving (vision + language), (vision + speech), and (speech/audio) inputs, outperforming larger vision-language and speech-language models on a wide range of tasks. Additionally, we experiment to further train Phi-4-Mini to enhance its reasoning capabilities. Despite its compact 3.8-billion-parameter size, this experimental version achieves reasoning performance on par with or surpassing significantly larger models, including DeepSeek-R1-Distill-Qwen-7B and DeepSeek-R1-Distill-Llama-8B."
  },
  "2503.03704": {
   "title": "Memory Injection Attacks on LLM Agents via Query-Only Interaction",
@@ -6280,6 +6422,15 @@
   "published": "2025-09-02",
   "abstract": "The development of autonomous agents for graphical user interfaces (GUIs) presents major challenges in artificial intelligence. While recent advances in native agent models have shown promise by unifying perception, reasoning, action, and memory through end-to-end learning, open problems remain in data scalability, multi-turn reinforcement learning (RL), the limitations of GUI-only operation, and environment stability. In this technical report, we present UI-TARS-2, a native GUI-centered agent model that addresses these challenges through a systematic training methodology: a data flywheel for scalable data generation, a stabilized multi-turn RL framework, a hybrid GUI environment that integrates file systems and terminals, and a unified sandbox platform for large-scale rollouts. Empirical evaluation demonstrates that UI-TARS-2 achieves significant improvements over its predecessor UI-TARS-1.5. On GUI benchmarks, it reaches 88.2 on Online-Mind2Web, 47.5 on OSWorld, 50.6 on WindowsAgentArena, and 73.3 on AndroidWorld, outperforming strong baselines such as Claude and OpenAI agents. In game environments, it attains a mean normalized score of 59.8 across a 15-game suite-roughly 60% of human-level performance-and remains competitive with frontier proprietary models (e.g., OpenAI o3) on LMGame-Bench. Additionally, the model can generalize to long-horizon information-seeking tasks and software engineering benchmarks, highlighting its robustness across diverse agent tasks. Detailed analyses of training dynamics further provide insights into achieving stability and efficiency in large-scale agent RL. These results underscore UI-TARS-2's potential to advance the state of GUI agents and exhibit strong generalization to real-world interactive scenarios."
  },
+ "2509.10540": {
+  "title": "EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit in a Production LLM System",
+  "authors": [
+   "Pavan Reddy",
+   "Aditya Sanjay Gujral"
+  ],
+  "published": "2025-09-06",
+  "abstract": "Large language model (LLM) assistants are increasingly integrated into enterprise workflows, raising new security concerns as they bridge internal and external data sources. This paper presents an in-depth case study of EchoLeak (CVE-2025-32711), a zero-click prompt injection vulnerability in Microsoft 365 Copilot that enabled remote, unauthenticated data exfiltration via a single crafted email. By chaining multiple bypasses-evading Microsofts XPIA (Cross Prompt Injection Attempt) classifier, circumventing link redaction with reference-style Markdown, exploiting auto-fetched images, and abusing a Microsoft Teams proxy allowed by the content security policy-EchoLeak achieved full privilege escalation across LLM trust boundaries without user interaction. We analyze why existing defenses failed, and outline a set of engineering mitigations including prompt partitioning, enhanced input/output filtering, provenance-based access control, and strict content security policies. Beyond the specific exploit, we derive generalizable lessons for building secure AI copilots, emphasizing the principle of least privilege, defense-in-depth architectures, and continuous adversarial testing. Our findings establish prompt injection as a practical, high-severity vulnerability class in production AI systems and provide a blueprint for defending against future AI-native threats."
+ },
  "2509.12577": {
   "abstract": "In an era of increasing societal fragmentation, political polarization, and erosion of public trust in institutions, representative deliberative assemblies are emerging as a promising democratic forum for developing effective policy outcomes on complex global issues. Despite theoretical attention, there remains limited empirical work that systematically traces how specific ideas evolve, are prioritized, or are discarded during deliberation to form policy recommendations. Addressing these gaps, this work poses two central questions: (1) How might we trace the evolution and distillation of ideas into concrete recommendations within deliberative assemblies? (2) How does the deliberative process shape delegate perspectives and influence voting dynamics over the course of the assembly? To address these questions, we develop LLM-based methodologies for empirically analyzing transcripts from a tech-enhanced in-person deliberative assembly. The framework identifies and visualizes the space of expressed suggestions. We also empirically reconstruct each delegate's evolving perspective throughout the assembly. Our methods contribute novel empirical insights into deliberative processes and demonstrate how LLMs can surface high-resolution dynamics otherwise invisible in traditional assembly outputs.",
   "authors": [
@@ -7438,6 +7589,17 @@
   ],
   "published": "2026-02-09",
   "title": "Belief Offloading in Human-AI Interaction"
+ },
+ "2602.08915": {
+  "title": "Comparing AI Coding Agents: A Task-Stratified Analysis of Pull Request Acceptance",
+  "authors": [
+   "Giovanni Pinna",
+   "Jingzhi Gong",
+   "David Williams",
+   "Federica Sarro"
+  ],
+  "published": "2026-02-09",
+  "abstract": "The rapid adoption of AI-powered coding assistants is transforming software development practices, yet systematic comparisons of their effectiveness across different task types and over time remain limited. This paper presents an empirical study comparing five popular agents (OpenAI Codex, GitHub Copilot, Devin, Cursor, and Claude Code), analyzing 7,156 pull requests (PRs) from the AIDev dataset. Temporal trend analysis reveals heterogeneous evolution patterns: Devin exhibits the only consistent positive trend in acceptance rate (+0.77% per week over 32 weeks), whereas other agents remain largely stable. Our analysis suggests that the PR task type is a dominant factor influencing acceptance rates: documentation tasks achieve 82.1% acceptance compared to 66.1% for new features - a 16 percentage point gap that exceeds typical inter-agent variance for most tasks. OpenAI Codex achieves consistently high acceptance rates across all nine task categories (59.6%-88.6%), with stratified Chi-square tests confirming statistically significant advantages over other agents in several task categories. However, no single agent performs best across all task types: Claude Code leads in documentation (92.3%) and features (72.6%), while Cursor excels in fix tasks (80.4%)."
  },
  "2602.09349": {
   "abstract": "Participatory budgeting (PB) is a democratic paradigm for deciding the funding of public projects given the residents' preferences, which has been adopted in numerous cities across the world. The main focus of PB is designing rules, functions that return feasible budget allocations for a set of projects subject to some budget constraint. Designing PB rules that optimize both utility and fairness objectives based on agent preferences had been challenging due to the extensive domain knowledge required and the proven trade-off between the two notions. Recently, large language models (LLMs) have been increasingly employed for automated algorithmic design. Given the resemblance of PB rules to algorithms for classical knapsack problems, in this paper, we introduce a novel framework, named LLMRule, that addresses the limitations of existing works by incorporating LLMs into an evolutionary search procedure for automating the design of PB rules. Our experimental results, evaluated on more than 600 real-world PB instances obtained from the U.S., Canada, Poland, and the Netherlands with different representations of agent preferences, demonstrate that the LLM-generated rules generally outperform existing handcrafted rules in terms of overall utility while still maintaining a similar degree of fairness.",
