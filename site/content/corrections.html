@@ -2,297 +2,114 @@
 title: Public corrections and errata
 heading: How we fix mistakes in plain daylight.
 eyebrow: About · Corrections
-description: Significant corrections to our published work, our three logging standards, and how anyone can challenge an error.
+description: Public errata rules, honest limits of our current review pipeline, and how anyone can challenge an error on cintnet.org.
 reader: Anyone auditing our accuracy, including researchers, officials, journalists and readers.
-takeaway: Any research group studying fast-moving AI will make mistakes, and honest calibration requires fixing those errors in plain daylight.
+takeaway: Honest calibration requires logging substantive fixes alongside the superseded claim, while being candid about where human review and static web logs still fall short.
 template: page
 section: about
 lede: Any group studying fast-moving technology will make mistakes. When we do, we fix the work promptly and say so here.
 ---
 <div class="prose wrap-narrow">
-<p class="big">Any research group studying fast-moving AI will make mistakes, and honest calibration requires fixing those errors in plain daylight. Whenever a revision changes a factual number, a substantive claim, or a published forecast, we log the change openly here.</p>
+<p class="big">Spend a few months watching AI policy sites and model trackers, and you'll spot an old web habit. Bad charts drop off a page overnight, bold claims soften by three words, and wrong dates turn right with no note left behind.</p>
 
-<p>When a coastal survey discovered an uncharted shoal, the hydrographic office issued an immediate Notice to Mariners with the exact coordinates so captains could correct their charts before setting sail. Editing over an error without a note to protect an author's pride leaves everyone else navigating by a flawed map.</p>
+<p>A month later, the page reads as if the writer saw the whole thing coming from day one. Stealth cleanup makes a group look neat after the fact, yet it breaks the trail for any reporter, official, or lab team that relied on the first draft.</p>
 
-<p>That same humility shapes how we design personal tools. Even when wearable and home sensors write to a sealed local memory vault with a hardware signature, a physical sensor can still be fooled before a reading becomes digital. A trustworthy 1:1 personal agent states its uncertainty plainly so people keep the final word.</p>
+<p>In a bench science lab, you don't paint white-out over a bad reading in a bound book. You draw one pen line across the wrong number, write the right reading next to it, and date the fix so any reader can see how your work changed.</p>
 
-<p>We treat our public research, institutional scores, and shared ledger benchmarks with the same discipline. When an outside errand, simulation run, or <a href="/labs/shared-horizon/">Shared Horizon</a> evaluation turns out to rest on a faulty assumption, open errata logs let readers, neighbours, and independent labs verify what changed and why.</p>
+<p>Forecasting teams hit the same wall at bigger scale. If a group edits yesterday's odds once an event is over, its score sheet looks smart even when its calls were poor. Statisticians call that cheat <em>hindsight contamination</em>.</p>
 
-<h2>The three kinds of fixes we record</h2>
+<p>Back in 1950, weather researcher Glenn Brier built a test now known as the <em>Brier score</em>. It belongs to a family of <em>proper scoring rules</em> that pay off honest odds only when the first call stays locked in view.<sup><a href="#fn1">1</a></sup> Live AI test suites like ForecastBench and KalshiBench apply the same rule by grading models on open events before the facts are in.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
 
-<p>Not every keyboard slip needs a formal public notice. If we fix a typo, tidy a layout glitch, or clarify a sentence without altering its meaning, we update the page directly. But whenever a revision changes the substance of what we published, we record it here.</p>
+<p>That same rule shows up when sensors meet real life. Even if a home or wearable sensor signs a file in silicon, that stamp only proves when the bits were logged after capture. It can't prove the sensor wasn't tricked or off-scale before the read was taken.</p>
 
-<p>We log three distinct kinds of corrections:</p>
+<p>Good tools and good research teams both report their <em>epistemic uncertainty</em> out loud. They show both a best guess and how wide the doubt runs, a check calibration researchers track as <em>second-order calibration</em>.<sup><a href="#fn4">4</a></sup></p>
 
-<ul>
-<li><strong>Factual and numerical errors.</strong> If we misstate a technical measurement, an institutional date, a legal citation, or an author's name, we correct the text and log the previous and updated values.</li>
-<li><strong>Substantive claim revisions.</strong> If fresh empirical evidence, a retracted paper, or an outside critique changes our evaluation of a technology or policy, we state the revision clearly.</li>
-<li><strong>Institutional and forecast updates.</strong> When an organisation changes its safety posture or when a forecasted event resolves in our <a href="/labs/observatory/">Observatory</a>, we record the resolution and keep the historical assessment visible.</li>
-</ul>
+<h2>Where small edits stop and public errata begin</h2>
 
-<h2>Our correction and verification process</h2>
+<p>No one wants a big public notice every time an editor fixes a typo or repairs a dead link. Still, letting writers decide in private when a phrasing tweak shifts a claim's meaning leaves a real hole. Economists call that clash a <em>principal-agent</em> problem: the writer wants to look right, while the reader wants to know if a claim moved after pushback.</p>
 
-<p>When someone reports an error, or when our own audits uncover one, we follow a simple, four-step routine:</p>
+<p>We narrow that gap in two ways. First, every single edit to this site is logged in our public Git repo, so even a one-word typo fix leaves a dated diff anyone can check. Second, any edit that changes a real number, a cited study, a lab score, or a forecast call goes on this page next to the old line.</p>
 
-<ol>
-<li><strong>Acknowledge and inspect.</strong> We log the report and check the questioned passage against the cited primary sources and peer-reviewed literature.</li>
-<li><strong>Independent verification.</strong> A team member who did not write the original passage verifies whether the claim holds up under scrutiny.</li>
-<li><strong>Direct correction with an in-text note.</strong> We update the published article or dataset and attach a dated footnote explaining what was revised.</li>
-<li><strong>Public errata entry.</strong> We publish a dated summary below describing the original text, the corrected text, and the reason for the change.</li>
-</ol>
-</div>
+<p>Rules only work when they pass a plain test of <em>incentive compatibility</em>. The team grading the work shouldn't be able to scrub its own misses in secret.</p>
 
-<section class="wrap">
-<figure class="explainer" id="ex-corrections-lifecycle">
-<style>
-#ex-corrections-lifecycle {
-  --ex-paper: #FAF3EA;
-  --ex-card: #FDFBF7;
-  --ex-badge: #F3E8D8;
-  --ex-ink: #131014;
-  --ex-muted: #5E564B;
-  --ex-rule: #E1D3C0;
-  --ex-signal: #0B3F30;
-  --ex-signal-mid: #1F6B4E;
-  --ex-warn: #B85C38;
-  margin: 2em 0 2.4em;
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--ex-rule);
-  border-bottom: 1px solid var(--ex-rule);
-  border-radius: 0;
-  padding: 22px 0 18px;
-}
-:root[data-theme="light"] #ex-corrections-lifecycle,
-[data-theme="light"] #ex-corrections-lifecycle {
-  --ex-paper: #FAF3EA;
-  --ex-card: #FDFBF7;
-  --ex-badge: #F3E8D8;
-  --ex-ink: #131014;
-  --ex-muted: #5E564B;
-  --ex-rule: #E1D3C0;
-  --ex-signal: #0B3F30;
-  --ex-signal-mid: #1F6B4E;
-  --ex-warn: #B85C38;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) #ex-corrections-lifecycle {
-    --ex-paper: #171412;
-    --ex-card: #211C18;
-    --ex-badge: #2A241E;
-    --ex-ink: #F3ECE2;
-    --ex-muted: #C2B6A6;
-    --ex-rule: #3D352C;
-    --ex-signal: #8FD4B6;
-    --ex-signal-mid: #4EA882;
-    --ex-warn: #F09D82;
-  }
-  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-corrections-lifecycle {
-    border-top-color: #E1D3C0;
-    border-bottom-color: #E1D3C0;
-  }
-  :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-corrections-lifecycle figcaption {
-    color: #4D463D;
-  }
-}
-:root[data-theme="dark"] #ex-corrections-lifecycle,
-[data-theme="dark"] #ex-corrections-lifecycle {
-  --ex-paper: #171412;
-  --ex-card: #211C18;
-  --ex-badge: #2A241E;
-  --ex-ink: #F3ECE2;
-  --ex-muted: #C2B6A6;
-  --ex-rule: #3D352C;
-  --ex-signal: #8FD4B6;
-  --ex-signal-mid: #4EA882;
-  --ex-warn: #F09D82;
-}
-#ex-corrections-lifecycle svg { display: block; width: 100%; height: auto; overflow: visible; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-#ex-corrections-lifecycle .ex-desktop, #ex-corrections-lifecycle .diagram-desktop { display: block; }
-#ex-corrections-lifecycle .ex-mobile, #ex-corrections-lifecycle .diagram-mobile { display: none; }
-@media (max-width: 640px) {
-  #ex-corrections-lifecycle { padding: 16px 0 14px; }
-  #ex-corrections-lifecycle .ex-desktop, #ex-corrections-lifecycle .diagram-desktop { display: none; }
-  #ex-corrections-lifecycle .ex-mobile, #ex-corrections-lifecycle .diagram-mobile { display: block; }
-}
-@media (max-width: 600px) {
-  #ex-corrections-lifecycle { padding: 16px 0 14px; }
-  #ex-corrections-lifecycle .ex-desktop, #ex-corrections-lifecycle .diagram-desktop { display: none; }
-  #ex-corrections-lifecycle .ex-mobile, #ex-corrections-lifecycle .diagram-mobile { display: block; }
-}
-#ex-corrections-lifecycle .cl-beam { fill: #0B3F30; stroke: var(--ex-signal-mid); stroke-width: 1.5; rx: 6; }
-#ex-corrections-lifecycle .cl-card { fill: var(--ex-card); stroke: var(--ex-rule); stroke-width: 1.2; rx: 8; }
-#ex-corrections-lifecycle .cl-badge { fill: var(--ex-badge); stroke: var(--ex-rule); stroke-width: 1; rx: 4; }
-#ex-corrections-lifecycle .cl-bedrock { fill: var(--ex-badge); stroke: var(--ex-rule); stroke-width: 1.5; rx: 8; }
-#ex-corrections-lifecycle .cl-title { font-size: 13px; font-weight: 700; fill: var(--ex-signal); letter-spacing: 0.02em; }
-#ex-corrections-lifecycle .cl-num { font-size: 11px; font-weight: 700; fill: var(--ex-signal); letter-spacing: 0.05em; }
-#ex-corrections-lifecycle .cl-item { font-size: 11.5px; fill: var(--ex-muted); }
-#ex-corrections-lifecycle figcaption { margin-top: 14px; font-size: 0.92rem; line-height: 1.55; color: var(--ex-muted); text-align: center; }
-</style>
-<svg class="ex-desktop diagram-desktop" viewBox="0 0 720 280" role="img" aria-labelledby="ex-corr-title ex-corr-desc">
-  <title id="ex-corr-title">Public Corrections and Verification Lifecycle</title>
-  <desc id="ex-corr-desc">A three-stage flow showing how an error report is independently verified against primary evidence, logged in public errata, and preserved in historical score records.</desc>
-  <rect class="cl-beam" x="18" y="12" width="684" height="32" rx="6" />
-  <text x="360" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.08em">PUBLIC CORRECTIONS · FROM DISCOVERY TO PERMANENT ERRATA</text>
+<table>
+  <caption>How site edits are logged today and where human judgment still enters</caption>
+  <thead>
+    <tr>
+      <th scope="col">Change class</th>
+      <th scope="col">Where it appears</th>
+      <th scope="col">Current operational limit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Typos, markup, or dead-link redirects</td>
+      <td>Public <code>cin-site</code> Git commit diff only</td>
+      <td>Telling a minor wording cleanup from a claim shift still depends on human review and public diff checks</td>
+    </tr>
+    <tr>
+      <td>Factual or numerical error</td>
+      <td>In-text dated note plus public errata entry below</td>
+      <td>Static HTML update; no automated retraction ping to external caches yet</td>
+    </tr>
+    <tr>
+      <td>Substantive claim revision</td>
+      <td>In-text dated note plus old and updated wording below</td>
+      <td>An internal reviewer weighs materiality; no outside editorial board exists yet</td>
+    </tr>
+    <tr>
+      <td>Lab score or forecast update</td>
+      <td>Dated resolution entry keeping past score visible</td>
+      <td>Reviewed labs can dispute a reading, though no binding outside arbiter exists yet</td>
+    </tr>
+  </tbody>
+</table>
 
-  <g transform="translate(18, 54)">
-    <rect class="cl-card" x="0" y="0" width="206" height="148" />
-    <rect class="cl-badge" x="12" y="10" width="182" height="22" />
-    <text class="cl-num" x="103" y="25" text-anchor="middle" font-size="11">STAGE 1 · DISCOVERY</text>
-    <text class="cl-title" x="14" y="52" font-size="13">Receipt &amp; Log</text>
-    <line x1="14" y1="62" x2="192" y2="62" stroke="var(--ex-rule)" stroke-width="1" />
-    <text class="cl-item" x="14" y="80" font-size="11.5">• Reader email report</text>
-    <text class="cl-item" x="14" y="98" font-size="11.5">• Automated citation audit</text>
-    <text class="cl-item" x="14" y="116" font-size="11.5">• Primary source comparison</text>
-    <text class="cl-item" x="14" y="134" font-size="11.5">• Intake receipt logged</text>
-  </g>
+<h2>How we check reports and where internal review falls short</h2>
 
-  <g transform="translate(257, 54)">
-    <rect class="cl-card" x="0" y="0" width="206" height="148" />
-    <rect class="cl-badge" x="12" y="10" width="182" height="22" />
-    <text class="cl-num" x="103" y="25" text-anchor="middle" font-size="11">STAGE 2 · VERIFICATION</text>
-    <text class="cl-title" x="14" y="52" font-size="13">Independent Review</text>
-    <line x1="14" y1="62" x2="192" y2="62" stroke="var(--ex-rule)" stroke-width="1" />
-    <text class="cl-item" x="14" y="80" font-size="11.5">• Independent peer check</text>
-    <text class="cl-item" x="14" y="98" font-size="11.5">• Factual delta identified</text>
-    <text class="cl-item" x="14" y="116" font-size="11.5">• Primary citation verified</text>
-    <text class="cl-item" x="14" y="134" font-size="11.5">• Human steward gate sign-off</text>
-  </g>
+<p>When a reader flags a slip or our own checks catch one, four steps run in order. First, the note is logged and checked against the source paper, law, or data file. Next, a team member who didn't write the first draft checks whether the line stands up against the source.</p>
 
-  <g transform="translate(496, 54)">
-    <rect class="cl-card" x="0" y="0" width="206" height="148" />
-    <rect class="cl-badge" x="12" y="10" width="182" height="22" />
-    <text class="cl-num" x="103" y="25" text-anchor="middle" font-size="11">STAGE 3 · ERRATA</text>
-    <text class="cl-title" x="14" y="52" font-size="13">Open Public Record</text>
-    <line x1="14" y1="62" x2="192" y2="62" stroke="var(--ex-rule)" stroke-width="1" />
-    <text class="cl-item" x="14" y="80" font-size="11.5">• Live page footnote attached</text>
-    <text class="cl-item" x="14" y="98" font-size="11.5">• Dated public errata entry</text>
-    <text class="cl-item" x="14" y="116" font-size="11.5">• Evaluation history preserved</text>
-    <text class="cl-item" x="14" y="134" font-size="11.5">• Contributor credited in open</text>
-  </g>
+<p>If the text is wrong, the live page gets fixed with a dated note. A full entry also goes below with the old wording, the new wording, and the source link.</p>
 
-  <path d="M 226 128 L 253 128" stroke="var(--ex-signal-mid)" stroke-width="2" marker-end="url(#cl-arrow)" fill="none" />
-  <path d="M 465 128 L 492 128" stroke="var(--ex-signal-mid)" stroke-width="2" marker-end="url(#cl-arrow)" fill="none" />
-  <line x1="226" y1="128" x2="253" y2="128" stroke="var(--ex-signal-mid)" stroke-width="1.5" />
-  <polygon points="249,124 255,128 249,132" fill="var(--ex-signal-mid)" />
-  <line x1="465" y1="128" x2="492" y2="128" stroke="var(--ex-signal-mid)" stroke-width="1.5" />
-  <polygon points="488,124 494,128 488,132" fill="var(--ex-signal-mid)" />
-  <line x1="360" y1="202" x2="360" y2="214" stroke="var(--ex-signal-mid)" stroke-width="1.5" />
-  <polygon points="356,208 360,214 364,208" fill="var(--ex-signal-mid)" />
+<p>That internal check has a clear boundary. Having a teammate in the same small Ottawa shop double-check a page catches plenty of slips, yet a colleague check differs from an outside court or third-party panel.</p>
 
-  <defs>
-    <marker id="cl-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--ex-signal-mid)" />
-    </marker>
-  </defs>
+<p>Sometimes an AI lab or public agency disagrees with how we read a safety plan in <a href="/labs/shared-horizon/">Shared Horizon</a> or our <a href="/labs/observatory/">Observatory</a>. If a real clash stays open after we check the source, we link that group's public reply right beside our note so readers can weigh both sides. We also haven't set hard reply deadlines yet, since one small team handles every check by hand.</p>
 
-  <rect class="cl-bedrock" x="18" y="214" width="684" height="54" />
-  <text x="360" y="234" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ex-signal)" letter-spacing="0.06em">EPISTEMIC HUMILITY · NO SILENT REWRITES</text>
-  <text x="360" y="252" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Every substantive correction is preserved in public history, calibrating trust like a coastal Notice to Mariners.</text>
-</svg>
+<h2>What is logged today, and what isn't built yet</h2>
 
-<svg class="ex-mobile diagram-mobile" viewBox="0 0 330 476" role="img" aria-labelledby="ex-corr-mob-title ex-corr-mob-desc">
-  <title id="ex-corr-mob-title">Public Corrections and Verification Lifecycle (Mobile)</title>
-  <desc id="ex-corr-mob-desc">A vertical three-stage flow showing error intake, independent verification, and open public errata logging.</desc>
-  <rect class="cl-beam" x="10" y="10" width="310" height="28" rx="6" />
-  <text x="165" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA" letter-spacing="0.06em">PUBLIC CORRECTIONS CYCLE</text>
+<p>Zero entries sit in the log below since this version of the site went live in November 2026. Older working drafts and early notes stay open in our public Git history.</p>
 
-  <!-- Stage 1 -->
-  <g>
-    <rect class="cl-card" x="10" y="46" width="310" height="98" />
-    <rect class="cl-badge" x="20" y="54" width="290" height="20" />
-    <text class="cl-num" x="165" y="68" text-anchor="middle" font-size="11">STAGE 1 · DISCOVERY</text>
-    <text class="cl-title" x="22" y="88" font-size="13">Receipt &amp; Log</text>
-    <line x1="22" y1="94" x2="300" y2="94" stroke="var(--ex-rule)" stroke-width="1" />
-    <text class="cl-item" x="22" y="110" font-size="11">• Reader report &amp; citation audit</text>
-    <text class="cl-item" x="22" y="126" font-size="11">• Primary source comparison logged</text>
-  </g>
+<p>Don't read a blank table as proof that we never miss. Across hundreds of essays, working papers, and lab notes, zero logged fixes can mean tight vetting, or it can mean too few outside readers have tested our claims yet. Anthropologist Marilyn Strathern put <em>Goodhart's law</em> into one crisp line: when a measure becomes a target, it ceases to be a good measure.<sup><a href="#fn5">5</a></sup></p>
 
-  <path d="M 165 144 L 165 158" stroke="var(--ex-signal-mid)" stroke-width="2" marker-end="url(#cl-mob-arrow)" fill="none" />
+<p>Treating a blank errata page as a trophy would push any team to hide slips instead of hunting them down. When the first real fix lands, it will show up here with the date, the page title, the Git commit hash, the old and new text, and the source link.</p>
 
-  <!-- Stage 2 -->
-  <g>
-    <rect class="cl-card" x="10" y="160" width="310" height="98" />
-    <rect class="cl-badge" x="20" y="168" width="290" height="20" />
-    <text class="cl-num" x="165" y="182" text-anchor="middle" font-size="11">STAGE 2 · VERIFICATION</text>
-    <text class="cl-title" x="22" y="202" font-size="13">Independent Review</text>
-    <line x1="22" y1="208" x2="300" y2="208" stroke="var(--ex-rule)" stroke-width="1" />
-    <text class="cl-item" x="22" y="224" font-size="11">• Independent peer check executed</text>
-    <text class="cl-item" x="22" y="240" font-size="11">• Primary citation &amp; steward sign-off</text>
-  </g>
+<p>It's just as important to name the tech pieces we haven't built yet. Today, this page is a static HTML file backed by Git. It doesn't yet pin each errata note into an outside <em>append-only transparency log</em> where witnesses verify that no old record was swapped out. Web browsers use that setup for public web certificates.<sup><a href="#fn6">6</a></sup></p>
 
-  <path d="M 165 258 L 165 272" stroke="var(--ex-signal-mid)" stroke-width="2" marker-end="url(#cl-mob-arrow)" fill="none" />
+<p>Nor do we ship a machine-readable JSON or Atom retraction feed yet. Search bots, citation tools, and AI retrieval apps copy web pages fast and hold cached text for months. Until we serve clean retraction notices that automated tools can read, a fixed HTML page can still leave old mistakes floating inside outside summaries.</p>
 
-  <!-- Stage 3 -->
-  <g>
-    <rect class="cl-card" x="10" y="274" width="310" height="98" />
-    <rect class="cl-badge" x="20" y="282" width="290" height="20" />
-    <text class="cl-num" x="165" y="296" text-anchor="middle" font-size="11">STAGE 3 · ERRATA</text>
-    <text class="cl-title" x="22" y="316" font-size="13">Open Public Record</text>
-    <line x1="22" y1="322" x2="300" y2="322" stroke="var(--ex-rule)" stroke-width="1" />
-    <text class="cl-item" x="22" y="338" font-size="11">• Live page footnote attached</text>
-    <text class="cl-item" x="22" y="354" font-size="11">• Dated public errata log entry</text>
-  </g>
+<h2>How to challenge a claim or broken source</h2>
 
-  <path d="M 165 372 L 165 386" stroke="var(--ex-signal-mid)" stroke-width="2" marker-end="url(#cl-mob-arrow)" fill="none" />
+<p>You don't have to be a scholar or a coder to flag a slip. If a number is off, a link broke, or a note misreads a paper, send three quick facts. Include the page URL, the exact line or chart you think is wrong, and a link to an official file, study, or standard showing the right fact.</p>
 
-  <defs>
-    <marker id="cl-mob-arrow" viewBox="0 0 10 10" refX="5" refY="6" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 1 0 L 5 8 L 9 0 z" fill="var(--ex-signal-mid)" />
-    </marker>
-  </defs>
+<p>You can reach us in two ways. Email <a href="mailto:contact@cintnet.org">contact@cintnet.org</a> or <a href="mailto:contact@collectiveintelligencenetwork.org">contact@collectiveintelligencenetwork.org</a>, or post in <a href="https://github.com/cintnet/cin-site/discussions">GitHub Discussions</a>. Those two paths don't work the same way.</p>
 
-  <!-- Bedrock -->
-  <line x1="165" y1="144" x2="165" y2="158" stroke="var(--ex-signal-mid)" stroke-width="1.5" />
-  <polygon points="161,154 165,160 169,154" fill="var(--ex-signal-mid)" />
-  <line x1="165" y1="258" x2="165" y2="272" stroke="var(--ex-signal-mid)" stroke-width="1.5" />
-  <polygon points="161,268 165,274 169,268" fill="var(--ex-signal-mid)" />
-  <line x1="165" y1="372" x2="165" y2="386" stroke="var(--ex-signal-mid)" stroke-width="1.5" />
-  <polygon points="161,382 165,388 169,382" fill="var(--ex-signal-mid)" />
-  <rect class="cl-bedrock" x="10" y="388" width="310" height="52" />
-  <text x="165" y="407" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ex-signal)" letter-spacing="0.05em">NO SILENT REWRITES</text>
-  <text x="165" y="426" text-anchor="middle" font-size="11" fill="var(--ex-muted)">Preserved history calibrates public trust.</text>
-</svg>
-<figcaption>Our four-step verification cycle turns every reported flaw into an open, permanent revision record without any silent rewrite.</figcaption>
-</figure>
-</section>
+<p>GitHub Discussions runs on Microsoft's GitHub site, asks for a GitHub login, and sets GitHub's own cookies and tracking logs. Direct email goes straight to our Ottawa shop with no third-party forum account. We guard sender emails under an <em>information fiduciary</em> duty. Your address is used only to reply, credit you on request, or keep you unnamed, and it's never sold or put on a mailing list.</p>
 
-<div class="prose wrap-narrow">
-<h2>The public corrections log</h2>
+<p>Plain email has a real limit of its own. Standard mail travels over outside mail relays in plain text, and this domain doesn't yet host a security-disclosure file or a public encryption key for private tips. Don't email secret whistleblower files or private lab records in plain text. Send a short note via our <a href="/contact/">contact page</a> first to set up an off-band key swap, or read our <a href="/about/governance/">governance and review rules</a>.</p>
 
-<p class="muted">No corrections have been logged yet for this version of the site, which launched in November 2026. Prior design notes and exploratory records are preserved in our open repository history.</p>
-
-<p>When the first substantive correction occurs, it will appear here with the date, the affected page title, the original passage, the replacement text, and the primary citation supporting the fix.</p>
-
-<h2>How to report an error or broken source</h2>
-
-<p>If you spot an inaccurate number, a broken citation, or a flawed argument on any of our pages, please let us know. You do not need to be an academic specialist or a software engineer to point out a mistake.</p>
-
-<p>Email <a href="mailto:contact@cintnet.org">contact@cintnet.org</a> or <a href="mailto:contact@collectiveintelligencenetwork.org">contact@collectiveintelligencenetwork.org</a>, or post a note in the zero-tracking <a href="https://github.com/cintnet/cin-site/discussions">GitHub Discussions</a> thread below any page. Include these three details.</p>
-
-<ul>
-<li>The web address of the page where you found the problem.</li>
-<li>The exact sentence, number, or chart you believe is incorrect.</li>
-<li>A link to a primary source, study, or official document showing what the accurate fact should be.</li>
-</ul>
-
-<p>We review every report promptly under our <a href="/about/governance/">governance and review rules</a>, or you can reach us through our <a href="/contact/">contact page</a>. If your note leads to a correction, we will thank you in the log entry unless you prefer to remain anonymous.</p>
+<p>One hard design puzzle stays open here. Keeping public <em>legibility</em> used to mean keeping clean archives for human eyes. Once AI search tools copy a page and repeat it thousands of times, how can small research shops push fixes into outside caches without giving big platforms a stealth delete switch?</p>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div>
-<p>Public correction logs provide transparent epistemic calibration across both institutional forecasting and sensor-grounded personal agents. In empirical forecasting and model evaluation, revising claims or historical predictions introduces hindsight contamination and inflates calibration scores. By maintaining dated errata, preserving prior evaluation logs, and scoring probabilistic claims via proper scoring rules such as the Brier score<sup><a href="#fn1">1</a></sup>, we benchmark autonomous analysis against dynamic, contamination-free evaluation standards like ForecastBench<sup><a href="#fn2">2</a></sup> and KalshiBench.<sup><a href="#fn4">4</a></sup> Second-order epistemic calibration ensures that internal uncertainty estimates faithfully reflect prediction dispersion around ground truth.<sup><a href="#fn3">3</a></sup> Wearable and ambient observations form a multimodal egocentric and ambient perceptual sensorium fused in hardware <code>Device Time</code> with self-assessed observation confidence. They pair silicon signatures (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS RFC 9334</code>),<sup><a href="#fn6">6</a></sup> optical data diodes (an optical data diode), and <code>IEC 61508</code> dead-man relays. Local append-only <code>C2PA v2.1</code> and Merkle episodic memory vaults (Endel Tulving; Tulving, 1972) encrypted for the biological person and their personal cognitive model still enforce post-transduction humility and transduction realism because hardware signatures cannot prevent physical spoofing across the analog gap and analog hole (<em>Signed Is Not True</em>; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).<sup><a href="#fn5">5</a></sup> Each 1:1 cybernetic exocortex (Joscha Bach; Bach, 2009) and statutory information fiduciary assistant (Jack Balkin; Balkin, 2016)<sup><a href="#fn7">7</a></sup> draws on the Extended Mind thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal inference <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) to preserve unassisted competence. It operates behind a personal Markov blanket (Karl Friston; Friston, 2010; Friston, 2013)<sup><a href="#fn8">8</a></sup> and multiscale cognitive light cone (Michael Levin; Levin, 2019) separating the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Outward actions rely on selective zero-knowledge (<code>ZK</code>) proofs and bounded Object-Capability receipts with expiring capability lease bounds (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>). They also record <code>IETF SCITT</code> transparency logs (<code>RFC 9943</code>) and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration.<sup><a href="#fn9">9</a></sup> Across the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep accounting (Jacob Meluso), communities coordinate openly. They combine reciprocal mutual credit clearing (James Stodder; Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric Elinor Ostrom commons reviews (Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>),<sup><a href="#fn10">10</a></sup> and statutory Rudolf Meidner cooperative equity funds<sup><a href="#fn11">11</a></sup> to keep verification accountable.</p>
+<p>Non-erasing public errata protect empirical calibration against hindsight contamination when scoring probabilistic Observatory forecasts under proper scoring rules like the Brier score (Brier, 1950).<sup><a href="#fn1">1</a></sup> That matches dynamic post-cutoff evaluation in ForecastBench (Karger et al., 2024),<sup><a href="#fn2">2</a></sup> KalshiBench (Nel, 2025),<sup><a href="#fn3">3</a></sup> and second-order epistemic calibration work (Hoarau, 2026).<sup><a href="#fn4">4</a></sup> Treating zero logged errata as a quality target risks Goodhart metric fixation (Strathern, 1997).<sup><a href="#fn5">5</a></sup></p>
+<p>Four engineering gaps remain open on this endpoint. First, this page relies on public Git history rather than cryptographically witnessed append-only receipts modeled on Certificate Transparency v2.0 (<code>RFC 9162</code>)<sup><a href="#fn6">6</a></sup> or Crossmark metadata. Second, no signed JSON or Atom retraction feed exists yet for downstream RAG cache invalidation. Third, intake lacks an <code>RFC 9116</code> (<code>/.well-known/security.txt</code>) manifest and published <code>OpenPGP</code> or <code>age</code> keys for confidential reports. Fourth, conflict-of-interest checks currently rely on internal non-author workshop review rather than an external arbitration body.</p>
 </div></details></aside>
 
 <section class="footnotes">
-<p id="fn1">1. Glenn W. Brier, "Verification of forecasts expressed in terms of probability," <em>Monthly Weather Review</em> 78, no. 1 (1950): 1–3, <a href="https://doi.org/10.1175/1520-0493(1950)078%3C0001:VOFEIT%3E2.0.CO;2">doi:10.1175/1520-0493(1950)078&lt;0001:VOFEIT&gt;2.0.CO;2</a>.</p>
+<p id="fn1">1. Glenn W. Brier, "Verification of forecasts expressed in terms of probability," <em>Monthly Weather Review</em> 78, no. 1 (January 1950): 1 to 3, <a href="https://doi.org/10.1175/1520-0493(1950)078%3C0001:VOFEIT%3E2.0.CO;2">doi:10.1175/1520-0493(1950)078&lt;0001:VOFEIT&gt;2.0.CO;2</a>.</p>
 <p id="fn2">2. Ezra Karger et al., "ForecastBench: A Dynamic Benchmark of AI Forecasting Capabilities," arXiv preprint (2024), <a href="https://arxiv.org/abs/2409.19839">arxiv.org/abs/2409.19839</a>.</p>
-<p id="fn3">3. Arthur Hoarau, "Can we trust our models? Epistemic calibration in second-order classification," arXiv preprint (2026), <a href="https://arxiv.org/abs/2606.10777">arxiv.org/abs/2606.10777</a>.</p>
-<p id="fn4">4. Lukas Nel, "Do Large Language Models Know What They Don't Know? KalshiBench: A New Benchmark for Evaluating Epistemic Calibration via Prediction Markets," arXiv preprint (2025), <a href="https://arxiv.org/abs/2512.16030">arxiv.org/abs/2512.16030</a>.</p>
-<p id="fn5">5. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (February 2018): 20–23, <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>; Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>.</p>
-<p id="fn6">6. Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (January 2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</p>
-<p id="fn7">7. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4 (April 2016): 1183–1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>.</p>
-<p id="fn8">8. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86, art. 20130475 (September 2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</p>
-<p id="fn9">9. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, vol. 9, no. 3 (March 1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>; Henk Birkholz et al., <em>Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</p>
-<p id="fn10">10. Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em>, Cambridge University Press (1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi.org/10.1017/CBO9780511807763</a>; see also Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em>, vol. 100, no. 3 (June 2010): 641–672, <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</p>
-<p id="fn11">11. Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em>, George Allen &amp; Unwin (1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
+<p id="fn3">3. Lukas Nel, "Do Large Language Models Know What They Don't Know? KalshiBench: A New Benchmark for Evaluating Epistemic Calibration via Prediction Markets," arXiv preprint (2025), <a href="https://arxiv.org/abs/2512.16030">arxiv.org/abs/2512.16030</a>.</p>
+<p id="fn4">4. Arthur Hoarau, "Can we trust our models? Epistemic calibration in second-order classification," arXiv preprint (2026), <a href="https://arxiv.org/abs/2606.10777">arxiv.org/abs/2606.10777</a>.</p>
+<p id="fn5">5. Marilyn Strathern, "'Improving ratings': audit in the British University system," <em>European Review</em> 5, no. 3 (July 1997): 305 to 321, <a href="https://doi.org/10.1002/(SICI)1234-981X(199707)5:3%3C305::AID-EURO184%3E3.0.CO;2-4">doi:10.1002/(SICI)1234-981X(199707)5:3&lt;305::AID-EURO184&gt;3.0.CO;2-4</a>.</p>
+<p id="fn6">6. Ben Laurie, Eran Messeri, and Rob Stradling, <em>Certificate Transparency Version 2.0</em>, IETF RFC 9162 (December 2021), <a href="https://www.rfc-editor.org/rfc/rfc9162">rfc-editor.org/rfc/rfc9162</a>.</p>
 </section>
 </div>
