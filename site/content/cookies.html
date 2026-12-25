@@ -1,161 +1,43 @@
 ---
 title: Cookies
 heading: Cookies
-description: This site sets no cookies.
-reader: Any visitor who wants to know how the site works and how to reach us.
-takeaway: This site sets no cookies.
+description: Wire-level client-state policy for cintnet.org: zero HTTP cookies, zero persistent browser storage, and candid network and caching boundaries.
+reader: Any visitor or systems engineer inspecting how cintnet.org handles browser state, headers, and caching.
+takeaway: Origin responses omit Set-Cookie headers and client scripts write zero persistent browser storage, avoiding coercive consent modals while stating transport and CDN boundaries plainly.
 template: page
 section: 
 ---
-<div class="prose wrap-narrow"><p class="big">You won't see a cookie banner here because this site sets no cookies at all. There is nothing to accept, manage, or decline.</p>
+<div class="prose wrap-narrow"><p class="big">Run an HTTP <code>HEAD</code> check on any page at <code>cintnet.org</code> and read the headers. Zero <code>Set-Cookie</code> lines come back.</p>
 
-<figure class="explainer" id="ex-zero-cookie-storage">
-  <style>
-    #ex-zero-cookie-storage { margin: 1.8em 0; padding: 20px 0 16px; background: transparent; border-top: 1px solid #E1D3C0; border-bottom: 1px solid #E1D3C0; }
-    #ex-zero-cookie-storage svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    #ex-zero-cookie-storage .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-zero-cookie-storage .diagram-mobile { display: none; width: 100%; height: auto; }
-    #ex-zero-cookie-storage figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: #5E564B; }
-    @media (max-width: 640px) {
-      #ex-zero-cookie-storage { padding: 16px 0 14px; }
-      #ex-zero-cookie-storage .diagram-desktop { display: none; }
-      #ex-zero-cookie-storage .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-zero-cookie-storage .diagram-desktop { display: none; }
-      #ex-zero-cookie-storage .diagram-mobile { display: block; }
-    }
-    :root[data-theme="light"] #ex-zero-cookie-storage,
-    [data-theme="light"] #ex-zero-cookie-storage { border-color: #E1D3C0; }
-    :root[data-theme="light"] #ex-zero-cookie-storage figcaption,
-    [data-theme="light"] #ex-zero-cookie-storage figcaption { color: #5E564B; }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-zero-cookie-storage { border-color: #322E3D; }
-      :root:not([data-theme="light"]) #ex-zero-cookie-storage figcaption { color: #C2B8AC; }
-      :root:not([data-theme="light"]) #ex-zero-cookie-storage rect[fill="#F3E8D8"],
-      :root:not([data-theme="light"]) #ex-zero-cookie-storage rect[fill="#FAF3EA"],
-      :root:not([data-theme="light"]) #ex-zero-cookie-storage rect[fill="#F9EFEB"],
-      :root:not([data-theme="light"]) #ex-zero-cookie-storage rect[fill="#EBF2ED"] { fill: #221F2A; stroke: #322E3D; }
-      :root:not([data-theme="light"]) #ex-zero-cookie-storage text[fill="#131014"],
-      :root:not([data-theme="light"]) #ex-zero-cookie-storage text[fill="#5E564B"] { fill: #EDE6DC; }
-      :root:not([data-theme="light"]) #ex-zero-cookie-storage text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-zero-cookie-storage text[fill="#1F6B4E"] { fill: #8FD4B6; }
-      :root:not([data-theme="light"]) #ex-zero-cookie-storage text[fill="#B85C38"] { fill: #F09D82; }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-zero-cookie-storage { border-color: #E1D3C0; }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-zero-cookie-storage figcaption { color: #4D463D; }
-    }
-    :root[data-theme="dark"] #ex-zero-cookie-storage,
-    [data-theme="dark"] #ex-zero-cookie-storage { border-color: #322E3D; }
-    :root[data-theme="dark"] #ex-zero-cookie-storage figcaption,
-    [data-theme="dark"] #ex-zero-cookie-storage figcaption { color: #C2B8AC; }
-    [data-theme="dark"] #ex-zero-cookie-storage rect[fill="#F3E8D8"],
-    [data-theme="dark"] #ex-zero-cookie-storage rect[fill="#FAF3EA"],
-    [data-theme="dark"] #ex-zero-cookie-storage rect[fill="#F9EFEB"],
-    [data-theme="dark"] #ex-zero-cookie-storage rect[fill="#EBF2ED"] { fill: #221F2A; stroke: #322E3D; }
-    [data-theme="dark"] #ex-zero-cookie-storage text[fill="#131014"],
-    [data-theme="dark"] #ex-zero-cookie-storage text[fill="#5E564B"] { fill: #EDE6DC; }
-    [data-theme="dark"] #ex-zero-cookie-storage text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-zero-cookie-storage text[fill="#1F6B4E"] { fill: #8FD4B6; }
-    [data-theme="dark"] #ex-zero-cookie-storage text[fill="#B85C38"] { fill: #F09D82; }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" role="img" aria-labelledby="ex-zero-cookie-title ex-zero-cookie-desc">
-    <title id="ex-zero-cookie-title">Consent-banner tracking traps versus a zero-cookie client boundary</title>
-    <desc id="ex-zero-cookie-desc">A comparative architectural diagram contrasting deceptive consent modals and browser storage trackers against CIN's zero-cookie client state where reading and interactive labs leave zero persistent tracking identifiers.</desc>
-    <rect x="2" y="2" width="676" height="336" rx="14" fill="#F3E8D8" stroke="#E1D3C0" stroke-width="1.5"/>
-    <rect x="14" y="14" width="652" height="146" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2"/>
-    <rect x="26" y="24" width="196" height="22" rx="11" fill="#B85C38"/>
-    <text x="124" y="39" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">CONSENT-BANNER TRAPS</text>
-    <text x="234" y="39" fill="#131014" font-size="12" font-weight="600">Pop-up overlays obstruct screen readers and hide storage</text>
-    <rect x="26" y="56" width="196" height="92" rx="8" fill="#F9EFEB" stroke="#B85C38" stroke-width="1"/>
-    <text x="38" y="76" fill="#B85C38" font-size="11" font-weight="700">1. MODAL OBSTRUCTION</text>
-    <text x="38" y="98" fill="#131014" font-size="11">Pop-ups trap keyboard focus</text>
-    <text x="38" y="118" fill="#5E564B" font-size="11">and fatigue assistive readers</text>
-    <line x1="222" y1="102" x2="248" y2="102" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3 3"/>
-    <polygon points="248,99 254,102 248,105" fill="#B85C38"/>
-    <rect x="254" y="56" width="196" height="92" rx="8" fill="#F9EFEB" stroke="#B85C38" stroke-width="1"/>
-    <text x="266" y="76" fill="#B85C38" font-size="11" font-weight="700">2. SHADOW STORAGE</text>
-    <text x="266" y="98" fill="#131014" font-size="11">LocalStorage and tracking pixels</text>
-    <text x="266" y="118" fill="#5E564B" font-size="11">store IDs without cookies</text>
-    <line x1="450" y1="102" x2="476" y2="102" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="3 3"/>
-    <polygon points="476,99 482,102 476,105" fill="#B85C38"/>
-    <rect x="482" y="56" width="184" height="92" rx="8" fill="#F9EFEB" stroke="#B85C38" stroke-width="1"/>
-    <text x="494" y="76" fill="#B85C38" font-size="11" font-weight="700">3. DEVICE FINGERPRINT</text>
-    <text x="494" y="98" fill="#131014" font-size="11">Font, audio, and GPU quirks</text>
-    <text x="494" y="118" fill="#5E564B" font-size="11">link visits without consent</text>
-    <rect x="14" y="174" width="652" height="152" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
-    <rect x="26" y="184" width="214" height="22" rx="11" fill="#0B3F30"/>
-    <text x="133" y="199" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">CIN ZERO-COOKIE CLIENT</text>
-    <text x="252" y="199" fill="#131014" font-size="12" font-weight="600">Unobstructed pages and in-memory labs with zero tracking IDs</text>
-    <rect x="26" y="216" width="196" height="96" rx="8" fill="#EBF2ED" stroke="#0B3F30" stroke-width="1"/>
-    <text x="38" y="236" fill="#0B3F30" font-size="11" font-weight="700">1. ZERO BANNER MODALS</text>
-    <text x="38" y="254" fill="#131014" font-size="11">No Set-Cookie headers</text>
-    <text x="38" y="270" fill="#5E564B" font-size="11">and no consent pop-ups</text>
-    <text x="38" y="288" fill="#1F6B4E" font-size="11">&#x2713; Clean screen-reader flow</text>
-    <line x1="222" y1="264" x2="248" y2="264" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="248,261 254,264 248,267" fill="#0B3F30"/>
-    <rect x="254" y="216" width="196" height="96" rx="8" fill="#EBF2ED" stroke="#0B3F30" stroke-width="1"/>
-    <text x="266" y="236" fill="#0B3F30" font-size="11" font-weight="700">2. NO HIDDEN BEACONS</text>
-    <text x="266" y="254" fill="#131014" font-size="11">Zero tracking pixels or</text>
-    <text x="266" y="270" fill="#5E564B" font-size="11">cross-visit storage tokens</text>
-    <text x="266" y="288" fill="#1F6B4E" font-size="11">&#x2713; Zero fingerprinting code</text>
-    <line x1="450" y1="264" x2="476" y2="264" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="476,261 482,264 476,267" fill="#0B3F30"/>
-    <rect x="482" y="216" width="184" height="96" rx="8" fill="#EBF2ED" stroke="#0B3F30" stroke-width="1"/>
-    <text x="494" y="236" fill="#0B3F30" font-size="11" font-weight="700">3. EPHEMERAL SANDBOXES</text>
-    <text x="494" y="254" fill="#131014" font-size="11">Interactive labs execute</text>
-    <text x="494" y="270" fill="#5E564B" font-size="11">locally inside memory</text>
-    <text x="494" y="288" fill="#1F6B4E" font-size="11">&#x2713; Cleared when tab closes</text>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 420" role="img" aria-labelledby="ex-zero-cookie-m-title ex-zero-cookie-m-desc">
-    <title id="ex-zero-cookie-m-title">Zero-cookie client state on mobile</title>
-    <desc id="ex-zero-cookie-m-desc">Stacked mobile diagram contrasting consent-banner tracking traps against CIN's zero-cookie client boundary.</desc>
-    <rect x="10" y="8" width="300" height="190" rx="10" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.2"/>
-    <rect x="20" y="18" width="190" height="22" rx="11" fill="#B85C38"/>
-    <text x="115" y="33" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">CONSENT-BANNER TRAPS</text>
-    <text x="20" y="58" fill="#B85C38" font-size="11" font-weight="700">1. Modal obstruction</text>
-    <text x="20" y="76" fill="#5E564B" font-size="11">Pop-ups trap focus and fatigue screen readers</text>
-    <line x1="294" y1="62" x2="294" y2="86" stroke="#B85C38" stroke-width="1.4"/>
-    <polygon points="290,84 294,92 298,84" fill="#B85C38"/>
-    <text x="20" y="104" fill="#B85C38" font-size="11" font-weight="700">2. Shadow storage</text>
-    <text x="20" y="122" fill="#5E564B" font-size="11">LocalStorage and pixels track without cookies</text>
-    <line x1="294" y1="108" x2="294" y2="132" stroke="#B85C38" stroke-width="1.4"/>
-    <polygon points="290,130 294,138 298,130" fill="#B85C38"/>
-    <text x="20" y="150" fill="#B85C38" font-size="11" font-weight="700">3. Device fingerprint</text>
-    <text x="20" y="168" fill="#5E564B" font-size="11">Hardware quirks link visits without consent</text>
+<p>Our static server sends pre-built HTML and styles with no session table on the back end. On typical sites, a server asks your browser to store a state token and echo it back on later loads. When our site skips that step, no tracking data is stored on your device. That clears the European rule that triggers consent pop-ups before text loads. Our hosting headers also lock scripts and network calls to our own domain, so external pixels and frames stay blocked.</p>
 
-    <rect x="10" y="212" width="300" height="194" rx="10" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.2"/>
-    <rect x="20" y="222" width="204" height="22" rx="11" fill="#0B3F30"/>
-    <text x="122" y="237" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">CIN ZERO-COOKIE CLIENT</text>
-    <text x="20" y="262" fill="#0B3F30" font-size="11" font-weight="700">1. Zero banner modals</text>
-    <text x="20" y="280" fill="#5E564B" font-size="11">No Set-Cookie headers or intrusive pop-ups</text>
-    <line x1="294" y1="266" x2="294" y2="290" stroke="#0B3F30" stroke-width="1.4"/>
-    <polygon points="290,288 294,296 298,288" fill="#0B3F30"/>
-    <text x="20" y="308" fill="#0B3F30" font-size="11" font-weight="700">2. No hidden beacons</text>
-    <text x="20" y="326" fill="#5E564B" font-size="11">Zero tracking pixels or browser storage IDs</text>
-    <line x1="294" y1="312" x2="294" y2="336" stroke="#0B3F30" stroke-width="1.4"/>
-    <polygon points="290,334 294,342 298,334" fill="#0B3F30"/>
-    <text x="20" y="354" fill="#0B3F30" font-size="11" font-weight="700">3. Ephemeral sandboxes</text>
-    <text x="20" y="372" fill="#5E564B" font-size="11">Interactive labs clear state when tab closes</text>
-  </svg>
-  <figcaption>Removing tracking cookies removes the need for deceptive consent banners that block keyboard navigation and assistive screen readers. Every page and interactive workbench runs without tracking cookies, pixels, or device fingerprinting.</figcaption>
-</figure>
+<h2>Browser storage and device fingerprinting</h2>
+<p>A scan of our site source files shows zero calls to <code>document.cookie</code>, <code>localStorage</code>, <code>sessionStorage</code>, or <code>IndexedDB</code>. Light and dark mode reads your browser's own CSS color-scheme setting directly. Even the interactive tools in <a href="/labs/">Labs</a> run strictly in short-lived tab memory. Close the tab, and the state is gone.</p>
+<p>Cookies are only half the story. Many ad scripts probe canvas drawing, WebGL drivers, installed fonts, and audio timing to measure browser fingerprinting entropy, a score showing how easily your machine stands out from other visitors.<sup><a href="#fn1">1</a></sup> No fingerprinting scripts are loaded on this site, and zero third-party code bundles run in your browser.</p>
 
-<h2>No hidden storage workarounds</h2><p>We also don't use hidden workarounds like tracking pixels, browser fingerprinting, or local storage to recognize your device across visits. Even our interactive workbenches in <a href="/labs/">Labs</a> run in temporary memory without tracking cookies.</p>
-<h2>Why zero cookies helps every reader</h2><p>Consent pop-ups often trap keyboard focus and block screen readers before a visitor can read a single paragraph. Refusing to track visitors lets every page open cleanly on the first tap.</p>
-<h2>Future changes</h2><p>If we ever need a functional cookie in the future, we'll update this page and ask your permission first. Until then, you can read our <a href="/vision/">vision</a> in peace, browse <a href="/support/">common questions</a>, or check our <a href="/privacy/">privacy notice</a>, <a href="/terms/">terms of use</a>, and <a href="/contact/">contact page</a>. Last updated: November 6, 2026.</p>
+<h2>What zero cookies does not promise</h2>
+<p>Keeping your browser storage empty is a real technical line, yet it does not make a network fetch anonymous. Our static files are served through Google Firebase Hosting and its edge cache network. Every HTTPS request still hands ordinary transport data to that edge layer: your IP address, HTTP <code>ETag</code> cache hashes, TLS session tickets, Strict Transport Security state, and <code>User-Agent</code> strings.<sup><a href="#fn2">2</a></sup></p>
+<p>Two hosting tasks stay open on our list. First, we do not yet run an automated check in our build pipeline to verify that an upstream edge or bot rule never slips a cookie header onto the wire. Second, our hosting file does not yet send a <code>Permissions-Policy</code> header turning off browser ad APIs like Topics or Attribution Reporting. We list both gaps openly so you can test them yourself in ordinary browser dev tools.</p>
+
+<h2>Why consent banners fail readers and markets</h2>
+<p>Pop-up consent walls hurt real people trying to read. Modal boxes routinely trap keyboard focus and hide page text from screen readers before a visitor can reach the first heading.<sup><a href="#fn3">3</a></sup> In a crawl of 680 major UK sites using top consent tools, Midas Nouwens and colleagues found only 11.8% met basic European legal rules.<sup><a href="#fn4">4</a></sup> Moving the reject button off the first screen pushed users to click accept 22 to 23 percentage points more often.</p>
+<p>Célestin Matte, Nataliia Bielova, and Cristiana Santos tested 1,426 European sites and caught 141 logging positive consent before anyone clicked a button, plus 236 with pre-ticked boxes.<sup><a href="#fn5">5</a></sup> That pattern is regulatory theatre. Pop-ups check a compliance box on paper while dumping daily attention transaction costs onto readers. In ad-funded publishing, this drives what economists call adverse selection. Sites that refuse covert tracking lose ad spend to brokers built on asymmetric information extraction, where one side maps your habits while hiding its own books.</p>
+<p>Skipping cookies here is far from an old plea to hide behind unilateral secrecy. Covert trackers hand ad networks a one-way view of every reader while keeping their own data graphs closed. On a static site, zero browser state stops that one-way capture right at the wire. Across the wider network in our <a href="/about/constitution/">Constitution</a>, personal and community agents carry what legal scholars call an information fiduciary duty of loyalty. They replace one-way spying with mutual net-zero transparency settled at machine speed.</p>
+
+<h2>Future state without consent banners</h2>
+<p>We will never put tracking cookies or consent pop-ups on this site. Standard cookies carry ambient authority. Browsers attach them on cross-site requests without asking, which opens a confused deputy bug whenever a hostile page tricks your browser into using your standing trust. If a future tool ever needs state between page loads, it will use a user-triggered, short-lived capability lease scoped strictly to that single task.</p>
+<p>You can read our <a href="/vision/">vision</a>, browse <a href="/support/">common questions</a>, or check our <a href="/privacy/">privacy notice</a>, <a href="/terms/">terms of use</a>, and <a href="/contact/">contact page</a>. Last updated: November 6, 2026.</p>
 
 <aside class="for-researchers"><details><summary>For researchers</summary><div>
-<p>Eliminating third-party cookies and client-side storage beacons avoids both cross-origin surveillance and the assistive-technology accessibility barriers caused by consent modals, aligning our web presence with our five-primitive reference architecture. Wearable and ambient sensors synchronize local observations in hardware <code>Device Time</code> with silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code>), optical data diodes, and <code>IEC 61508</code> dead-man relays.<sup><a href="#fn1">1</a></sup> Local observations remain inside an append-only <code>C2PA</code>/Merkle episodic memory vault governed by post-transduction sensor humility (<em>Signed Is Not True</em> across the analog hole; Fu &amp; Xu, 2018).<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup> A <code>1:1</code> extended-mind personal cognitive model (Bach, 2009; Clark &amp; Chalmers, 1998) and statutory information fiduciary model (Balkin, 2016)<sup><a href="#fn4">4</a></sup> operates behind a personal Markov blanket (Friston, 2013)<sup><a href="#fn5">5</a></sup> separating the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Zero-knowledge (<code>ZK</code>) selective proofs, expiring Object-Capability (capability lease) bounds,<sup><a href="#fn6">6</a></sup> independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>), and <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code>)<sup><a href="#fn7">7</a></sup> are inspectable across <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/sensor-boundary/">Sensor Boundary</a>. On the Wide Network Ledger, non-transferable upkeep attribution (Meluso et al., 2024) anchors Universal Basic Services, countercyclical reciprocal mutual credit (Stodder, 2009), Meidner cooperative equity (Meidner, 1978),<sup><a href="#fn8">8</a></sup> and polycentric Ostrom self-rule (Ostrom, 2010)<sup><a href="#fn9">9</a></sup> across <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p><code>cintnet.org</code> omits <code>Set-Cookie</code> response headers under IETF <code>RFC 6265</code><sup><a href="#fn6">6</a></sup> and executes zero persistent DOM storage writes (<code>localStorage</code>, <code>sessionStorage</code>, <code>IndexedDB</code>), qualifying for the EU ePrivacy Directive Article 5(3) consent-banner exemption while avoiding W3C <code>WCAG 2.2</code> modal traps (<code>2.1.2 No Keyboard Trap</code>; <code>2.4.11 Focus Not Obscured</code>).<sup><a href="#fn3">3</a></sup> Origin hosting enforces <code>Content-Security-Policy</code> (<code>default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'</code>), <code>Referrer-Policy: strict-origin-when-cross-origin</code>, and <code>X-Content-Type-Options: nosniff</code>.</p>
+<p>Open engineering boundaries: static HTML hygiene does not eliminate stateless transport or cache linkability via <code>ETag</code>/<code>If-None-Match</code> revalidation, TLS 1.3 session-resumption tickets (<code>RFC 8446</code>),<sup><a href="#fn2">2</a></sup> HSTS cache state, or CDN edge logs. Adding automated CI header probes against edge-injected cookies and publishing explicit <code>Permissions-Policy</code> opt-outs (<code>browsing-topics=()</code>, <code>attribution-reporting=()</code>) remain tracked engineering tasks. Empirical consent-banner noncompliance and browser fingerprinting baselines draw on Nouwens et al. (2020),<sup><a href="#fn4">4</a></sup> Matte, Bielova, and Santos (2020),<sup><a href="#fn5">5</a></sup> and Laperdrix et al. (2020).<sup><a href="#fn1">1</a></sup></p>
 </div></details></aside>
 
 <section class="footnotes">
-<p id="fn1">1. Henk Birkholz et al., <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</p>
-<p id="fn2">2. Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (2018), <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>.</p>
-<p id="fn3">3. Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>.</p>
-<p id="fn4">4. Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em> 49, no. 4 (2016), <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>.</p>
-<p id="fn5">5. Karl Friston, "Life as We Know It," <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>.</p>
-<p id="fn6">6. Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em> 9, no. 3 (1966), <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>.</p>
-<p id="fn7">7. Henk Birkholz et al., <em>Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</p>
-<p id="fn8">8. Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em>, George Allen &amp; Unwin (1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</p>
-<p id="fn9">9. Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em> 100, no. 3 (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</p>
+<p id="fn1">1. Pierre Laperdrix, Nataliia Bielova, Benoit Baudry, and Gildas Avoine, "Browser Fingerprinting: A Survey," <em>ACM Transactions on the Web</em> 14, no. 2 (2020): 1 to 33, <a href="https://doi.org/10.1145/3386040">doi.org/10.1145/3386040</a>.</p>
+<p id="fn2">2. Eric Rescorla, <em>The Transport Layer Security (TLS) Protocol Version 1.3</em>, IETF RFC 8446 (2018), <a href="https://www.rfc-editor.org/rfc/rfc8446">rfc-editor.org/rfc/rfc8446</a>.</p>
+<p id="fn3">3. World Wide Web Consortium, <em>Web Content Accessibility Guidelines (WCAG) 2.2</em>, W3C Recommendation (2023), <a href="https://www.w3.org/TR/WCAG22/">w3.org/TR/WCAG22</a>.</p>
+<p id="fn4">4. Midas Nouwens, Ilaria Liccardi, Michael Veale, David Karger, and Lalana Kagal, "Dark Patterns after the GDPR: Scraping Consent Pop-ups and Demonstrating their Influence," <em>Proceedings of the 2020 CHI Conference on Human Factors in Computing Systems</em> (2020): 1 to 13, <a href="https://doi.org/10.1145/3313831.3376321">doi.org/10.1145/3313831.3376321</a>.</p>
+<p id="fn5">5. Célestin Matte, Nataliia Bielova, and Cristiana Santos, "Do Cookie Banners Respect my Choice? Measuring Legal Compliance of Banners from IAB Europe's Transparency and Consent Framework," <em>2020 IEEE Symposium on Security and Privacy (SP)</em> (2020): 791 to 809, <a href="https://doi.org/10.1109/SP40000.2020.00076">doi.org/10.1109/SP40000.2020.00076</a>.</p>
+<p id="fn6">6. Adam Barth, <em>HTTP State Management Mechanism</em>, IETF RFC 6265 (2011), <a href="https://www.rfc-editor.org/rfc/rfc6265">rfc-editor.org/rfc/rfc6265</a>.</p>
 </section></div>
