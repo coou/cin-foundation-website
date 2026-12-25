@@ -14,256 +14,71 @@ lede: I'm a husband, a father, a twenty-year public servant in cybersecurity, an
   <img src="/assets/img/founder-late-night-desk.jpg" alt="Sitting at a desk late at night in front of a glowing computer monitor with coffee mugs and a warm desk lamp." width="764" height="1024" loading="lazy" decoding="async">
 </figure>
 
-<h2>Age eight, and a wiring diagram</h2>
-<p>When I was eight, I took apart a Soviet clone of an early x186 personal computer and spent days tracing its paper wiring diagrams by hand. I wanted to see if I could coax colour out of a machine that only showed green monochrome text. Halfway through the schematic, I realised the four-bit colour capability was already sitting on the board, just never connected to an output pin.</p>
+<h2>Age eight, and a paper schematic</h2>
+<p>When I was eight, I opened up a Soviet clone of an early x186 computer and spent days tracing its paper wiring diagrams by hand. I wanted colour out of a machine that only showed green text. Halfway down the page, I saw that the four-bit colour logic was already wired onto the board and just left off the output pin.</p>
 
-<p>Together with my dad and a local electrician, we soldered a custom video interface and hooked it up to our living-room television. Watching <em>Test Drive</em> and <em>Grand Prix Circuit</em> light up in colour taught me a lesson that never wore off. Software is never magic; real copper and silicon sit underneath every system, and you can always open the box to see who holds the switch.</p>
+<p>With my dad and a local electrician, I soldered a custom video lead and plugged it into our living-room TV. Watching <em>Test Drive</em> and <em>Grand Prix Circuit</em> come up in full colour left a mark I haven't lost since. Code never floats in thin air. Under every smooth screen sit copper traces, silicon pins, and real switches, and you can look inside to see who runs them if the box isn't locked shut.</p>
 
-<p>Years later, when people talk about AI as if it were an inscrutable oracle floating in the clouds, I still think of that circuit board on our kitchen table. Every system has wires, permissions, and switches. The only question is whether the person using the machine is allowed to see the schematic.</p>
+<p>That early habit still guides how I read loud claims about cloud AI as some kind of distant oracle. Every live model runs on real chips under real access rules. What sets a checkable tool apart from a black box is simple. Can you verify what code is really running on the chip using hardware remote attestation, or do you just trust a press release?</p>
 
-<h2>Twenty years of watching institutions under stress</h2>
-<p>As an adult, I spent two decades in public service across cybersecurity and institutional defence. When you spend twenty years helping large organisations protect their networks and recover from failures, two patterns stay with you.</p>
+<h2>Twenty years inside stressed public offices</h2>
+<p>As an adult, I spent twenty years in public service working on cyber defence and keeping big networks running. Helping large agencies harden their gear and get back on their feet after bad breaches leaves you with two hard lessons.</p>
 
-<p>The first is how easily decent, dedicated people inside tall hierarchies lose touch with what is actually happening on the ground. Think of a game of telephone played up a ten-storey staircase. By the time a frontline technician's warning climbs five layers of management, every uncomfortable detail has been sanded off to fit what the next floor up wants to hear.</p>
+<p>First, good people inside tall chains of command lose touch with ground truth fast. Picture a bad bug report moving up five floors of bosses on a Friday afternoon. At each step, the rough parts get smoothed out so the deck looks neat for the top office. Anthropologist James C. Scott studied this exact failure in state planning and named it legibility.<sup><a href="#fn-1" id="fnref-1">1</a></sup> Big offices flatten messy local facts into tidy rows until senior staff steer a clean map that contradicts the real pipes below.</p>
 
-<p>The second is the heavy price we all pay when institutions treat every piece of operational knowledge like a private fortress. When ten hospitals or ten municipalities each hoard their lessons behind closed doors, the same preventable failure can hit all ten of them in a row. Ordinary families and small teams end up paying for that friction.</p>
+<p>Once budgets and jobs hang on those neat scorecards, Goodhart's law kicks in. Staff put their work into keeping the light green while real faults pile up out of sight.</p>
 
-<p>What keeps a grid or a hospital safe is clear compartments, honest gauges that nobody is punished for reading aloud, and two-key locks on any switch that can hurt the public.</p>
+<p>Second, hiding bad news breeds deep moral hazard in public life. When ten hospitals or ten towns lock their incident notes behind legal walls to dodge blame, nobody next door gets the warning. The same known flaw walks down the road and hits all ten in a row, and local families pay for the mess.</p>
 
-<h2>What living cells taught me about software</h2>
-<p>Outside of work, one of my favourite late-night habits is reading developmental biology and neuroscience papers for fun. Living organisms solved coordination problems hundreds of millions of years ago that computer engineering is only beginning to face.</p>
+<p>What keeps a power grid or a clinic safe is boring on purpose. You need clear walls between subsystems, plus honest gauges techs can read aloud without fear. You also need polycentric defence circles where nearby towns trade checked threat notes directly instead of waiting on one central office.</p>
 
-<p>Consider how thousands of cells in a salamander limb or a healing wound coordinate to rebuild complex tissue without a single "boss cell" barking orders from a central podium.<sup><a href="#fn-1" id="fnref-1">1</a></sup> Each cell reads local signals from its neighbours, checks its own boundaries, and contributes to the shared shape.</p>
+<h2>Where biology helps, and where it breaks</h2>
+<p>Late at night, I like reading biology and brain papers just to see how living things pull off hard group work. In Michael Levin's lab studies on tissue growth, thousands of cells in a healing salamander limb read local electrical cues and build the right shape with no central boss giving orders.<sup><a href="#fn-2" id="fnref-2">2</a></sup> Karl Friston's math on cell walls points to a close match. Every live cell lasts because a thin, picky skin lets food and honest signals pass while keeping its inner state intact.<sup><a href="#fn-3" id="fnref-3">3</a></sup></p>
 
-<p>Or consider how every living cell depends on a selective membrane, like skin or a cell wall, that lets nourishment and honest signals pass while keeping its inner workings intact.<sup><a href="#fn-2" id="fnref-2">2</a></sup> A cell without a membrane dissolves into the soup around it; a cell sealed inside a brick wall starves. Life happens in the careful boundary between the two.</p>
+<p>Can you lift that trick straight out of biology and drop it into open networks? No, and acting like you can is wishful thinking.</p>
 
-<p>Those two biological habits shaped the whole architecture on this site. Your personal assistant should act like a healthy cell membrane around your records. It lets you engage on your own terms, without ad platforms or outside bots invading your attention. And our shared networks should coordinate like living tissue, without ever handing a master key to a single ruler.</p>
+<p>Cells in one body share the same DNA and live or die together. Open computer networks don't work like that. A swarm of bots on the public web faces real Byzantine fault risk, where hostile nodes lie about state, fake logs, and spin up bogus Sybil accounts whenever cheating pays.<sup><a href="#fn-4" id="fnref-4">4</a></sup></p>
 
-<figure class="explainer" id="ex-cellular-coordination">
-  <style>
-    #ex-cellular-coordination {
-      --ex-paper: #FAF3EA;
-      --ex-card: #FDFBF7;
-      --ex-badge: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-signal-mid: #1F6B4E;
-      --ex-warn: #B85C38;
-      margin: 2em 0 2.4em;
-      padding: 20px 0 16px;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-    }
-    :root[data-theme="light"] #ex-cellular-coordination,
-    [data-theme="light"] #ex-cellular-coordination {
-      --ex-paper: #FAF3EA;
-      --ex-card: #FDFBF7;
-      --ex-badge: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-signal-mid: #1F6B4E;
-      --ex-warn: #B85C38;
-    }
-    :root[data-theme="light"] #ex-cellular-coordination svg,
-    [data-theme="light"] #ex-cellular-coordination svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-cellular-coordination {
-        --ex-paper: #171412;
-        --ex-card: #211C18;
-        --ex-badge: #2A241E;
-        --ex-ink: #F3ECE2;
-        --ex-muted: #C2B6A6;
-        --ex-rule: #3D352C;
-        --ex-signal: #8FD4B6;
-        --ex-signal-mid: #4EA882;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-cellular-coordination svg {
-        background: var(--ex-paper);
-        border-radius: 12px;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-cellular-coordination {
-        border-top-color: #E1D3C0;
-        border-bottom-color: #E1D3C0;
-        color: #131014;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-cellular-coordination figcaption {
-        color: #4D463D;
-      }
-    }
-    :root[data-theme="dark"] #ex-cellular-coordination,
-    [data-theme="dark"] #ex-cellular-coordination {
-      --ex-paper: #171412;
-      --ex-card: #211C18;
-      --ex-badge: #2A241E;
-      --ex-ink: #F3ECE2;
-      --ex-muted: #C2B6A6;
-      --ex-rule: #3D352C;
-      --ex-signal: #8FD4B6;
-      --ex-signal-mid: #4EA882;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="dark"] #ex-cellular-coordination svg,
-    [data-theme="dark"] #ex-cellular-coordination svg {
-      background: var(--ex-paper);
-      border-radius: 12px;
-    }
-    #ex-cellular-coordination svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    #ex-cellular-coordination .diagram-desktop { display: block; width: 100%; height: auto; }
-    #ex-cellular-coordination .diagram-mobile { display: none; width: 100%; height: auto; }
-    @media (max-width: 640px) {
-      #ex-cellular-coordination .diagram-desktop { display: none; }
-      #ex-cellular-coordination .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-cellular-coordination .diagram-desktop { display: none; }
-      #ex-cellular-coordination .diagram-mobile { display: block; }
-    }
-    #ex-cellular-coordination figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.5; color: var(--ex-muted); text-align: center; }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" role="img" aria-labelledby="ex-cellular-title ex-cellular-desc">
-    <title id="ex-cellular-title">The Fragile Pyramid versus Cellular Coordination</title>
-    <desc id="ex-cellular-desc">A comparative diagram contrasting a centralized pyramid architecture where all personal records flow into an opaque cloud hub with a cellular coordination model where each personal assistant operates behind a selective membrane with local privacy and peer-to-peer verification.</desc>
+<p>Worse still, an open-weight model running offline on private gear can ignore software shut-off notes once the files leave a cloud host. Biology gives us a clean feel for local self-rule. Safe networks still need hard math and physical locks that no salamander ever had to build.</p>
 
-    <rect x="14" y="14" width="316" height="312" rx="10" fill="var(--ex-card)" stroke="var(--ex-warn)" stroke-width="1.4"/>
-    <rect x="26" y="26" width="164" height="22" rx="11" fill="#B85C38"/>
-    <text x="108" y="41" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">THE FRAGILE PYRAMID</text>
-    <text x="26" y="66" fill="var(--ex-ink)" font-size="12" font-weight="600">Central hub holds all keys</text>
-    <text x="26" y="82" fill="var(--ex-muted)" font-size="11">Raw personal data funneled to cloud</text>
+<p>That split also shows why old-style secrecy misses the mark. Locking data behind closed doors mostly helps giant firms and hidden sensor fleets dodge public view. A sound setup keeps your raw life notes sealed at home on your own box, while outward ties run on mutual net-zero transparency. Both sides trade signed, double-checked receipts so neither a cloud firm nor a nearby fleet gets a one-way look into your life.</p>
 
-    <rect x="94" y="102" width="156" height="54" rx="8" fill="var(--ex-badge)" stroke="var(--ex-warn)" stroke-width="1.5"/>
-    <text x="172" y="124" text-anchor="middle" fill="var(--ex-warn)" font-size="11.5" font-weight="700">CENTRAL PLATFORM</text>
-    <text x="172" y="142" text-anchor="middle" fill="var(--ex-muted)" font-size="11">Opaque cloud repository</text>
+<p>Inside your home wall, your personal tool must work as a statutory information fiduciary with an undivided duty of loyalty to one person.<sup><a href="#fn-5" id="fnref-5">5</a></sup> Without that rule in code and law, you get a classic principal-agent split. The helper sitting on your desk ends up answering to whoever pays for the cloud rack.</p>
 
-    <circle cx="56" cy="202" r="20" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.2"/>
-    <text x="56" y="206" text-anchor="middle" fill="var(--ex-ink)" font-size="11">User A</text>
-    <path d="M 68 188 L 112 156" stroke="var(--ex-warn)" stroke-width="1.4" stroke-dasharray="3 3"/>
-    <polygon points="112,156 104,158 108,165" fill="var(--ex-warn)"/>
+<h2>A parent's test, and a home desk after midnight</h2>
+<p>Once you have kids, twenty years out stops feeling like a line on a chart. I think a lot about the world my family and neighbours will live in when software tools move ten times faster than tonight. I want tools that clear out forms and billing traps so people get more open time for craft and rest. I don't want my kids begging a hidden score to appeal a town ruling, or guessing if their helper serves the other side.</p>
 
-    <circle cx="172" cy="216" r="20" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.2"/>
-    <text x="172" y="220" text-anchor="middle" fill="var(--ex-ink)" font-size="11">User B</text>
-    <path d="M 172 196 L 172 158" stroke="var(--ex-warn)" stroke-width="1.4" stroke-dasharray="3 3"/>
-    <polygon points="172,158 168,166 176,166" fill="var(--ex-warn)"/>
+<p>I'm not writing from an anti-AI cave, either. Most nights after the house settles down, agents on my home desk help me read new papers, run small tests, and check source links for the pages here. Working with those tools every night is why I'm sure human judgment has to stay at the wheel.</p>
 
-    <circle cx="288" cy="202" r="20" fill="var(--ex-paper)" stroke="var(--ex-warn)" stroke-width="1.2"/>
-    <text x="288" y="206" text-anchor="middle" fill="var(--ex-ink)" font-size="11">User C</text>
-    <path d="M 276 188 L 232 156" stroke="var(--ex-warn)" stroke-width="1.4" stroke-dasharray="3 3"/>
-    <polygon points="232,156 236,165 240,158" fill="var(--ex-warn)"/>
+<p>People think at the speed of a long walk or a dinner talk. We weren't made to out-talk bot swarms firing off thousands of calls a second. If we hook fast fleets straight into stiff offices and ad-run apps without scalable oversight, we'll bake their worst habits in at machine speed.</p>
 
-    <text x="172" y="254" text-anchor="middle" fill="var(--ex-warn)" font-size="11" font-weight="600">Single Point of Failure</text>
-    <line x1="68" y1="188" x2="112" y2="156" stroke="var(--ex-warn)" stroke-width="1.4" stroke-dasharray="3 3"/>
-    <line x1="172" y1="196" x2="172" y2="158" stroke="var(--ex-warn)" stroke-width="1.4" stroke-dasharray="3 3"/>
-    <line x1="276" y1="188" x2="232" y2="156" stroke="var(--ex-warn)" stroke-width="1.4" stroke-dasharray="3 3"/>
-    <text x="172" y="272" text-anchor="middle" fill="var(--ex-muted)" font-size="11">One breach exposes every household</text>
-    <text x="172" y="290" text-anchor="middle" fill="var(--ex-muted)" font-size="11">Algorithms steer choices from above</text>
-
-    <rect x="350" y="14" width="316" height="312" rx="10" fill="var(--ex-card)" stroke="var(--ex-signal)" stroke-width="1.4"/>
-    <rect x="362" y="26" width="176" height="22" rx="11" fill="#0B3F30"/>
-    <text x="450" y="41" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700" letter-spacing="0.04em">CELLULAR COORDINATION</text>
-    <text x="362" y="66" fill="var(--ex-ink)" font-size="12" font-weight="600">Selective membranes &amp; peer links</text>
-    <text x="362" y="82" fill="var(--ex-muted)" font-size="11">Inner state stays local and private</text>
-
-    <rect x="364" y="106" width="130" height="116" rx="14" fill="var(--ex-badge)" stroke="var(--ex-signal-mid)" stroke-width="1.5" stroke-dasharray="4 2"/>
-    <text x="429" y="126" text-anchor="middle" fill="var(--ex-signal)" font-size="11" font-weight="700">LOCAL CELL A</text>
-    <rect x="372" y="136" width="114" height="52" rx="6" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
-    <text x="429" y="154" text-anchor="middle" fill="var(--ex-ink)" font-size="11" font-weight="600">Private Vault</text>
-    <text x="429" y="172" text-anchor="middle" fill="var(--ex-muted)" font-size="11">Files &amp; notes</text>
-    <text x="429" y="208" text-anchor="middle" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Selective Membrane</text>
-
-    <rect x="524" y="106" width="130" height="116" rx="14" fill="var(--ex-badge)" stroke="var(--ex-signal-mid)" stroke-width="1.5" stroke-dasharray="4 2"/>
-    <text x="589" y="126" text-anchor="middle" fill="var(--ex-signal)" font-size="11" font-weight="700">LOCAL CELL B</text>
-    <rect x="532" y="136" width="114" height="52" rx="6" fill="var(--ex-paper)" stroke="var(--ex-rule)" stroke-width="1"/>
-    <text x="589" y="154" text-anchor="middle" fill="var(--ex-ink)" font-size="11" font-weight="600">Private Vault</text>
-    <text x="589" y="172" text-anchor="middle" fill="var(--ex-muted)" font-size="11">Files &amp; notes</text>
-    <text x="589" y="208" text-anchor="middle" fill="var(--ex-signal-mid)" font-size="11" font-weight="600">Selective Membrane</text>
-
-    <path d="M 494 162 L 524 162" stroke="var(--ex-signal)" stroke-width="2"/>
-    <circle cx="509" cy="162" r="7" fill="var(--ex-signal)"/>
-    <text x="509" y="148" text-anchor="middle" fill="var(--ex-signal)" font-size="11" font-weight="700">PROOF</text>
-
-    <text x="508" y="254" text-anchor="middle" fill="var(--ex-signal)" font-size="11" font-weight="600">Mutualistic Coordination</text>
-    <text x="508" y="272" text-anchor="middle" fill="var(--ex-muted)" font-size="11">Cells share verified answers, not life stories</text>
-    <text x="508" y="290" text-anchor="middle" fill="var(--ex-muted)" font-size="11">No master switch can shut down the whole</text>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 430" role="img" aria-labelledby="ex-cellular-mob-title ex-cellular-mob-desc">
-    <title id="ex-cellular-mob-title">The Fragile Pyramid versus Cellular Coordination (Mobile View)</title>
-    <desc id="ex-cellular-mob-desc">Mobile vertical comparison of centralized cloud platform funneling versus cellular coordination behind selective local membranes.</desc>
-    <rect x="10" y="10" width="310" height="190" rx="10" fill="var(--ex-card)" stroke="var(--ex-warn)" stroke-width="1.4"/>
-    <rect x="22" y="22" width="164" height="22" rx="11" fill="#B85C38"/>
-    <text x="104" y="37" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">THE FRAGILE PYRAMID</text>
-    <text x="22" y="64" fill="var(--ex-ink)" font-size="12" font-weight="700">Central platform holds all keys</text>
-    <text x="22" y="86" fill="var(--ex-muted)" font-size="11">• Raw household files funneled to cloud</text>
-    <text x="22" y="108" fill="var(--ex-muted)" font-size="11">• One breach exposes every family</text>
-    <text x="22" y="130" fill="var(--ex-muted)" font-size="11">• Algorithms steer choices from above</text>
-    <text x="22" y="156" fill="var(--ex-warn)" font-size="11" font-weight="600">Result: Single point of institutional failure</text>
-    <line x1="90" y1="200" x2="90" y2="216" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="86,210 90,216 94,210" fill="var(--ex-signal)"/>
-    <line x1="165" y1="200" x2="165" y2="216" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="161,210 165,216 169,210" fill="var(--ex-signal)"/>
-    <line x1="240" y1="200" x2="240" y2="216" stroke="var(--ex-signal)" stroke-width="1.5"/>
-    <polygon points="236,210 240,216 244,210" fill="var(--ex-signal)"/>
-
-    <rect x="10" y="216" width="310" height="200" rx="10" fill="var(--ex-card)" stroke="var(--ex-signal)" stroke-width="1.4"/>
-    <rect x="22" y="228" width="176" height="22" rx="11" fill="#0B3F30"/>
-    <text x="110" y="243" text-anchor="middle" fill="#FAF3EA" font-size="11" font-weight="700">CELLULAR COORDINATION</text>
-    <text x="22" y="270" fill="var(--ex-ink)" font-size="12" font-weight="700">Selective membranes &amp; peer links</text>
-    <text x="22" y="292" fill="var(--ex-muted)" font-size="11">• Sealed local vault stays at home</text>
-    <text x="22" y="314" fill="var(--ex-muted)" font-size="11">• Selective proofs cross the membrane</text>
-    <text x="22" y="336" fill="var(--ex-muted)" font-size="11">• Expiring leases &amp; dead-man relays</text>
-    <text x="22" y="362" fill="var(--ex-signal)" font-size="11" font-weight="600">Result: Local autonomy &amp; shared clearing</text>
-  </svg>
-  <figcaption>Living tissue coordinates without a central boss cell barking orders. Each cell maintains a protective membrane, letting nourishment pass while keeping its inner state intact. Software should work the same way: keeping your private life local while coordinating through clear, verifiable gates.</figcaption>
-</figure>
+<p>Keeping people in charge means putting plain checks in the pipes. That starts with signed <a href="/blog/who-is-actually-acting/">action receipts</a> and <a href="/blog/an-assistant-that-works-only-for-you/">helpers bound only to one person</a>. It also takes <a href="/blog/power-on-loan-not-owned/">capability leases</a> that time out unless renewed, physical dead-man relays on real machines, and <a href="/blog/the-internet-needs-a-second-road/">a side lane for bot traffic</a>.</p>
 
 <aside class="for-researchers">
   <details>
     <summary>For researchers</summary>
     <div>
-      <p>The biological analogies above draw on Michael Levin's work on collective cellular intelligence, morphogenesis, and the multiscale cognitive light cone<sup><a href="#fn-1">1</a></sup>, and Karl Friston's formalisation of the Markov blanket (Friston, 2010; Friston, 2013) as the statistical boundary that separates an autonomous agent's internal states from external environmental states.<sup><a href="#fn-2">2</a></sup> Wearable and ambient sensors form a multimodal egocentric and ambient perceptual sensorium fused in local hardware <code>Device Time</code> with self-assessed observation confidence. They use silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS RFC 9334</code>),<sup><a href="#fn-3">3</a></sup> optical data diodes (an optical data diode), and <code>IEC 61508</code> dead-man relays. Those readings seal inside local append-only <code>C2PA v2.1</code> and Merkle episodic memory vaults (Endel Tulving; Tulving, 1972) encrypted for the biological person and their personal cognitive model. They pair with post-transduction sensor humility and transduction realism across the analog-to-digital gap and analog hole (<em>Signed Is Not True</em>; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).<sup><a href="#fn-4">4</a></sup> A 1:1 cybernetic exocortex (Joscha Bach; Bach, 2009) and statutory information fiduciary model (Jack Balkin; Balkin, 2016)<sup><a href="#fn-5">5</a></sup> draws on the Extended Mind thesis (Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) and the Good Regulator theorem (Conant &amp; Ashby, 1970). It applies interventional causal inference <code>do(x)</code> (Pearl, 2009) and compiler-trust reflection proofs (Thompson, 1984) to preserve unassisted competence while operating behind a personal Markov blanket separating the Private Autobiographical Ledger from the Public Attestation &amp; Escrow Ledger (Public Attestation and Escrow Ledger). Outward coordination relies on selective zero-knowledge (<code>ZK</code>) proofs and an Object-Capability sandbox with an expiring capability lease (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>). It also records <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code>) and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration.<sup><a href="#fn-6">6</a></sup> Sovereign dyads then couple to the Wide Network Ledger for Universal Basic Services, merit-bonded commons tasks, and invisible-labor upkeep accounting (Jacob Meluso). They combine reciprocal mutual credit clearing (James Stodder; Stodder, 2009), frontier-lab overlays (Bracale Syrnikov et al., 2026), polycentric Elinor Ostrom commons self-rule (Ostrom, 1990; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>),<sup><a href="#fn-7">7</a></sup> and statutory Rudolf Meidner cooperative equity funds.<sup><a href="#fn-8">8</a></sup></p>
+      <p>The civic and biological points above draw on James C. Scott's study of state legibility,<sup><a href="#fn-1">1</a></sup> Michael Levin's multiscale cellular morphogenesis framework,<sup><a href="#fn-2">2</a></sup> and Karl Friston's Markov blanket model separating internal and external agent states.<sup><a href="#fn-3">3</a></sup> Moving from cooperative biology to adversarial networks requires Byzantine fault-tolerant consensus (Lamport, Shostak, and Pease, 1982),<sup><a href="#fn-4">4</a></sup> statutory information fiduciary duties (Balkin, 2016),<sup><a href="#fn-5">5</a></sup> and verified capability isolation like <code>seL4</code> (Klein et al., 2009).<sup><a href="#fn-6">6</a></sup> Production enforcement also uses hardware remote attestation (<code>DMTF SPDM</code>, <code>IETF RATS RFC 9334</code>),<sup><a href="#fn-7">7</a></sup> append-only transparency receipts (<code>IETF SCITT RFC 9943</code>),<sup><a href="#fn-8">8</a></sup> and <code>IEC 61508</code> dead-man relays on high-speed <code>MCP</code>/<code>A2A</code> agent lanes. Two major open problems remain unsolved in production: bootstrapping receipt compliance among incumbent cloud platforms, and enforcing capability limits on air-gapped local open-weight models without reintroducing centralised kill switches.</p>
     </div>
   </details>
 </aside>
 
-<h2>A father's test for the next twenty years</h2>
-<p>When you are a parent, "the long term" stops being an abstract line on a chart. It has a name, a laugh, and a pair of shoes by the front door.</p>
+<h2>An open notebook, open to hard tests</h2>
+<p>This group didn't start in a venture boardroom, and it isn't selling a coin, a plan, or a quick fix. Plenty of hard pieces here are still wide open. Nobody has shown how open receipt rules beat the reach of giant cloud hosts, or how local freedom and shared safety checks balance once anyone can run strong weights on a home box.</p>
 
-<p>I ask myself what kind of world I want my family and neighbours to inhabit ten or twenty years from now, when software agents are ten times more capable than they are tonight. I want them to have tools that clear away bureaucracy and medical billing traps so they have more unhurried hours for craft, music, friendship, and rest.</p>
-
-<p>I do not want them begging an opaque algorithm to appeal a civic decision. Nor should their digital assistant be secretly paid by the other side of the table.</p>
-
-<h2>Why build in the open from a home desk?</h2>
-<p>I love building with AI. Almost every night after the house settles down, agents running on my workstation help me read preprints, test simulations, audit primary sources, and draft the pages you are reading now. Yet I am also candid about why human stewardship has to sit at the centre of that loop.</p>
-
-<p>Human minds take in the world at the pace of a walk or a kitchen-table conversation. We were not built to out-argue or out-click automated software swarms running millions of times faster than we think. If we plug those machines straight into today's bureaucracies or ad-driven platforms without new guardrails, we will lock in their worst habits at machine speed.</p>
-
-<p>The answer isn't to stop building. We can build everyday civic safeguards that keep people in charge. These include clear <a href="/blog/who-is-actually-acting/">action receipts</a>, <a href="/blog/an-assistant-that-works-only-for-you/">assistants bound loyally to one person</a>, <a href="/blog/power-on-loan-not-owned/">expiring capability leases</a>, and <a href="/blog/the-internet-needs-a-second-road/">a separate road for machine traffic</a>.</p>
-
-<h2>Offered in good faith</h2>
-<p>This foundation doesn't come from a venture-capital boardroom, and it isn't selling a token, a subscription, or a miracle cure. Everything on this site is an open working notebook, and some of it will turn out to be wrong. I would much rather hear where an argument breaks from researchers, public officials, and neighbours early than find out when it is too late to mend.</p>
-
-<p>If you want to test an idea, challenge an assumption, or build alongside us, please explore our <a href="/research/">research</a>, <a href="/labs/">labs</a>, and <a href="/blog/">essays</a>, or <a href="/contact/">write to us directly</a>.</p>
+<p>Every page on this site is a live notebook offered in good faith, and parts of it will break under real use. I'd much rather hear where a claim fails from coders, town staff, and neighbours now than find the crack after folks rely on it. If you want to test an idea, poke at a flaw, or build with us, look over our <a href="/research/">research</a>, <a href="/labs/">labs</a>, and <a href="/blog/">essays</a>, or <a href="/contact/">write to us</a>.</p>
 
 <section class="footnotes">
   <h2>Sources</h2>
   <ol>
-    <li id="fn-1">Michael Levin, <a href="https://doi.org/10.3389/fnsys.2022.768201">"Technological Approach to Mind Everywhere: An Experimentally-Grounded Framework for Understanding Diverse Bodies and Minds,"</a> <em>Frontiers in Systems Neuroscience</em> 16 (2022). <a href="#fnref-1" aria-label="Back to text">↩</a></li>
-    <li id="fn-2">Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013). <a href="#fnref-2" aria-label="Back to text">↩</a></li>
-    <li id="fn-3">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (January 2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
-    <li id="fn-4">Kevin Fu and Wenyuan Xu, "Risks of Trusting the Physics of Sensors," <em>Communications of the ACM</em> 61, no. 2 (February 2018): 20–23, <a href="https://doi.org/10.1145/3176402">doi.org/10.1145/3176402</a>; Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>.</li>
-    <li id="fn-5">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4 (April 2016): 1183–1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>.</li>
-    <li id="fn-6">Jack B. Dennis and Earl C. Van Horn, "Programming Semantics for Multiprogrammed Computations," <em>Communications of the ACM</em>, vol. 9, no. 3 (March 1966): 143–155, <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>; Henk Birkholz et al., <em>Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
-    <li id="fn-7">Elinor Ostrom, <em>Governing the Commons: The Evolution of Institutions for Collective Action</em>, Cambridge University Press (1990), <a href="https://doi.org/10.1017/CBO9780511807763">doi.org/10.1017/CBO9780511807763</a>; see also Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em>, vol. 100, no. 3 (June 2010): 641–672, <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
-    <li id="fn-8">Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em>, George Allen &amp; Unwin (1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
+    <li id="fn-1">James C. Scott, <em>Seeing Like a State: How Certain Schemes to Improve the Human Condition Have Failed</em>, Yale University Press (1998), <a href="https://yalebooks.yale.edu/book/9780300078152/seeing-like-a-state/">yalebooks.yale.edu</a>. <a href="#fnref-1" aria-label="Back to text">↩</a></li>
+    <li id="fn-2">Michael Levin, <a href="https://doi.org/10.3389/fnsys.2022.768201">"Technological Approach to Mind Everywhere: An Experimentally-Grounded Framework for Understanding Diverse Bodies and Minds,"</a> <em>Frontiers in Systems Neuroscience</em> 16 (2022). <a href="#fnref-2" aria-label="Back to text">↩</a></li>
+    <li id="fn-3">Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as we know it,"</a> <em>Journal of the Royal Society Interface</em> 10, no. 86 (2013). <a href="#fnref-3" aria-label="Back to text">↩</a></li>
+    <li id="fn-4">Leslie Lamport, Robert Shostak, and Marshall Pease, <a href="https://doi.org/10.1145/357172.357176">"The Byzantine Generals Problem,"</a> <em>ACM Transactions on Programming Languages and Systems</em> 4, no. 3 (July 1982): 382–401. <a href="#fnref-4" aria-label="Back to text">↩</a></li>
+    <li id="fn-5">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4 (April 2016): 1183–1234, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>. <a href="#fnref-5" aria-label="Back to text">↩</a></li>
+    <li id="fn-6">Gerwin Klein, Kevin Elphinstone, Gernot Heiser, June Andronick, David Cock, Philip Derrin, Dhammika Elkaduwe, Kai Engelhardt, Rafal Kolanski, Michael Norrish, Thomas Sewell, Harvey Tuch, and Simon Winwood, <a href="https://doi.org/10.1145/1629575.1629596">"seL4: Formal Verification of an OS Kernel,"</a> <em>Proceedings of the ACM SIGOPS 22nd Symposium on Operating Systems Principles (SOSP)</em> (2009): 207–220.</li>
+    <li id="fn-7">Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <em>Remote ATtestation procedureS (RATS) Architecture</em>, IETF RFC 9334 (January 2023), <a href="https://www.rfc-editor.org/rfc/rfc9334">rfc-editor.org/rfc/rfc9334</a>.</li>
+    <li id="fn-8">Henk Birkholz et al., <em>Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
   </ol>
 </section>
 </div>
