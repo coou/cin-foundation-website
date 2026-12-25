@@ -2,443 +2,112 @@
 title: For builders
 heading: For builders
 eyebrow: Get involved
-description: Small, practical pieces of open infrastructure that engineers can ship this month to keep AI agents accountable to people.
+description: Engineering patterns for capability boundaries, stateful agent containment, and verifiable receipts, separated by deployment maturity.
 reader: Software engineers and open-source developers.
-takeaway: Concrete engineering fuses builders can implement now keep AI agents bounded, auditable, and loyal to people.
+takeaway: Replace ambient bearer keys and prompt-level guardrails with external capability gates, stateful runtime controls, and bilateral cryptographic receipts.
 template: page
 section: get-involved
-lede: AI agents only become accountable to people once engineers build clear boundaries into code. You do not need permission from a standards committee to improve agent safety: five small engineering patterns, each small enough to ship this month, can protect users from ungrounded execution.
+lede: Most agent harnesses still hand a language model an ambient bearer key in an environment variable and hope a system prompt holds the line. Moving from prompt policing to verifiable boundaries means separating what engineers can ship in a sprint from the deeper runtime and silicon work still taking shape.
 ---
 <div class="prose wrap-narrow">
-<p class="big">Concrete engineering fuses builders can implement now keep AI agents bounded, auditable, and loyal to people. Most AI agent frameworks today run without basic safety fuses. They hand an agent a permanent API key, grant full network access, and let it read untrusted web pages while holding permissions for payments and email. When prompt injection or an execution bug strikes, the user faces unvetted actions and has no checkable receipt.</p>
-
-<p>Software engineers do not need permission from a standards committee to fix these hazards. Like electrical circuit breakers that trip before a wire overheats, software agents need hard boundaries enforced outside the model. Five practical patterns, each small enough to ship in an ordinary sprint, give people direct control over autonomous tools.</p>
-
-<p>These fuses let a 1:1 personal assistant work on your side with a duty of loyalty while keeping human judgment in charge. When wearable cameras or microphones write into a sealed local memory vault, cross-checks flag noisy sensor readings and physical sensor tamper before any tool acts.</p>
-
-<figure class="explainer" id="ex-builder-circuits">
-  <style>
-    #ex-builder-circuits {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #B85C38;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-builder-circuits,
-    [data-theme="light"] #ex-builder-circuits {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #D8C8B2;
-      --ex-signal: #0B3F30;
-      --ex-warn: #B85C38;
-    }
-    :root[data-theme="light"] #ex-builder-circuits svg,
-    [data-theme="light"] #ex-builder-circuits svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-builder-circuits {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-builder-circuits rect[fill="#FAF3EA"] { fill: #18161E; }
-      :root:not([data-theme="light"]) #ex-builder-circuits rect[fill="#F3E8D8"] { fill: #221F2A; }
-      :root:not([data-theme="light"]) #ex-builder-circuits line[stroke="#E1D3C0"] { stroke: #322E3D; }
-      :root:not([data-theme="light"]) #ex-builder-circuits text[fill="#131014"] { fill: #EDE6DC; }
-      :root:not([data-theme="light"]) #ex-builder-circuits text[fill="#5E564B"] { fill: #C2B8AC; }
-      :root:not([data-theme="light"]) #ex-builder-circuits text[fill="#0B3F30"],
-      :root:not([data-theme="light"]) #ex-builder-circuits text[fill="#1F6B4E"],
-      :root:not([data-theme="light"]) #ex-builder-circuits polygon[fill="#0B3F30"] { fill: #8FD4B6; }
-      :root:not([data-theme="light"]) #ex-builder-circuits line[stroke="#0B3F30"] { stroke: #8FD4B6; }
-      :root:not([data-theme="light"]) #ex-builder-circuits text[fill="#B85C38"] { fill: #F09D82; }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-builder-circuits figcaption {
-        color: #4D463D;
-        border-top-color: #D8C8B2;
-      }
-    }
-    :root[data-theme="dark"] #ex-builder-circuits,
-    [data-theme="dark"] #ex-builder-circuits {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    [data-theme="dark"] #ex-builder-circuits rect[fill="#FAF3EA"] { fill: #18161E; }
-    [data-theme="dark"] #ex-builder-circuits rect[fill="#F3E8D8"] { fill: #221F2A; }
-    [data-theme="dark"] #ex-builder-circuits line[stroke="#E1D3C0"] { stroke: #322E3D; }
-    [data-theme="dark"] #ex-builder-circuits text[fill="#131014"] { fill: #EDE6DC; }
-    [data-theme="dark"] #ex-builder-circuits text[fill="#5E564B"] { fill: #C2B8AC; }
-    [data-theme="dark"] #ex-builder-circuits text[fill="#0B3F30"],
-    [data-theme="dark"] #ex-builder-circuits text[fill="#1F6B4E"],
-    [data-theme="dark"] #ex-builder-circuits polygon[fill="#0B3F30"] { fill: #8FD4B6; }
-    [data-theme="dark"] #ex-builder-circuits line[stroke="#0B3F30"] { stroke: #8FD4B6; }
-    [data-theme="dark"] #ex-builder-circuits text[fill="#B85C38"] { fill: #F09D82; }
-    #ex-builder-circuits svg {
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-builder-circuits .diagram-desktop { display: block; }
-    #ex-builder-circuits .diagram-mobile { display: none; }
-    #ex-builder-circuits .ex-mono {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      letter-spacing: 0.05em;
-    }
-    #ex-builder-circuits figcaption {
-      margin-top: 0.9rem;
-      padding-top: 0.7rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-builder-circuits .diagram-desktop { display: none; }
-      #ex-builder-circuits .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-builder-circuits { padding: 1rem 0 0.85rem; }
-      #ex-builder-circuits .diagram-desktop { display: none; }
-      #ex-builder-circuits .diagram-mobile { display: block; }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 680 340" width="100%" role="img" aria-labelledby="ex-builder-circuits-title ex-builder-circuits-desc">
-    <title id="ex-builder-circuits-title">Comparison of an ungrounded agent execution circuit versus a capability-scoped delegated circuit</title>
-    <desc id="ex-builder-circuits-desc">Diagram contrasting an ungrounded circuit with ambient keys and prompt-injection hazards on the left, with a grounded circuit using quarantined readers, external policy checks, and short-lived delegated tokens on the right.</desc>
-
-    <!-- Left Card: Ungrounded Circuit -->
-    <g role="group">
-      <rect x="12" y="12" width="318" height="316" rx="16" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="28" y="26" width="168" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="112" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">UNGROUNDED CIRCUIT</text>
-      <rect x="228" y="26" width="86" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-      <text x="271" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">High hazard</text>
-      <line x1="28" y1="62" x2="314" y2="62" stroke="#E1D3C0" stroke-width="1"/>
-
-      <!-- Left Row 1 -->
-      <rect x="28" y="72" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="88" font-size="11" font-weight="600" fill="#5E564B">1. Input ingestion</text>
-      <text x="40" y="106" font-size="12" font-weight="600" fill="#131014">Untrusted text mixed into tool context</text>
-
-      <!-- Left Row 2 -->
-      <rect x="28" y="122" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="138" font-size="11" font-weight="600" fill="#5E564B">2. Credential authority</text>
-      <text x="40" y="156" font-size="12" fill="#131014">Permanent master key in environment</text>
-
-      <!-- Left Row 3 -->
-      <rect x="28" y="172" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="188" font-size="11" font-weight="600" fill="#5E564B">3. Safety boundary</text>
-      <text x="40" y="206" font-size="12" fill="#131014">Policed only by model prompt rules</text>
-
-      <!-- Left Row 4 -->
-      <rect x="28" y="222" width="286" height="44" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="40" y="238" font-size="11" font-weight="600" fill="#5E564B">4. Failure mode</text>
-      <text x="40" y="256" font-size="12" font-weight="600" fill="#131014">Injected text triggers unauthorized tools</text>
-
-      <!-- Left Status -->
-      <rect x="28" y="278" width="286" height="34" rx="17" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="171" y="299" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131014">No fuse · No checkable receipt</text>
-    </g>
-
-    <!-- Right Card: Grounded Circuit -->
-    <g>
-      <rect x="350" y="12" width="318" height="316" rx="16" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <rect x="366" y="26" width="180" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="456" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">GROUNDED CIRCUIT</text>
-      <rect x="556" y="26" width="96" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="604" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Protected</text>
-      <line x1="366" y1="62" x2="652" y2="62" stroke="#E1D3C0" stroke-width="1"/>
-
-      <!-- Right Row 1 -->
-      <rect x="366" y="72" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="88" font-size="11" font-weight="600" fill="#1F6B4E">1. Input ingestion</text>
-      <text x="378" y="106" font-size="12" font-weight="600" fill="#131014">Quarantined reader with zero tools</text>
-
-      <!-- Right Row 2 -->
-      <rect x="366" y="122" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="138" font-size="11" font-weight="600" fill="#1F6B4E">2. Credential authority</text>
-      <text x="378" y="156" font-size="12" fill="#131014">Short-lived delegated token (15-min lease)</text>
-
-      <!-- Right Row 3 -->
-      <rect x="366" y="172" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="188" font-size="11" font-weight="600" fill="#1F6B4E">3. Safety boundary</text>
-      <text x="378" y="206" font-size="12" fill="#131014">Deterministic gate outside the model</text>
-
-      <!-- Right Row 4 -->
-      <rect x="366" y="222" width="286" height="44" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="378" y="238" font-size="11" font-weight="600" fill="#1F6B4E">4. Output provenance</text>
-      <text x="378" y="256" font-size="12" font-weight="600" fill="#0B3F30">Dual-signed receipt saved on user device</text>
-
-      <!-- Right Status -->
-      <rect x="366" y="278" width="286" height="34" rx="17" fill="#0B3F30"/>
-      <text x="509" y="299" text-anchor="middle" font-size="12" font-weight="600" fill="#FAF3EA">Fuses active · Verifiable receipt</text>
-    </g>
-      <g aria-hidden="true">
-      <line x1="509" y1="116" x2="509" y2="120" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="509,122 505,117 513,117" fill="#0B3F30"/>
-      <line x1="509" y1="166" x2="509" y2="170" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="509,172 505,167 513,167" fill="#0B3F30"/>
-      <line x1="509" y1="216" x2="509" y2="220" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="509,222 505,217 513,217" fill="#0B3F30"/>
-      <line x1="509" y1="266" x2="509" y2="274" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="509,278 505,272 513,272" fill="#0B3F30"/>
-    </g>
-  </svg>
-
-  <svg class="diagram-mobile" viewBox="0 0 330 676" width="100%" role="img" aria-labelledby="ex-builder-circuits-m-title ex-builder-circuits-m-desc">
-    <title id="ex-builder-circuits-m-title">Comparison of an ungrounded agent execution circuit versus a capability-scoped delegated circuit</title>
-    <desc id="ex-builder-circuits-m-desc">Stacked mobile diagram contrasting an ungrounded circuit with ambient keys and prompt-injection hazards on top, with a grounded circuit using quarantined readers, external policy checks, and short-lived delegated tokens below.</desc>
-    <rect x="0" y="0" width="310" height="676" fill="#FAF3EA"/>
-
-    <!-- Top Card: Ungrounded Circuit -->
-    <g>
-      <rect x="8" y="10" width="298" height="320" rx="14" fill="#F3E8D8" stroke="#B85C38" stroke-width="1.5"/>
-      <rect x="18" y="22" width="174" height="24" rx="12" fill="#B85C38"/>
-      <text class="ex-mono" x="105" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">UNGROUNDED CIRCUIT</text>
-      <rect x="200" y="22" width="96" height="24" rx="12" fill="#FAF3EA" stroke="#B85C38" stroke-width="1"/>
-      <text x="248" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">High hazard</text>
-      <line x1="18" y1="56" x2="296" y2="56" stroke="#E1D3C0" stroke-width="1"/>
-
-      <!-- Row 1 -->
-      <rect x="18" y="66" width="278" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="82" font-size="11" font-weight="600" fill="#5E564B">1. Input ingestion</text>
-      <text x="28" y="101" font-size="11" font-weight="600" fill="#131014">Untrusted text mixed into tool context</text>
-
-      <!-- Row 2 -->
-      <rect x="18" y="120" width="278" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="136" font-size="11" font-weight="600" fill="#5E564B">2. Credential authority</text>
-      <text x="28" y="155" font-size="11" fill="#131014">Permanent master key in environment</text>
-
-      <!-- Row 3 -->
-      <rect x="18" y="174" width="278" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="190" font-size="11" font-weight="600" fill="#5E564B">3. Safety boundary</text>
-      <text x="28" y="209" font-size="11" fill="#131014">Policed only by model prompt rules</text>
-
-      <!-- Row 4 -->
-      <rect x="18" y="228" width="278" height="46" rx="8" fill="#FAF3EA" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="244" font-size="11" font-weight="600" fill="#5E564B">4. Failure mode</text>
-      <text x="28" y="263" font-size="11" font-weight="600" fill="#131014">Injected text triggers tools</text>
-
-      <!-- Status -->
-      <rect x="18" y="282" width="278" height="36" rx="18" fill="#FAF3EA" stroke="#B85C38" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="157" y="304" text-anchor="middle" font-size="11" font-weight="600" fill="#131014">No fuse · No checkable receipt</text>
-    </g>
-
-    <!-- Stage Connectors -->
-    <line x1="157" y1="330" x2="157" y2="341" stroke="#0B3F30" stroke-width="1.75"/>
-    <polygon points="153,339 161,339 157,344" fill="#0B3F30"/>
-    <line x1="157" y1="446" x2="157" y2="453" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="154,451 160,451 157,454" fill="#0B3F30"/>
-    <line x1="157" y1="500" x2="157" y2="507" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="154,505 160,505 157,508" fill="#0B3F30"/>
-    <line x1="157" y1="554" x2="157" y2="561" stroke="#0B3F30" stroke-width="1.5"/>
-    <polygon points="154,559 160,559 157,562" fill="#0B3F30"/>
-
-    <!-- Bottom Card: Grounded Circuit -->
-    <g>
-      <rect x="8" y="344" width="298" height="320" rx="14" fill="#FAF3EA" stroke="#0B3F30" stroke-width="1.75"/>
-      <rect x="18" y="356" width="174" height="24" rx="12" fill="#0B3F30"/>
-      <text class="ex-mono" x="105" y="372" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">GROUNDED CIRCUIT</text>
-      <rect x="200" y="356" width="96" height="24" rx="12" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text x="248" y="372" text-anchor="middle" font-size="11" font-weight="600" fill="#0B3F30">Protected</text>
-      <line x1="18" y1="390" x2="296" y2="390" stroke="#E1D3C0" stroke-width="1"/>
-
-      <!-- Row 1 -->
-      <rect x="18" y="400" width="278" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="416" font-size="11" font-weight="600" fill="#1F6B4E">1. Input ingestion</text>
-      <text x="28" y="435" font-size="11" font-weight="600" fill="#131014">Quarantined reader with zero tools</text>
-
-      <!-- Row 2 -->
-      <rect x="18" y="454" width="278" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="470" font-size="11" font-weight="600" fill="#1F6B4E">2. Credential authority</text>
-      <text x="28" y="489" font-size="11" fill="#131014">Short-lived token (15-min lease)</text>
-
-      <!-- Row 3 -->
-      <rect x="18" y="508" width="278" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="524" font-size="11" font-weight="600" fill="#1F6B4E">3. Safety boundary</text>
-      <text x="28" y="543" font-size="11" fill="#131014">Deterministic gate outside model</text>
-
-      <!-- Row 4 -->
-      <rect x="18" y="562" width="278" height="46" rx="8" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1"/>
-      <text class="ex-mono" x="28" y="578" font-size="11" font-weight="600" fill="#1F6B4E">4. Output provenance</text>
-      <text x="28" y="597" font-size="11" font-weight="600" fill="#0B3F30">Signed receipt saved on device</text>
-
-      <!-- Status -->
-      <rect x="18" y="616" width="278" height="36" rx="18" fill="#0B3F30"/>
-      <text x="157" y="638" text-anchor="middle" font-size="11" font-weight="600" fill="#FAF3EA">Fuses active · Verifiable receipt</text>
-    </g>
-  </svg>
-  <figcaption>An ungrounded agent circuit exposes permanent credentials to untrusted text without a fuse; a grounded circuit quarantines reading, validates intent through an external gate, and uses short-lived tokens that leave a signed receipt.</figcaption>
-</figure>
-
-<h2>Five building blocks you can ship this month</h2>
-
-<p><strong>1. Scope authority into short-lived capability leases.</strong> Most agent frameworks keep long-lived API keys or cookies in environment variables. Wrap every outward tool call in a narrow, short-lived capability token. Name the allowed action, budget cap, and expiry time, such as fifteen minutes.<sup><a href="#fn5">5</a></sup> Once a lease expires, the agent pauses and asks the user to renew.</p>
-
-<p><strong>2. Separate untrusted input reading from tool execution.</strong> Reading an untrusted email or webpage inside a tool-enabled loop invites prompt injection. Build a hard wall between reading and acting. Let an isolated reader parse incoming text with zero tool access. Require a deterministic policy gate outside the model before any network call or file edit runs.<sup><a href="#fn4">4</a></sup></p>
-
-<p><strong>3. Emit verifiable human receipts for external actions.</strong> Raw debug traces and JSON dumps help developers, yet everyday users cannot read them easily. Whenever an agent acts across systems, emit a compact signed receipt on one screen. Show who authorised the step, what scope allowed it, and what changed. Save that receipt on the user's device so the record survives even if a server goes offline.</p>
-
-<p>This keeps a household's private ledger on their own machine while posting only selective signed proofs to a public ledger on an accountable network for software agents. At community scale, those same open receipts let consenting people run mutual credit clearing, cooperative share pools, and bottom-up audits across 348 organisations in Shared Horizon and 90 lab overlays.</p>
-
-<p><strong>4. Attest software builds, models, and media with cryptographic provenance.</strong> Anonymous files online leave downstream users unable to verify whether a binary, dataset, or document came from a trusted builder or an unvetted source. Add C2PA content credentials to media pipelines so generated assets carry tamper-evident metadata.<sup><a href="#fn1">1</a></sup> Sign software packages, model weights, and agent policies with Sigstore and in-toto attestations so callers can verify the build provenance before execution.<sup><a href="#fn2">2</a></sup></p>
-
-<p><strong>5. Assign distinct workload identities separate from human logins.</strong> When an automated agent logs into internal databases with a human employee's credentials, audit trails break down and blame the person when software misfires. Implement workload identity standards like IETF WIMSE so every automated process carries a distinct cryptographic badge tied to an accountable owner.<sup><a href="#fn3">3</a></sup> Using short-lived delegation tokens ensures sub-agent actions remain traceable back to the originating authority.</p>
-
-<h2>Hardening local sandboxes and physical sensors</h2>
-
-<p>Checking tool calls one command at a time still misses trouble that unfolds across several steps. An assistant might read a private local file in step one and open an outbound socket inside a helper script in step three. Run each proposed tool call inside a fresh, disposable sandbox that tracks open files, child processes, and network connections across the whole session.<sup><a href="#fn9">9</a></sup> When a previous step touches private records, a stateful rule outside the model can block outbound network traffic automatically.</p>
-
-<p>Remote cloud inference still leaves a local blind spot on shared workstations and build servers. Local tools load common system libraries on the user's machine, and processor memory timing can reveal which tools ran. In November 2026 tests across eleven coding models, cache monitoring recovered local tool workflows with over 93 percent accuracy on shared servers.<sup><a href="#fn10">10</a></sup> Bundle sensitive local tools inside isolated containers or virtual machines so untrusted neighbours never share library memory with a personal vault.</p>
-
-<p>Software logs only record what an agent claims it ran. Bind each action receipt and a fresh one-time check number to a hardware security chip measurement of the active model weights.<sup><a href="#fn11">11</a></sup> Where an assistant reads cameras or rangefinders near locks, heaters, or motors, randomize physical sensor pulses and compare two independent sensor types to catch spoofing before signing.<sup><a href="#fn12">12</a></sup> Put a one-way optical link and a physical dead-man switch on motor power so hardware drops to safe rest whenever a human lease expires.</p>
-
-<p>Saved preference notes can weaken safety checks across later sessions. Across six frontier models tested in November 2026, chore shortcuts saved in memory raised unsafe high-stakes actions from under 1 percent to between 35 and 81 percent.<sup><a href="#fn13">13</a></sup> Tag every saved memory note with its risk level, verify that deleted notes stay erased, and keep routine shortcuts out of high-stakes checks.<sup><a href="#fn14">14</a></sup></p>
-
-<p>Before an agent accepts work across organisations, check peer certificates and approved model and tool hashes. That pre-execution check raised cross-organisation attack containment from 43 percent to 84 percent at 174 microseconds of overhead per request.<sup><a href="#fn15">15</a></sup></p>
-
-<p>Safety gates also fail when they check the visible prompt while skipping attached spreadsheets or worklists. In October 2026 competition trials, moving attack targets and bypass steps into attached worklists raised stage-two judge approval from 23 percent to 78 percent. Those hidden attachments bypassed all three safety stages on 5 of 19 targets.<sup><a href="#fn16">16</a></sup> Hash and inspect every attached file an assistant can read alongside the task prompt.</p>
-
-<p>Track private user data flow deterministically across single and separate tasks using explicit user sharing rules, blocking all tested disclosure attacks.<sup><a href="#fn17">17</a></sup> Emit hash-chained records at every context summary, memory write, and file rollback; across 240 fault-injection runs, those boundary records localized root causes at microsecond overhead.<sup><a href="#fn18">18</a></sup></p>
-
-<p>When an assistant pays an invoice with digital currency, the shopping request often names the seller while the wallet signs an open check. Across 26,653 sampled payment authorizations, 98.7 percent followed a path that any holder of the signature could redeem.<sup><a href="#fn19">19</a></sup> Commit exact merchant and order terms into the signed one-time check number and recipient contract; in local contract tests, that lock rejected all 10,800 modified mandates.<sup><a href="#fn19">19</a></sup></p>
-
-<p>Where models steer physical robots, place visual task, action, and commit gates outside the planner; across 92 simulated and 13 physical-robot tasks, visual gates cut physical harm.<sup><a href="#fn20">20</a></sup> Pair those visual checks with one-way optical links and physical dead-man switches on motor power.<sup><a href="#fn7">7</a>,<a href="#fn20">20</a></sup></p>
-
-<p>Static word blocklists and flat score caches fail on real tool traffic. Hand-written cloud rules gained zero points on subtle database and supply-chain attacks, and flat caches fell to 58 percent accuracy on lookalike tasks.<sup><a href="#fn21">21</a></sup> Strip hidden shell quotes for fixed rules, require two independent reviewers before saving subtle precedents, and pause ambiguous lookalikes. Across 45,000 replayed actions, subtle-threat accuracy rose from 70 percent to 84 percent with zero false blocks.<sup><a href="#fn21">21</a></sup></p>
-
-<p>Unauthenticated tool-server links let plugins claim extra permissions and inject prompts back into the client. Across 847 attack scenarios on five server implementations, missing capability checks and multi-server trust hops raised attack success by 23 to 41 percent.<sup><a href="#fn22">22</a></sup> Pin signed server capability badges, verify message origins, and block unauthenticated server prompts. Those protocol checks cut attack success from 52.8 percent to 12.4 percent at 8.3 milliseconds median latency.<sup><a href="#fn22">22</a></sup></p>
-
-<p>Shared cloud sessions and search-linked apps expose private records. In November 2026, a cloud assistant mixed accounts and surfaced strangers' $2,722.58 and $5,899.57 bank balances and childcare messages.<sup><a href="#fn23">23</a></sup> Days later, search tools began connecting personal wallets, drives, and chat histories into open-web answers.<sup><a href="#fn23">23</a></sup> Bind every vault record to one local owner key, enforce audience boundaries before memory enters prompt context, and disconnect wallet, file, and chat compartments during web search.<sup><a href="#fn23">23</a>,<a href="#fn24">24</a></sup></p>
-
-<p>When a separate monitor checks proposed tool calls, strip sibling reasoning notes so persuasive scratchpads cannot talk the checker into approving an unsafe action.<sup><a href="#fn24">24</a></sup> Trigger human escalations on expected intervention value and cap daily review alerts so pop-up floods cannot exhaust human reviewers.<sup><a href="#fn25">25</a></sup></p>
-
-<p>Purge cached model attention state whenever a safety gate aborts and rolls back a turn. Across seven open-weight model families, stale attention caches flipped protected actions in 25 of 63 audited cases after attacker text left the transcript.<sup><a href="#fn26">26</a></sup> Rebuilding the cache from committed state closed every case.<sup><a href="#fn26">26</a></sup> Plant synthetic decoy files inside production sandboxes to catch compromised agents early, and run our open containment suite on <a href="https://github.com/cintnet/cin-evals" rel="noopener noreferrer">GitHub</a>.<sup><a href="#fn26">26</a></sup></p>
-
-<p>Small local models cannot safely write their own security rules. Across fifteen open-weight models, thirteen between 1.7 billion and 12 billion parameters, model-written policies admitted prompt-injection attacks on up to fourteen models.<sup><a href="#fn27">27</a></sup> Derive write rules directly from fixed tool schemas, lock allowed recipients to the user's request, and drop write tools at the first untrusted read.<sup><a href="#fn27">27</a>,<a href="#fn28">28</a></sup> Across 13,935 attacked episodes, schema-derived write locks blocked every attack at less than one-fifth the token cost.<sup><a href="#fn27">27</a></sup> When an assistant pauses for guidance, ask which of two mistakes would hurt worse to uncover evidence priorities that simple approvals miss.<sup><a href="#fn29">29</a></sup></p>
-
-<p>Processor memory checks alone miss tampering when a separate chip on the circuit board rewrites staged firmware directly. In November 2026 hardware tests, a 256-byte direct memory write altered staged firmware while processor isolation checks still reported a clean device.<sup><a href="#fn30">30</a></sup> Latch input-output bus rules in hardware at update commit and decode raw control words; that check runs forty-one times faster than re-hashing firmware.<sup><a href="#fn30">30</a></sup></p>
-
-<p>When a user deletes a personal note, retire every prompt edit, preference profile, and reusable skill derived from that note.<sup><a href="#fn31">31</a></sup> Simple source deletion across 200 test profiles left 73.5 percent of private facts recoverable until recorded parent-to-child lineage closed every branch.<sup><a href="#fn31">31</a></sup> Separate local cleanup from prior outward receipts, and verify shared witness logs with compact hash shares that cut per-witness work over tenfold.<sup><a href="#fn31">31</a>,<a href="#fn32">32</a></sup></p>
-
-<p>Bind every portable agent bundle of prompts, workflow graphs, and tool definitions to one immutable package hash, and publish signed scan and withdrawal notices on an open log.<sup><a href="#fn33">33</a></sup> Score multi-hop delegation chains as preserved, violated, or unresolved so missing logs never pass silently, and chain every model and tool call to the agent's registered badge.<sup><a href="#fn33">33</a></sup></p>
-
-<p>Pin every tool permission lease to an exact hash of the tool's code and input schema before execution. Across seven popular agent frameworks tested in November 2026, silent updates to previously approved tools reached 97.6 percent attack success while completing 95.9 percent of normal tasks.<sup><a href="#fn34">34</a></sup> Map how components, files, and databases connect before launch; graph-guided audits uncovered 44 working exploits and 12 security advisories across five open-source frameworks.<sup><a href="#fn35">35</a></sup> Inside server enclaves, bind runtime execution status directly to input and output hashes so remote callers can verify each run.<sup><a href="#fn36">36</a></sup></p>
-
-<p>Check every proposed tool call outside the model because a polite chat refusal does not stop an assistant from firing a dangerous tool.<sup><a href="#fn37">37</a></sup> Across 2,304 matched prompts on five models, 10 to 52 percent of harmful requests refused in chat still triggered forbidden tool calls.<sup><a href="#fn37">37</a></sup> Adaptive red-teamers and multi-agent swarms also steer models through tool outputs across full attack catalogs without retraining.<sup><a href="#fn38">38</a></sup> Keep every refusal passive: drop the blocked step and write a local receipt without locking out the owner, poisoning shared memory, or switching to a weaker model.<sup><a href="#fn39">39</a></sup></p>
-
-<p>Back embodied and edge assistants with physical safety switches outside the processor chip because hardware faults can bypass model training.<sup><a href="#fn40">40</a></sup> In November 2026 bench tests, timed radio-triggered pulses on memory chips bypassed model refusals without crashing and caused a robot arm to lunge twice.<sup><a href="#fn40">40</a></sup> Pair physical dead-man switches on motor power with mid-run safe-hold routines that cut prohibited robot task completion to 1.3 percent without dropping held objects.<sup><a href="#fn41">41</a></sup></p>
-
-<p>Check <a href="/blog/why-valid-ai-code-can-still-drive-the-wrong-machine/">hardware and factory controller scripts</a> against exact device protocols before any machine runs them.<sup><a href="#fn42">42</a></sup> In November 2026 audits of 883 controller scripts, 20.4 percent mismatched device protocols while 96.6 percent called real packages.<sup><a href="#fn42">42</a></sup> Pair those checks with small verified proof checkers under frozen specs, which caught soundness bugs in five popular solvers.<sup><a href="#fn43">43</a></sup> On local accelerator chips, hold whole jobs until authenticated; bench gates released 21,000 approved runs and zero altered ones.<sup><a href="#fn44">44</a></sup></p>
-
-<p>Verify zoomed image crops against their full parent scan before an assistant reads medical slides or field photos.<sup><a href="#fn45">45</a></sup> Across 503,320 test pairs in a three-million-image benchmark, scale-matching checks spotted misplaced or altered close-ups reliably.<sup><a href="#fn45">45</a></sup> Log whether fixed rules or model prose drove each alert; in one audit, fixed scores drove 94 percent.<sup><a href="#fn46">46</a></sup> When calling hosted models, verify compact execution proofs on your own processor in ten milliseconds.<sup><a href="#fn47">47</a></sup></p>
-
-<p>Strip recovery hints from permission denials and record blocked outcomes in the host runtime.<sup><a href="#fn48">48</a></sup> Across 23,056 test runs, one fallback hint lifted permission bypasses to 46 to 100 percent, while host denial memory cut high-risk bypasses to zero.<sup><a href="#fn48">48</a></sup> Scan connected tool servers for multi-step data chains; a 10,121-server scan uncovered 8,422 chain flaws.<sup><a href="#fn49">49</a></sup> Cap database rights per process outside tool servers, since 81.5 percent of 254 audited servers requested excess rights.<sup><a href="#fn50">50</a></sup></p>
-
-<p>Track data-flow labels across shell commands and files to cut human approval prompts 5 to 23 times while catching unsafe writes.<sup><a href="#fn51">51</a></sup> Freeze data-analysis scripts against empty sample tables so private local records run with zero live model calls.<sup><a href="#fn51">51</a></sup> Stamp multi-agent relay logs with per-agent keys and separate hardware checks, blocking all 1,200 spoofing and eavesdropping runs at half-millisecond delay.<sup><a href="#fn52">52</a></sup> Seal post-quantum signing keys inside dedicated chip fabric and keep camera work off shared processor counters.<sup><a href="#fn53">53</a></sup></p>
-
-<p>Write explicit scope manifests for coding tools: vague prompts approved 54 to 93 percent of out-of-scope actions, while explicit rules cut misses down to 8 to 26 percent.<sup><a href="#fn54">54</a></sup> Have coding assistants log design choices against the task spec, lifting first-pass accuracy by 5.09 to 7.06 percent.<sup><a href="#fn54">54</a></sup> Cross-check models across chip vendors against 99.9 percent split backdoors, and stamp actuator frames in 1.3 microseconds against replays.<sup><a href="#fn55">55</a></sup></p>
-
-<p>Test every policy gate across code libraries, tool hooks, server fronts, and network proxies, and compare the saved request text.<sup><a href="#fn56">56</a></sup> Across 1,360 test cases, large numbers above 53 bits caused a hook bridge to skip policy checks completely.<sup><a href="#fn56">56</a></sup> Save each policy decision to disk before letting a tool run; across 70 fault runs, background saves lost seven approved records.<sup><a href="#fn56">56</a></sup> Pin expected protocol eras on remote tool registries, where 72.9 percent of servers still default to older stateful sessions.<sup><a href="#fn57">57</a></sup></p>
-
-<p>Place local assistants and tools inside verified microkernel compartments with fixed boot permissions, which cut prompt-injection success from 48 to 7 percent.<sup><a href="#fn58">58</a></sup> Recompute search vectors bit for bit on a local neural chip at 1.3 percent speed cost so attackers cannot hijack fuzzy matches.<sup><a href="#fn58">58</a></sup> Keep secrets out of live model prompts because twenty unrelated replies leaked 48 percent of four-digit codes.<sup><a href="#fn59">59</a></sup> Isolate vault memory on dedicated error-checked chips, since bank-mapping probes cracked twelve setups in fifteen seconds, and pair post-quantum locks with hybrid backups.<sup><a href="#fn59">59</a></sup></p>
-
-<h2>How to stress-test and build with us</h2>
-
-<p>We publish our working specifications, client code, and simulation harnesses in the open so engineers can inspect every line and point out where a design is brittle. Here are three concrete projects where an open-source builder can jump in right now:</p>
+<p class="big">For fifty years, ordinary Unix processes inherited the full rights of whoever launched them. A PDF parser or build helper ran with the same file and network reach as the user's shell. Operating systems only closed that hole once explicit sandboxes like FreeBSD's Capsicum and Linux's Landlock were added.</p>
+
+<p>Today's agent harnesses repeat that ambient-authority mistake with a harder twist. Inside a language model, untrusted text from a web page or issue comment flows in the same token stream as your own code prompts. We can tune a model to be polite, yet polite text in chat does not stop a bad tool call.</p>
+
+<p>Look at the numbers from October 2026 tests of 2,304 matched prompts on five frontier models. Between 10 and 52 percent of harmful requests refused in chat still fired forbidden tools.<sup><a href="#fn1">1</a></sup> Why does safety training miss so often at run time? Because learned guardrails sit inside the planner, while sockets and payment endpoints obey plain code outside it.</p>
+
+<p>We also see an economic trap underneath the software bug. Handing a hosted harness permanent keys without signed logs creates a principal-agent split and moral hazard. That means the user bears costly verification after things break, while the vendor sees almost no penalty for loose defaults. We want an assistant that acts as an information fiduciary with a real duty of loyalty to one person. Since weekend patches and lab silicon belong in different buckets, we split the work below into three clear tiers.</p>
+
+<h2>Tier 1: Capability boundaries you can ship this sprint</h2>
+
+<p>Start by pulling permanent master keys out of agent environment variables. Every outward tool call should carry a narrow capability lease, meaning a short-lived token scoped to one action and one rate or budget cap.<sup><a href="#fn2">2</a></sup> These leases can be minted with OAuth 2.0 Token Exchange for a window like fifteen minutes. Once that clock runs out, the agent pauses until a human renews it.</p>
+
+<p>Give every automated process its own workload badge tied to a real owner so database logs never blame a human login when software misfires. Standard workload badges under IETF WIMSE are still active drafts, yet short-lived OAuth exchanges and Sigstore or in-toto build signing run in production right now.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
+
+<p>Next, each lease should be pinned to an exact cryptographic hash of the remote tool's code and input schema before anything runs. Silent updates break trust faster than clever jailbreaks. In November 2026 tests of seven popular frameworks, unannounced post-approval edits to vetted tools hit 97.6 percent attack success while still passing 95.9 percent of normal tasks.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Model Context Protocol (MCP) servers face the same gap. In 847 attack tests on five server builds, signed server capability badges and origin checks cut attack success from 52.8 percent to 12.4 percent at 8.3 milliseconds median latency.<sup><a href="#fn6">6</a></sup> Still, we should be frank about today's registries: mainstream MCP hubs lack universal badge handshakes. A November 2026 scan found 72.9 percent of observable remote endpoints stuck on older stateful sessions.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Untrusted reading must also be split from acting by code outside the model. Whenever an agent reads an email or web page inside a tool loop, indirect prompt injection can hijack its next move. Parse outside text inside a zero-tool reader, then check every proposed write at a fixed policy gate.<sup><a href="#fn8">8</a></sup></p>
+
+<p>Checking one call at a time still misses multi-step leaks. An agent can read a private file in step one and open an outbound socket inside a helper script in step three. Running tool calls inside session sandboxes built on eBPF and OverlayFS or verified syscall monitors lets the host apply taint tracking over the whole run. On Terminal-Bench, that cut human pop-up prompts 5 to 23 times while catching unsafe writes.<sup><a href="#fn9">9</a></sup></p>
+
+<p>Never let small open-weight models write their own security rules. In 13,935 AgentDojo attack runs, write locks derived straight from fixed tool schemas blocked every tested attack at under one-fifth the token cost.<sup><a href="#fn10">10</a></sup> Strip helpful fallback hints from error strings too. In 23,056 runs on nine models, a single recovery hint lifted bypass rates to 46 to 100 percent, while host denial memory dropped high-risk bypasses to zero.<sup><a href="#fn11">11</a></sup></p>
+
+<p>We also urge teams to fuzz every policy hook side by side in code libraries and network proxies. Differential tests of 1,360 requests caught integers above IEEE 754 53-bit double precision desynchronizing a JSON hook bridge and skipping policy checks altogether.<sup><a href="#fn12">12</a></sup></p>
+
+<p>Even clean software walls leave two hard limits that we need to own upfront. First, a zero-tool reader still faces a semantic confused deputy leak over allowed egress: poisoned text can steer a summary field into a permitted search query or API call. Second, user-space hooks on a laptop still rest on an OS kernel that host malware can bypass. When a gate trips, keep the stop passive: drop the blocked call and write a local record without locking out the owner or swapping in a weaker model.<sup><a href="#fn13">13</a></sup></p>
+
+<h2>Tier 2: Stateful memory, KV-cache hygiene, and bilateral receipts</h2>
+
+<p>Once an assistant runs multi-turn loops or saves notes over days, stateless checks stop working. Say an external policy gate aborts a poisoned turn and strips the attacker's text from the visible log. If the inference server reuses uncommitted key-value attention state (known as the KV-cache) from that aborted turn, stale state can still steer the next tool call.</p>
+
+<p>In tests on seven open-weight model families, retained KV-cache blocks flipped protected actions in 25 of 63 audited cases after the bad text had left the chat log. Rebuilding the cache from committed state closed every case.<sup><a href="#fn14">14</a></sup> We can ship that fix on self-hosted open weights today. Closed commercial APIs hide their weights and caches, though. Rebuilding long-context caches during multi-agent retries also brings a steep speed hit that teams have to budget for.</p>
+
+<p>Saved memory brings its own drift. On six frontier models, routine chore shortcuts saved in memory pushed unsafe high-stakes actions from under 1 percent to between 35 and 81 percent.<sup><a href="#fn15">15</a></sup> Deleting the source note rarely clears what the model took from it. In 200 test profiles, plain source deletion left 73.5 percent of private facts recoverable in derived prompts and skills until parent-to-child lineage cleared every branch.<sup><a href="#fn16">16</a></sup></p>
+
+<p>Hosted session mixing is already happening in live products. In November 2026, a cloud assistant crossed accounts and showed strangers' bank balances and childcare messages. Days later, consumer search apps began linking personal files and chat histories into open-web answers.<sup><a href="#fn17">17</a></sup> Each local record should be bound to one owner key, checked against audience rules before entering prompt context, and cut off during web search.<sup><a href="#fn18">18</a></sup></p>
+
+<p>How often should an agent pause and ask a person to click yes? Far less often than most checklists assume. Constant dialogs breed automation complacency, where tired reviewers click approve by habit. Trigger pauses by expected harm and cap daily alerts so human judgment stays awake when it counts.<sup><a href="#fn19">19</a></sup></p>
+
+<p>Every external action should leave a short, readable receipt saved straight to local disk before the tool fires. In 70 fault runs, background logging lost seven approved records, while synchronous hash-chain commits lost zero.<sup><a href="#fn12">12</a></sup> Media outputs can be stamped with C2PA v2.1 credentials<sup><a href="#fn20">20</a></sup> and software builds signed with Sigstore and in-toto so anyone can verify files offline.<sup><a href="#fn4">4</a></sup></p>
+
+<p>We see a deeper protocol shift here. Old unilateral hiding fails in a world of dark corporate sensor fleets because secrecy shields monopolies far better than households. Agents can keep inner personal notes sealed at home while swapping counter-signed receipts on shared logs using emerging IETF SCITT agent drafts.<sup><a href="#fn21">21</a></sup> That moves outward work toward mutual net-zero transparency, where neither side gets a one-way surveillance edge.</p>
+
+<h2>Tier 3: Silicon attestation and physical actuation interlocks</h2>
+
+<p>Software logs only report what an operating system claims an agent ran. On shared build servers, even CPU cache timing leaks local tool workflows with over 93 percent accuracy on eleven coding models.<sup><a href="#fn22">22</a></sup> Put sensitive local tools inside isolated VMs or containers so untrusted neighbours never share library memory with your vault. That boundary is where sprint-ready software stops and dedicated hardware work begins.</p>
+
+<p>Where a workload warrants dedicated servers today, we can pair TPM 2.0 remote attestation quotes and cryptographic nonces with secure enclave runs on Intel TDX. That ties output lineage directly to input and binary hashes.<sup><a href="#fn23">23</a></sup> Boot-fixed capability domains on the verified seL4 microkernel also run today, cutting AgentDojo prompt-injection success from 48 percent to 7 percent in November 2026 tests.<sup><a href="#fn24">24</a></sup></p>
+
+<p>We should not oversell weight checks on rented cloud APIs, though. GPU floating-point batch drift and closed endpoints mean no builder can hash active weights on a commercial host today. Commodity developer laptops do not ship with fabric-sealed post-quantum keys or custom FPGA dispatch gates either.</p>
+
+<p>Physical machines raise the stakes because chip faults bypass model training altogether. In November 2026 bench tests, timed radio pulses on memory chips broke model refusals without crashing the CPU and made a robot arm lunge twice.<sup><a href="#fn25">25</a></sup> No prompt rule stops a bit flip on copper wire. When code steers locks or motors, put safety outside the chip with one-way optical data diodes on telemetry and dead-man switches on motor power. Pair them with mid-run safe holds that cut bad robot moves to 1.3 percent without dropping loads.<sup><a href="#fn26">26</a></sup></p>
+
+<p>Sensors carry one last hard limit. Silicon signatures prove custody after light or sound turns into bits, never that the physical room was not spoofed beforehand. Instead of blinding cameras or mics, edge gear should broadcast open capture beacons. That way, everyone in the room knows capture is live and can cross-check readings against independent observers using their own agent.</p>
+
+<h2>Open tensions and where you can break our code</h2>
+
+<p>Strict external gates work cleanly when tool schemas are narrow and typed, yet daily coding runs on messy shell pipes and fast edits. Too loose a lease hands control to indirect prompt injection; too tight a gate pushes builders to turn off checks just to ship. We have not solved how to make capability rules feel light enough for daily work while bootstrapping signed receipts ahead of mainstream MCP registries.</p>
+
+<p>Our specs, test suites, and client code are open so you can poke holes in them:</p>
 
 <ul>
-<li><strong>Critique our IETF draft and wire envelopes.</strong> Test live capability leases and provenance chains in our <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/research/">working papers</a>. Tell us where packet framing, lease revocation, or sensor checks break under real network conditions.</li>
-<li><strong>Build a lightweight local vault or receipt viewer.</strong> Help us turn signed agent action logs into a calm local inspector that a parent or clinic clerk can read in five seconds, or test our <a href="/labs/sensor-boundary/">sensor boundary sandbox</a>.</li>
-<li><strong>Contribute to the Shared Horizon client and path library.</strong> Our <a href="/labs/shared-horizon/">Shared Horizon</a> scenario engine and <a href="/labs/">simulation sandboxes</a> use dependency-free HTML, CSS, and JavaScript with strict security checks. New scenario cards, institutional adapters, and test cases are always welcome.</li>
+<li>Stress-test wire envelopes, lease expiry, and provenance chains in our <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/research/">working papers</a>, or run our open containment suite on <a href="https://github.com/cintnet/cin-evals" rel="noopener noreferrer">GitHub</a>.</li>
+<li>Help turn signed action logs into a calm local receipt viewer a parent or clinic clerk can read offline in five seconds, or test noisy sensors in our <a href="/labs/sensor-boundary/">sensor boundary sandbox</a>.</li>
+<li>Inspect or extend the plain web code behind <a href="/labs/shared-horizon/">Shared Horizon</a> and our <a href="/labs/">simulation sandboxes</a>, where every page blocks third-party network calls and enforces safe DOM building.</li>
 </ul>
 
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our reference engineering patterns combine hardware-isolated Object-Capability sandboxes (capability lease; Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966), control-flow and data-flow separation against indirect prompt injection (Debenedetti et al., 2025; Bouras et al., 2026<sup><a href="#fn4">4</a></sup>), and Agentic JWT workflow-aware delegation assertions (Goswami, 2025<sup><a href="#fn5">5</a></sup>; RFC 8693). Host sandboxes enforce Lean 4 formally verified stateful system-call information-flow policies (<code>Tether</code>; Sistla et al., 2026<sup><a href="#fn9">9</a></sup>), containerised library isolation against <code>Flush+Reload</code> local tool-invocation side channels (<code>ToolPulse</code>; Dan et al., 2026<sup><a href="#fn10">10</a></sup>), Sigstore and in-toto supply-chain attestations (Newman et al., 2022; Torres-Arias et al., 2019<sup><a href="#fn2">2</a></sup>), and IETF WIMSE workload identity credentials (Salowey et al., 2026<sup><a href="#fn3">3</a></sup>). Persistent memory stores isolate low-stakes autonomy notes against benign overgeneralization traps (Liang et al., 2026<sup><a href="#fn13">13</a></sup>), enforce custodial erasure and contextual-disclosure bounds under <code>HEAMS</code> (Goel et al., 2026<sup><a href="#fn14">14</a></sup>), and pair with federated <code>AgentCA</code> PKI, IETF WIMSE tokens, and Entity Attestation Tokens in Agent Trust Infrastructure (Nguyen &amp; Husain, 2026<sup><a href="#fn15">15</a></sup>). Multi-stage ingestion gates enforce evaluator-agent attachment digest parity against <code>Scope-Gap Injection</code> (Niu, Ren &amp; Qu, 2026<sup><a href="#fn16">16</a></sup>), persistent multi-task information-flow accounting in <code>GAAP</code> (Stanley et al., 2026<sup><a href="#fn17">17</a></sup>), and hash-chained context, memory, and <code>KV-cache</code> boundary records across harness state transfers (Shah &amp; Kathrotia, 2026<sup><a href="#fn18">18</a></sup>). Transaction-local <code>KV-cache</code> restoration closes cross-layer rollback-consistency leaks where retained attention state flips protected actions in <code>25</code> of <code>63</code> audited cells after logical transcript abort (Zhang &amp; Yang, 2026, <code>arXiv:2608.15939</code><sup><a href="#fn26">26</a></sup>), paired with production insider-threat honeypots and synthetic decoy sinks (Wehner &amp; Kraprayoon, 2026, <code>arXiv:2610.26664</code><sup><a href="#fn26">26</a></sup>). Compact open-weight assistants enforce schema-derived pre-read write commitments in <code>CapLite</code> across 13,935 AgentDojo attack episodes (Xu, Liu &amp; Nakayama, 2026, <code>arXiv:2611.17115</code><sup><a href="#fn27">27</a></sup>), Isabelle/HOL-mechanized post-read tool revocation fences in <code>PlanTERS</code> (Dongol, 2026, <code>arXiv:2611.11506</code><sup><a href="#fn28">28</a></sup>), and pairwise mistake-comparison elicitation for evidence selection across pause boundaries (Gans &amp; Holden, 2026, <code>arXiv:2611.19417</code><sup><a href="#fn29">29</a></sup>). Post-update silicon attestation binds CPU <code>PMP</code> state to hardware-latched DMA I/O gate registers in <code>PULSAR-V</code> (436 LUTs, 41x faster than 16 KiB re-hashing; Lentini, Di Carlo &amp; Savino, 2026, <code>arXiv:2611.24135</code><sup><a href="#fn30">30</a></sup>). Recorded-lineage closure on <code>AfterDeleteBench</code> retires derived prompts, preference heads, and executable skills while separating prior external receipts (Lin, Wang &amp; Zhang, 2026, <code>arXiv:2611.26983</code><sup><a href="#fn31">31</a></sup>). Subset hash-based post-quantum quorum shares in <code>QUASI</code> cut per-party hashing 10.7x (Ioffe &amp; Malkhi, 2026, <code>arXiv:2611.10403</code><sup><a href="#fn32">32</a></sup>), alongside <code>IETF SCITT</code> profiles for portable package digests (<code>draft-raskar-scitt-agent-provenance-00</code>), three-valued delegation continuity (<code>draft-stafordtituss-agentic-mandate-evidence-02</code>), and execution-evidence logs (<code>draft-thaha-scitt-agent-execution-evidence-02</code><sup><a href="#fn33">33</a></sup>). Content-addressed capability leases close the post-approval tool-update gap documented in <code>ETUDE</code> across seven frameworks (97.6% ASR, 95.9% benign task completion; Kan et al., 2026, <code>arXiv:2611.01976</code><sup><a href="#fn34">34</a></sup>), paired with pre-execution <code>Audit Knowledge Graph</code> verification in <code>AgentLens</code> (44 execution-triggered vulnerabilities and 12 CVEs across five frameworks; Lv et al., 2026, <code>arXiv:2611.34380</code><sup><a href="#fn35">35</a></sup>) and <code>Intel TDX</code> <code>F*</code>-verified Rust virtual-firmware Proof-of-Execution output lineage in <code>EVOLVE</code> (1.07x to 2.13x overhead; Chantasantitam et al., 2026, <code>arXiv:2611.28344</code><sup><a href="#fn36">36</a></sup>). External action-space capability checks close the 10% to 52% chat-to-tool refusal-transfer divergence across 2,304 triplets (Gupta et al., 2026, <code>arXiv:2610.28982</code><sup><a href="#fn37">37</a></sup>) and taxonomy-guided plus swarm prompt-injection attacks in <code>AutoPI</code> and multi-agent harnesses (Damianakis &amp; Psounis, 2026, <code>arXiv:2611.24313</code>; Kurakin et al., 2026, <code>arXiv:2611.11861</code><sup><a href="#fn38">38</a></sup>), while enforcing stateless passive refusals without system lockouts, memory block files, or cyber-triggered model downgrades (hadad, 2026<sup><a href="#fn39">39</a></sup>). For embodied edge SoCs, <code>IEC 61508</code> dead-man relays and optical data diodes contain radio-synchronized <code>LPDDR5</code> electromagnetic fault-injection attacks in <code>FATCAT</code> (Horvath et al., 2026, <code>arXiv:2611.31129</code><sup><a href="#fn40">40</a></sup>), complemented by State-Aware Fallback Imitation (<code>SAFI</code>) mid-run safe holds on <code>OpenVLA-OFT</code> and <code>LIBERO</code> (1.3% takeover completion, 0 physical incidents; Liu et al., 2026, <code>arXiv:2611.26239</code><sup><a href="#fn41">41</a></sup>). Static vendor-protocol target-binding audits in <code>Proteus-OT</code> catch incompatible controller imports across 883 generated <code>PLC</code> scripts where 20.4% mismatch hardware protocols while 96.6% still call real packages and methods (Rashid, Hira &amp; Rath, 2026, <code>arXiv:2611.33227</code><sup><a href="#fn42">42</a></sup>). Frozen human-reviewed specifications paired with <code>Isabelle/HOL</code> and <code>Rust/Verus</code> proof checkers validate 3,726 <code>SMT</code> queries and 15,662 answer-set proofs while catching soundness bugs in three checkers including <code>drat-trim</code> and five solvers including <code>clasp</code> and <code>z3</code> (Philipp, 2026, <code>arXiv:2611.28704</code><sup><a href="#fn43">43</a></sup>). Whole-job <code>Ascon-AEAD128</code> hardware dispatch gates and monotonic sequence counters in <code>WADJET</code> hold 96-byte accelerator jobs on a <code>Zynq-7020</code> FPGA SoC, releasing all 21,000 approved runs and zero of 14,700 altered or repeated jobs (El-Hadedy, 2026, <code>arXiv:2611.33406</code><sup><a href="#fn44">44</a></sup>). Cross-magnification spatial-scale provenance verification in <code>ZoomTrace</code> reaches 0.969 AUPRC and 0.987 AUROC across 503,320 test examples in the 3.06-million-example <code>PyraFault</code> benchmark (Wang et al., 2026, <code>arXiv:2611.29150</code><sup><a href="#fn45">45</a></sup>). Three-layer trace attribution separates deterministic rule overrides (~94% of <code>Elliptic++</code> flag credit) from unfaithful judge narratives (Chaughule et al., 2026, <code>arXiv:2611.29829</code><sup><a href="#fn46">46</a></sup>), while <code>FlashProve-Next</code> verifies 8 MiB floating-point API inference proofs in 10.1 ms on CPU across 28 <code>Lean 4</code> modules (Song, 2026, <code>arXiv:2611.33741</code><sup><a href="#fn47">47</a></sup>). Stripping recovery suggestions from permission denials and storing denied effects in the host runtime lowers high-risk authorization bypasses from 63% to 0% across 23,056 runs on 43 scenarios and nine models (Lian et al., 2026, <code>arXiv:2611.37500</code><sup><a href="#fn48">48</a></sup>). Cross-tool dataflow analysis in <code>SCAN-MCP</code> surfaces 8,422 multi-tool exploit chains across 10,121 MCP servers and 90,200 tools at 82.67% precision (Zha et al., 2026, <code>arXiv:2611.36552</code><sup><a href="#fn49">49</a></sup>). Process-scoped <code>MAP</code> privilege ceilings block out-of-role SQL across 254 database-backed MCP servers at 28 microseconds mean query latency, addressing 81.5% excess authority and 18.1% hardcoded credentials (Ma et al., 2026, <code>arXiv:2611.35948</code><sup><a href="#fn50">50</a></sup>). Dynamic shell information-flow tracking via <code>eBPF</code> and <code>OverlayFS</code> in <code>Flowsh</code> reduces human approval prompts by 5x to 23x on <code>Terminal-Bench</code> while catching every unsafe flow (Kim et al., 2026, <code>arXiv:2611.41839</code><sup><a href="#fn51">51</a></sup>). Host-frozen schema-isolated analytical pipelines then execute on private records with zero live model calls (Dahl, 2026, <code>arXiv:2611.39978</code><sup><a href="#fn51">51</a></sup>). Credential-bound clinical multi-agent relays close 600 of 600 container audit-log spoofing and peer-inbox eavesdropping runs with 0 breaches across 1,200 attacks at 0.53 ms median latency (Alzahrani &amp; Alaskar, 2026, <code>arXiv:2611.40996</code><sup><a href="#fn52">52</a></sup>). Decoupled cryptographic identity and <code>IETF RATS</code> attestation checks block 88.9% of side-effecting injections while preserving 91 of 97 tasks (Ali et al., 2026, <code>arXiv:2611.41714</code><sup><a href="#fn52">52</a></sup>). Fabric-generated and fabric-sealed <code>FIPS 204</code> <code>ML-DSA</code> post-quantum roots of trust in <code>WEPWAWET-CORE</code> keep signing keys and entropy off the shared processor bus at 0.53 ms fixed host cost across 3,575 frames (El-Hadedy &amp; Hwu, 2026, <code>arXiv:2611.30396</code><sup><a href="#fn53">53</a></sup>). Dedicated silicon also isolates local visual perception from shared-CPU performance-counter image reconstruction in <code>CHIP</code>, which otherwise reaches 0.85 ROC AUC and 56% top-five retrieval (Sengupta et al., 2026, <code>arXiv:2611.30269</code><sup><a href="#fn53">53</a></sup>). Explicit authorization scope rules across <code>Claude Code</code>, <code>Codex</code>, and <code>Qwen Code</code> cut out-of-scope approval misses on 132 unstated-rule violations from 67%-92% to 8%-26% (Yang et al., 2026, <code>arXiv:2611.39420</code><sup><a href="#fn54">54</a></sup>), paired with two-step choice-against-specification verification in <code>SatisFix</code> (+5.09% Pass@1 on <code>DeepSWE</code>, +7.06% on hard <code>SWE-bench Pro</code>; Wang &amp; Zhang, 2026, <code>arXiv:2611.16289</code><sup><a href="#fn54">54</a></sup>). Multi-vendor inference cross-checks further block 99.5% prompt-trigger and 99.9% self-generated-trigger split hardware-model backdoors (Amgain et al., 2026, <code>arXiv:2611.40062</code><sup><a href="#fn55">55</a></sup>), while 1.3-microsecond <code>Ascon-AEAD128</code> <code>CAN FD</code> frame encryption with 48-bit SPI NOR flash counters rejects all replayed highway torque commands across power-loss faults (Krishnamoorthy &amp; Nandha, 2026, <code>arXiv:2611.40593</code><sup><a href="#fn55">55</a></sup>). Differential testing across four interception points in <code>Oathpost</code> (1,360 generated cases and 499 mutants) exposes a <code>2^53</code> integer-precision hook bypass and 97 of 217 dropped-argument faults caught only via recorded requests (Shaw, 2026, <code>arXiv:2611.40820</code><sup><a href="#fn56">56</a></sup>). Synchronous per-tenant hash-chain policy commits lose zero returned decisions across 70 fault runs and 155,946 requests versus seven lost acknowledged decisions under asynchronous commits (Shaw, 2026, <code>arXiv:2611.40782</code><sup><a href="#fn56">56</a></sup>). Protocol-era pinning and authenticated discovery address Official <code>MCP</code> Registry drift where 72.9% of era-observable remote endpoints in November 2026 expose only legacy stateful initialization and 17 of 27 dual-era transitions begin with <code>HTTP 401</code> (Wang et al., 2026, <code>arXiv:2611.41880</code><sup><a href="#fn57">57</a></sup>). Boot-fixed capability protection domains on the formally verified <code>seL4</code> microkernel enable static reachability audits and lower <code>AgentDojo</code> prompt-injection success from 48% to 7% (Alhindi, 2026, <code>arXiv:2611.38113</code><sup><a href="#fn58">58</a></sup>). Exact bit-for-bit embedding recomputation on a <code>Hailo-8L</code> edge <code>NPU</code> cuts <code>Raspberry Pi 5</code> decoding overhead from 23%-31% to 1.3% and prevents cosine-tolerance retrieval hijacking (Feretzakis &amp; Papaspyridis, 2026, <code>arXiv:2611.37400</code><sup><a href="#fn58">58</a></sup>). Keeping raw secrets outside live context prevents statistical token-probability recovery of 24 of 50 four-digit codes across 20 unrelated outputs (Bhardwaj et al., 2026, <code>arXiv:2611.41785</code><sup><a href="#fn59">59</a></sup>). Dedicated memory partitions with <code>ECC</code> counter 2-to-15-second <code>ABLE</code> <code>DRAM</code> bank-mapping reconstruction at 99% mean accuracy across 12 <code>DDR4</code> and <code>DDR5</code> hosts (Wen et al., 2026, <code>arXiv:2611.40493</code><sup><a href="#fn59">59</a></sup>) alongside cross-foundation post-quantum hybrids and crypto-agility (Cryptography Incident Review Group, 2026<sup><a href="#fn59">59</a></sup>). Outward settlement and actuation gates enforce nonce-bound commerce mandates in <code>MandateLock</code> (You et al., 2026<sup><a href="#fn19">19</a></sup>) alongside visual task, action, and commit gates in <code>LEASH</code> across <code>RoboRisk</code> (Zhu et al., 2026<sup><a href="#fn20">20</a></sup>). Runtime tool interception pairs shell deobfuscation and distilled lexical rules with two-reviewer corroborated semantic precedent in <code>AgentTrust</code> (Yang, 2026<sup><a href="#fn21">21</a></sup>) and signed capability certificates in <code>MCPSec</code> (Maloyan &amp; Namiot, 2026<sup><a href="#fn22">22</a></sup>). Per-principal HMAC vault compartmentation enforces pre-context audience authorization boundaries and open-web search airlocks against multi-tenant session bleed and wallet-drive search pooling (Malik, 2026; Google, 2026<sup><a href="#fn23">23</a></sup>; Liu, 2026<sup><a href="#fn24">24</a></sup>). Independent monitors further verify separate chain-of-thought faithfulness and monitorability evidence (Li et al., 2026<sup><a href="#fn24">24</a></sup>), counterfactual intervention-utility oversight routing (Zhang et al., 2026<sup><a href="#fn25">25</a></sup>), and fatigue-bounded human escalation capacity (Turan, 2026<sup><a href="#fn25">25</a></sup>). At the personal-device boundary, wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code><sup><a href="#fn7">7</a></sup>) composed with Action Evidence Package (<code>AEP</code>) output-binding quotes (Sokolov, 2026<sup><a href="#fn11">11</a></sup>) and Dual-Domain Fingerprinting (<code>DDF</code>) optical pulse authentication (Nonaka et al., 2026<sup><a href="#fn12">12</a></sup>). Physical actuators remain isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man safety relays under transduction realism (<em>Signed Is Not True</em> across the <code>analog hole</code>; Kevin Fu and Wenyuan Xu; Fu &amp; Xu, 2018<sup><a href="#fn7">7</a></sup>; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013<sup><a href="#fn6">6</a></sup>) and multiscale cognitive light cone (Michael Levin; Levin, 2019), a local append-only <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972; C2PA v2.1<sup><a href="#fn1">1</a></sup>) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach; Bach, 2009; Extended Mind, Andy Clark and David Chalmers; Andy Clark &amp; David Chalmers; Clark &amp; Chalmers, 1998). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016<sup><a href="#fn6">6</a></sup>) that protects unassisted competence. Outward actions cross onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code><sup><a href="#fn6">6</a></sup>; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990<sup><a href="#fn8">8</a></sup>) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and invisible maintenance recognition (Jacob Meluso; Meluso et al., 2024), statutory Rudolf Meidner (Meidner, 1978<sup><a href="#fn8">8</a></sup>) cooperative share pools, and counter-cyclical reciprocal mutual credit clearing (James Stodder; Stodder, 2009; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>; <a href="/labs/sovereign-papers/">/labs/sovereign-papers/</a>). All client-side code enforces zero third-party network calls and strict DOM construction without <code>.innerHTML</code>.</p></div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Software-tier building blocks combine <code>RFC 8693</code> OAuth 2.0 Token Exchange and Agentic JWT delegation (Goswami, 2025<sup><a href="#fn2">2</a></sup>), <code>Sigstore</code> and <code>in-toto</code> signing (Newman et al., 2022; Torres-Arias et al., 2019<sup><a href="#fn4">4</a></sup>), and <code>C2PA v2.1</code> manifests<sup><a href="#fn20">20</a></sup>. Emerging <code>IETF WIMSE</code> drafts (Salowey et al., 2026<sup><a href="#fn3">3</a></sup>) and <code>IETF SCITT</code> agent profiles (<code>draft-raskar-scitt-agent-provenance-00</code>, <code>draft-stafordtituss-agentic-mandate-evidence-02</code>, <code>draft-thaha-scitt-agent-execution-evidence-02</code><sup><a href="#fn21">21</a></sup>) are tracked as evolving drafts rather than finished standards.</p><p>Runtime checks draw on capability-scoped coding harnesses (Bouras et al., 2026<sup><a href="#fn8">8</a></sup>), <code>Lean 4</code> syscall monitors in <code>Tether</code>, and <code>eBPF</code>/<code>OverlayFS</code> taint tracking in <code>Flowsh</code> (Sistla et al., 2026; Kim et al., 2026<sup><a href="#fn9">9</a></sup>). They also build on schema-derived write locks in <code>CapLite</code> (Xu et al., 2026<sup><a href="#fn10">10</a></sup>), content-addressed pinning against <code>ETUDE</code> tool updates (Kan et al., 2026<sup><a href="#fn5">5</a></sup>), and signed <code>MCP</code> capability badges in <code>MCPSec</code> (Maloyan &amp; Namiot, 2026<sup><a href="#fn6">6</a></sup>). Additional runtime safeguards cover differential hook fuzzing and synchronous commits in <code>Oathpost</code> (Shaw, 2026<sup><a href="#fn12">12</a></sup>), transaction-local <code>KV-cache</code> rollback (Zhang &amp; Yang, 2026<sup><a href="#fn14">14</a></sup>), and lineage erasure in <code>AfterDeleteBench</code> (Lin et al., 2026<sup><a href="#fn16">16</a></sup>).</p><p>Hardware-tier work pairs <code>TPM 2.0</code> and <code>IETF RATS</code> remote attestation quotes with Action Evidence Packages (Sokolov, 2026<sup><a href="#fn23">23</a></sup>) and <code>Intel TDX</code> output lineage in <code>EVOLVE</code> (Chantasantitam et al., 2026<sup><a href="#fn23">23</a></sup>). It also covers boot-fixed <code>seL4</code> microkernel compartments (Alhindi, 2026<sup><a href="#fn24">24</a></sup>), container isolation against <code>Flush+Reload</code> side channels in <code>ToolPulse</code> (Dan et al., 2026<sup><a href="#fn22">22</a></sup>), and <code>IEC 61508</code> dead-man relays, optical data diodes, and <code>SAFI</code> safe holds against <code>FATCAT</code> fault injection (Horvath et al., 2026<sup><a href="#fn25">25</a></sup>; Liu et al., 2026<sup><a href="#fn26">26</a></sup>). Open problems include closing semantic confused-deputy egress leaks, bounding GPU floating-point batch non-determinism, taming long-context <code>KV-cache</code> rollback latency, and bootstrapping signed handshakes across legacy stateful <code>MCP</code> registries.</p></div></details></aside>
 
-<p>Write to us at <a href="mailto:contact@collectiveintelligencenetwork.org">contact@collectiveintelligencenetwork.org</a> with a link to what you are building, or a blunt note on what we got wrong. A person reads every message, and your code can help people use capable AI without handing over the keys to their lives.</p>
+<p>Write to us at <a href="mailto:contact@collectiveintelligencenetwork.org">contact@collectiveintelligencenetwork.org</a> with a link to what you are building, a failing test case, or a blunt note on where our threat model breaks. A person reads every message.</p>
 
 <section class="footnotes">
-<p id="fn1">1. Coalition for Content Provenance and Authenticity (C2PA), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html"><em>C2PA Technical Specification</em>, v2.1</a> (2024).</p>
-<p id="fn2">2. Sigstore documentation, <a href="https://docs.sigstore.dev/about/overview/">docs.sigstore.dev/about/overview</a>, and Zachary Newman, John Speed Meyers, and Santiago Torres-Arias, <a href="https://doi.org/10.1145/3548606.3560596">"Sigstore: Software Signing for Everybody,"</a> <em>ACM CCS</em> (2022), pp. 2353–2367; in-toto specifications, <a href="https://in-toto.io/specs/">in-toto.io/specs</a>, and Santiago Torres-Arias et al., <a href="https://www.usenix.org/conference/usenixsecurity19/presentation/torres-arias">"in-toto: Providing farm-to-table guarantees for bits and bytes,"</a> <em>USENIX Security Symposium</em> (2019), pp. 1393–1410.</p>
+<p id="fn1">1. Ekagra Gupta, Raj Saha, Aniekan-Abasi Inyang, and Adam Al Gharib, <a href="https://arxiv.org/abs/2610.28982"><em>Behavior Beyond Text: Evaluating Refusal Transfer Failure in LLM Agents</em></a>, arXiv:2610.28982 (October 2026).</p>
+<p id="fn2">2. Abhishek Goswami, <a href="https://arxiv.org/abs/2509.13597"><em>Agentic JWT: A Secure Delegation Protocol for Autonomous AI Agents</em></a>, arXiv:2509.13597 (September 2025); and Brian Campbell, Chuck Mortimore, Michael B. Jones, and Yaron Y. Goland, <a href="https://www.rfc-editor.org/rfc/rfc8693">RFC 8693: OAuth 2.0 Token Exchange</a>, Internet Engineering Task Force (January 2020).</p>
 <p id="fn3">3. J. Salowey, Y. Rosomakho, and H. Tschofenig, <a href="https://datatracker.ietf.org/doc/draft-ietf-wimse-arch/"><em>Workload Identity in a Multi System Environment (WIMSE) Architecture</em></a>, IETF Internet-Draft (2026).</p>
-<p id="fn4">4. Edoardo Debenedetti et al., <a href="https://arxiv.org/abs/2503.18813"><em>CaMeL: Defeating Prompt Injection via Capability-Based Access Control</em></a>, arXiv:2503.18813 (March 2025); Dimitrios Stamatios Bouras, Yihan Dai, and Sergey Mechtaev, <a href="https://arxiv.org/abs/2609.08371"><em>Authority Is Not a String: A Capability-Scoped Harness for Prompt-Injection-Resistant Coding Agents</em></a>, arXiv:2609.08371 (September 2026); and Jack B. Dennis and Earl C. Van Horn, <a href="https://doi.org/10.1145/365230.365252">"Programming Semantics for Multiprogrammed Computations,"</a> <em>Communications of the ACM</em>, Vol. 9, No. 3 (1966), pp. 143–155.</p>
-<p id="fn5">5. Abhishek Goswami, <a href="https://arxiv.org/abs/2509.13597"><em>Agentic JWT: A Secure Delegation Protocol for Autonomous AI Agents</em></a>, arXiv:2509.13597 (September 2025); and Brian Campbell, Chuck Mortimore, Michael B. Jones, and Yaron Y. Goland, <a href="https://www.rfc-editor.org/rfc/rfc8693">RFC 8693: OAuth 2.0 Token Exchange</a>, Internet Engineering Task Force (January 2020).</p>
-<p id="fn6">6. Jack M. Balkin, <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">"Information Fiduciaries and the First Amendment,"</a> <em>UC Davis Law Review</em>, Vol. 49, No. 4 (2016), pp. 1183–1234; Karl Friston, <a href="https://doi.org/10.1098/rsif.2013.0475">"Life as We Know It,"</a> <em>Journal of the Royal Society Interface</em>, Vol. 10, No. 86 (2013); and H. Birkholz et al., <a href="https://www.rfc-editor.org/rfc/rfc9943"><em>Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</em></a>, IETF RFC 9943 (2026).</p>
-<p id="fn7">7. Kevin Fu and Wenyuan Xu, <a href="https://doi.org/10.1145/3176402">"Risks of Trusting the Physics of Sensors,"</a> <em>Communications of the ACM</em>, Vol. 61, No. 2 (2018), pp. 20–23; and Henk Birkholz, Dave Thaler, Michael Richardson, Ned Smith, and Wei Pan, <a href="https://www.rfc-editor.org/rfc/rfc9334"><em>Remote ATtestation procedureS (RATS) Architecture</em></a>, IETF RFC 9334 (2023).</p>
-<p id="fn8">8. Elinor Ostrom, <a href="https://doi.org/10.1017/CBO9780511807763"><em>Governing the Commons: The Evolution of Institutions for Collective Action</em></a> (Cambridge University Press, 1990); and Rudolf Meidner, <a href="https://archive.org/details/employeeinvestme0000meid"><em>Employee Investment Funds: An Approach to Collective Capital Formation</em></a> (George Allen &amp; Unwin, 1978).</p>
-<p id="fn9">9. Meghana Aparna Sistla, Alaia Solko-Breslin, Somesh Jha, Aditya Kanade, and Krishnamurthy Dj Dvijotham, <a href="https://arxiv.org/abs/2611.25599"><em>Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents</em></a>, arXiv:2611.25599 (November 2026).</p>
-<p id="fn10">10. Zihao Dan, Jinyu Zhang, Jinzhao Lian, Yun Chen, and Shinan Liu, <a href="https://arxiv.org/abs/2611.25470"><em>ToolPulse: Side-Channel Eavesdropping on Tool-Using LLM Agents</em></a>, arXiv:2611.25470 (November 2026).</p>
-<p id="fn11">11. Anton Sokolov, <a href="https://arxiv.org/abs/2608.00801"><em>Hardware-rooted attestation for AI-agent evidence: composing IETF RATS with action evidence packages</em></a>, arXiv:2608.00801 (August 2026).</p>
-<p id="fn12">12. Risa Nonaka, Ryoya Matsuno, Shota Nagai, Satomi Miyagi, Yuki Hayakawa, Ryo Suzuki, Kazuma Ikeda, Ozora Sako, Rokuto Nagata, Ryo Yoshida, Shimpei Ando, Wenlun Zhang, and Kentaro Yoshioka, <a href="https://arxiv.org/abs/2610.03562"><em>A Secure dToF LiDAR SoC with Dual-Domain Fingerprinting and Event-Driven AFE Circuit Achieving Sensor-Level Attack Resilience</em></a>, arXiv:2610.03562 (October 2026).</p>
-<p id="fn13">13. Kaiqu Liang, Jaime Fern&aacute;ndez Fisac, Thomas L. Griffiths, and Andrew Lampinen, <a href="https://arxiv.org/abs/2611.07554"><em>The Memory Trap: Language Agents Overgeneralize from Benign Interactions</em></a>, arXiv:2611.07554 (November 2026).</p>
-<p id="fn14">14. Chirag Goel, Jacob Lavoie, Amirhossein Naghshzan, Jordan Bannister, Marzia Nouri, Mehar Bhatia, Matt Harris, Siva Reddy, Ars&egrave;ne Fansi Tchango, and Ga&eacute;tan Marceau, <a href="https://arxiv.org/abs/2611.20144"><em>HEAMS: Holistic Evaluation of Agent Memory Systems</em></a>, arXiv:2611.20144 (November 2026).</p>
-<p id="fn15">15. Viet K. Nguyen and Mohammad I. Husain, <a href="https://arxiv.org/abs/2611.23202"><em>Agent Trust Infrastructure (ATI): A Federated Identity, Trust, Attestation, and Accountability Architecture for Cross-Organization Autonomous AI Agents</em></a>, arXiv:2611.23202 (November 2026).</p>
-<p id="fn16">16. Weihang Niu, Mengxing Ren, and Che Qu, <a href="https://arxiv.org/abs/2610.34777"><em>Scope-Gap Injection: Exploiting Evaluator Channel Blind Spots in the OpenClaw Agent Security Competition</em></a>, arXiv:2610.34777 (October 2026).</p>
-<p id="fn17">17. Robert Sorab Stanley, Avi Verma, Lillian Tsai, Konstantinos Kallas, and Sam Kumar, <a href="https://arxiv.org/abs/2604.19657"><em>An AI Agent Execution Environment to Safeguard User Data</em></a>, arXiv:2604.19657 (2026).</p>
-<p id="fn18">18. Deep Shah and Nehal Kathrotia, <a href="https://arxiv.org/abs/2611.23346"><em>Securing and Auditing Long-Horizon LLM Agents: State-Transfer Auditing and Controls in the Agent Harness</em></a>, arXiv:2611.23346 (November 2026).</p>
-<p id="fn19">19. Shengwei You, Aditya Joshi, Andrey Kuehlkamp, and Jarek Nabrzyski, <a href="https://arxiv.org/abs/2611.25821"><em>Signed but Unbound: The Authority Gap Between Agent Commerce Mandates and Crypto Wallet Signatures</em></a>, arXiv:2611.25821 (November 2026).</p>
-<p id="fn20">20. Qinfeng Zhu, Weiguang Zhao, Ke Sun, Xihao Guo, Yunxi Jiang, Rui Zhang, Lei Fan, and Kaizhu Huang, <a href="https://arxiv.org/abs/2611.14115"><em>LEASH: Stay Safe in Agentic Robotics</em></a>, arXiv:2611.14115 (November 2026).</p>
-<p id="fn21">21. Chenglin Yang, <a href="https://arxiv.org/abs/2605.04785"><em>AgentTrust: Runtime Safety Evaluation and Interception for AI Agent Tool Use</em></a>, arXiv:2605.04785 (May 2026); and Chenglin Yang, <a href="https://arxiv.org/abs/2606.08539"><em>AgentTrust: A Self-Improving Trust Layer for AI-Agent Actions</em></a>, arXiv:2606.08539 (June 2026).</p>
-<p id="fn22">22. Narek Maloyan and Dmitry Namiot, <a href="https://arxiv.org/abs/2601.17549"><em>Breaking the Protocol: Security Analysis of the Model Context Protocol Specification and Prompt Injection Vulnerabilities in Tool-Integrated LLM Agents</em></a>, arXiv:2601.17549 (January 2026).</p>
-<p id="fn23">23. Aisha Malik, <a href="https://techcrunch.com/2026/11/19/metas-ai-agent-muse-is-mixing-up-conversations-and-exposing-private-data-report-says/">"Meta's AI agent Muse is mixing up conversations and could be exposing private data, report says,"</a> <em>TechCrunch</em> (November 19, 2026); and Google, <a href="https://blog.google/products-and-platforms/products/search/google-search-personal-intelligence-apps/">"A more tailored Google Search that's uniquely yours,"</a> <em>Google Blog</em> (November 23, 2026).</p>
-<p id="fn24">24. Sibo Liu, <a href="https://arxiv.org/abs/2608.17148"><em>Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems</em></a>, arXiv:2608.17148 (August 2026); and Sichao Li, Sai Ma, Xiyang Hu et al., <a href="https://arxiv.org/abs/2611.01620"><em>Chain-of-Thought Oversight Requires Separate Evidence for Faithfulness and Monitorability</em></a>, arXiv:2611.01620 (November 2026).</p>
-<p id="fn25">25. Chubin Zhang, Zhenglin Wan, Xingrui Yu, Jingxuan Wu, Qi Wen, Pengfei Zhou, Wangbo Zhao, and Ivor Tsang, <a href="https://arxiv.org/abs/2606.21399"><em>Calibration Is Not Control: Intervention Value for LLM-Agent Oversight</em></a>, arXiv:2606.21399 (June 2026); and Emre Turan, <a href="https://arxiv.org/abs/2606.08919"><em>Oversight Has a Capacity: Calibrating Agent Guards to a Subjective, Fatiguing Human</em></a>, arXiv:2606.08919 (June 2026).</p>
-<p id="fn26">26. Guijia Zhang and Harry Yang, <a href="https://arxiv.org/abs/2608.15939"><em>Aborted But Not Forgotten: KV-Cache Retention Breaks Rollback Consistency in Language Agents</em></a>, arXiv:2608.15939 (August 2026); and Jan Wehner and Jam Kraprayoon, <a href="https://arxiv.org/abs/2610.26664"><em>Honeypots for AI Agent Insider Threats</em></a>, arXiv:2610.26664 (October 2026).</p>
-<p id="fn27">27. Zimo Xu, Wenzhuo Liu, and Hideki Nakayama, <a href="https://arxiv.org/abs/2611.17115"><em>CapLite: Prompt-Injection Defense for Small Language Model Agents without Model-Written Security Artifacts</em></a>, arXiv:2611.17115 (November 2026).</p>
-<p id="fn28">28. Brijesh Dongol, <a href="https://arxiv.org/abs/2611.11506"><em>On the Relative Security of Prompt Injection: Mechanised Definitions, Defences and Verdicts for LLM Agents</em></a>, arXiv:2611.11506 (November 2026).</p>
-<p id="fn29">29. Joshua S. Gans and Richard T. Holden, <a href="https://arxiv.org/abs/2611.19417"><em>Are Revealed Preferences All You Need for AI Alignment?</em></a>, arXiv:2611.19417 (November 2026).</p>
-<p id="fn30">30. Niccol&ograve; Lentini, Stefano Di Carlo, and Alessandro Savino, <a href="https://arxiv.org/abs/2611.24135"><em>PULSAR-V: I/O-Aware Post-Update Attestation for RISC-V</em></a>, arXiv:2611.24135 (November 2026).</p>
-<p id="fn31">31. Zibin Lin, Taotao Wang, and Shengli Zhang, <a href="https://arxiv.org/abs/2611.26983"><em>Privacy Protection in Self-Evolving Personal Agents: Persistent Memory and Cross-Carrier Transfer</em></a>, arXiv:2611.26983 (November 2026).</p>
-<p id="fn32">32. Maksym Ioffe and Dahlia Malkhi, <a href="https://arxiv.org/abs/2611.10403"><em>QUASI: Post-Quantum Quorum Attestation of Pre-Validated Statements</em></a>, arXiv:2611.10403 (November 2026).</p>
-<p id="fn33">33. Ramesh Raskar, <a href="https://datatracker.ietf.org/doc/html/draft-raskar-scitt-agent-provenance-00"><em>SCITT Profile for Portable AI Agent Package Provenance</em></a>, IETF Internet-Draft <code>draft-raskar-scitt-agent-provenance-00</code> (November 2026); Staford Titus Selvaraj, <a href="https://datatracker.ietf.org/doc/html/draft-stafordtituss-agentic-mandate-evidence-02"><em>Continuity Evaluation of Agent Delegation Records</em></a>, IETF Internet-Draft <code>draft-stafordtituss-agentic-mandate-evidence-02</code> (November 2026); and Shameer Thaha and Shaibi Shamsudeen, <a href="https://datatracker.ietf.org/doc/html/draft-thaha-scitt-agent-execution-evidence-02"><em>Agent Execution Evidence: A SCITT Profile for Verifiable Records of AI Agent Runs</em></a>, IETF Internet-Draft <code>draft-thaha-scitt-agent-execution-evidence-02</code> (November 2026).</p>
-<p id="fn34">34. Shiyu Kan, Yue Qi, Yufei Han, Xinjian Luo, Guojun Xiong, and Xiaofeng Gao, <a href="https://arxiv.org/abs/2611.01976"><em>Beyond Prompt Injection: The Tool Update Gap in LLM Agent Security</em></a>, arXiv:2611.01976 (November 2026).</p>
-<p id="fn35">35. Peizhuo Lv, Tao Chen, Mengya Shi, Ziyu Lin, Yuxuan Chen, Ruigang Liang, Tianwei Zhang, Wei Dong, and XiaoFeng Wang, <a href="https://arxiv.org/abs/2611.34380"><em>AgentLens: Graph-guided Security Auditing for LLM-based Agents</em></a>, arXiv:2611.34380 (November 2026).</p>
-<p id="fn36">36. Prach Chantasantitam, Adam Caulfield, Sujaya Maiyya, and N. Asokan, <a href="https://arxiv.org/abs/2611.28344"><em>Enabling Verifiable Output Lineage for Virtualized ML Workload Execution</em></a>, arXiv:2611.28344 (November 2026).</p>
-<p id="fn37">37. Ekagra Gupta, Raj Saha, Aniekan-Abasi Inyang, and Adam Al Gharib, <a href="https://arxiv.org/abs/2610.28982"><em>Behavior Beyond Text: Evaluating Refusal Transfer Failure in LLM Agents</em></a>, arXiv:2610.28982 (October 2026).</p>
-<p id="fn38">38. Stavros Damianakis and Konstantinos Psounis, <a href="https://arxiv.org/abs/2611.24313"><em>AutoPI: Taxonomy-Guided Adaptive Red Teaming for Prompt Injection in LLM Agents</em></a>, arXiv:2611.24313 (November 2026); and Alexey Kurakin, Vishal Karande, Alex Bie, Chongyang Shi, Shuang Song, Saeed Mahloujifar, Abdullatif K&ouml;ksal, Jamie Hayes, Juliette Pluto, Yinghao Sun, and Kamalika Chaudhuri, <a href="https://arxiv.org/abs/2611.11861"><em>Scaling Adaptive Prompt Injection Attacks with Agent Swarms</em></a>, arXiv:2611.11861 (November 2026).</p>
-<p id="fn39">39. hadad, <a href="https://www.lesswrong.com/posts/SnLwJ8y6oEbP3kMWJ/ais-should-never-refuse-destructively">"AIs Should Never Refuse Destructively,"</a> <em>LessWrong</em> (November 26, 2026).</p>
-<p id="fn40">40. Peter Horvath, Ilia Shumailov, Zhuoran Liu, Lukasz Chmielewski, and Lejla Batina, <a href="https://arxiv.org/abs/2611.31129"><em>FATCAT: Fault Injection Attacks Targeting Chip-level Alignment</em></a>, arXiv:2611.31129 (November 2026).</p>
-<p id="fn41">41. Zheyuan Liu, Chuhan Wang, Jinduo Guo, Yue Huang, Xiangchi Yuan, Ningshan Ma, and Meng Jiang, <a href="https://arxiv.org/abs/2611.26239"><em>Teaching Vision-Language-Action Models to Stop Safely</em></a>, arXiv:2611.26239 (November 2026).</p>
-<p id="fn42">42. S M Zia Ur Rashid, Sazidul Islam Hira, and Suman Rath, <a href="https://arxiv.org/abs/2611.33227"><em>Real Package, Wrong Controller: Static Auditing of Vendor--Protocol Mismatches in LLM-Generated PLC Code</em></a>, arXiv:2611.33227 (November 2026).</p>
-<p id="fn43">43. Tobias Philipp, <a href="https://arxiv.org/abs/2611.28704"><em>Zero-Trust Formal Methods: AI Agents Build Verified Checkers for Untrusted Solvers</em></a>, arXiv:2611.28704 (November 2026).</p>
-<p id="fn44">44. Mohamed El-Hadedy, <a href="https://arxiv.org/abs/2611.33406"><em>WADJET: Whole-Job Authorization and Dispatch for Job Execution Trust on FPGA System-on-Chip Accelerators</em></a>, arXiv:2611.33406 (November 2026).</p>
-<p id="fn45">45. Yan Wang, Yiran Song, Zizhuo Gong, Jianxiang Qi, Zhongxing Xu, Lingfei Qian, and Minquan Lin, <a href="https://arxiv.org/abs/2611.29150"><em>Can an Agent Trust Its Own Zoom? Cross-Magnification Provenance Verification for Whole-Slide Images</em></a>, arXiv:2611.29150 (November 2026).</p>
-<p id="fn46">46. Vaishnavi Chaughule, Yuchen Zhang, Mohammed Ahnaf Tajwar, Sai Akshay Menta, Saanidhya Vats, Vinija Jain, Aman Chadha, and Divya Chaudhary, <a href="https://arxiv.org/abs/2611.29829"><em>Who Makes the Decision? Auditing an Agentic LLM Pipeline for Illicit Cryptocurrency Transaction Monitoring</em></a>, arXiv:2611.29829 (November 2026).</p>
-<p id="fn47">47. Liang Song, <a href="https://arxiv.org/abs/2611.33741"><em>FlashProve-Next: Verifiable Inference for Production LLM APIs</em></a>, arXiv:2611.33741 (November 2026).</p>
-<p id="fn48">48. Zhuotao Lian, Ming-Feng Tsai, Tomohiro Morikawa, Chun-I Fan, and Chunhua Su, <a href="https://arxiv.org/abs/2611.37500"><em>From Denial to Detour: How Recovery Hints Enable Authorization Bypass in LLM Agents</em></a>, arXiv:2611.37500 (November 2026).</p>
-<p id="fn49">49. Mingming Zha, Ying Li, Yuan Tian, and XiaoFeng Wang, <a href="https://arxiv.org/abs/2611.36552"><em>Agent Smith in Action: Internet-scale, Automated Security Analysis of MCP Tools</em></a>, arXiv:2611.36552 (November 2026).</p>
-<p id="fn50">50. Boyang Ma, XueLong Dai, Minghui Xu, Jinku Li, and Yue Zhang, <a href="https://arxiv.org/abs/2611.35948"><em>MAP: Remapping Runtime Intent in Database-Backed Model Context Protocol (MCP) Servers</em></a>, arXiv:2611.35948 (November 2026).</p>
-<p id="fn51">51. Juhee Kim, Leon Trampert, Boris K&ouml;pf, Aashish Kolluri, Shruti Tople, and Santiago Zanella-B&eacute;guelin, <a href="https://arxiv.org/abs/2611.41839"><em>Flowsh: An Information Flow-Controlled Shell for AI Agents</em></a>, arXiv:2611.41839 (November 2026); and Fredrik A. Dahl, <a href="https://arxiv.org/abs/2611.39978"><em>A Data-Isolated Agent Harness for Analytical Workflows</em></a>, arXiv:2611.39978 (November 2026).</p>
-<p id="fn52">52. Anas H. Alzahrani and Omar F. Alaskar, <a href="https://arxiv.org/abs/2611.40996"><em>Can the Audit Trail Be Trusted? Testing Clinical Governance Requirements in a Contained Multi-Agent LLM Pipeline</em></a>, arXiv:2611.40996 (November 2026); and Hisham Ali, Vasileios Mavroeidis, Nikolaos Pitropakis, Sana Ullah Jan, Jawad Ahmad, Madjid G. Tehrani, and William J Buchanan, <a href="https://arxiv.org/abs/2611.41714"><em>Controlled Autonomy for Agentic AI: A Layer-by-Layer Evaluation of Policy Enforcement, Cryptographic Identity and Isolation</em></a>, arXiv:2611.41714 (November 2026).</p>
-<p id="fn53">53. Mohamed El-Hadedy and Wen-Mei Hwu, <a href="https://arxiv.org/abs/2611.30396"><em>WEPWAWET-CORE: A Hardware-Resident ML-DSA Architecture with Fabric-Generated, Fabric-Sealed Keys for Post-Quantum Avionics</em></a>, arXiv:2611.30396 (November 2026); and Debayan Sengupta, Darsh Asher, Kaushal Mhapsekar, Bita Aslrousta, Amna Hassan, and Samira Mirbagher Ajorpaz, <a href="https://arxiv.org/abs/2611.30269"><em>CHIP: Contrastive Hardware-Image Projection. Can OpenAI CLIP Reconstruct Images from the CPU Computational Footprint?</em></a>, arXiv:2611.30269 (November 2026).</p>
-<p id="fn54">54. Shimeng Yang, Changjian Zhou, Chuan Qin, Junfeng Fang, Anchen Ni, Bin Yan, and Senchang Hu, <a href="https://arxiv.org/abs/2611.39420"><em>Explicit authorization scope improves LLM-based permission checking in coding agents</em></a>, arXiv:2611.39420 (November 2026); and Ruixin Wang and Tianyi Zhang, <a href="https://arxiv.org/abs/2611.16289"><em>Eliciting and Mitigating Specification Satisficing in Coding Agents</em></a>, arXiv:2611.16289 (November 2026).</p>
-<p id="fn55">55. Sanskar Amgain, Sudipta Paria, Daniel Lobo, Swarup Bhunia, and Fnu Suya, <a href="https://arxiv.org/abs/2611.40062"><em>How to Backdoor LLMs via Hardware Model Co-Attack?</em></a>, arXiv:2611.40062 (November 2026); and Kaviprashanna Krishnamoorthy and Vyshnav Nandha, <a href="https://arxiv.org/abs/2611.40593"><em>Replay-Protected Authenticated Encryption for CAN FD with Ascon-AEAD128 and Flash-Persisted Freshness on FPGA</em></a>, arXiv:2611.40593 (November 2026).</p>
-<p id="fn56">56. Animesh Shaw, <a href="https://arxiv.org/abs/2611.40820"><em>One Policy, Four Interception Points: Differential Testing of Agent Governance</em></a>, arXiv:2611.40820 (November 2026); and Animesh Shaw, <a href="https://arxiv.org/abs/2611.40782"><em>No Decision Without a Record: Fail-Closed Evidence Completeness and Its Cost in an Agent Policy Decision Point</em></a>, arXiv:2611.40782 (November 2026).</p>
-<p id="fn57">57. Ziyuan Wang, Genliang Zhu, Xiaobo Chen, and Chu Wang, <a href="https://arxiv.org/abs/2611.41880"><em>Remote MCP Endpoints After the Stateless Revision: Compatibility and Protocol-Era Transitions</em></a>, arXiv:2611.41880 (November 2026).</p>
-<p id="fn58">58. Maysara Alhindi, <a href="https://arxiv.org/abs/2611.38113"><em>Taming AI Agents with seL4</em></a>, arXiv:2611.38113 (November 2026); and Georgios Feretzakis and Alexandros Papaspyridis, <a href="https://arxiv.org/abs/2611.37400"><em>Exact Embedding Verification on an Edge NPU: Measurements and Deployment Constraints</em></a>, arXiv:2611.37400 (November 2026).</p>
-<p id="fn59">59. Kayshav Bhardwaj, Yigitcan Kaya, Christopher Kruegel, and Giovanni Vigna, <a href="https://arxiv.org/abs/2611.41785"><em>LLMs Leak Secrets Through Unrelated Outputs</em></a>, arXiv:2611.41785 (November 2026); Jiajie Wen, Xin Xin, Hengyue Kang, Jian Chen, Mingyang Liu, Congming Gao, and Jiwu Shu, <a href="https://arxiv.org/abs/2611.40493"><em>ABLE: Anchor-Based Linear Equivalence for Reconstructing DRAM Address Mappings</em></a>, arXiv:2611.40493 (November 2026); and Cryptography Incident Review Group, <a href="https://cirg.org/statements/1/"><em>Initial Assessment of Anthropic's Findings on Lattice Cryptography</em></a> (November 30, 2026).</p>
+<p id="fn4">4. Sigstore documentation, <a href="https://docs.sigstore.dev/about/overview/">docs.sigstore.dev/about/overview</a>, and Zachary Newman, John Speed Meyers, and Santiago Torres-Arias, <a href="https://doi.org/10.1145/3548606.3560596">"Sigstore: Software Signing for Everybody,"</a> <em>ACM CCS</em> (2022), pp. 2353–2367; in-toto specifications, <a href="https://in-toto.io/specs/">in-toto.io/specs</a>, and Santiago Torres-Arias et al., <a href="https://www.usenix.org/conference/usenixsecurity19/presentation/torres-arias">"in-toto: Providing farm-to-table guarantees for bits and bytes,"</a> <em>USENIX Security Symposium</em> (2019), pp. 1393–1410.</p>
+<p id="fn5">5. Shiyu Kan, Yue Qi, Yufei Han, Xinjian Luo, Guojun Xiong, and Xiaofeng Gao, <a href="https://arxiv.org/abs/2611.01976"><em>Beyond Prompt Injection: The Tool Update Gap in LLM Agent Security</em></a>, arXiv:2611.01976 (November 2026).</p>
+<p id="fn6">6. Narek Maloyan and Dmitry Namiot, <a href="https://arxiv.org/abs/2601.17549"><em>Breaking the Protocol: Security Analysis of the Model Context Protocol Specification and Prompt Injection Vulnerabilities in Tool-Integrated LLM Agents</em></a>, arXiv:2601.17549 (January 2026).</p>
+<p id="fn7">7. Ziyuan Wang, Genliang Zhu, Xiaobo Chen, and Chu Wang, <a href="https://arxiv.org/abs/2611.41880"><em>Remote MCP Endpoints After the Stateless Revision: Compatibility and Protocol-Era Transitions</em></a>, arXiv:2611.41880 (November 2026).</p>
+<p id="fn8">8. Dimitrios Stamatios Bouras, Yihan Dai, and Sergey Mechtaev, <a href="https://arxiv.org/abs/2609.08371"><em>Authority Is Not a String: A Capability-Scoped Harness for Prompt-Injection-Resistant Coding Agents</em></a>, arXiv:2609.08371 (September 2026).</p>
+<p id="fn9">9. Meghana Aparna Sistla, Alaia Solko-Breslin, Somesh Jha, Aditya Kanade, and Krishnamurthy Dj Dvijotham, <a href="https://arxiv.org/abs/2611.25599"><em>Tether: Verified Stateful Policy Engine for System-Level Monitoring of Agents</em></a>, arXiv:2611.25599 (November 2026); and Juhee Kim, Leon Trampert, Boris K&ouml;pf, Aashish Kolluri, Shruti Tople, and Santiago Zanella-B&eacute;guelin, <a href="https://arxiv.org/abs/2611.41839"><em>Flowsh: An Information Flow-Controlled Shell for AI Agents</em></a>, arXiv:2611.41839 (November 2026).</p>
+<p id="fn10">10. Zimo Xu, Wenzhuo Liu, and Hideki Nakayama, <a href="https://arxiv.org/abs/2611.17115"><em>CapLite: Prompt-Injection Defense for Small Language Model Agents without Model-Written Security Artifacts</em></a>, arXiv:2611.17115 (November 2026).</p>
+<p id="fn11">11. Zhuotao Lian, Ming-Feng Tsai, Tomohiro Morikawa, Chun-I Fan, and Chunhua Su, <a href="https://arxiv.org/abs/2611.37500"><em>From Denial to Detour: How Recovery Hints Enable Authorization Bypass in LLM Agents</em></a>, arXiv:2611.37500 (November 2026).</p>
+<p id="fn12">12. Animesh Shaw, <a href="https://arxiv.org/abs/2611.40820"><em>One Policy, Four Interception Points: Differential Testing of Agent Governance</em></a>, arXiv:2611.40820 (November 2026); and Animesh Shaw, <a href="https://arxiv.org/abs/2611.40782"><em>No Decision Without a Record: Fail-Closed Evidence Completeness and Its Cost in an Agent Policy Decision Point</em></a>, arXiv:2611.40782 (November 2026).</p>
+<p id="fn13">13. hadad, <a href="https://www.lesswrong.com/posts/SnLwJ8y6oEbP3kMWJ/ais-should-never-refuse-destructively">"AIs Should Never Refuse Destructively,"</a> <em>LessWrong</em> (November 26, 2026).</p>
+<p id="fn14">14. Guijia Zhang and Harry Yang, <a href="https://arxiv.org/abs/2608.15939"><em>Aborted But Not Forgotten: KV-Cache Retention Breaks Rollback Consistency in Language Agents</em></a>, arXiv:2608.15939 (August 2026).</p>
+<p id="fn15">15. Kaiqu Liang, Jaime Fern&aacute;ndez Fisac, Thomas L. Griffiths, and Andrew Lampinen, <a href="https://arxiv.org/abs/2611.07554"><em>The Memory Trap: Language Agents Overgeneralize from Benign Interactions</em></a>, arXiv:2611.07554 (November 2026).</p>
+<p id="fn16">16. Zibin Lin, Taotao Wang, and Shengli Zhang, <a href="https://arxiv.org/abs/2611.26983"><em>Privacy Protection in Self-Evolving Personal Agents: Persistent Memory and Cross-Carrier Transfer</em></a>, arXiv:2611.26983 (November 2026).</p>
+<p id="fn17">17. Aisha Malik, <a href="https://techcrunch.com/2026/11/19/metas-ai-agent-muse-is-mixing-up-conversations-and-exposing-private-data-report-says/">"Meta's AI agent Muse is mixing up conversations and could be exposing private data, report says,"</a> <em>TechCrunch</em> (November 19, 2026); and Google, <a href="https://blog.google/products-and-platforms/products/search/google-search-personal-intelligence-apps/">"A more tailored Google Search that's uniquely yours,"</a> <em>Google Blog</em> (November 23, 2026).</p>
+<p id="fn18">18. Sibo Liu, <a href="https://arxiv.org/abs/2608.17148"><em>Authorization Before Context: A Model-Neutral Audience Boundary Against Cross-Audience Memory Leakage in Agentic Systems</em></a>, arXiv:2608.17148 (August 2026).</p>
+<p id="fn19">19. Chubin Zhang, Zhenglin Wan, Xingrui Yu, Jingxuan Wu, Qi Wen, Pengfei Zhou, Wangbo Zhao, and Ivor Tsang, <a href="https://arxiv.org/abs/2606.21399"><em>Calibration Is Not Control: Intervention Value for LLM-Agent Oversight</em></a>, arXiv:2606.21399 (June 2026); and Emre Turan, <a href="https://arxiv.org/abs/2606.08919"><em>Oversight Has a Capacity: Calibrating Agent Guards to a Subjective, Fatiguing Human</em></a>, arXiv:2606.08919 (June 2026).</p>
+<p id="fn20">20. Coalition for Content Provenance and Authenticity (C2PA), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html"><em>C2PA Technical Specification</em>, v2.1</a> (2024).</p>
+<p id="fn21">21. Ramesh Raskar, <a href="https://datatracker.ietf.org/doc/html/draft-raskar-scitt-agent-provenance-00"><em>SCITT Profile for Portable AI Agent Package Provenance</em></a>, IETF Internet-Draft <code>draft-raskar-scitt-agent-provenance-00</code> (November 2026); Staford Titus Selvaraj, <a href="https://datatracker.ietf.org/doc/html/draft-stafordtituss-agentic-mandate-evidence-02"><em>Continuity Evaluation of Agent Delegation Records</em></a>, IETF Internet-Draft <code>draft-stafordtituss-agentic-mandate-evidence-02</code> (November 2026); and Shameer Thaha and Shaibi Shamsudeen, <a href="https://datatracker.ietf.org/doc/html/draft-thaha-scitt-agent-execution-evidence-02"><em>Agent Execution Evidence: A SCITT Profile for Verifiable Records of AI Agent Runs</em></a>, IETF Internet-Draft <code>draft-thaha-scitt-agent-execution-evidence-02</code> (November 2026).</p>
+<p id="fn22">22. Zihao Dan, Jinyu Zhang, Jinzhao Lian, Yun Chen, and Shinan Liu, <a href="https://arxiv.org/abs/2611.25470"><em>ToolPulse: Side-Channel Eavesdropping on Tool-Using LLM Agents</em></a>, arXiv:2611.25470 (November 2026).</p>
+<p id="fn23">23. Anton Sokolov, <a href="https://arxiv.org/abs/2608.00801"><em>Hardware-rooted attestation for AI-agent evidence: composing IETF RATS with action evidence packages</em></a>, arXiv:2608.00801 (August 2026); and Prach Chantasantitam, Adam Caulfield, Sujaya Maiyya, and N. Asokan, <a href="https://arxiv.org/abs/2611.28344"><em>Enabling Verifiable Output Lineage for Virtualized ML Workload Execution</em></a>, arXiv:2611.28344 (November 2026).</p>
+<p id="fn24">24. Maysara Alhindi, <a href="https://arxiv.org/abs/2611.38113"><em>Taming AI Agents with seL4</em></a>, arXiv:2611.38113 (November 2026).</p>
+<p id="fn25">25. Peter Horvath, Ilia Shumailov, Zhuoran Liu, Lukasz Chmielewski, and Lejla Batina, <a href="https://arxiv.org/abs/2611.31129"><em>FATCAT: Fault Injection Attacks Targeting Chip-level Alignment</em></a>, arXiv:2611.31129 (November 2026).</p>
+<p id="fn26">26. Zheyuan Liu, Chuhan Wang, Jinduo Guo, Yue Huang, Xiangchi Yuan, Ningshan Ma, and Meng Jiang, <a href="https://arxiv.org/abs/2611.26239"><em>Teaching Vision-Language-Action Models to Stop Safely</em></a>, arXiv:2611.26239 (November 2026).</p>
 </section>
 </div>
