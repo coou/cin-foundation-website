@@ -933,7 +933,7 @@
           valD.setAttribute("font-weight", isSelected ? "700" : "600");
         }
         if (hlD) {
-          hlD.setAttribute("opacity", isSelected ? "1" : "0");
+          hlD.setAttribute("opacity", isSelected ? "0.09" : "0");
         }
 
         var barM = document.getElementById(barIdsM[i]);
