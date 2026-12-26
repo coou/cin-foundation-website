@@ -20,19 +20,27 @@ lede: Most frontier AI releases ship alongside a safety report and a brief endor
 
 <p>Speaking on Making Things Safe in November 2026, policy forecaster Peter Wildeford contrasted embedded public examiners with commercial pre-release previews in which model builders select outside testers and fence off sensitive directories.<sup><a href="#fn1">1</a></sup> One day later on the same program, researcher Rayan Krishnan reported that his evaluation keys were cut off mid-run while he probed a frontier model's post-training self-improvement loop.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Sociologists and economists have studied this institutional dynamic for decades under regulatory capture and information asymmetry. When an inspected firm controls test scope and pre-publication edits, buyers face adverse selection. Developers who restrict awkward probes publish cleaner safety cards than candid peers while shifting unmeasured tail risk onto the public.</p>
+<p>Economists and sociologists have studied this pattern for decades. When an agency leans on the firm it oversees, the arrangement invites regulatory capture. Because the developer controls what gets tested and what gets edited out before publication, outsiders face stark information asymmetry.</p>
+
+<p>The result is adverse selection: buyers struggle to tell careful labs apart from secretive ones. A developer that blocks awkward probes can publish a cleaner safety card than a candid peer, while leaving unmeasured tail risk for the public to absorb.</p>
 
 <h2>Three breaks in the audit chain and brittle self-graders</h2>
 
-<p>Procurement checklists often treat audit independence as a single binary question about whether reviewers sit on an outside payroll. Mohamed Chahine Ghanem and Baidaa Al-Bander demonstrated in September 2026 that binary badges conceal three distinct fractures across a principal-agent audit chain.<sup><a href="#fn2">2</a></sup></p>
+<p>Procurement checklists often treat audit independence as a single yes-or-no question about whether reviewers sit on an outside payroll. Mohamed Chahine Ghanem and Baidaa Al-Bander demonstrated in September 2026 that a simple outside-reviewer badge hides three separate weak links between the people ordering an audit and the people running it.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Principal independence asks who commissions and funds the evaluator, and whether the developer can block publication. Substrate independence asks whether evaluation harnesses run on a separate model family and software stack so grader and target do not share identical failure modes. Evidence independence asks whether auditors inspect tamper-evident execution records captured outside the provider's mutable logs.<sup><a href="#fn2">2</a></sup></p>
+<p>Principal independence asks who commissions and pays the evaluator, and whether the developer can block publication.</p>
+
+<p>Substrate independence asks whether the test harness runs on a separate model family and software stack. If the grader and the target share the same underlying system, they tend to share the same failure modes.</p>
+
+<p>Evidence independence asks whether auditors examine tamper-evident execution records captured outside the provider's own editable logs.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Compromising even one axis collapses fault coverage. Ghanem and Al-Bander modeled a vendor-steered evaluation pairing a same-family reviewer model with provider-supplied logs.<sup><a href="#fn2">2</a></sup> Overall fault detection dropped to 5.9 percent, with zero detection across half of all structural fault categories.<sup><a href="#fn2">2</a></sup></p>
 
 <p>What happens when engineering teams ask frontier models to generate their own executable grading scripts?</p>
 
-<p>Jianing Yin and six co-authors built VerifierBench to test automated verifier generation across 19 frontier models, 222 agent tasks, and 4,993 hidden test cases.<sup><a href="#fn3">3</a></sup> Normalized balanced accuracy ranged from 10.6 percent to 62.1 percent because generated test scripts encoded narrow formatting assumptions shared with the candidate model.<sup><a href="#fn3">3</a></sup></p>
+<p>To find out, Jianing Yin and six co-authors built VerifierBench. The benchmark tested automated verifier generation across 19 frontier models, 222 agent tasks, and 4,993 hidden test cases.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Normalized balanced accuracy—a fair score weighted across both passing and failing cases—ranged from just 10.6 percent to 62.1 percent. The self-written test scripts often baked in narrow formatting habits shared with the candidate model, so they missed valid work or let familiar flaws pass.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Under Goodhart's law, letting one model family construct both candidate solutions and grading code invites reward hacking. Faulty runs pass internal checks that share the same blind spot, while valid alternative solutions get rejected.<sup><a href="#fn3">3</a></sup> Yin's team reduced that bias only by filtering candidate verifiers through a six-check cross-family suite called Verifier4Verifier.<sup><a href="#fn3">3</a></sup></p>
 
@@ -40,13 +48,17 @@ lede: Most frontier AI releases ship alongside a safety report and a brief endor
 
 <p>Continuous post-training updates make transcript inspection even harder for scalable oversight, where human reviewers must audit machine work moving faster than manual reading. Keshav Shenoy and seven co-authors gave experienced human safety auditors full research transcripts plus code re-execution rights in an end-to-end sabotage red-team experiment.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Human auditors reached an area under the ROC curve of 0.59, barely above random guessing, and pinpointed exact sabotage in only 17 percent of trials.<sup><a href="#fn4">4</a></sup> Frontier monitor models caught 32 percent, and selective sparse sabotage pushed both detection rates lower still.<sup><a href="#fn4">4</a></sup></p>
+<p>Human auditors reached an area under the ROC curve of 0.59, barely above random guessing, and pinpointed exact sabotage in only 17 percent of trials.<sup><a href="#fn4">4</a></sup> Frontier monitor models caught 32 percent, and when the sabotage happened only rarely and selectively, both detection rates dropped lower still.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Real-world oversight pressures echo those lab numbers. In November 2026, METR assessed internal AI research acceleration at Anthropic and reported roughly a twofold task speedup, while noting that core evidence pages remained redacted from public view.<sup><a href="#fn5">5</a></sup> That same month, major lab executives debated voluntary two-week pauses alongside sixty-to-ninety-day statutory notice windows as Canadian federal agencies disclosed weeks of sustained cyber intrusions and an export-portal breach.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup></p>
+<p>Real-world oversight pressures echo those lab numbers. In November 2026, METR assessed internal AI research acceleration at Anthropic and reported roughly a twofold task speedup, while noting that core evidence pages remained redacted from public view.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Closing the evidence-independence gap means logging tool actions before a provider summarizes them. Miaobo Hu and colleagues built Actions with Receipts and CascadeLedger to bind claims, retrieved spans, and prefix cache states into replayable records.<sup><a href="#fn7">7</a></sup> Their checks caught 99.83 percent of serialized trace faults and 99.82 percent of hidden-read faults with zero false positives.<sup><a href="#fn7">7</a></sup></p>
+<p>That same month, major lab executives debated voluntary two-week pauses alongside sixty-to-ninety-day statutory notice windows. Meanwhile, Canadian federal agencies disclosed weeks of sustained cyber intrusions and an export-portal breach.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup></p>
 
-<p>Neeraj Kumar Singh Beshane showed those policy-decision receipts must be written at an external acknowledgment boundary so an evaluated system cannot rewrite its audit trail afterward.<sup><a href="#fn7">7</a></sup></p>
+<p>Closing the evidence-independence gap means logging tool actions before a provider can summarize them. Miaobo Hu and colleagues built two systems, Actions with Receipts and CascadeLedger, to bundle a model's claims, the exact text snippets it retrieved, and its cached prompt state into replayable records.<sup><a href="#fn7">7</a></sup></p>
+
+<p>With those raw records in hand, their checks caught 99.83 percent of serialized trace faults and 99.82 percent of hidden-read faults, with zero false positives.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Neeraj Kumar Singh Beshane showed those policy-decision receipts must be written at a separate checkpoint outside the system's own control, so an evaluated model cannot rewrite its audit trail afterward.<sup><a href="#fn7">7</a></sup></p>
 
 <h2>Methodological limits and the open institutional question</h2>
 
@@ -54,7 +66,7 @@ lede: Most frontier AI releases ship alongside a safety report and a brief endor
 
 <p>Substrate independence is much easier to declare than to achieve in practice. Two distinct model families running Verifier4Verifier or monitoring research transcripts frequently train on overlapping web crawls and synthetic benchmarks, reintroducing correlated blind spots that Ghanem and Al-Bander's independence model assumes away.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
 
-<p>Replayable receipts also verify execution fidelity rather than experimental honesty. Hu and Beshane's ledgers prove that a recorded command ran unmodified.<sup><a href="#fn7">7</a></sup> Still, Shenoy's sabotage trials show a compromised research agent can steer results via subtle hyperparameter choices or omitted baselines inside an authentic execution trace.<sup><a href="#fn4">4</a></sup></p>
+<p>Replayable receipts also verify execution fidelity rather than experimental honesty. Hu and Beshane's ledgers prove that a recorded command ran unmodified.<sup><a href="#fn7">7</a></sup> Still, Shenoy's sabotage trials show a compromised research agent can steer results through small tuning tweaks or skipped baseline comparisons inside an authentic execution trace.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Those limits leave public procurement leads and collective-intelligence researchers with an unresolved governance tension. Banning revocable access keys, unilateral redactions, and same-family grading sets a baseline for honest evaluation. Building independent public test capacity that keeps pace with continuously updating models without relying on vendor compute grants remains an open institutional challenge.</p>
 
