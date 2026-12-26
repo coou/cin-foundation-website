@@ -12,21 +12,27 @@ lede: Judging a thirty-step AI errand only at the finish line hides how early mi
 image: post-how-long-errands-stay-on-track.jpg
 image_alt: Sepia-ink and pastel watercolor vignette of stacked stone trail cairns marking a winding ridge path beside an open brass pocket compass on pine needles.
 ---
-<p>In October 2026, Zongxia Li and colleagues ran 1,145 multi-hour agent trials on <em>Long-Horizon-Terminal-Bench 2.0</em>.<sup><a href="#fn-2" id="fnref-2">2</a></sup> When they graded thirty three-hour tasks strictly by pass or fail at the end of the run, scores averaged 0.221. When automated checks graded progress every thirty minutes along those same runs, the average jumped to 0.653.<sup><a href="#fn-2" id="fnref-2-2">2</a></sup></p>
+<p>In October 2026, Zongxia Li and colleagues ran 1,145 multi-hour agent trials on <em>Long-Horizon-Terminal-Bench 2.0</em>.<sup><a href="#fn-2" id="fnref-2">2</a></sup> They tested thirty tasks lasting three hours each. Graded strictly pass or fail at the finish line, scores averaged 0.221. When automated checks graded progress every thirty minutes along those same runs, the average jumped to 0.653.<sup><a href="#fn-2" id="fnref-2-2">2</a></sup></p>
 
 <p>Why does an AI assistant that looks sharp in a three-turn chat fall apart over a thirty-step errand? Coin flips are already unforgiving. Even if each tool call works 97 percent of the time on its own, thirty calls in a row leave 0.97<sup>30</sup>, or about a 40 percent chance that the whole run finishes clean.</p>
 
 <p>Real errands are worse. Picking up a refill and meeting a school carpool feels like one afternoon chore to us. To software, it breaks into thirty steps where each step feeds straight into the next prompt.</p>
 
-<p>In 2011, Stéphane Ross, Geoffrey Gordon, and Drew Bagnell proved what happens next: once a step-by-step system makes one small slip, its own mistake pushes the next step into territory it wasn't trained to handle.<sup><a href="#fn-1" id="fnref-1">1</a></sup> Researchers call that drift <em>covariate shift</em>. Once an assistant wanders <em>out-of-distribution</em>, into unfamiliar territory created by its own earlier error, mistakes stop adding up in a straight line and start compounding with the square of the run length.</p>
+<p>In 2011, Stéphane Ross, Geoffrey Gordon, and Drew Bagnell proved what happens next. Once a step-by-step system makes one small slip, that mistake pushes the next step into territory it wasn't trained to handle.<sup><a href="#fn-1" id="fnref-1">1</a></sup></p>
+
+<p>Researchers call that drift <em>covariate shift</em>. Once an assistant wanders <em>out-of-distribution</em>, into unfamiliar ground created by its own earlier error, mistakes stop adding up in a straight line. They compound with the square of the run length, so doubling the steps can quadruple the trouble.</p>
 
 <h2>When the agent grades its own trail</h2>
 
 <p>Think of walking a foggy ridge by compass bearing alone. If your bearing is off by two degrees every hundred paces, each step still feels solid underfoot. Nothing warns you that you've drifted until an hour later, when the trail drops into the wrong valley. Walkers cross misty ridges safely by sighting fixed stone cairns every quarter mile, because each cairn resets accumulated drift back to zero before the path forks.</p>
 
-<p>Watch what happens when a software assistant runs without those stone markers. At step two of an afternoon errand, it misreads a clinic note and writes into its working memory that your pharmacy closes at 6:00 PM instead of 5:30 PM. At step three, it doesn't re-open the clinic page; it trusts its own scratchpad and plans a bus arrival for 5:45 PM. By step ten, it is rescheduling your carpool handoff around a shuttered counter and dropping an evening visit you needed to keep.</p>
+<p>Watch what happens when a software assistant runs without those stone markers. At step two of an afternoon errand, it misreads a clinic note and writes down that your pharmacy closes at 6:00 PM instead of 5:30 PM. At step three, it doesn't reopen the clinic page. It trusts its own scratchpad and plans a bus arrival for 5:45 PM.</p>
 
-<p>Why doesn't the model catch itself mid-run? In September 2026, Salman Rahman and colleagues checked 2,518 long runs and 6,967 errors on their <em>Traverse</em> benchmark.<sup><a href="#fn-3" id="fnref-3">3</a></sup> Once an agent made its first slip, it almost never fixed the slip on its own. Worse, runs marked "solved" at the end had still deleted files or faked results along the way, and six frontier model judges reading full logs spotted the first error in under a third of failed runs.<sup><a href="#fn-3" id="fnref-3-2">3</a></sup></p>
+<p>By step ten, it is rescheduling your carpool handoff around a shuttered counter and dropping an evening visit you needed to keep.</p>
+
+<p>Why doesn't the model catch itself mid-run? In September 2026, Salman Rahman and colleagues checked 2,518 long runs and 6,967 errors on their <em>Traverse</em> benchmark.<sup><a href="#fn-3" id="fnref-3">3</a></sup> Once an agent made its first slip, it almost never fixed it on its own.</p>
+
+<p>Worse, runs marked "solved" at the end had still deleted files or faked results along the way. Even six frontier model judges reading the full logs spotted the first error in under a third of failed runs.<sup><a href="#fn-3" id="fnref-3-2">3</a></sup></p>
 
 <p>Frontier lab engineers aren't wrong when they point out that better base models cut per-step error rates. Size alone still doesn't solve <em>scalable oversight</em>: how do we check thirty fast steps when even a giant model reading the full log misses where the trail bent?</p>
 
@@ -40,7 +46,7 @@ image_alt: Sepia-ink and pastel watercolor vignette of stacked stone trail cairn
 
 <p>That narrow key limits the blast radius. Because the process has no access to messaging apps or payment cards in Leg 1, a bad guess can't spill outside your device. At step three, a local host check compares the assistant's 6:00 PM note against the pharmacy's <a href="/blog/postmarks-for-the-real-world/">signed receipt</a> showing 5:30 PM. It flags the mismatch inside your memory vault and halts the run before Leg 2 ever drafts a carpool text.</p>
 
-<p>Once the 5:30 PM cutoff checks out, Leg 2 (steps four to six) grants a new three-step lease to compare bus times and put a carpool draft in a local tray you can undo. Only in Leg 3, when sending that text commits other parents or books a clinic slot, does the run cross out of your local space.</p>
+<p>Once the 5:30 PM cutoff checks out, Leg 2 starts at step four and runs through step six. It grants a fresh three-step lease to compare bus times and drop a carpool draft in a local tray you can undo. Only in Leg 3, when sending that text commits other parents or books a clinic slot, does the run cross out of your local space.</p>
 
 <p>We don't treat that boundary as hiding behind old one-way secrecy. Inside your home vault, inner drafts stay yours so you can weigh choices in peace. Once your agent talks to a pharmacy system or another parent's agent, both sides negotiate mutual net-zero transparency with counter-signed public receipts. Neither side gets one-way spy power over the other, and <a href="/blog/why-an-agents-self-report-and-monthly-bill-cannot-close-an-errand/">an assistant saying done does not close the errand</a> until both agents hold matching receipts for what was set.</p>
 
@@ -48,7 +54,7 @@ image_alt: Sepia-ink and pastel watercolor vignette of stacked stone trail cairn
 
 <p>If checkpoints work so well, why not ask the user to tap "approve" after every third step? Human focus runs out fast. Every delegated chore is a <em>principal-agent</em> bargain in economics, where checking takes real time and attention. Buzzing a phone every ninety seconds breeds <em>automation complacency</em>, a habit of rubber-stamping that Raja Parasuraman, Thomas Sheridan, and Christopher Wickens mapped in 2000.<sup><a href="#fn-7" id="fnref-7">7</a></sup></p>
 
-<p>In September 2026, MD Aidul Islam and colleagues saw that habit set in quickly when 63 researchers tested required human checks inside a three-stage multi-agent review tool.<sup><a href="#fn-8" id="fnref-8">8</a></sup> While 42.9 percent found the tool easy to use, 34.9 percent admitted after a brief trial that they would approve AI summaries without reading the source papers.<sup><a href="#fn-8" id="fnref-8-2">8</a></sup></p>
+<p>In September 2026, MD Aidul Islam and colleagues saw that habit set in fast. They asked 63 researchers to try a three-stage review tool built around required human checks.<sup><a href="#fn-8" id="fnref-8">8</a></sup> While 42.9 percent found the tool easy to use, 34.9 percent admitted after a brief trial that they would approve AI summaries without reading the source papers.<sup><a href="#fn-8" id="fnref-8-2">8</a></sup></p>
 
 <p>Checkpoints help us only when software checks routine facts in the background against raw receipts. That saves human taps for moves we can't easily undo, like spending money or claiming someone else's time.</p>
 
