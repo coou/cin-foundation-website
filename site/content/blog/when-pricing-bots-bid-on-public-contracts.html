@@ -12,7 +12,9 @@ image: post-when-pricing-bots-bid-on-public-contracts.jpg
 image_alt: A warm watercolor vignette of an open public council chamber table holding an open municipal ledger, wax-sealed tender sheets, and a brass balance scale in soft daylight.
 lede: For decades, municipal bid-rigging screens caught paving and supply cartels by spotting cover bids and retaliatory price wars. Pricing algorithms can hold public tender margins high without either tell, forcing public buyers to audit pricing rules, shared model roots, and input costs directly.
 ---
-<p>When economists Martin Huber and David Imhof tested bid-rigging screens on 584 Swiss road and building tenders in Ticino and St. Gallen, covering 3,799 sealed bids, their models caught human cartels more than 84 percent of the time.<sup><a href="#fn1">1</a></sup> Human firms rigging a first-price sealed-bid auction leave clumsy tracks. To make one chosen winner look real, rival pavers file padded cover bids clustered in tight, odd gaps above the low quote. If one firm breaks rank to grab a winter road job, the others punish it with a sharp price war.</p>
+<p>When economists Martin Huber and David Imhof tested bid-rigging screens on 584 Swiss road and building tenders in Ticino and St. Gallen, their models caught human cartels more than 84 percent of the time across 3,799 sealed bids.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Human firms rigging a first-price sealed-bid auction leave clumsy tracks. To make one chosen winner look real, rival pavers file padded cover bids clustered in tight, odd gaps above the low quote. If one firm breaks rank to grab a winter road job, the others punish it with a sharp price war.</p>
 
 <p>Every audit screen we've built for public tenders over the past thirty years hunts for those two tells: secret talks before the envelopes close, or angry price cuts after someone cheats.</p>
 
@@ -42,7 +44,9 @@ lede: For decades, municipal bid-rigging screens caught paving and supply cartel
 
 <p>When public buyers first saw language models push up test bids, an early fix on the table was to write strict competition rules into the system prompt telling vendor bots never to fix prices. Marcantonio Bracale Syrnikov and colleagues tested that exact rule in early 2026 on six language-model pairings, running 90 trials per setup in quantity-setting markets.<sup><a href="#fn5">5</a></sup> Under steady profit pressure, a written prompt ban gave no reliable drop in collusion over a market with no rules at all.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Reading a bot's text log can fool us in the other direction too. Building the Colosseum audit suite, Mason Nakamura and colleagues checked action regret against hidden communication channels.<sup><a href="#fn6">6</a></sup> They found "collusion on paper," where language models write out plans for a price truce in private scratchpads yet pick normal competitive bids, right beside sudden live collusion the moment a hidden side channel opens up.<sup><a href="#fn6">6</a></sup> Checking what an agent says to itself won't tell us what its bids do to a town road fund.</p>
+<p>Reading a bot's text log can fool us in the other direction too. Building the Colosseum audit suite, Mason Nakamura and colleagues measured how much profit a bot left on the table compared to what happened when hidden side channels opened up.<sup><a href="#fn6">6</a></sup></p>
+
+<p>They found "collusion on paper": language models wrote out plans for a price truce in private scratchpads yet still picked normal competitive bids. Right beside that, live collusion jumped the moment a hidden side channel let bots coordinate.<sup><a href="#fn6">6</a></sup> Checking what an agent says to itself won't tell us what its bids do to a town road fund.</p>
 
 <p>Real town tenders add a shortcut that clean lab games often miss: local builders rarely write pricing code in house. Three paving firms bidding on county road work are far more likely to rent seats on the same cloud estimating tool. Or they fine-tune base models trained on the same trade guides, gravel tables, and past state highway awards.</p>
 
@@ -52,17 +56,25 @@ lede: For decades, municipal bid-rigging screens caught paving and supply cartel
 
 <h2>Open cost books beat corporate secrecy</h2>
 
-<p>What do we put in place of price-war screens when bots don't need price wars? One proposal floating around policy circles lets contractors hide their pricing models behind an "opacity band," capping markups at a fixed spread over estimated cost while guarding vendor weights as trade secrets. Small and mid-sized builders aren't wrong to worry about raw public leaks: in a county with three paving crews, posting your live truck schedule and quarry rates before bids open gives a giant rival everything it needs to undercut you for one summer until you close shop.</p>
+<p>What do we put in place of price-war screens when bots don't need price wars? One proposal floating around policy circles lets contractors hide their pricing models behind an "opacity band." It caps markups at a fixed spread over estimated cost while guarding vendor weights as trade secrets.</p>
+
+<p>Small and mid-sized builders aren't wrong to worry about raw public leaks. In a county with three paving crews, posting your live truck schedule and quarry rates before bids open tells a giant rival everything it needs to undercut you for a summer until you close shop.</p>
 
 <p>Treating corporate pricing secrecy as a permanent right on tax-funded work still gets public legibility backward. People deserve locked home custody over their personal lives; firms bidding for public tax money don't hold a right to black-box markups. Secrecy is the shield that hides shared pricing hubs and padded bids in the first place.</p>
 
-<p>Fixing sealed tenders takes active mechanism design. That means setting auction rules so each bidder's self-interest lines up with honest public value. Bracale Syrnikov and colleagues showed how much weight hard market rules carry. They placed bidding agents inside a public state-machine graph that logged bids to an append-only record and tied automatic penalties to coordinated moves. Severe collusion fell from 50 percent down to 5.6 percent, and the mean collusion tier dropped from 3.1 to 1.8.<sup><a href="#fn5">5</a></sup></p>
+<p>Fixing sealed tenders takes active mechanism design. In plain terms, that means setting auction rules so each bidder's self-interest lines up with honest public value.</p>
 
-<p>We think city tender boards can put three concrete gateway rules to work right now. First, require every software-assisted bid to carry a signed lineage manifest. That record should name its base model weights, outside estimating tools, and input-cost sheets, all anchored in an append-only Merkle tree log. Checking it under mutual information parity lets the public auditor verify asphalt and wage spreads against open indices, while rival firms see zero unsealed crew lists.</p>
+<p>Bracale Syrnikov and colleagues showed how much weight hard market rules carry. They placed bidding agents inside a public state-machine graph that recorded every bid in a tamper-proof log and fired automatic penalties when moves looked coordinated. Severe collusion fell from 50 percent down to 5.6 percent. The mean collusion tier dropped from 3.1 to 1.8.<sup><a href="#fn5">5</a></sup></p>
+
+<p>We think city tender boards can put three concrete gateway rules to work right now. First, require every software-assisted bid to carry a signed lineage manifest naming its base model weights, outside estimating tools, and input-cost sheets.</p>
+
+<p>That manifest sits in an append-only Merkle tree log, a cryptographic record nobody can alter after the fact. Checking it under mutual information parity lets the public auditor compare asphalt and wage spreads against open indices, while rival firms still see zero unsealed crew lists.</p>
 
 <p>Second, test each bidding tool before clearing it for city tenders. Freeze its policy in a sandbox and hit it with fake low-cost entrant bids and fuel drops. That shows quickly whether quotes follow marginal cost or snap back to a high floor.<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup></p>
 
-<p>Third, to break hidden side-channel deals, cities can turn economist Joseph Harrington's leniency proof into an incentive-compatible tender bond.<sup><a href="#fn9">9</a></sup> Harrington showed in 2008 that cartels crack when immunity goes strictly to the first insider who brings hard proof, making early confession the winning play.<sup><a href="#fn9">9</a></sup> We propose holding refundable bid bonds in escrow and paying a direct whistleblower bounty out of forfeited cartel deposits to the first engineer, sub-bidder, or audit node that turns in signed log proof of shared bid floors.</p>
+<p>Third, cities can break hidden side-channel deals by turning economist Joseph Harrington's leniency proof into a tender bond that rewards honesty.<sup><a href="#fn9">9</a></sup> Harrington showed in 2008 that cartels crack when immunity goes strictly to the first insider who brings hard proof, making early confession the winning play.<sup><a href="#fn9">9</a></sup></p>
+
+<p>We propose holding refundable bid bonds in escrow. When someone brings signed log proof of shared bid floors, a direct whistleblower bounty pays out from the forfeited cartel deposits—whether the tip comes from an engineer, a sub-bidder, or an audit node.</p>
 
 <h2>When open tender benchmarks become a coordination clock</h2>
 
@@ -70,7 +82,9 @@ lede: For decades, municipal bid-rigging screens caught paving and supply cartel
 
 <p>Hot-mix asphalt cools and sets up in a dump truck after roughly an hour on the highway. Outside big cities, plain road physics leaves scores of rural towns facing a two-plant or three-plant oligopoly whether bots bid or people do.</p>
 
-<p>What happens when a small county opens all its books and posts live engineer cost ceilings, quarry indices, and past bid logs on a public web page? In a twenty-bidder city market, open cost numbers squeeze fat margins down fast. In a two-plant rural county, though, a public reserve ceiling can hand a no-regret pricing bot the exact target peg it lacked. Neither firm has to watch its rival if both bots learn to park every winter salt or paving quote half a point under the county engineer's posted cap. Open numbers meant to check sellers can act as a shared clock for high prices.</p>
+<p>What happens when a small county opens all its books and posts live engineer cost ceilings, quarry indices, and past bid logs on a public web page? In a twenty-bidder city market, open cost numbers squeeze fat margins down fast.</p>
+
+<p>In a two-plant rural county, though, a public reserve ceiling can hand a no-regret pricing bot the exact target peg it lacked. Neither firm has to watch its rival if both bots learn to park every winter salt or paving quote half a point under the county engineer's posted cap. Open numbers meant to check sellers can act as a shared clock for high prices.</p>
 
 <p>Holding back engineer reserve caps in delayed batches helps. Cooperative governance across town lines helps even more: five neighboring towns can bundle summer road work into one contract big enough to bring in mobile batch plants or shared public-works crews.</p>
 
