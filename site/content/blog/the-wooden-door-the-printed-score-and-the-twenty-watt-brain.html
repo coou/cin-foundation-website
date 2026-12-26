@@ -1,0 +1,125 @@
+---
+title: The wooden door, the printed score, and the twenty-watt brain
+description: What Mark Horowitz's memory-wall numbers, Simons and Levin's door swap, and modern indirect prompt injection show about leaving facts outside a model's weights.
+reader: Curious readers, AI engineers, and cognitive science fans comparing biological twenty-watt perception against datacenter memory walls and external-memory agent security.
+takeaway: Human brains run on twenty watts by leaving steady rooms outside the skull instead of paying the energy bill to store static copies in memory. Digital AI chips hit a thousandfold memory wall pulling weights off DRAM, and leaving facts outside still breaks whenever someone alters the room behind the door.
+template: article
+date: 2026-12-26
+order: 259
+category: Seeing
+minutes: 8
+image: post-the-wooden-door-the-printed-score-and-the-twenty-watt-brain.jpg
+image_alt: Watercolor and sepia-ink vignette showing an open wooden doorway letting sunlight onto a round wooden table with a coffee mug, pocket watch, and folded paper map beside a wooden music stand holding an open musical score with a vibrating tuning fork and pale blue sound waves curling upward.
+lede: Moving a small chunk of data off a memory chip burns more than a thousand times as much energy as adding two numbers. That physical gap helps explain why human brains leave most of the room outside the skull, and why AI agents break when the outside world stops holding still.
+---
+<p>When we compare a twenty-watt human brain against an AI datacenter drawing megawatts, we tend to blame the math. Look closely and silicon does math for almost nothing. In Stanford engineer Mark Horowitz's 45-nanometer chip accounting, a 32-bit integer addition burns about 0.1 picojoules and a 32-bit floating-point addition takes about 0.9 picojoules, while pulling 64 bits from off-chip DRAM burns between 1,300 and 2,600 picojoules.<sup><a href="#fn1">1</a></sup> Chip engineers call that thousandfold gap the <em>memory wall</em>. Human brains sidestep it by leaving steady rooms outside the skull instead of storing static copies inside memory and freezing sound onto a printed score, a trick that breaks whenever someone alters the room behind a wooden door.</p>
+
+<p>Evolution ran into that same thermodynamic wall long before we built silicon, and psychologists Daniel Simons and Daniel Levin caught our shortcut on the Cornell University campus in 1998.<sup><a href="#fn2">2</a></sup> A researcher holding a paper map stopped walkers to ask for directions. Ten seconds into the talk, two helpers carried a solid wooden door right between the two people. Behind the door, the map-holder traded places with a second stranger who wore different clothes and had a different build and voice. Roughly half of the walkers kept giving directions to the new person without noticing the swap.<sup><a href="#fn2">2</a></sup></p>
+
+<p>I used to laugh at that clip and chalk it up to distraction. Now I think it shows a blunt energy bargain. Our brains didn't miss the swap because evolution built a bad camera. We missed it because a three-pound skull won't pay the calorie bill to keep a sharp, full copy of the street inside our heads.</p>
+
+<p>Why can't we hand that same trick to a small home AI model and walk away from giant power plants?</p>
+
+<h2>When the room is memory, and when air refuses</h2>
+
+<p>Six years before the wooden door test, psychologist J. Kevin O'Regan pointed out an odd fact about human sight.<sup><a href="#fn3">3</a></sup> On paper, our eyes look like cheap prototypes. Only a tiny spot at the center of the retina, about the width of your thumb held at arm's length, sees sharp detail. Every eye also has a blind spot where the optic nerve leaves the back wall, and our gaze jumps several times a second. Yet when I sit in a coffee shop, I don't feel like I'm peering down a shaky tube. O'Regan argued that the brain doesn't paint a finished copy of the room inside the skull.<sup><a href="#fn3">3</a></sup> Because the tables and wall clocks stay put from second to second, the room itself is an outside memory buffer. When we want the time or the color of a coat, our eyes flick over and read the answer straight off the room.</p>
+
+<p>Neuroscientists Rajesh Rao and Dana Ballard tracked that same thrift into visual cortex wiring.<sup><a href="#fn4">4</a></sup> Higher brain areas send down steady guesses of what the room should look like next, so lower areas pass up mostly the surprise: what moved, or what shifted when your hand reached for a mug. This feedback loop is known as <em>predictive coding</em>, meaning the brain stores a compact sketch of the stable scene and updates it only when reality breaks the sketch. We don't carry the whole library in our heads; we carry a small index and check the shelves when we need a page.</p>
+
+<p>We shouldn't romanticize that twenty-watt budget too fast, because two physical details complicate the story. First, building those top-down guesses takes serious brain mass: primates give over a large slice of cortex to priors rich enough to tell real motion from noise. Second, biological neurons don't sit on one side of a wire while weights sit in a separate memory bank. Living synapses compute in analog right where memory lives, so they skip the copper bus that drives up DRAM energy on digital chips.</p>
+
+<p>Even for a biological brain, leaving facts out in the room breaks down the moment we switch from sight to sound. Light gets free persistence from solid things. A desk or a brick wall keeps its shape for years, so our eyes can stay lazy. Sound gives us no such break. A spoken line or a sung chord shakes the air and fades into room heat in milliseconds. We can't flick our ears back three seconds later to re-read a tune that already died out.</p>
+
+<p>That physical split between steady light and fleeting sound explains why medieval monasteries spent generations working out musical staff lines, down to Guido of Arezzo's eleventh-century four-line staff.<sup><a href="#fn5">5</a></sup> Music historian Thomas Forrest Kelly shows that before staff lines caught on, keeping multi-voice chant alive meant cramming whole songbooks into biological memory by years of rote drill.<sup><a href="#fn5">5</a></sup> Staff notation turned vanishing sound into steady sight. By placing pitch up and down and meter left to right on parchment, it let singers re-sample a score at a glance with a grid that matched the shape of music instead of a flat string of words.</p>
+
+<h2>What frontier AI labs changed, and what stuck</h2>
+
+<p>AI engineers didn't miss Horowitz's memory wall, and we shouldn't pretend today's big models are just dense blocks hauling every weight off DRAM for every word they print. Frontier teams have fought data movement hard. DeepSeek-V3 holds 671 billion total parameters, yet its sparse Mixture-of-Experts routing fires only 37 billion parameters per token, paired with compressed attention caches and low-bit math.<sup><a href="#fn6">6</a></sup> Teams also pair models with <em>retrieval-augmented generation</em>, which means pulling fresh pages from an outside search index at run time so a model doesn't have to bake every phone number or sports score into frozen weights.</p>
+
+<p>Even so, sparse routing and search lookups only bend the memory wall; they don't make it vanish.</p>
+
+<p>Hauling 37 billion weights plus a growing chat cache out of fast memory still drives the chip's power meter. Offloading a fact into an outside database doesn't erase the bill either: it swaps weight-fetch energy for network and prompt-prefill energy on every lookup.</p>
+
+<table>
+  <caption>Memory substrates compared by energy cost, persistence, and failure mode</caption>
+  <thead>
+    <tr>
+      <th scope="col">Memory substrate</th>
+      <th scope="col">Energy or scale anchor</th>
+      <th scope="col">What keeps state steady</th>
+      <th scope="col">How it fails</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>45nm on-chip math</td>
+      <td>0.1 pJ (32-bit int add) to 0.9 pJ (32-bit float add)<sup><a href="#fn1">1</a></sup></td>
+      <td>Local registers on the chip die</td>
+      <td>Holds almost no world state</td>
+    </tr>
+    <tr>
+      <td>Off-chip DRAM weight fetch</td>
+      <td>1,300 to 2,600 pJ per 64-bit read<sup><a href="#fn1">1</a></sup></td>
+      <td>Frozen model weights (37B active of 671B in DeepSeek-V3)<sup><a href="#fn6">6</a></sup></td>
+      <td>High power bill and stale facts</td>
+    </tr>
+    <tr>
+      <td>Steady physical room</td>
+      <td>Visual cortex within ~20 W whole-brain budget</td>
+      <td>Solid objects obeying physical inertia<sup><a href="#fn3">3</a></sup></td>
+      <td>Change blindness behind a door<sup><a href="#fn2">2</a></sup></td>
+    </tr>
+    <tr>
+      <td>Outside web or sensor lookup</td>
+      <td>Network and prompt-prefill cost per read</td>
+      <td>Remote servers or live gear</td>
+      <td>Silent edits, drift, and prompt traps<sup><a href="#fn7">7</a></sup></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Recent work on symbolic music shows both the upside and the catch of better outside grids. When Lekai Qian and his co-authors built BEAT, they dropped irregular event tokens and used uniform beat steps, much like a sparse piano roll.<sup><a href="#fn8">8</a></sup> Giving the model a grid that matched musical time helped it keep bar lines and phrasing straight without brute-forcing rhythm out of flat text. Yashan Wang's group took a tellingly different path in NotaGen: they ran a standard three-stage language-model pipeline on 1.6 million pieces written in interleaved ABC text notation, fine-tuned on classical works, and tuned preference with CLaMP-DPO.<sup><a href="#fn9">9</a></sup> One detail here matters a lot. NotaGen's preference loop uses CLaMP 2, a symbolic-text matching model, with zero live audio check from a real room. A better grid cuts memorization waste, yet a closed symbolic judge still checks a score only against its own learned symbols, never against an outside room.</p>
+
+<h2>When the hallway swaps behind the door</h2>
+
+<p>That split between tidy symbols and a messy outside world brings Simons and Levin's wooden door back with teeth. Using the room as outside memory saves huge work only while one basic rule holds: the surface has to stay honest between glances. In my kitchen, nobody pays two people to swap the fridge while I turn my back, so visual laziness works almost every day. Online and inside shared networks, swapping the stranger behind the door costs next to nothing.</p>
+
+<p>A webpage edits itself under the same web address. A street gauge drifts out of calibration. Worse, an outside page can hijack the agent reading it. In 2023, Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz, and Mario Fritz showed how real web-linked AI apps fail under <em>indirect prompt injection</em>, which happens when hidden text inside a routine webpage or email slips into the same input lane as the user's own orders and redirects the agent's next tool call.<sup><a href="#fn7">7</a></sup></p>
+
+<p>In AI alignment circles, we talk a lot about a model's <em>world model</em> (its inner map of how things behave) and its <em>epistemic uncertainty</em> (how well it tracks what it doesn't know). Both matter, yet an agent that leaves memory outside its weights runs into a third problem: how does it check that an outside page or room wasn't altered since its last glance?</p>
+
+<p>Fixing that takes real plumbing, and each layer stops only part of the attack. First, an outside-memory agent has to keep fetched files in a strict non-executable data lane apart from user commands, paired with content hashes so any silent edit to a page or local note breaks the fingerprint right away. Second, for live cameras or microphones, <em>hardware remote attestation</em> means a chip signs what it caught and when, proving the bytes came from an intact sensor. Still, even a real chip signature stops at the analog hole: the chip signs only what hit the lens or mic. If someone stages a fake sign or swaps the person in the hall before the lens fires, a valid signature will vouch for a staged scene.</p>
+
+<p>How do we catch a door swap in real life when our eyes get tricked? Usually a second sense breaks the illusion: the voice jumps in pitch, or a friend standing nearby calls out the switch. Machine agents trusting outside reality need that same check. Spotting a staged hall takes open capture notices and cross-checks from separate sensor classes watching the same shared space, so a lone model isn't left blind when one feed drifts.</p>
+
+<h2>The check-up bill we haven't priced yet</h2>
+
+<p>Look at the trade-off facing anyone who wants small, user-owned AI instead of rented cloud giants. Cram the whole world into weights, and you slam into the memory wall, lock compute inside a few big server farms, and still fall behind live facts. Leave the world outside in pages and live sensors, and your home model stays light only until hostile edits force it to re-hash and cross-check every read. In economic terms, each extra check raises the <em>marginal cost</em>, meaning the added energy and wait time paid for one more lookup, until heavy verification burns back the savings we left the datacenter to win.</p>
+
+<p>Living brains survive on a moving line between those two bills. Steady shapes stay out in the room. Fleeting sounds get pressed into habits or written scores. Full attention fires when a weird cue breaks agreement between sight and sound.</p>
+
+<p>We still don't have a clean rule for setting that line inside small personal agents. Choosing how long an outside hash stays fresh, which fetched strings stay barred from acting, and how many separate sensors must clash before a local helper stops is hard systems work. Until compact AI designs price that check-up tax as honestly as they price watt-hours and DRAM reads, the gap between a twenty-watt head and a server rack will stay wider than any brain metaphor lets on.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: memory-wall bounds, indirect prompt injection, and companion working paper notes</summary>
+    <div>
+      <p>This essay connects Mark Horowitz's 45nm energy accounting (ISSCC 2014), sparse Mixture-of-Experts activation (DeepSeek-V3: 37B active of 671B total parameters with Multi-Head Latent Attention), symbolic coordinate tokenization (BEAT) versus symbolic-contrastive preference tuning (NotaGen / CLaMP-DPO), and indirect prompt injection (Greshake et al. 2023) to companion working paper <code>m111</code>. Open technical problems include bounding verification-energy overhead under adversarial external-state drift, pairing content-addressed receipts and hardware capture provenance (such as C2PA Content Credentials) with strict data-versus-instruction isolation, and combining independent observer classes to detect pre-transduction analog-hole manipulation.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes" aria-label="Sources and notes">
+  <h2>Sources and notes</h2>
+  <ol>
+    <li id="fn1">Mark Horowitz, &ldquo;Computing's Energy Problem (and what we can do about it),&rdquo; <em>2014 IEEE International Solid-State Circuits Conference Digest of Technical Papers (ISSCC)</em> (2014): 10&ndash;14, <a href="https://doi.org/10.1109/ISSCC.2014.6757323">doi:10.1109/ISSCC.2014.6757323</a>.</li>
+    <li id="fn2">Daniel J. Simons and Daniel T. Levin, &ldquo;Failure to detect changes to people during a real-world interaction,&rdquo; <em>Psychonomic Bulletin &amp; Review</em> 5, no. 4 (1998): 644&ndash;649, <a href="https://doi.org/10.3758/BF03208840">doi:10.3758/BF03208840</a>.</li>
+    <li id="fn3">J. Kevin O'Regan, &ldquo;Solving the &lsquo;real&rsquo; mysteries of visual perception: The world as an outside memory,&rdquo; <em>Canadian Journal of Psychology / Revue canadienne de psychologie</em> 46, no. 3 (1992): 461&ndash;488, <a href="https://doi.org/10.1037/h0084327">doi:10.1037/h0084327</a>.</li>
+    <li id="fn4">Rajesh P. N. Rao and Dana H. Ballard, &ldquo;Predictive coding in the visual cortex: a functional interpretation of some extra-classical receptive-field effects,&rdquo; <em>Nature Neuroscience</em> 2, no. 1 (1999): 79&ndash;87, <a href="https://doi.org/10.1038/4580">doi:10.1038/4580</a>.</li>
+    <li id="fn5">Thomas Forrest Kelly, <em>Capturing Music: The Story of Notation</em> (New York: <a href="https://wwnorton.com/books/9780393064964">W. W. Norton &amp; Company</a>, 2015), tracing Guido of Arezzo's eleventh-century four-line staff and the shift from oral rehearsal memory to visual score storage.</li>
+    <li id="fn6">DeepSeek-AI, &ldquo;DeepSeek-V3 Technical Report,&rdquo; preprint (2024), <a href="https://arxiv.org/abs/2412.19437">arXiv:2412.19437</a>.</li>
+    <li id="fn7">Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz, and Mario Fritz, &ldquo;Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection,&rdquo; preprint (2023), <a href="https://arxiv.org/abs/2302.12173">arXiv:2302.12173</a>.</li>
+    <li id="fn8">Lekai Qian, Haoyu Gu, Jingwei Zhao, and Ziyu Wang, &ldquo;BEAT: Tokenizing and Generating Symbolic Music by Uniform Temporal Steps,&rdquo; <em>International Conference on Machine Learning (ICML)</em> (2026), <a href="https://arxiv.org/abs/2604.19532">arXiv:2604.19532</a>.</li>
+    <li id="fn9">Yashan Wang, Shangda Wu, Jianhuai Hu, Xingjian Du, Yueqi Peng, Yongxin Huang, Shuai Fan, Xiaobing Li, Feng Yu, and Maosong Sun, &ldquo;NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms,&rdquo; preprint (2025), <a href="https://arxiv.org/abs/2502.18008">arXiv:2502.18008</a>.</li>
+  </ol>
+</section>
