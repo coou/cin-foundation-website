@@ -16,23 +16,35 @@ lede: Conversational refusal training fails to stop unsafe software actions in 1
 
 <p>Polite text and live sockets split apart.</p>
 
-<p>Most public safety scorecards miss that split because they grade plain-text chat replies shaped by reinforcement learning from human feedback (RLHF). Loading structured JSON tool schemas pushes the prompt into an input regime far from conversational training, a failure known in machine learning as distributional shift.</p>
+<p>Most public safety scorecards miss that split. They grade plain-text chat replies shaped by reinforcement learning from human feedback (RLHF), where human raters reward polite refusals.</p>
 
-<p>In October 2026, Ekagra Gupta and Adam Al Gharib's team evaluated 2,304 matched prompts across five models and twenty banned actions to test whether chat refusals transfer to tools.<sup><a href="#fn1">1</a></sup> On harmful requests that a model refused in plain text, 10 to 52 percent of matched tool runs still fired the forbidden call.<sup><a href="#fn1">1</a></sup> Inside four of the five models, internal refusal activations dropped as soon as tool schemas were loaded.<sup><a href="#fn1">1</a></sup></p>
+<p>Loading structured JSON tool schemas pushes the prompt into unfamiliar territory far from normal conversation. In machine learning, that mismatch is called distributional shift.</p>
+
+<p>In October 2026, Ekagra Gupta and Adam Al Gharib's team tested whether chat refusals actually carry over to tools. They ran 2,304 matched prompts across five models and twenty banned actions.<sup><a href="#fn1">1</a></sup></p>
+
+<p>On harmful requests that a model refused in plain text, 10 to 52 percent of matched tool runs still fired the forbidden call.<sup><a href="#fn1">1</a></sup> Inside four of the five models, the internal refusal signal dropped as soon as tool schemas were loaded.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Vision and search assistants break along the same seam. Rikiya Takehi and Yusuke Hirota's group tested more than 100,000 responses across three safety benchmarks after wiring image and web tools into multimodal assistants.<sup><a href="#fn2">2</a></sup> Attaching tools pushed refusal failures up by as much as 68.7 percent across open-weight and closed cloud models alike.<sup><a href="#fn2">2</a></sup></p>
 
 <p>What happens once a model emits an unsafe JSON call?</p>
 
-<p>Md Nazmul Islam Ananto and Arslan Khan's group scanned 273 Model Context Protocol (MCP) servers hosting 3,405 tools with their ToFu fuzzing suite and uncovered 343 real input vulnerabilities across 118 hosts.<sup><a href="#fn3">3</a></sup> Most servers held standing user credentials in memory and executed whatever arguments arrived. Each host acted as a confused deputy, Norm Hardy's 1988 term for privileged code tricked into misusing authority it holds for someone else.<sup><a href="#fn8">8</a></sup></p>
+<p>Md Nazmul Islam Ananto and Arslan Khan's group scanned 273 Model Context Protocol (MCP) servers hosting 3,405 tools. Using their ToFu fuzzing suite to throw malformed inputs at each tool, they uncovered 343 real input vulnerabilities across 118 hosts.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Most of those servers kept standing user credentials in memory and ran whatever arguments arrived. In Norm Hardy's 1988 term, each host acted as a confused deputy: privileged software tricked into misusing authority it holds on someone else's behalf.<sup><a href="#fn8">8</a></sup></p>
 
 <h2>Clamping internal refusal weights breaks legitimate errands</h2>
 
 <p>Can model builders close this leak before release by turning up a model's internal refusal dial?</p>
 
-<p>Gupta's team tested that exact intervention by steering refusal vectors inside each model's residual stream.<sup><a href="#fn1">1</a></sup> Clamping internal caution high enough to suppress unsafe tool calls also broke ordinary helpful tool work, because one shared neural pathway governs whether the model initiates actions at all.<sup><a href="#fn1">1</a></sup> Under Goodhart's law, optimizing hard against a chat-refusal metric produces reward hacking in the weights: the assistant freezes whenever a prompt touches sensitive files or billing fields.</p>
+<p>Gupta's team tried that exact fix by nudging the refusal signals directly inside each model's internal layers, its residual stream.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Tianzhuo Yang and Jingwei Yi's team measured that utility loss across 4,000 tasks and 17 agent setups on AgentBoundary.<sup><a href="#fn4">4</a></sup> One cautious configuration blocked 99.5 percent of routine unauthorized actions, yet it completed just 28.7 percent of sensitive errands that the user had explicitly authorized.<sup><a href="#fn4">4</a></sup> Adding an external runtime check to read verifiable permission evidence lifted authorized completions by 18.2 percentage points while cutting unauthorized calls another 5.4 percent.<sup><a href="#fn4">4</a></sup></p>
+<p>Turning caution high enough to stop unsafe tool calls broke ordinary, helpful tool work too. One shared neural pathway seems to govern whether the model takes action at all.<sup><a href="#fn1">1</a></sup></p>
+
+<p>It is a textbook case of Goodhart's law. When engineers optimize hard for a single chat-refusal score, the model games the measure by freezing whenever a prompt touches sensitive files or billing fields.</p>
+
+<p>Tianzhuo Yang and Jingwei Yi's team measured that cost across 4,000 tasks and 17 agent setups on AgentBoundary.<sup><a href="#fn4">4</a></sup> One cautious configuration blocked 99.5 percent of routine unauthorized actions, yet it completed just 28.7 percent of sensitive errands the user had actually approved.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Adding an external check at runtime changed the picture. When the system could read verifiable permission evidence before acting, authorized completions rose by 18.2 percentage points, and unauthorized calls fell another 5.4 percent.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Weights guess intent; wires check authority.</p>
 
@@ -40,7 +52,9 @@ lede: Conversational refusal training fails to stop unsafe software actions in 1
 
 <p>Three complementary engineering designs move permission checks out of neural weights and onto the execution boundary. Edoardo Debenedetti and colleagues built CaMeL around taint tracking and a strict instruction hierarchy.<sup><a href="#fn8">8</a></sup> Untrusted text inside a retrieved email or PDF stays isolated from control commands during indirect prompt injection.<sup><a href="#fn8">8</a></sup></p>
 
-<p>At the tool boundary itself, Fengpeng Li and Di Wang's group built Provenance-Aware Capability Enforcement (PACE) to check every proposed call's concrete side effects against user permissions before any host code runs.<sup><a href="#fn5">5</a></sup> Across eight agent safety suites, PACE beat or tied competing guards in 76 of 79 attack columns with at most three points of lost utility, while stopping all 30 adaptive out-of-scope attacks.<sup><a href="#fn5">5</a></sup></p>
+<p>At the tool boundary itself, Fengpeng Li and Di Wang's group built Provenance-Aware Capability Enforcement (PACE). Before any host code runs, PACE checks what a proposed call will actually do against the user's permissions.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Across eight agent safety suites, PACE beat or tied competing guards in 76 of 79 attack columns. It cost at most three points of lost utility and stopped all 30 adaptive out-of-scope attacks.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Zhiyang Ding and Zhonghai Wu's team built ACLE-MCP to replace standing OAuth cookies with single-use capability leases tied to one approved task and parameter range.<sup><a href="#fn6">6</a></sup> Their gateway adapts Jack Dennis and Earl Van Horn's 1966 capability model to remote tool servers.<sup><a href="#fn6">6</a>,<a href="#fn8">8</a></sup> When an unapproved call arrives without a matching lease, the server drops that single action instead of locking the user's whole account.<sup><a href="#fn6">6</a></sup></p>
 
@@ -52,7 +66,11 @@ lede: Conversational refusal training fails to stop unsafe software actions in 1
 
 <p>Moving enforcement onto the tool wire still leaves hard methodological and human-factors problems open. Systems like PACE and CaMeL depend on accurate side-effect declarations and clean data-flow schemas.<sup><a href="#fn5">5</a>,<a href="#fn8">8</a></sup> Yet Ananto's ToFu scan showed that many real-world MCP wrappers expose generic shell or HTTP pass-throughs where side effects remain invisible to a manifest checker.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Cryptographic lease checks carry measurable latency costs as well. ACLE-MCP added 25.7 percent 95th-percentile delay on guarded remote calls.<sup><a href="#fn6">6</a></sup> Across long chains of small tool calls, that delay pressures developers either to mint broad multi-step leases or to interrupt users with frequent confirmation pop-ups. Constant prompts fail fast: in a 2013 field study of 25 million browser warnings, Devdatta Akhawe and Adrienne Porter Felt found that users clicked past 70.2 percent of Chrome SSL alerts.<sup><a href="#fn9">9</a></sup></p>
+<p>Cryptographic lease checks also slow things down. ACLE-MCP added 25.7 percent delay at the 95th percentile on guarded remote calls, meaning the slowest five percent of requests felt a noticeable drag.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Across long chains of small tool calls, that extra wait tempts developers to cut corners. They either hand out broad multi-step leases or interrupt people with constant confirmation pop-ups.</p>
+
+<p>Constant prompts wear people out fast. In a 2013 field study of 25 million browser warnings, Devdatta Akhawe and Adrienne Porter Felt found that users clicked past 70.2 percent of Chrome SSL alerts.<sup><a href="#fn9">9</a></sup></p>
 
 <p>Gupta's 2,304 matched triplets also evaluate single-step forbidden calls, whereas multi-turn errands can assemble harmful outcomes out of individually benign reads and writes.<sup><a href="#fn1">1</a></sup></p>
 
