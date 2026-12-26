@@ -26,7 +26,9 @@ lede: Impersonation with AI-generated voices and live video is now cheap enough 
 
 <p>Impersonation reaches below live calls into software maintenance and organizational credentials. In March 2024, engineer Andres Freund uncovered a covert backdoor in XZ Utils.<sup><a href="#fn4">4</a></sup> An account named Jia Tan had spent roughly two years contributing legitimate patches and earning maintainer trust to hijack Linux server authentication.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Long-horizon social capture shows why a valid cryptographic key or maintainer login proves continuity of an account without guaranteeing who sits behind it today. Hardware security modules and zero-trust network policies cut ambient network trust by tying requests to device certificates and narrow session rules.<sup><a href="#fn5">5</a></sup> Organizations still must decide how humans prove presence without creating worse hazards.</p>
+<p>That slow-burn takeover proves a frustrating point: a valid cryptographic key or maintainer login only shows that an account has stayed continuous. It does not guarantee who sits behind the keyboard today.</p>
+
+<p>Dedicated security chips and zero-trust network rules help by checking each device's certificate and keeping every session narrow, rather than trusting anything inside the office network.<sup><a href="#fn5">5</a></sup> Still, organizations have to decide how real people prove they are present without creating worse hazards.</p>
 
 <p>Confronted with synthetic callers and automated account floods, many platforms demand that every user upload a government passport scan and a live biometric selfie into a central database. Economists recognize two predictable failures in centralized identity vaults. First, they create severe moral hazard: the platform controls storage budgets, while ordinary users absorb lifelong identity-theft costs when a breach occurs.</p>
 
@@ -34,11 +36,13 @@ lede: Impersonation with AI-generated voices and live video is now cheap enough 
 
 <h2>Where verifiable-credential parsers open new attack surfaces</h2>
 
-<p>Selective-disclosure digital credentials aim to avoid central document hoarding by letting a holder prove one narrow attribute, such as an active staff role or bank signing authority, without exposing an underlying dossier.<sup><a href="#fn5">5</a></sup> Even cryptographic credentials can backfire, however, if the software checking them fetches external files during verification.</p>
+<p>Digital credentials designed for selective disclosure try to avoid that central hoarding. They let someone prove one narrow fact, such as an active staff role or bank signing authority, without handing over a full dossier.<sup><a href="#fn5">5</a></sup> Even those tools can backfire, though, if the software checking them has to reach out to external files on the internet to read a pass.</p>
 
-<p>In November 2026, Naohiro Fujie and Shigeya Suzuki tested three W3C verifiable-credential verification pipelines against adversarial inputs.<sup><a href="#fn6">6</a></sup> Pipelines relying on JSON-LD and RDF dataset canonicalization fetched remote schema contexts and executed graph-isomorphism sorting on untrusted data.<sup><a href="#fn6">6</a></sup></p>
+<p>In November 2026, Naohiro Fujie and Shigeya Suzuki tested three standard verification setups against maliciously crafted passes.<sup><a href="#fn6">6</a></sup> Setups built on linked-data formats (JSON-LD and RDF) had to fetch outside definition files over the network and then run heavy sorting steps to put untrusted data into a standard order.<sup><a href="#fn6">6</a></sup></p>
 
-<p>A crafted 527-byte poison graph multiplied verifier CPU work 278-fold and exposed server-side request forgery paths whenever dynamic context loaders remained enabled.<sup><a href="#fn6">6</a></sup> By contrast, self-contained selective-disclosure JSON Web Tokens (SD-JWT VC) and ISO mdoc credentials eliminated remote schema fetches during parsing and resisted every amplification and forgery test the authors ran.<sup><a href="#fn6">6</a></sup></p>
+<p>A tiny 527-byte poison file took advantage of that sorting step to make the checking computer work 278 times harder.<sup><a href="#fn6">6</a></sup> Whenever those setups left automatic file-fetching turned on, attackers could also trick the verifier into sending requests to internal servers it should never expose.<sup><a href="#fn6">6</a></sup></p>
+
+<p>By contrast, self-contained pass formats like SD-JWT VC and ISO mdoc carry everything needed inside the file itself.<sup><a href="#fn6">6</a></sup> With no outside lookups required, they resisted every slowdown and forgery trick the authors threw at them.<sup><a href="#fn6">6</a></sup></p>
 
 <p>Parser simplicity determines whether a cryptographic check shrinks risk or widens it.</p>
 
@@ -48,7 +52,7 @@ lede: Impersonation with AI-generated voices and live video is now cheap enough 
 
 <p>What should happen when a verification signal goes missing?</p>
 
-<p>In everyday life, missing cryptographic proofs frequently stem from an unstable rural cell connection, a broken phone, or a relative calling from a hospital bedside handset that carries zero corporate certificates. Treating every missing signal as proof of malice confuses epistemic uncertainty, meaning incomplete evidence, with confirmed fraud, locking out people on older devices right when an emergency is real.</p>
+<p>In everyday life, a missing proof is rarely suspicious on its own. It might come from a shaky rural cell signal, a broken phone, or a relative calling from a hospital bedside handset with no company certificate. Treating every missing signal as proof of malice confuses incomplete evidence with confirmed fraud. Worse, it locks out people on older devices right when an emergency is real.</p>
 
 <p>Proportionate design separates holding an irreversible action from punishing the caller. Instead of locking the clerk's workstation or blacklisting a caller, treasury rules hold the transfer in short escrow. They then require an out-of-band callback to a pre-registered phone number or second hardware channel, echoing the nineteenth-century telegraph check.<sup><a href="#fn1">1</a></sup></p>
 
@@ -56,7 +60,7 @@ lede: Impersonation with AI-generated voices and live video is now cheap enough 
 
 <p>Empirical findings across Raza's incident review and Fujie and Suzuki's parser audit highlight three limits no single credential format resolves.</p>
 
-<p>Self-contained SD-JWT tokens protect the verifier from parser exploits and remote-fetch leaks, yet they remain only as trustworthy as the issuer and endpoint holding the private key.<sup><a href="#fn6">6</a></sup> If an endpoint operating system or long-term maintainer account is compromised upstream, as in XZ Utils, valid cryptographic signatures will dutifully authenticate unauthorized commands.<sup><a href="#fn4">4</a></sup></p>
+<p>Self-contained SD-JWT passes shield the checking software from those slowdown tricks and stray network fetches, yet they are still only as trustworthy as whoever issued the pass and whatever device holds the private key.<sup><a href="#fn6">6</a></sup> If an attacker hijacks that computer or takes over a long-term maintainer account, as happened in XZ Utils, valid signatures will dutifully rubber-stamp unauthorized commands.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Raza's 2022 to 2026 harm distribution also shows that attackers exploit human social pressure rather than mathematical flaws alone.<sup><a href="#fn3">3</a></sup> Fabricated executive deadlines and panicked family voice clones push targets to bypass callback rules that exist on paper, while households and small community clinics rarely run formal certificate directories.</p>
 
