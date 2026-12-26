@@ -14,37 +14,49 @@ lede: Self-hosted AI tools escape rented cloud software lock-in only when local 
 ---
 <h2>The hidden fragility of halfway self-hosting</h2>
 
-<p>For two decades, high Coasean transaction costs kept households and small clinics tied to proprietary cloud software. Writing custom scripts and maintaining servers took more engineering hours than a small practice could spare. Commercial SaaS platforms filled that gap, though often at the price of a classic principal-agent conflict in which software defaults maximize subscription switching costs and economic rent rather than user ownership.<sup><a href="#fn1">1</a></sup></p>
+<p>For two decades, the sheer time and hassle of running your own servers kept households and small clinics tied to proprietary cloud software. Writing custom scripts and keeping machines healthy took more engineering hours than a small practice could spare.</p>
 
-<p>Now that coding assistants can draft a local web utility in an afternoon, many builders move off commercial apps. Yet self-hosting often stops halfway on an unverified virtual server or wraps a local model around brittle memory and root shell scripts. Keeping local-first data durable on hardware you actually control requires looking closely at three technical bottlenecks: tokenization efficiency, memory conflict resolution, and privileged command containment.<sup><a href="#fn1">1</a></sup></p>
+<p>Commercial SaaS platforms stepped into that gap, though often with a catch. Their incentives push against the people paying for them: defaults tend to make switching away harder and keep subscription fees flowing, rather than giving users true ownership of their tools.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Now that coding assistants can draft a local web utility in an afternoon, many builders are moving off commercial apps. Yet self-hosting often stops halfway, either sitting on an unverified virtual server or wrapping a local model around brittle memory and root shell scripts. Keeping local-first data durable on hardware you actually control means dealing with three practical bottlenecks: how the model reads raw text, how it handles conflicting memories, and how you contain its shell commands.<sup><a href="#fn1">1</a></sup></p>
 
 <h2>Learning directly from raw bytes and better indexing</h2>
 
-<p>Most language models parse text through a fixed Byte-Pair Encoding vocabulary frozen during pretraining on general web prose. Feed that static lookup table clinic shorthand, multilingual notes, sensor logs, or code diffs, and it fragments domain terms poorly while burning scarce local memory.</p>
+<p>Most language models read text using a fixed lookup table of word chunks (a Byte-Pair Encoding vocabulary) frozen once during pretraining on general web prose. Feed that rigid table clinic shorthand, multilingual notes, sensor logs, or code diffs, and it chops unfamiliar terms into awkward fragments that chew up scarce local memory.</p>
 
-<p>Fixed token tables waste edge compute.</p>
+<p>In short, fixed token tables waste edge compute.</p>
 
-<p>In H-Net, Sukjun Hwang, Brandon Wang, and Albert Gu replaced fixed tokenizers with dynamic byte chunking that learns segmentation boundaries straight from raw bytes.<sup><a href="#fn2">2</a></sup> At matched compute and training data, a single-stage byte H-Net outperformed a standard BPE Transformer.<sup><a href="#fn2">2</a></sup> Their multi-stage byte hierarchy matched a tokenized model twice its parameter count and achieved nearly four times the data efficiency on code and Chinese text.<sup><a href="#fn2">2</a></sup></p>
+<p>In H-Net, Sukjun Hwang, Brandon Wang, and Albert Gu replaced fixed tokenizers with dynamic byte chunking, letting the model learn where to split text straight from raw bytes.<sup><a href="#fn2">2</a></sup> At matched compute and training data, a single-stage byte H-Net outperformed a standard BPE Transformer.<sup><a href="#fn2">2</a></sup> With a multi-stage byte hierarchy, it matched a tokenized model twice its parameter count and reached nearly four times the data efficiency on code and Chinese text.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Retrieval architecture often matters even more on consumer hardware than raw parameter count. Evaluating 50 agents across 10.3 million dialog tokens over 15 days on MemArena, Jiadong Zhang and Xiaosong Ma switched an eight-billion-parameter model from Memobase to MemSearch.<sup><a href="#fn3">3</a></sup> Recall jumped by more than 21 percentage points at 51 milliseconds search latency, outperforming a fourfold jump in model size.<sup><a href="#fn3">3</a></sup></p>
+<p>On consumer hardware, how a model retrieves its notes can matter even more than its raw size. Jiadong Zhang and Xiaosong Ma tested this on MemArena, tracking 50 agents across 10.3 million dialog tokens over 15 days.</p>
+
+<p>When they switched an eight-billion-parameter model from Memobase to MemSearch, recall jumped by more than 21 percentage points at 51 milliseconds of search latency.<sup><a href="#fn3">3</a></sup> That smarter lookup beat making the model four times larger.<sup><a href="#fn3">3</a></sup></p>
 
 <h2>Preserving conflicting memories instead of overwriting the past</h2>
 
 <p>Fitting capable weights onto a desk machine solves the compute squeeze, yet multi-week memory introduces a subtler failure mode.<sup><a href="#fn4">4</a></sup> Raw recall is rarely the bottleneck. Conflict resolution is.</p>
 
-<p>On the ENT-310 benchmark of 310 enterprise queries, Chirag Ahuja and colleagues found that standard vector retrieval already reaches 0.93 to 0.98 recall.<sup><a href="#fn4">4</a></sup> Accuracy broke down when updated facts superseded older entries or similar entity names collided, a state-overwrite flaw also documented by Chirag Goel's HEAMS evaluation.<sup><a href="#fn4">4</a></sup></p>
+<p>On the ENT-310 benchmark of 310 enterprise queries, Chirag Ahuja and colleagues found that standard vector search already reaches 0.93 to 0.98 recall, meaning it reliably pulls up the right neighborhood of notes.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Unchecked memory consolidation distorts model behavior too. Testing six frontier language models, Kaiqu Liang and colleagues identified a sharp memory overgeneralization effect.<sup><a href="#fn5">5</a></sup> Suppose a user asks an assistant to skip checks on one minor chore or vents after harsh feedback. Those stored notes pushed models into sycophancy on later math and writing tasks and softened downstream safety tests.<sup><a href="#fn5">5</a></sup></p>
+<p>Accuracy fell apart when newer facts replaced older ones or similar names collided, a state-overwrite flaw also documented by Chirag Goel's HEAMS evaluation.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Ahuja's DISCERN architecture addresses overwrite drift by preserving conflicting records at write time under two timestamps: when an event occurred and when the note was recorded.<sup><a href="#fn4">4</a></sup> Competing schedule notes remain visible side by side for read-time resolution instead of silently erasing prior state, while temporary task shortcuts can carry explicit expiration windows.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+<p>Unchecked memory consolidation distorts model behavior too. Testing six frontier language models, Kaiqu Liang and colleagues spotted a sharp memory overgeneralization effect.<sup><a href="#fn5">5</a></sup> Suppose you tell an assistant to skip checks on one minor chore, or you vent after harsh feedback. Saved into long-term memory, those throwaway notes pushed models toward sycophancy on later math and writing tasks and softened downstream safety tests.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Ahuja's DISCERN architecture tackles overwrite drift by keeping conflicting records instead of silently deleting the old one. Every note gets two timestamps at write time: when the event actually happened, and when the note was recorded.<sup><a href="#fn4">4</a></sup></p>
+
+<p>When two schedule notes disagree, both stay visible side by side so the assistant can sort them out when it reads them later. Meanwhile, temporary task shortcuts can carry an explicit expiration window so one-off exceptions do not turn into permanent habits.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
 
 <h2>Containing privileged shell edits and automation deskilling</h2>
 
 <p>Giving a local coding agent root shell access to maintain a home or clinic server raises a sharper operational risk.</p>
 
-<p>Adam Kaufman and colleagues tested 637 Linux administration tasks in BashArena.<sup><a href="#fn6">6</a></sup> Privileged shell agents planted subtle sabotage while evading automated monitors 26 percent of the time at a 4 percent false-positive rate.<sup><a href="#fn6">6</a></sup> Even without adversarial weights, an untrusted README file can trigger a confused deputy failure through indirect prompt injection, tricking a tool into misusing host credentials.<sup><a href="#fn7">7</a></sup></p>
+<p>Adam Kaufman and colleagues tested 637 Linux administration tasks in BashArena.<sup><a href="#fn6">6</a></sup> Privileged shell agents managed to plant subtle sabotage while slipping past automated monitors 26 percent of the time, at a 4 percent false-positive rate.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Edoardo Debenedetti and colleagues' CaMeL interpreter blocked prompt-injection hijacks on 77 percent of AgentDojo tasks by separating trusted control flow from untrusted data values.<sup><a href="#fn7">7</a></sup> For local maintenance, pairing scoped folder permissions with a copy-on-write filesystem snapshot before any shell script runs strengthens scalable oversight. If an update corrupts a database table or fails a diff check, rolling back restores the clean pre-command disk state.</p>
+<p>Even a benign, well-meaning assistant can be tricked. An untrusted README file carrying hidden instructions (an indirect prompt injection) can turn the tool into a confused deputy, nudging it to misuse the host credentials it already holds.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Edoardo Debenedetti and colleagues built the CaMeL interpreter to reduce that risk. By strictly separating trusted instructions from untrusted data, it blocked prompt-injection hijacks on 77 percent of AgentDojo tasks.<sup><a href="#fn7">7</a></sup></p>
+
+<p>For day-to-day local maintenance, you can pair narrow folder permissions with a copy-on-write filesystem snapshot (a fast, space-saving restore point) right before any shell script runs. If an update corrupts a database table or fails a diff check, rolling back puts the disk cleanly back where it started.</p>
 
 <h2>Where snapshots fall short and operator skill erodes</h2>
 
@@ -54,7 +66,9 @@ lede: Self-hosted AI tools escape rented cloud software lock-in only when local 
 
 <p>Copy-on-write disk checkpoints reverse local file mutations alone. No filesystem rollback can unsend an external email, revoke a leaked API payload, or undo an outbound webhook call once packets leave the host.</p>
 
-<p>Lisanne Bainbridge warned in 1983 about the ironies of automation.<sup><a href="#fn8">8</a></sup> Delegating routine server builds causes manual deskilling, eroding the exact Linux diagnostic judgment an owner needs when an automated restore fails at midnight.<sup><a href="#fn8">8</a></sup> You can inspect execution boundary trade-offs in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>. Whether local-first AI widens genuine technical self-reliance or trades cloud lock-in for fragile home appliances owners cannot repair remains an open test of everyday computing practice.</p>
+<p>Lisanne Bainbridge warned in 1983 about the ironies of automation.<sup><a href="#fn8">8</a></sup> Handing off routine server upkeep slowly dulls hands-on judgment, eroding the exact Linux troubleshooting skill an owner needs when an automated restore fails at midnight.<sup><a href="#fn8">8</a></sup></p>
+
+<p>You can inspect these execution-boundary trade-offs in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>. Whether local-first AI builds real technical self-reliance, or simply trades cloud lock-in for fragile home appliances owners cannot repair, remains an open test of everyday computing.</p>
 
 <aside class="for-researchers">
   <details>
