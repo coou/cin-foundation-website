@@ -16,13 +16,15 @@ lede: Cities learned long ago to separate bulk freight from pedestrian footpaths
 
 <p>Visual puzzles broke first.</p>
 
-<p>When Andrew Searles and Gene Tsudik's team tested 1,400 people on 14,000 live CAPTCHAs, people needed nine to fifteen seconds to solve distorted text and photo grids at 50 to 84 percent accuracy.<sup><a href="#fn2">2</a></sup> Automated bots cleared those same puzzles in under one second at 99.8 percent accuracy.<sup><a href="#fn2">2</a></sup> Soon after, Andreas Plesner and Roger Wattenhofer's group at ETH Zurich trained a vision model that solved 100 percent of Google reCAPTCHAv2 road grids.<sup><a href="#fn3">3</a></sup></p>
+<p>In 2023, Andrew Searles and Gene Tsudik's team tested 1,400 people on 14,000 live CAPTCHAs. People took nine to fifteen seconds to solve distorted text and photo grids, getting them right 50 to 84 percent of the time.<sup><a href="#fn2">2</a></sup> Bots cleared those same puzzles in under one second at 99.8 percent accuracy.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Soon after, Andreas Plesner and Roger Wattenhofer's group at ETH Zurich trained a vision model that solved 100 percent of Google reCAPTCHAv2 road grids.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Plesner's group also found why daily browsing now feels like a border check. Since photo grids don't stop bots anymore, reCAPTCHAv2 leans hard on browser cookies and IP history to guess who looks human.<sup><a href="#fn3">3</a></sup> If you read from a public library desk or use a screen reader without a rich cookie trail, you get stuck clicking blurry bicycles while bot farms slip right past.</p>
 
 <h2>Why transport cat-and-mouse breaks honest assistants too</h2>
 
-<p>Site defenders next looked lower down the stack at how a program opens an encrypted link. In February 2026, Ghalia Jarad and Kemal Bicakci trained tree models on raw TLS handshake data and split scraper tools from normal browsers at 98.63 percent accuracy before any page loaded.<sup><a href="#fn4">4</a></sup></p>
+<p>Site defenders next looked lower down the stack at how a program introduces itself when opening an encrypted link. In February 2026, Ghalia Jarad and Kemal Bicakci trained decision-tree models on raw TLS handshake data—the technical greeting sent before a page loads. They separated scraper tools from normal browsers at 98.63 percent accuracy.<sup><a href="#fn4">4</a></sup></p>
 
 <p>That check catches cheap scripts. It fails once AI agents drive real browsers for us.</p>
 
@@ -34,17 +36,19 @@ lede: Cities learned long ago to separate bulk freight from pedestrian footpaths
 
 <p>Three checks at the wire level govern what crosses that lock.</p>
 
-<p>Every call on the agent lane carries a verified workload key and cryptographic request signatures that bind the packet to a real person or group.<sup><a href="#fn5">5</a></sup> Software holds no legal rights of its own. If an agent floods a booking desk, the signature shows which clinic or rail company stands behind it.</p>
+<p>Every call on the agent lane carries a verified software key and a digital signature on each request.<sup><a href="#fn5">5</a></sup> Together, they tie the message to a real person or organization. Software holds no legal rights of its own. If an agent floods a booking desk, the signature shows which clinic or rail company stands behind it.</p>
 
 <p>Identity never proves safe intent.</p>
 
-<p>A signed note from a real sender can still hide rogue commands inside an appointment field to hijack your assistant's wider tools, a trap known as prompt injection. Back in 1988, Norm Hardy studied programs tricked by one caller into misusing power held for someone else, and he called that bug a confused deputy.<sup><a href="#fn6">6</a></sup> To stop it, we drop permanent logins and issue a short capability lease: an expiring token tied to one action and a strict clock.<sup><a href="#fn7">7</a></sup></p>
+<p>A signed note from a real sender can still hide rogue commands inside an appointment field to hijack your assistant's wider tools. Security researchers call that trap prompt injection. Back in 1988, Norm Hardy studied programs tricked by one caller into misusing power held for someone else, and he named that bug a confused deputy.<sup><a href="#fn6">6</a></sup></p>
+
+<p>To stop it, we drop permanent logins and issue a short capability lease instead. That is just an expiring permission slip tied to one action and a strict clock.<sup><a href="#fn7">7</a></sup></p>
 
 <p>Strict sandboxes inside the assistant back up that expiring lease. Google DeepMind's CaMeL system uses taint tracking to keep your trusted rules apart from untrusted outside text, and it solved 77 percent of AgentDojo tasks while blocking data theft.<sup><a href="#fn6">6</a></sup> We trace multi-hop handoffs further in <a href="/blog/who-is-actually-acting/">Signed delegation chains for software that acts on your behalf</a>.</p>
 
 <p>Outside agents don't post in local forums or buzz your phone straight away. Each one stops at a personal gate that is run by an assistant acting as an information fiduciary.<sup><a href="#fn8">8</a></sup> That legal duty of loyalty bars ad deals and data sales, a rule we dig into in <a href="/blog/an-assistant-that-works-only-for-you/">An assistant that works only for you</a>.</p>
 
-<p>Say thirty retail promo bots and your dental clinic's scheduler arrive at eight in the morning. Those thirty promo bots hold no capability lease from you, so your gate drops them at the outer socket before your screen lights up. For the clinic check, the two agents swap minimal Thursday slot times and write a counter-signed receipt to an append-only log, so neither side gets one-way surveillance over the other.<sup><a href="#fn9">9</a></sup></p>
+<p>Say thirty retail promo bots and your dental clinic's scheduler arrive at eight in the morning. Those thirty promo bots hold no capability lease from you, so your gate drops them at the outer socket before your screen lights up. For the clinic check, the two agents swap minimal Thursday slot times and write a counter-signed receipt to a log neither side can later rewrite, avoiding one-way surveillance.<sup><a href="#fn9">9</a></sup></p>
 
 <h2>Why clinics and rail lines move without goodwill</h2>
 
@@ -52,13 +56,13 @@ lede: Cities learned long ago to separate bulk freight from pedestrian footpaths
 
 <p>Honest services move to escape a market trap that hurts them every day. When your assistant and a bad scraper wear the same browser disguise in one queue, servers can't tell them apart and raise walls against everyone, a failure George Akerlof called adverse selection.<sup><a href="#fn10">10</a></sup> Fixing broken form-scrapers on one end and running bot walls on the other drives up the transaction cost of every simple booking.</p>
 
-<p>Signed agent ports flip that math for both honest sides. A rail line or clinic can return fast, typed bookings with checkable receipts to callers carrying valid workload keys and scoped leases, which cuts failed errands and server load. Once real errands shift onto machine rails, websites built for people can treat fast unsigned scraping on the HTML road as unauthorized.</p>
+<p>Signed agent ports flip that math for both honest sides. A rail line or clinic can return fast, structured bookings with checkable receipts to callers carrying valid keys and expiring leases. That cuts both failed errands and server load. Once real errands shift onto machine rails, websites built for people can treat fast unsigned scraping on the HTML road as unauthorized.</p>
 
 <h2>What we haven't solved at the boundary</h2>
 
 <p>Splitting freight from footpaths still leaves two hard problems open for us.</p>
 
-<p>Collateral harm on the human web sits first on that list. Bad actors will still route unsigned browser bots through rented home connections. If forums guard the human road by asking ordinary readers for hardware remote attestation, people on older laptops or library desks can get locked out. Manifests and leases must attach strictly to software acting at machine speed, so reading or talking as a person never takes digital ID papers.</p>
+<p>Collateral harm on the human web sits first on that list. Bad actors will still route unsigned browser bots through rented home connections. If forums guard the human road by asking ordinary readers for hardware proof of what device they're using (remote attestation), people on older laptops or library desks can get locked out. Manifests and leases must attach strictly to software acting at machine speed, so reading or talking as a person never takes digital ID papers.</p>
 
 <p>Hard lock rules also clash with daily messiness. In Debenedetti's tests, CaMeL's strict separation blocked 23 percent of real tasks where the next step depended on outside text.<sup><a href="#fn6">6</a></sup> Small co-ops and rural clinics that don't publish neat schemas will hit friction if our gates reject plain-text notes. You can test signed envelopes today in our <a href="/labs/protocol-inspector/">Protocol Inspector</a> while we work out where strict schemas protect you and where they get in the way.</p>
 
