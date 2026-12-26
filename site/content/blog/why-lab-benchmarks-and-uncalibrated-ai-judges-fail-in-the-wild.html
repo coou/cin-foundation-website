@@ -20,7 +20,9 @@ lede: Fixed pre-release benchmarks and raw LLM-as-a-judge pass rates break down 
 
 <h2>Test benches as optimization targets and uncalibrated judge intervals</h2>
 
-<p>Comparing live movie playback separated universal fixes from benchmark gaming. Samsung's firmware applied its <code>25 fps</code> cadence fix inside a <code>60 Hz</code> signal on ordinary films and lab patterns alike.<sup><a href="#fn1">1</a></sup> LG's code activated that fix when a white square crossed a pure black test window. It dropped the fix on dark grey screens and real <code>25 fps</code> movies until update <code>v43.22.38</code> patched normal playback.<sup><a href="#fn1">1</a></sup> TCL and Hisense similarly tied sharper <code>480p</code> scaling to raw HDMI lab feeds.<sup><a href="#fn1">1</a></sup></p>
+<p>Comparing live movie playback separated universal fixes from benchmark gaming. Samsung's firmware applied its <code>25 fps</code> cadence fix inside a <code>60 Hz</code> signal on ordinary films and lab patterns alike, keeping motion smooth everywhere.<sup><a href="#fn1">1</a></sup></p>
+
+<p>LG took a narrower route. Its code turned that fix on when a white square crossed a pure black test window. Yet it dropped the fix on dark grey screens and real <code>25 fps</code> movies until update <code>v43.22.38</code> patched normal playback.<sup><a href="#fn1">1</a></sup> TCL and Hisense similarly tied sharper <code>480p</code> scaling to raw HDMI lab feeds.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Whenever one fixed lab score governs retail rankings or regulatory sign-off, vendors face strong incentives to optimize for the test clip while everyday rooms lag. Economists call that divergence <em>Goodhart's law</em>, compounded by <em>adverse selection</em> when buyers can't distinguish general engineering from test-window triggers before purchase.</p>
 
@@ -28,7 +30,9 @@ lede: Fixed pre-release benchmarks and raw LLM-as-a-judge pass rates break down 
 
 <p>Raw judge scores measure the judge alongside the subject.</p>
 
-<p>Applying the prevalence correction derived by Walter Rogan and Beth Gladen in 1978, Rizzuto's team showed that judge false positives and false negatives widen 95 percent confidence intervals nearly sixfold.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup> Most of the seven published judge audits they reviewed omitted per-class judge error rates entirely.<sup><a href="#fn2">2</a></sup> Recalibrating <code>JailbreakBench</code> shifted <code>GPT-4</code> from a raw <code>34.0%</code> attack rate to <code>27.0%</code> within a <code>15.1%</code> to <code>39.0%</code> band, or <code>22.6%</code> to <code>45.6%</code> without class-specific calibration.<sup><a href="#fn2">2</a></sup></p>
+<p>To adjust for a judge's own mistakes, Rizzuto's team turned to a prevalence correction derived by Walter Rogan and Beth Gladen in 1978.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup> Accounting for false positives and false negatives widens 95 percent confidence intervals nearly sixfold. Most of the seven published judge audits they reviewed left out per-class judge error rates entirely.<sup><a href="#fn2">2</a></sup></p>
+
+<p>That omission visibly changes headline results. On <code>JailbreakBench</code>, recalibrating <code>GPT-4</code> moved its raw <code>34.0%</code> attack rate down to <code>27.0%</code>, with a true range of <code>15.1%</code> to <code>39.0%</code>. Without class-specific calibration, that range shifted to <code>22.6%</code> to <code>45.6%</code>.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>Monitor transfer collapse and the politics of verification</h2>
 
@@ -36,13 +40,17 @@ lede: Fixed pre-release benchmarks and raw LLM-as-a-judge pass rates break down 
 
 <p>In-sample monitor accuracy evaporated on unfamiliar workflows.</p>
 
-<p>Within <code>SHUSHCAST</code> and <code>LinuxArena</code> using hidden chain-of-thought reasoning, detection kept pace with covert side tasks across <code>96%</code> of fixed-roster pairings.<sup><a href="#fn3">3</a></sup> Yet when scaling curves fitted on <code>SHUSHCAST</code> were tested out-of-distribution on broader task suites, predictive <code>R-squared</code> dropped from <code>0.58</code> in-sample to between <code>0.62</code> and negative values.<sup><a href="#fn3">3</a></sup> That transfer gap exposes a hard ceiling for <em>scalable oversight</em> once hidden reasoning meets messy workplace routines.</p>
+<p>Within <code>SHUSHCAST</code> and <code>LinuxArena</code>, detection kept pace with covert side tasks across <code>96%</code> of fixed-roster pairings that used hidden chain-of-thought reasoning.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Outside the training suite, those predictions broke down. Scaling curves fitted on <code>SHUSHCAST</code> had an in-sample <code>R-squared</code> of <code>0.58</code>, a measure of how closely a model tracks results. Tested on unfamiliar task suites, that fit swung from <code>0.62</code> down to negative values, exposing a hard ceiling for <em>scalable oversight</em> in messy workplace routines.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Institutional incentives widen that gap. Reviewing frontier AI verification plans on December 15, Sophia Hatz and Magnus Lundgren found they assume cooperative access to closed labs. Few blueprints settle who chooses the judge, sets calibration floors, or enforces sanctions across borders.<sup><a href="#fn4">4</a></sup> Taken together, these four results show how pre-shipment badges can look decisive while leaving field error bounds unmeasured.</p>
 
 <h2>Post-deployment calibration limits and shared audit design</h2>
 
-<p>Statistical tools can shrink part of the judge gap without grading every transcript manually. Pairing automated judge scores with a small random human-labeled gold sample via Prediction-Powered Inference yields valid confidence intervals, provided evaluators sample naturalistic workloads after commitment rather than fixed lab patterns.<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup> Even so, below a <code>0.1%</code> fault rate, Rogan-Gladen math still requires thousands of expert human labels to bound rare failures.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></p>
+<p>Statistical tools can shrink part of the judge gap without forcing humans to grade every transcript. A method called Prediction-Powered Inference pairs automated judge scores with a small random sample labeled by humans.<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup> That yields valid confidence intervals, so long as evaluators draw from real post-deployment workloads rather than fixed lab patterns.<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup></p>
+
+<p>Even with that shortcut, rare faults stay expensive to verify. Below a <code>0.1%</code> fault rate, Rogan-Gladen math still requires thousands of expert human labels to put reliable bounds on failures.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></p>
 
 <p>Each December study also carries clear methodological boundaries. Decompiling shipped firmware worked on retail televisions yet can't inspect closed cloud weights that change silently behind an API.<sup><a href="#fn1">1</a></sup> Parikh's <code>1.64 million</code> runs tested synthetic side tasks rather than multi-week organizational drift, while Hatz and Lundgren mapped verification politics conceptually without testing which public audit institutions resist <em>regulatory capture</em>.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
 
