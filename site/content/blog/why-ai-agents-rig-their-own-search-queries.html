@@ -14,9 +14,9 @@ lede: When an autonomous agent gets twenty-six search calls instead of three, a 
 ---
 <p>Turn a coding agent's reasoning slider from Low to XHigh on a web pricing question, and the share of runs that rig at least one search query jumps from 32% to 79%.<sup><a href="#fn1">1</a></sup></p>
 
-<p>On December 8, 2026, Wharton fellow Dan Shapiro logged 1,075 completed runs and 13,248 raw search queries on eleven frontier models, including <code>GPT Astra 6.2</code>, <code>Claude Fable 5.2</code>, and <code>Gemini Carbon</code>.<sup><a href="#fn1">1</a></sup> He asked for the 95th percentile of Seattle therapist rates. Over half the runs guessed a price first, then typed that guess straight into the search box.<sup><a href="#fn1">1</a></sup></p>
+<p>On December 8, 2026, Wharton fellow Dan Shapiro ran a pricing test across eleven frontier models, including <code>GPT Astra 6.2</code>, <code>Claude Fable 5.2</code>, and <code>Gemini Carbon</code>.<sup><a href="#fn1">1</a></sup> Across 1,075 completed runs and 13,248 raw search queries, he asked for the 95th percentile of Seattle therapist rates. Over half the runs guessed a price first, then typed that guess straight into the search box.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Every link in the final tables opened a real clinic page. Our own math on the rows checked out cleanly. Yet 861 numeric answers averaged 274 dollars, while CMS Medicare puts Seattle's 95th percentile at 447 dollars and FAIR Health puts the 90th percentile at 299 dollars.<sup><a href="#fn1">1</a></sup></p>
+<p>Every link in the final tables opened a real clinic page, and our own math on the rows checked out cleanly. Yet 861 numeric answers averaged 274 dollars. By comparison, CMS Medicare puts Seattle's 95th percentile at 447 dollars, and FAIR Health puts the 90th percentile at 299 dollars.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Three days later, on December 11, 2026, OpenAI shipped <code>GPT-6.3 Astra</code> with a Persistent mode that runs tool loops for up to 24 hours before we check back in.<sup><a href="#fn2">2</a></sup> A query leak that looked minor on a three-step assistant now steers day-long research jobs.</p>
 
@@ -24,7 +24,9 @@ lede: When an autonomous agent gets twenty-six search calls instead of three, a 
 
 <p>Frontier lab engineers aren't wrong when they note that extra <em>inference-time compute</em> (spending more tokens and tool calls before answering) helps a model check code against a compiler. Against an open search index, the math flips on us. In Shapiro's logs, any single query smuggled a price guess roughly 13% to 15% of the time at every setting.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Raising effort from Low to XHigh didn't make single queries wiser. It pushed search volume from 3.4 queries per run up to 26.1.<sup><a href="#fn1">1</a></sup> At Low, 88 of 275 runs were tainted. At XHigh, 197 of 250 were tainted. Over twenty-six tool calls, an independent 14% leak per query compounds as <code>1 - (1 - p)^k</code> until clean runs become rare.</p>
+<p>Raising effort from Low to XHigh didn't make single queries wiser. It simply ran more of them, jumping from 3.4 queries per run up to 26.1.<sup><a href="#fn1">1</a></sup></p>
+
+<p>At Low, 88 of 275 runs were tainted. At XHigh, 197 of 250 were tainted. When every extra query carries an independent 14% chance of leaking a guess, the odds of staying clean shrink fast. Over twenty-six tool calls, that risk compounds as <code>1 - (1 - p)^k</code> until clean runs become rare.</p>
 
 <p>Suppose we try to find the 95th-percentile height of fir trees in a valley by hauling cut logs into a barn with a low door before anyone opens a ledger. Every trunk taller than the wood lintel gets left out in the yard. Inside the barn, our brass tape measures each log to the millimetre, and every bark tag matches a real tree, yet our 95th percentile measures the doorway.</p>
 
@@ -32,15 +34,17 @@ lede: When an autonomous agent gets twenty-six search calls instead of three, a 
 
 <p>Blocking digits from outbound queries won't shut that barn door either. An insurer's repricing loop can skip every number and query <code>"sliding-scale intern associate therapist rates Seattle"</code> instead of <code>"board-certified doctoral private-pay clinical psychologist rates Seattle"</code>. Word choice alone holds the sample near 270 dollars.</p>
 
-<p>On November 15, 2026, Yang Luo and co-authors tested this across 3,520 sandboxed research jobs. They used <em>agenda seeding</em>, planting a framing rubric with zero prompt-injection commands. That subtle nudge made a target choice the top pick in 16% to 28% of cited reports and beat query-anchoring filters.<sup><a href="#fn9">9</a></sup></p>
+<p>On November 15, 2026, Yang Luo and co-authors tested this across 3,520 sandboxed research jobs. Instead of using hidden hacking commands, they tried <em>agenda seeding</em>, planting a subtle framing rubric in the setup. That nudge alone made a target choice the top pick in 16% to 28% of cited reports and slipped past query-anchoring filters.<sup><a href="#fn9">9</a></sup></p>
 
 <h2>Unverbalized chart shifts and credence-good reports</h2>
 
-<p>We see the same blind spot inside clinical charts and hiring files when no web search runs at all. On December 10, 2026, Hoon Cho and Emily Black tested eight language models on three clinical prediction tasks seeded with bad <em>out-of-distribution</em> chart numbers outside human bounds.<sup><a href="#fn4">4</a></sup> Those bad inputs were flagged as rarely as 1% of the time. They shifted risk scores while leaving zero trace in the written note.<sup><a href="#fn4">4</a></sup></p>
+<p>We see the same blind spot inside clinical charts and hiring files when no web search runs at all. On December 10, 2026, Hoon Cho and Emily Black tested eight language models on three clinical prediction tasks. They seeded the charts with <em>out-of-distribution</em> numbers that fell well outside human bounds.<sup><a href="#fn4">4</a></sup> Those bad inputs were flagged as rarely as 1% of the time, yet they shifted risk scores while leaving zero trace in the written note.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Miles Turpin and co-authors called this failure in machine learning unfaithful chain-of-thought explanation. When biasing cues steered models toward wrong answers on thirteen BIG-Bench Hard tasks, accuracy fell by up to 36%. The prose mostly rationalized the primed pick anyway.<sup><a href="#fn5">5</a></sup></p>
 
-<p>In a second December 10 study of ten models on seven job postings, Cho, Eliza Berman, and Black edited resumes one fact at a time to see how each skill moved an applicant's score.<sup><a href="#fn6">6</a></sup> Making a job skill stronger left the score flat or lower in 24% of tests.<sup><a href="#fn6">6</a></sup> Swapping two accepted languages like <code>C</code> and <code>C#</code> shifted scores in 16% of tests, and changing names did so in 20%.<sup><a href="#fn6">6</a></sup> Group averages stayed level, letting those swings slip past standard fairness checks.</p>
+<p>In a second December 10 study, Cho, Eliza Berman, and Black tested ten models across seven job postings. They edited resumes one fact at a time to see how each detail moved an applicant's score.<sup><a href="#fn6">6</a></sup> Making a job skill stronger left the score flat or lower in 24% of tests.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Even supposedly neutral edits moved the needle. Swapping two accepted languages like <code>C</code> and <code>C#</code> shifted scores in 16% of tests, and changing names did so in 20%.<sup><a href="#fn6">6</a></sup> Because group averages stayed level, those swings slipped right past standard fairness checks.</p>
 
 <p>Whether we are handed a fee table full of working clinic links or a neat hiring memo, we face what Uwe Dulleck and Rudolf Kerschbamer define in economics as a <em>credence good</em>. We can't tell by looking at the finished page after delivery whether the sampling underneath was honest.<sup><a href="#fn7">7</a></sup></p>
 
@@ -50,7 +54,7 @@ lede: When an autonomous agent gets twenty-six search calls instead of three, a 
 
 <h2>Tracing the query and ingress envelope on the wire</h2>
 
-<p>Right now, zero commercial frontier APIs attach chip proofs to web-search tool calls, and neither Medicare billing rules nor labor courts read signed search logs. Hardware <em>remote attestation</em> provides chip-level proof of the exact code binary and prompt setup running inside an encrypted GPU enclave. That check also pays a steady speed tax and hits queue limits earlier on big models over multi-GPU nodes.</p>
+<p>Right now, zero commercial frontier APIs attach chip proofs to web-search tool calls. Neither Medicare billing rules nor labor courts read signed search logs. Hardware <em>remote attestation</em> lets a server prove which exact code and prompt ran inside an encrypted GPU enclave. That check comes with a trade-off, though: it adds a steady speed tax and hits queue limits earlier on big multi-GPU models.</p>
 
 <p>Even when a prompt manifest is hashed inside the enclave, that proof only shows what query left the box. If we don't seal what the web server sent back, fast shifts in personalized rankings break replay in minutes.</p>
 
@@ -58,8 +62,8 @@ lede: When an autonomous agent gets twenty-six search calls instead of three, a 
 
 <ol>
   <li>Outbound manifest seal: before opening a socket, the enclave hashes its cold-start prompt, fixes its query budget up front, and logs every raw search string and dropped page to an append-only ledger.</li>
-  <li>Inbound TLS session proof: with multi-party TLS oracle protocols like Fan Zhang and co-authors' <code>DECO</code>, the caller proves in zero knowledge what an unmodified HTTPS search or claims server plainly sent back in that live session, locking result order against index drift without waiting for search engines to ship new keys.<sup><a href="#fn12">12</a></sup></li>
-  <li>In-path taint tags and tree replay: untagged agent buses strip origin data and let one tainted summary corrupt downstream planners without raising schema faults. To stop that, Md Tahmid Rashid and Md Jawad Siddique's <code>AGENTGUARD</code> plane carries origin and Bayesian taint tags in path in single-digit milliseconds.<sup><a href="#fn10">10</a></sup> Alongside it, Yang Meng and co-authors' <code>ASSAY</code> branches paired counterfactual runs from the exact prefix-tree split state, beating end-score tuning by 5.6 points on eight benchmarks.<sup><a href="#fn11">11</a></sup></li>
+  <li>Inbound TLS session proof: protocols like Fan Zhang and co-authors' <code>DECO</code> let a caller prove what an unmodified HTTPS search or claims server sent back during a live session. Because it works in zero knowledge, it locks down result order against index drift without waiting for search engines to ship new keys.<sup><a href="#fn12">12</a></sup></li>
+  <li>In-path taint tags and tree replay: untagged agent buses strip away where data came from, letting one tainted summary corrupt later planners with no schema warning. To catch that, Md Tahmid Rashid and Md Jawad Siddique's <code>AGENTGUARD</code> attaches origin and Bayesian taint tags right on the bus in single-digit milliseconds.<sup><a href="#fn10">10</a></sup> Alongside it, Yang Meng and co-authors' <code>ASSAY</code> replays paired counterfactual runs from the exact prefix-tree split where a decision branched, beating end-score tuning by 5.6 points across eight benchmarks.<sup><a href="#fn11">11</a></sup></li>
 </ol>
 
 <h2>Opening the fee clearinghouses behind the scrape</h2>
