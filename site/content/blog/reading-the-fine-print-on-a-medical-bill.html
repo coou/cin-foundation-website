@@ -22,7 +22,9 @@ lede: Hospital bills arrive packed with five-digit codes picked by billing softw
 
 <p>Every five-digit code on a hospital bill comes from standard medical tables governed by public Medicare rules that federal agencies update four times a year.<sup><a href="#fn2">2</a></sup> By law, that rulebook belongs to all of us. In daily life, thousands of pages of dense code pairs create sharp information asymmetry between hospital billing desks and families at home.</p>
 
-<p>Big hospital chains run billing software tuned to claim the highest plausible tier on every chart, while insurers run automated denial filters on the other side.<sup><a href="#fn1">1</a></sup> Caught in the middle, we spend hours on hold fighting basic mistakes. Economists call the cost of checking an exchange a transaction cost. This two-sided billing arms race burns time and money without healing anyone, a deadweight loss known in economics as rent dissipation.<sup><a href="#fn3">3</a></sup></p>
+<p>Big hospital chains run billing software tuned to claim the highest plausible tier on every chart, while insurers run automated denial filters on the other side.<sup><a href="#fn1">1</a></sup> Caught in the middle, we spend hours on hold fighting basic mistakes.</p>
+
+<p>Economists call the cost of checking an exchange a transaction cost. When both sides spend money and staff hours just fighting each other's paperwork, nobody gets healthier. That wasted effort is a deadweight loss known as rent dissipation.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Two billing errors show up again and again when auditors read itemized hospital bills.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
 
@@ -42,11 +44,15 @@ lede: Hospital bills arrive packed with five-digit codes picked by billing softw
 
 <p>Even if we ignore data leaks, why trust a text predictor to guess strict five-digit code tables?</p>
 
-<p>In April 2024, Ali Soroush, Benjamin Glicksberg, and their team at Mount Sinai tested GPT-4, GPT-3.5, Gemini Pro, and Llama-2-70b on over 27,000 real diagnosis and procedure names.<sup><a href="#fn5">5</a></sup> Every standalone model scored below 50 percent exact-match accuracy.<sup><a href="#fn5">5</a></sup> GPT-4 led the pack at just 49.8 percent on CPT procedure codes and 33.9 percent on ICD-10-CM diagnosis codes.<sup><a href="#fn5">5</a></sup></p>
+<p>In April 2024, Ali Soroush, Benjamin Glicksberg, and their team at Mount Sinai put that guesswork to the test.<sup><a href="#fn5">5</a></sup> They fed more than 27,000 real diagnosis and procedure names to four major models: GPT-4, GPT-3.5, Gemini Pro, and Llama-2-70b.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Two 2026 studies found the exact same gap between smooth medical prose and strict billing rules. In March 2026, Moiz Sadiq Awan and Maryam Raza tested GPT-4o, Claude Sonnet 4.5, and Gemini 2.5 Pro on 45 prior-approval cases, where fluent summaries still dropped required billing codes.<sup><a href="#fn6">6</a></sup></p>
+<p>Every standalone model scored below 50 percent exact-match accuracy.<sup><a href="#fn5">5</a></sup> Even GPT-4, the best of the group, got just 49.8 percent right on CPT procedure codes and 33.9 percent on ICD-10-CM diagnosis codes.<sup><a href="#fn5">5</a></sup></p>
 
-<p>In October 2026, Ziqing Wang, Lili Zhao, and Kaize Ding tested five models under five software loops on 107 medical tasks in MedicalHarness.<sup><a href="#fn6">6</a></sup> Their tests showed that the surrounding checking loop accounts for about a quarter of total score variance.<sup><a href="#fn6">6</a></sup></p>
+<p>Two 2026 studies found the same gap between smooth medical prose and strict billing rules.</p>
+
+<p>In March 2026, Moiz Sadiq Awan and Maryam Raza tested GPT-4o, Claude Sonnet 4.5, and Gemini 2.5 Pro on 45 prior-approval cases.<sup><a href="#fn6">6</a></sup> The letters read fluently, yet the models still dropped required billing codes.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Then, in October 2026, Ziqing Wang, Lili Zhao, and Kaize Ding tested five models across 107 medical tasks in MedicalHarness, swapping out five different checking setups around the same models.<sup><a href="#fn6">6</a></sup> Those surrounding software loops accounted for about a quarter of the total score variance.<sup><a href="#fn6">6</a></sup> In other words, how a tool checks its own work matters almost as much as which model writes the text.</p>
 
 <h2>How a sandboxed local check reads the rules</h2>
 
@@ -54,9 +60,13 @@ lede: Hospital bills arrive packed with five-digit codes picked by billing softw
 
 <p>Network shutoff happens before a single page of your chart opens.</p>
 
-<p>Instead of holding open web access, a personal assistant bound by a strict duty of loyalty reads your files inside a sandbox under a short capability lease.<sup><a href="#fn7">7</a></sup> That expiring token lets the tool read your two downloaded PDFs and the local SQLite rule file while cutting off outbound network sockets. Even if a billing PDF hid rogue commands meant to hijack an AI reader and steal text, an attack called prompt injection, closed sockets block your chart from leaving the phone.</p>
+<p>Instead of holding open web access, a personal assistant bound by a strict duty of loyalty reads your files inside a closed sandbox.<sup><a href="#fn7">7</a></sup> It runs on a short, expiring permission (a capability lease) that lets it open only your two downloaded PDFs and the local SQLite rule file. Outbound internet access is cut off completely.</p>
 
-<p>Inside that offline box, the language model sticks to reading plain English. It pulls concrete facts from the doctor's note: a fifteen-minute exam, normal vital signs, no intravenous drugs, and an elastic wrap. Exact code lookup takes over from there. A local SQLite query checks every code pair on your bill against Medicare Procedure-to-Procedure bundling edits and checks unit counts against Medically Unlikely Edits, which cap daily units for one patient.<sup><a href="#fn2">2</a></sup></p>
+<p>That closed box protects you even from hidden tricks inside a document. Sometimes a PDF contains rogue text meant to hijack an AI reader and steal private notes, an attack called prompt injection. Because the network socket is already shut, your chart has nowhere to go.</p>
+
+<p>Inside that offline box, the language model sticks to what it does best: reading plain English. It pulls concrete facts from the doctor's note, like a fifteen-minute exam, normal vital signs, no intravenous drugs, and an elastic wrap.</p>
+
+<p>From there, exact code lookup takes over. A local SQLite query checks every code pair on your bill against Medicare's Procedure-to-Procedure bundling edits.<sup><a href="#fn2">2</a></sup> It also checks unit counts against Medically Unlikely Edits, the public rules that cap how many units of a service can be billed for one patient in a day.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Citing exact rules changes what happens at the billing desk. Tell a phone rep that a bill feels too high and their script steers you into a monthly payment plan. Mail a one-page letter quoting the doctor's note beside the exact Medicare bundling rule, and staff route the file to a certified coder.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup></p>
 
@@ -77,7 +87,9 @@ lede: Hospital bills arrive packed with five-digit codes picked by billing softw
 
 <p>What if your phone could expose systemic overbilling without exposing you?</p>
 
-<p>When a local check catches a clear bundling breach or tier jump, we think you should be able to post a stripped error receipt backed by a zero-knowledge proof.<sup><a href="#fn7">7</a></sup> That math receipt proves a real bill from a named hospital system charged a banned code pair in a given month, while sending out zero diagnoses or personal names. Pooling hundreds of those receipts builds public legibility across hospital chains so state officials and buyer co-ops get hard proof of automated upcoding.</p>
+<p>When a local check catches a clear bundling breach or tier jump, we think you should be able to post a stripped error receipt backed by a zero-knowledge proof.<sup><a href="#fn7">7</a></sup> That math receipt proves a real bill from a named hospital system charged a banned code pair in a given month, yet reveals zero diagnoses or personal names.</p>
+
+<p>Pooling hundreds of those receipts makes billing patterns visible across entire hospital chains. State officials and buyer co-ops get hard proof of automated upcoding instead of scattered complaints.</p>
 
 <p>We should be plain about what code checks won't fix. Checking rule tables catches unbundled supplies and inflated visit tiers, yet it can't cut an honest facility fee when a local hospital monopoly sets steep base rates. Phone software doesn't replace wider work toward Universal Basic Services and open care pools either.</p>
 
