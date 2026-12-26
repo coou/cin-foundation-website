@@ -14,19 +14,25 @@ lede: Blurring a face in a street photo no longer conceals who stood on the side
 ---
 <h2>Multimodal models and 3D point clouds outflank pixel masking</h2>
 
-<p>For decades, municipal camera rules and street-view platforms treated face blurring as a sufficient privacy safeguard. That assumption rested on human reviewers inspecting isolated color frames by hand. Today active satellites in low Earth orbit exceed 10,000 craft, while rotary and solid-state LiDAR SLAM arrays operate on commercial robotaxis alongside IEEE 802.11bf MIMO wireless Channel State Information nodes.</p>
+<p>For decades, municipal camera rules and street-view platforms treated face blurring as a sufficient privacy safeguard. That assumption rested on human reviewers inspecting isolated color frames by hand.</p>
+
+<p>The street looks very different now. More than 10,000 active satellites circle overhead in low Earth orbit. At street level, commercial robotaxis sweep blocks with spinning and solid-state laser scanners (LiDAR) to map their surroundings, while newer Wi-Fi chips under the IEEE 802.11bf standard can read wireless signal reflections to sense movement in a room.</p>
 
 <p>Erasing a face box leaves the rest of the physical scene intact.</p>
 
-<p>In sociology and economics, when one private fleet operator gathers continuous street telemetry while bystanders rely on pixel masks, the result is sharp information asymmetry and a de facto data monopoly. Ordinary residents lose any clear record of what passing vehicles measured, while centralized model operators cross-reference background landmarks, gait geometry, and timestamps at scale.</p>
+<p>When one private fleet records the street nonstop while bystanders count on blurred faces, the gap in knowledge turns stark. Sociologists and economists call that an information asymmetry, and in practice it creates a data monopoly.</p>
 
-<p>Recent vision benchmarks show how thoroughly compositional AI inference breaks pixel scrubbing. Weihao Jin, Zuchen Li, and Ke Sun ran more than 20,000 vision-language model calls across 1,454 scrubbed photographs.<sup><a href="#fn1">1</a></sup> Using background storefront, shadow, and architectural clues alone, models identified subjects and pinned down street locations within 500 meters on 40.2 percent of location-test images.<sup><a href="#fn1">1</a></sup></p>
+<p>Ordinary residents have no clear record of what passing vehicles just measured. Meanwhile, centralized model operators can cross-reference background landmarks, the way someone walks, and timestamps at scale.</p>
+
+<p>Recent vision benchmarks show how easily modern AI pieces together what pixel scrubbing tries to hide. Weihao Jin, Zuchen Li, and Ke Sun tested this by running more than 20,000 vision-language model calls across 1,454 scrubbed photographs.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Even with faces removed, the models read background storefronts, shadows, and architecture. On location-test images, they identified subjects and pinned down the street within 500 meters 40.2 percent of the time.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Aggressive generative masking struggled to close that leak. Even after heavy background repainting inside the authors' <code>VeilLens</code> pipeline, 14.6 percent of images remained locatable within half a kilometer while real-time repainting drained wearable battery reserves quickly.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Range-finding lasers bypass color pixels altogether.</p>
 
-<p>Studying automotive depth sweeps in <code>Face in the Beam</code>, Fengxu Yang and colleagues showed that sparse 3D LiDAR point clouds match pedestrians against photo galleries at 30.5 percent Rank-1 accuracy.<sup><a href="#fn2">2</a></sup> That match rate sits 156 times above random chance without capturing a single RGB pixel.<sup><a href="#fn2">2</a></sup></p>
+<p>Studying automotive depth sweeps in <code>Face in the Beam</code>, Fengxu Yang and colleagues showed that sparse 3D LiDAR point clouds match pedestrians against photo galleries at 30.5 percent Rank-1 accuracy, meaning the right person came up as the very first guess nearly a third of the time.<sup><a href="#fn2">2</a></sup> That match rate sits 156 times above random chance without capturing a single RGB pixel.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Live first-person video exposes similar misses under motion blur and occlusion. Testing <code>EgoVeil</code> on smart-glasses footage from ten wearers, Xue Wang and Yang Zhang hit 91.93 percent balanced accuracy, yet 84.42 percent recall left one in six targets unmasked.<sup><a href="#fn3">3</a></sup></p>
 
@@ -34,17 +40,21 @@ lede: Blurring a face in a street photo no longer conceals who stood on the side
 
 <p>If pixel scrubbing fails against background inference and 3D geometry, why do wearable sensors provoke such strong pushback in daily life? Field evidence points to covert asymmetry rather than recording hardware alone.</p>
 
-<p>Wazeer Zulfikar and colleagues evaluated the <code>Memoro 2</code> audio memory wearable with ten older adults aged 60 to 86 across 144 hours of everyday conversation.<sup><a href="#fn4">4</a></sup> Participants rated 96 percent of selected memory recalls helpful once bystanders received clear capture cues and symmetric social standing around when the device was active.<sup><a href="#fn4">4</a></sup></p>
+<p>Wazeer Zulfikar and colleagues evaluated the <code>Memoro 2</code> audio memory wearable across 144 hours of everyday conversation with ten older adults aged 60 to 86.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Once bystanders got clear cues about when the device was active and everyone in the room stood on equal footing, participants rated 96 percent of selected memory recalls helpful.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Controlling how external AI agents query recorded streams matters just as much as visible notice. Sai Varun Kodathala, Prashanth Pollishetty, and Jaylen Cargill built <code>AskWearables</code> as a typed broker that computes only the minimum-necessary answer instead of handing raw logs to outside assistants.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Across nine language models, <code>AskWearables</code> cut unreciprocated raw data pulls from 55.0 percent down to one in 300 runs and blocked 84 percent of out-of-scope queries.<sup><a href="#fn5">5</a></sup> Scoped sharing channels such as AT Protocol Spaces follow a related principle by separating group data rooms from public feeds rather than pretending redacted posts vanish from scraper indexes.<sup><a href="#fn6">6</a></sup></p>
+<p>Across nine language models, <code>AskWearables</code> cut unreciprocated raw data pulls from 55.0 percent down to one in 300 runs, while blocking 84 percent of out-of-scope queries.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Scoped sharing channels such as AT Protocol Spaces apply a similar idea to social media. They keep group data rooms separate from public feeds rather than pretending a redacted post disappears from scraper indexes.<sup><a href="#fn6">6</a></sup></p>
 
 <h2>Methodological trade-offs and open civic questions</h2>
 
 <p>Every empirical study in this line of research carries concrete limits that forbid easy policy slogans. Zulfikar's <code>Memoro 2</code> trial followed ten older volunteers, leaving open how commuters react when commercial fleets and storefronts run continuous capture across whole city blocks.<sup><a href="#fn4">4</a></sup> Wang and Zhang's ten-wearer <code>EgoVeil</code> sample faces similar external validity bounds across crowded transit hubs.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Strict query mediation also trades utility against containment. In Kodathala's <code>AskWearables</code> trials, minimum-necessary gates dropped recall from 47 percent to 40 percent, showing how Goodhart's law punishes rigid schemas when real questions cross tidy boundaries.<sup><a href="#fn5">5</a></sup></p>
+<p>Strict query mediation also trades utility against containment. In Kodathala's <code>AskWearables</code> trials, minimum-necessary gates dropped recall from 47 percent to 40 percent. That is a textbook reminder of Goodhart's law: rigid rules get clumsy the moment real-world questions cross neat category lines.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Most importantly, software brokers such as <code>AskWearables</code> only govern assistants that route queries through an auditable gate. They don't bind third-party robotaxi or orbital operators whose sensors scan public sidewalks without reciprocal access for the people walking below. Whether cities leave street sensing as private fleet property or require open capture disclosure and public auditability remains central to collective intelligence, explored in <a href="/labs/sensor-boundary/">Sensor Boundary</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
