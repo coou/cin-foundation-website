@@ -11,7 +11,9 @@ image: post-why-your-personal-diary-needs-an-honest-index.jpg
 image_alt: Watercolour of a sunlit wooden study desk with an open linen-bound personal diary, a small cedar box of tabbed index cards, and a brass fountain pen.
 lede: Hidden profile notes, lossy summaries, and precomputed search indexes can steer or drop what an AI assistant recalls without changing a word of your personal diary. Keeping raw notes append-only on home hardware, showing active memory tags with a clean-slate toggle, and checking compressed search indexes on disk keeps recall honest.
 ---
-<p>In September 2026, computer scientists S M Mehedi Zaman and Md Mozammel Hoque audited <code>179,057</code> everyday ChatGPT conversations from <code>1,057</code> users in India, Nigeria, Brazil, and Pakistan.<sup><a href="#fn1">1</a></sup> Personal health disclosures turned up in <code>21.31%</code> of those chats, and <code>3.62%</code> carried high-risk details like stigmatized diagnoses and exact locations.</p>
+<p>In September 2026, computer scientists S M Mehedi Zaman and Md Mozammel Hoque audited <code>179,057</code> everyday ChatGPT conversations from <code>1,057</code> users in India, Nigeria, Brazil, and Pakistan.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Personal health disclosures turned up in <code>21.31%</code> of those chats. Another <code>3.62%</code> carried high-risk details like stigmatized diagnoses and exact locations.</p>
 
 <p>Then the team checked the background memory entries the assistant had saved about those people. Over <code>95%</code> had been extracted implicitly, without anyone asking the assistant to remember them. Passing symptoms had been condensed into permanent diagnostic labels.<sup><a href="#fn1">1</a></sup></p>
 
@@ -33,7 +35,9 @@ lede: Hidden profile notes, lossy summaries, and precomputed search indexes can 
 
 <p>Why do most published compression benchmarks look so reassuring? Usually because they score which past lines to keep while the user's upcoming question is already sitting inside the prompt.</p>
 
-<p>In September 2026, Lichen Zhu and five co-authors stripped away that hindsight advantage by testing <code>100</code> personal-assistant chats on their <code>PA-Bench</code> suite.<sup><a href="#fn2">2</a></sup> They kept the future question hidden until after compression ran. Under a <code>20%</code> cache budget, a drug allergy mentioned in passing survived only <code>0%</code> to <code>1%</code> of the time. Under full memory, it made it through <code>97%</code> of the time.<sup><a href="#fn2">2</a></sup></p>
+<p>In September 2026, Lichen Zhu and five co-authors stripped away that hindsight advantage by testing <code>100</code> personal-assistant chats on their <code>PA-Bench</code> suite.<sup><a href="#fn2">2</a></sup> They kept the future question hidden until after compression ran.</p>
+
+<p>When the assistant could keep only a fifth of its working memory (a <code>20%</code> cache budget), a drug allergy mentioned in passing survived just <code>0%</code> to <code>1%</code> of the time. Under full memory, it made it through <code>97%</code> of the time.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Replacing dropped cache blocks with a model-written summary brings a different hazard. Summaries paraphrase your earlier rules and smooth away <em>epistemic uncertainty</em> (the honest doubts and "maybe" qualifiers in your original notes), making guesses sound like settled facts.</p>
 
@@ -41,19 +45,25 @@ lede: Hidden profile notes, lossy summaries, and precomputed search indexes can 
 
 <p>On five tools that flattened those turns, outside text could forge standing user approvals in <code>87%</code> to <code>100%</code> of runs. Four tools kept a strict role-typed <em>instruction hierarchy</em>, separating system rules, user commands, and outside text, and blocked that same forgery at <code>0%</code>.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Keeping original sentences untouched during compaction beats paraphrasing them, up to a telling limit. On a <code>27</code>-billion-parameter model small enough for a home desk box, Felix Woolford compared standard model-written summaries against a straightforward compactor that keeps user prose word for word and drops a clear marker wherever older turns were cut.<sup><a href="#fn2">2</a></sup> Verbatim retention stopped the model from inventing confident blunders about earlier rules and took zero extra model passes.<sup><a href="#fn2">2</a></sup></p>
+<p>Keeping original sentences untouched during compaction beats paraphrasing them, up to a telling limit. On a <code>27</code>-billion-parameter model small enough for a home desk box, Felix Woolford tested standard model-written summaries against a simpler method. That method keeps user prose word for word and drops a clear marker wherever older turns were cut.<sup><a href="#fn2">2</a></sup> Verbatim retention stopped the model from inventing confident blunders about earlier rules and took zero extra model passes.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Still, surviving inside the window doesn't guarantee obedience. In November 2026, Yiwei Zha, Qingyu Meng, Herbert Bos, and Min Chen benchmarked tool-calling agents under context compaction. Even when a compacted session kept a user's rule word for word, the agent still broke that rule more than twice as often as in full-history runs. It misread later requests as permission to ignore the constraint, a subtle form of <em>specification gaming</em> under context pressure.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>Signed text packs with steerable lookup coordinates</h2>
 
-<p>What if we take Zhu's warning seriously and store years of raw notes beside offline medical or civic libraries in an encrypted local vault, using a numerical vector index to pull passages on demand? Many edge pipelines ship offline reference packs with a cryptographic publisher signature attached to precomputed search numbers so small devices don't have to compute every vector from scratch. Conventional safety advice assumes that if the signature checks out, the bundle hasn't been tampered with.</p>
+<p>What if we take Zhu's warning seriously and store years of raw notes beside offline medical or civic libraries in an encrypted local vault? To search all of it quickly, the device leans on a numerical vector index to pull passages on demand.</p>
 
-<p>In November 2026, Georgios Feretzakis and Alexandros Papaspyridis tested that belief and found a wide gap between signed text and precomputed lookup numbers.<sup><a href="#fn3">3</a></sup> Cryptographic <em>content provenance</em> signatures prove who published a file, never that the floating-point search numbers shipped beside it match the words on disk. Because the angular gap between rival passages is razor-thin in real text collections, an attacker can nudge precomputed vectors inside normal rounding tolerances and hijack which paragraphs surface first.</p>
+<p>Many offline reference packs ship with precomputed search numbers so small devices don't have to calculate every vector from scratch, stamped with a cryptographic publisher signature. Conventional safety advice assumes that if the signature checks out, the whole bundle hasn't been tampered with.</p>
 
-<p>The impact showed up clearly on modest hardware. On a Raspberry Pi 5 running a local language model, tampered vectors stayed inside the normal rounding tolerance between integer and floating-point math, yet still cut correct answers from <code>75%</code> to <code>39%</code>.<sup><a href="#fn3">3</a></sup> Over a compressed index of <code>57,638</code> documents, tampered entries that cleared standard audits pushed an attacker's chosen page to the very top for <code>25%</code> of targets.<sup><a href="#fn3">3</a></sup></p>
+<p>In November 2026, Georgios Feretzakis and Alexandros Papaspyridis tested that belief and found a wide gap between signed text and precomputed lookup numbers.<sup><a href="#fn3">3</a></sup> Cryptographic <em>content provenance</em> signatures prove who published a file, never that the search coordinates shipped beside it match the words on disk.</p>
 
-<p>Closing that loophole didn't take a cloud cluster. Feretzakis and Papaspyridis had the local device check compressed quantization codes directly against the text, using a calibrated guard band and canonical tie-breaking. That check accepted every honest vector across three hardware platforms, including the Raspberry Pi 5, and rejected steered entries outright.<sup><a href="#fn3">3</a></sup></p>
+<p>In real text collections, rival passages often sit very close together on that numerical map. An attacker can nudge those precomputed vectors just slightly, staying within normal rounding tolerances, and hijack which paragraphs surface first.</p>
+
+<p>The impact showed up clearly on modest hardware. On a Raspberry Pi 5 running a local language model, tampered vectors stayed inside the normal rounding wiggle room between integer and floating-point math. Even so, they cut correct answers from <code>75%</code> to <code>39%</code>.<sup><a href="#fn3">3</a></sup></p>
+
+<p>The same trick worked on a larger compressed index of <code>57,638</code> documents. Tampered entries cleared standard audits and still pushed an attacker's chosen page to the very top for <code>25%</code> of targets.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Closing that loophole didn't take a cloud cluster. Feretzakis and Papaspyridis had the local device re-check the compressed search codes (quantization codes) directly against the underlying text, allowing only a narrow calibrated rounding margin and applying consistent tie-breaking rules. That check accepted every honest vector across three hardware platforms, including the Raspberry Pi 5, and rejected steered entries outright.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Even so, hardware physics still complicates sharing indexes between different computers. Standard floating-point and dynamic eight-bit math aren't yet bit-for-bit identical across batch sizes or chip makers, so verifiers have to keep calibrated tolerance bands rather than matching a single hash.<sup><a href="#fn3">3</a></sup></p>
 
@@ -61,9 +71,11 @@ lede: Hidden profile notes, lossy summaries, and precomputed search indexes can 
 
 <p>Neuroscientist Endel Tulving showed decades ago that human memory separates dated lived episodes, tied to a specific place and hour, from general facts and habits distilled over months.<sup><a href="#fn4">4</a></sup> Building a trustworthy digital diary on home hardware starts with that same split.</p>
 
-<p>In November 2026, Chirag Ahuja, Vladislav Tanov, Ramcharan Kakarla, and Jonathan Taws tested a strict write-time rule across <code>310</code> multi-session memory queries. Instead of merging look-alike names or overwriting older entries, their system saved an additive bi-temporal provenance graph. That is simply a timeline that stamps two dates on every fact: when the event happened, and when it was written down. It waited until read time to sort out conflicts or abstain from guessing.<sup><a href="#fn5">5</a></sup></p>
+<p>In November 2026, Chirag Ahuja, Vladislav Tanov, Ramcharan Kakarla, and Jonathan Taws tested a strict write-time rule across <code>310</code> multi-session memory queries. Instead of merging look-alike names or overwriting older entries, their system kept every fact on an append-only timeline stamped with two dates: when the event happened, and when it was written down. Only when a question arrived did it sort out conflicts or decide to abstain from guessing.<sup><a href="#fn5">5</a></sup></p>
 
-<p>The gap between the two approaches was stark. Standard vector retrieval hit <code>0.93</code> to <code>0.98</code> on raw recall, yet fell below <code>0.40</code> when telling similar people or entities apart. Keeping raw time-stamped states lifted entity resolution to <code>0.800</code> and raised the balanced abstention score (knowing when to say "I don't know" instead of guessing) to <code>0.924</code>.<sup><a href="#fn5">5</a></sup></p>
+<p>The gap between the two approaches was stark. Standard vector retrieval found the right rough area well enough, hitting <code>0.93</code> to <code>0.98</code> on raw recall. Yet it fell below <code>0.40</code> when telling similar people or entities apart.</p>
+
+<p>Keeping raw time-stamped states changed that picture. It lifted accuracy on telling look-alike entities apart to <code>0.800</code>. It also raised the balanced abstention score (knowing when to say "I don't know" instead of guessing) to <code>0.924</code>.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Locking an append-only diary vault inside our home shouldn't be confused with twentieth-century secrecy or blinding cameras in public streets. Unilateral hiding in shared civic spaces shields corporate data monopolies and dark sensor fleets. Shared streets work best when unblinded sensors announce capture openly. That way every neighbour, carrying hardware or carrying none, knows what is recorded and can use public world-state records on equal footing.</p>
 
@@ -75,7 +87,7 @@ lede: Hidden profile notes, lossy summaries, and precomputed search indexes can 
   <li><strong>Keep raw notes intact and critical facts separate.</strong> Raw entries stay append-only on local disk with clear markers wherever working context was trimmed, while safety-critical facts like allergies sit in structured tables outside the sliding cache.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></li>
   <li><strong>Verify search indexes locally.</strong> Home devices check quantization codes on search indexes before answers depend on them.<sup><a href="#fn3">3</a></sup></li>
   <li><strong>Show active profile notes beside a clean-slate switch.</strong> Every search makes active tags visible and gives you a one-tap reset. That turns platform profiling inside out, via a method known as <em>inverse distillation</em>, so we can separate chosen thirty-day goals from three-second outrage hooks.<sup><a href="#fn1">1</a></sup></li>
-  <li><strong>Check audience rules at the front door.</strong> When our assistant deals with a local clinic or a neighbour's agent, a model-neutral monitor checks who is allowed to see what before loading memories into prompt context. It pairs expiring <em>capability leases</em> with mutual net-zero transparency at machine speed, so neither side gains a one-way <em>mutual information</em> edge over the other.<sup><a href="#fn5">5</a></sup></li>
+  <li><strong>Check audience rules at the front door.</strong> When our assistant deals with a local clinic or a neighbour's agent, a model-neutral monitor checks who is allowed to see what before loading memories into prompt context. It uses expiring <em>capability leases</em> and mutual net-zero transparency at machine speed, so neither side gains a one-way informational edge over the other.<sup><a href="#fn5">5</a></sup></li>
 </ul>
 
 <h2>The friction between clean slates and a ten-year archive</h2>
@@ -86,7 +98,7 @@ lede: Hidden profile notes, lossy summaries, and precomputed search indexes can 
 
 <p>A second bind tightens as an append-only archive ages past five or ten years on modest home electronics. Cryptographic hashes over raw text last for decades at tiny <em>marginal cost</em>, whereas vector search indexes depend on whichever embedding model drew the map. Whenever open-weight models improve, or our own words shift over adulthood, keeping an old index freezes our diary inside last decade's blind spots.</p>
 
-<p>Re-encoding tens of thousands of personal entries and civic packs from scratch on a low-power home board can burn days of compute. Yet accepting prebuilt community index updates to save battery reopens the thin angular margins that Feretzakis and Papaspyridis measured. That risks <em>adverse selection</em> toward steered packs in the shared <em>epistemic commons</em>.<sup><a href="#fn3">3</a></sup></p>
+<p>Re-encoding tens of thousands of personal entries and civic packs from scratch on a low-power home board can burn days of compute. Yet accepting prebuilt community index updates to save battery reopens those tight rounding margins that Feretzakis and Papaspyridis measured. Worse, it risks <em>adverse selection</em>, where tampered packs crowd out honest ones in the shared knowledge pool.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Durable personal vaults may end up splitting the job in two: keeping medical red lines and firm commitments in plain relational tables tied to a local <em>Merkle tree</em>, while leaving vector maps for open browsing checked by random overnight spot audits. Where rigid cryptographic proof should yield to shifting human meaning remains wide open.</p>
 
