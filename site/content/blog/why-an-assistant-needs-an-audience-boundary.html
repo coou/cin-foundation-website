@@ -12,7 +12,9 @@ image: post-why-an-assistant-needs-an-audience-boundary.jpg
 image_alt: An unframed pastel watercolor vignette on warm cream paper showing an open leather-bound notebook resting on a wooden desk beside a dark green glass inkwell and a fountain pen.
 lede: Give a digital assistant long-term memory and it will pull yesterday's private notes straight into today's group chat whenever the topics overlap. Telling the language model to hold its tongue comes one step too late.
 ---
-<p>Suppose two coworkers use personal AI assistants that remember past chats, and both get pulled into a five-person work channel where an outside calendar app is also listening. Someone asks for an open slot on Thursday morning to check a software release. Both workers wrote a note alone the night before about weekly Thursday clinic visits and a tenant meeting down the street. Within two seconds, the first worker's assistant brings up a nine o'clock clinic visit in front of the whole team. The second worker's assistant just suggests eleven-thirty and leaves the private note untouched on disk.</p>
+<p>Suppose two coworkers use personal AI assistants that remember past chats, and both get pulled into a five-person work channel where an outside calendar app is also listening. Someone asks for an open slot on Thursday morning to check a software release. Both workers wrote a note alone the night before about weekly Thursday clinic visits and a tenant meeting down the street.</p>
+
+<p>Within two seconds, the first worker's assistant brings up a nine o'clock clinic visit in front of the whole team. The second worker's assistant just suggests eleven-thirty and leaves the private note untouched on disk.</p>
 
 <p>Both assistants run the exact same language model underneath. Why did one blurt out a clinic visit while the other never brought it near the screen?</p>
 
@@ -26,11 +28,15 @@ lede: Give a digital assistant long-term memory and it will pull yesterday's pri
 
 <p>A family doctor avoids that trap by habit when a repair worker walks into an exam room to fix an overhead lamp. The doctor doesn't leave your open chart on the desk and count on willpower not to glance at it while talking. The doctor turns the chart face down until the room is clear again.</p>
 
-<p>Language models don't even have a doctor's social sense once words land in one shared prompt window. Inside a model, our old notes, coworker messages, and text pulled in by outside apps all sit in the same stream without a hard instruction hierarchy walling off private notes from untrusted chat. When Omer Ebead, Claude Formanek, and Joel Leibo tested two-way chats between language-model actors in November 2026, the models shared facts with the right people when needed, yet they also spilled private facts to outside callers during normal back-and-forth talk.<sup><a href="#fn2">2</a></sup></p>
+<p>Language models don't even have a doctor's social sense once words land in one shared prompt window. Our old notes, coworker messages, and text pulled in by outside apps all sit in the same stream. There is no hard boundary separating our own private instructions from untrusted chat.</p>
+
+<p>When Omer Ebead, Claude Formanek, and Joel Leibo tested two-way chats between language-model actors in November 2026, the models shared facts with the right people when needed. Yet they also spilled private facts to outside callers during normal back-and-forth talk.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Throw in a hostile trick from a connected app, known as prompt injection, and prompt rules fold even faster. Eugene Bagdasarian and his co-authors tested how well models guard user records when an outside app slips a sneaky prompt into the chat.<sup><a href="#fn3">3</a></sup> On Gemini Ultra, one single context-hijacking query knocked user-data protection down from 94 percent to 45 percent whenever extra personal notes sat inside the prompt.</p>
 
-<p>When Bagdasarian's group put a separate gate ahead of the chat model to strip out facts the task didn't need, protection jumped back up to 97 percent.<sup><a href="#fn3">3</a></sup> They built that gate around Helen Nissenbaum's idea of contextual integrity, which says a fair flow of facts depends on who has the note, who gets it, what fact it is, and what rule governs the room.<sup><a href="#fn4">4</a></sup> Testing multi-step tool calls in September 2025, Shouju Wang and co-authors saw a matching drop on outgoing calls: checking whether each fact belonged in an outside tool request cut private leaks from 36.1 percent down to 7.3 percent without hurting the job at hand.<sup><a href="#fn5">5</a></sup></p>
+<p>When Bagdasarian's group put a separate gate ahead of the chat model to strip out facts the task didn't need, protection jumped back up to 97 percent.<sup><a href="#fn3">3</a></sup> They built that gate around Helen Nissenbaum's idea of contextual integrity. Her point is simple: whether sharing a fact feels fair depends on who holds the note, who receives it, what the fact is, and what rule governs the room.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Testing multi-step tool calls in September 2025, Shouju Wang and co-authors saw a matching drop on outgoing requests. Checking whether each fact actually belonged in an outside tool call cut private leaks from 36.1 percent down to 7.3 percent, without hurting the job at hand.<sup><a href="#fn5">5</a></sup></p>
 
 <h2>Checking the room before notes leave disk</h2>
 
@@ -40,13 +46,17 @@ lede: Give a digital assistant long-term memory and it will pull yesterday's pri
 
 <p>Liu notes directly that this synthetic test suite is still early work. Even so, pairing pre-prompt gates with strict mandatory access control across tool chains, as Zimo Ji and co-authors built in SEAgent, stops an assistant in a group chat from reaching back into private files mid-run.<sup><a href="#fn7">7</a>, <a href="#fn8">8</a></sup></p>
 
-<p>Look at what this also says about where our notes live before any group chat opens. Putting an audience gate inside a rented cloud bot leaves what economists call a principal-agent split wide open. We've already handed our whole raw diary across an information asymmetry to a vendor whose ad or training goals pull against ours. If we want our inner notes kept loyal to us, they must live on hardware we govern under a one-to-one assistant bound by a legal duty of loyalty, acting exclusively as an information fiduciary on our side.<sup><a href="#fn9">9</a></sup></p>
+<p>Look at what this also says about where our notes live before any group chat opens. Putting an audience gate inside a rented cloud bot leaves a classic conflict of interest wide open. Economists call this a principal-agent split: the helper serves our needs on paper, yet reports to someone else's business model. We've already handed our raw diary to a vendor whose ad or training goals pull against ours.</p>
 
-<p>Guarding half-formed thoughts at home is worlds apart from defending old corporate secrecy out in public. Once two personal assistants step outside our home drives to swap work shifts, check a landlord's meter, or settle neighborhood chores, outward calls should run on mutual net-zero transparency and short-lived capability lease rules so neither side gets a one-way spy edge over the other.</p>
+<p>If we want our inner notes kept loyal to us, they need to live on hardware we govern. Our one-to-one assistant should be bound by a legal duty of loyalty, acting solely as an information fiduciary on our side.<sup><a href="#fn9">9</a></sup></p>
+
+<p>Guarding half-formed thoughts at home is worlds apart from defending old corporate secrecy out in public. Once two personal assistants step outside our home drives to swap work shifts, check a landlord's meter, or settle neighborhood chores, outward calls should run on clear, two-way terms: mutual net-zero transparency and short-lived permission rules, so neither side gets a one-way spy edge over the other.</p>
 
 <h2>When a strict door makes a helper forgetful</h2>
 
-<p>Engineers who dump every old note into one big prompt aren't doing it out of laziness. Strict audience gates bring an awkward trade-off of our own. People don't walk from the kitchen to the clinic to the union hall with three separate, walled-off brains. Half of what makes an old friend or a good organizer helpful is unspoken cross-room common sense: knowing we can't take a seven a.m. shift on Thursdays without saying why, or letting a hard morning at a sick relative's bedside soften how we phrase a work reply without naming one medical fact. If a strict gate blocks every note we wrote alone the moment coworkers join the room, doesn't our assistant forget that Thursday mornings are booked?</p>
+<p>Engineers who dump every old note into one big prompt aren't doing it out of laziness. Strict audience gates bring an awkward trade-off of our own. People don't walk from the kitchen to the clinic to the union hall with three separate, walled-off brains.</p>
+
+<p>Half of what makes an old friend or a good organizer helpful is unspoken cross-room common sense. That means knowing we can't take a seven a.m. shift on Thursdays without saying why. It also means letting a hard morning at a sick relative's bedside soften how we phrase a work reply without naming one medical fact. If a strict gate blocks every note we wrote alone the moment coworkers join the room, doesn't our assistant forget that Thursday mornings are booked?</p>
 
 <p>Letting our local gate pass a tiny yes-or-no summary across rooms, like a plain busy block on a calendar, fixes the worst of that memory loss while keeping raw diary words out of the shared prompt. Even that narrow keyhole leaves an open knot we haven't untied.</p>
 
