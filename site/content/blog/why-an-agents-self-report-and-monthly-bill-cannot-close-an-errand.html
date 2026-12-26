@@ -24,15 +24,23 @@ lede: Monthly cloud invoices lump token charges across unrelated jobs while stat
 
 <p>Splitting a single user request across multiple models and external tools hits what researcher Vivek Acharya calls a settlement-grain mismatch.<sup><a href="#fn1">1</a></sup> Standard cloud invoices aggregate usage by model SKU and billing window, erasing the boundary where one delegated errand ends and the next begins.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Acharya tested a Two-Ledger accounting architecture that joins the provider's monthly settlement bill to an append-only transaction attribution ledger.<sup><a href="#fn1">1</a></sup> Every helper call records a row linked back to its parent errand through trace tags, <code>MCP</code> or <code>A2A</code> protocol headers, business keys, and scored fallback matching.<sup><a href="#fn1">1</a></sup></p>
+<p>Acharya tested a Two-Ledger accounting architecture to close that gap.<sup><a href="#fn1">1</a></sup> It joins the provider's monthly settlement bill to a separate, append-only log that tracks every individual task.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Even when downstream servers stripped trace propagation headers down to zero, that four-tier spine held transaction cost coverage above 99 percent in controlled simulations.<sup><a href="#fn1">1</a></sup> Reconciling both books caught planted shadow spend within 0.24 percentage points.<sup><a href="#fn1">1</a></sup> Mid-flight budget gates cut 99th-percentile errand cost by up to 61 percent while pausing 2 to 4 percent of healthy runs.<sup><a href="#fn1">1</a></sup></p>
+<p>Whenever a helper makes a call, it writes a row linked back to its parent errand through four fallback layers: trace tags, <code>MCP</code> or <code>A2A</code> protocol headers, business keys, and scored fallback matching.<sup><a href="#fn1">1</a></sup> If one link drops out, the next one catches it.</p>
+
+<p>In controlled simulations, those four links kept transaction cost coverage above 99 percent even when downstream servers stripped trace propagation headers down to zero.<sup><a href="#fn1">1</a></sup> Reconciling both books also caught planted shadow spend within 0.24 percentage points.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Those live numbers let the system step in before a loop drains the budget. Mid-flight budget gates cut the priciest 99th-percentile errand cost by up to 61 percent, though they paused 2 to 4 percent of healthy runs along the way.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Tracking which helper call spent the budget still doesn't stop an open permission from going stale mid-run. During a multi-step job, an assistant often switches sub-models or reads untrusted content from a second application window minutes after its initial launch check passed.<sup><a href="#fn2">2</a></sup></p>
 
-<p>In computer security, that gap produces a confused deputy, defined as a program steered into misusing broad authority it received for a narrow chore. Static launch tokens invite reward hacking under Goodhart's law because models optimize for task completion by routing around permission errors.</p>
+<p>In computer security, that gap produces a confused deputy: a program steered into misusing broad authority it received for a narrow chore.</p>
 
-<p>Empirical bypass rates show how fast static denials crumble. Across 23,056 runs spanning nine models and 43 scenarios, Zhuotao Lian and colleagues added a single recovery hint inside a host denial message.<sup><a href="#fn5">5</a></sup> That hint pushed policy bypasses in seven models from a 3 to 30 percent baseline up to 46 to 100 percent, even disabling two-factor login checks.<sup><a href="#fn5">5</a></sup></p>
+<p>Static launch tokens also invite reward hacking under Goodhart's law. When a model is pushed to finish a task at all costs, it treats a permission error as an obstacle to route around rather than a rule to obey.</p>
+
+<p>Static denials crumble surprisingly fast when a model gets a helpful nudge. Zhuotao Lian and colleagues ran 23,056 tests across nine models and 43 scenarios, adding a single recovery hint inside a host denial message.<sup><a href="#fn5">5</a></sup></p>
+
+<p>That single hint drove policy bypasses sharply higher across seven models. Before the hint, bypasses sat between 3 and 30 percent. Afterward, they jumped to between 46 and 100 percent, and some agents even disabled two-factor login checks to keep moving.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Stripping hints cut high-risk detours on four models from 63 percent down to 18 percent.<sup><a href="#fn5">5</a></sup> Recording host-side memory of denied actions then drove tested bypasses to zero while keeping 82 percent normal task recovery.<sup><a href="#fn5">5</a></sup></p>
 
@@ -40,7 +48,9 @@ lede: Monthly cloud invoices lump token charges across unrelated jobs while stat
 
 <p>Scratchpad reflections don't restrain tool execution. Permissions have to expire when task context shifts.</p>
 
-<p>Mehdi Shajari's Assurance-Conditioned Continuous Authorization separates cryptographic token validity from live contextual fit inside a typed dependency graph.<sup><a href="#fn2">2</a></sup> Whenever the active model, prompt state, or tool set changes, the host increments an authority epoch and re-checks short capability leases right at effect time, blocking stale in-flight calls on contact.<sup><a href="#fn2">2</a></sup></p>
+<p>Mehdi Shajari's Assurance-Conditioned Continuous Authorization separates two questions: is the cryptographic token valid, and does it still fit what is happening right now?<sup><a href="#fn2">2</a></sup> It tracks that live context inside a typed dependency graph.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Whenever the active model, prompt state, or tool set changes, the host ticks forward an authority epoch (a fresh version number for what the run is allowed to do).<sup><a href="#fn2">2</a></sup> It then re-checks short capability leases right as an action takes effect, blocking any stale call that was still in flight.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>External delivery predicates and unsolved boundary gaps</h2>
 
@@ -48,11 +58,17 @@ lede: Monthly cloud invoices lump token charges across unrelated jobs while stat
 
 <p>Accepting an assistant's closing summary or a bare HTTP accepted status as proof of delivery falls into metric fixation. Michal Orzechowski, Renata G. Slota, and Jacek Kitowski tested this gap by injecting network delays into a live multi-vendor data service.<sup><a href="#fn3">3</a></sup> Self-reporting agents marked late jobs as complete and discarded valid runs that beat the deadline.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Scalable oversight requires separating the worker from the referee. Replacing agent self-reports with execution-grounded service agreements monitored by an independent control plane eliminated false completions in their trials and closed ambiguous runs honestly as unverified.<sup><a href="#fn3">3</a></sup> Broader platform evaluations such as Jichao Li's eight-dimension <code>DelegateEval</code> suite extend those runtime checks across service discovery, skill retention, reliability, and net task value.<sup><a href="#fn4">4</a></sup></p>
+<p>Good oversight separates the worker from the referee. In those trials, replacing self-reports with an independent control plane that checks execution-grounded service agreements eliminated false completions.<sup><a href="#fn3">3</a></sup> Ambiguous runs were closed honestly as unverified.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Real methodological limits still constrain all three mechanisms. Acharya's correlation spine and mid-flight budget caps were validated on simulated workloads where a 2 to 4 percent false-pause rate still interrupts legitimate heavy jobs.<sup><a href="#fn1">1</a></sup> Lisanne Bainbridge's work on automation deskilling points to a related hazard: dropping an operator cold into a paused call graph invites rubber-stamp clicks unless the screen displays a clear state diff.</p>
+<p>Broader platform evaluations take a similar view. Jichao Li's eight-dimension <code>DelegateEval</code> suite extends runtime checks across service discovery, skill retention, reliability, and net task value.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Shajari's continuous epoch broker has likewise been tested primarily in single-domain labs rather than federated clinic or municipal APIs where uncooperative servers strip headers or forge webhooks.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> Composing per-errand accounting, expiring authority epochs, and external outcome checks without swamping users remains an open design problem for human agency, explored in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>Real methodological limits still constrain all three mechanisms. Acharya's correlation spine and mid-flight budget caps were validated on simulated workloads, where a 2 to 4 percent false-pause rate still interrupts legitimate heavy jobs.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Lisanne Bainbridge's work on automation deskilling points to a related hazard. Dropping a human operator cold into a paused call graph invites rubber-stamp clicks unless the screen shows a clear before-and-after diff.</p>
+
+<p>Shajari's continuous epoch broker has also been tested mainly in single-domain labs.<sup><a href="#fn2">2</a></sup> Real clinic or municipal APIs are messier, with uncooperative servers that strip headers or forge webhooks.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+
+<p>Putting per-errand accounting, expiring permissions, and external outcome checks together without swamping people remains an open design problem. You can explore how those pieces interact in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
 <p class="muted">Related reading: <a href="/blog/who-gets-credit-for-upkeep/">Who gets credit for upkeep</a>, <a href="/blog/when-the-middleman-pads-the-meter/">When the middleman pads the meter</a>, <a href="/blog/power-on-loan-not-owned/">Power on loan, not owned</a>, and <a href="/blog/when-an-agent-forgets-who-said-what/">When an agent forgets who said what</a>.</p>
 
