@@ -28,7 +28,11 @@ lede: Looking inside a neural network shows which concepts an AI model lights up
 
 <h2>Packed axes and the probe trap</h2>
 
-<p>Think about an old brass pocket watch. Each gear tooth sits on its own metal wheel, so if you want to know whether the second hand will jump, you trace the push straight down the gear train. Neural models don't have enough room to work like that, because they pack far more ideas into each layer than they have separate axes to store them. Researchers call this representation superposition: thousands of things share the same tight directions and bump into each other when nearby ideas fire at once.<sup><a href="#fn5">5</a></sup> When David Chanin and co-authors tested sparse autoencoders on nested words, they found feature absorption, where a child token eats up the direction for a parent rule so the general probe stays dark right when we expect it to fire.<sup><a href="#fn5">5</a></sup></p>
+<p>Think about an old brass pocket watch. Each gear tooth sits on its own metal wheel, so if you want to know whether the second hand will jump, you trace the push straight down the gear train.</p>
+
+<p>Neural models don't have enough room to work like that. They pack far more ideas into each layer than they have separate axes to store them. Researchers call this representation superposition: thousands of ideas share the same tight directions and bump into each other whenever related concepts fire at once.<sup><a href="#fn5">5</a></sup></p>
+
+<p>That crowding breaks simple probes in surprising ways. When David Chanin and co-authors tested sparse autoencoders on nested words, they found feature absorption. A specific word ends up swallowing the signal meant for its broader category, so the general probe stays dark right when you expect it to light up.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Push hard on an internal probe and things get worse. Once a probe score is used to punish a model during training or block it live, Goodhart's law kicks in because the probe becomes a target to route around. That's the gap between inner alignment (what hidden goals form inside the weights) and outer alignment (what outside rules the agent actually meets).</p>
 
@@ -38,19 +42,23 @@ lede: Looking inside a neural network shows which concepts an AI model lights up
 
 <h2>What crosses the wire under a capability lease</h2>
 
-<p>Economists ran into this problem decades before modern chat models were built. In 1979, Bengt Holmström proved that when work crosses a principal-agent split under information asymmetry, hidden inner effort creates moral hazard: we can't write an incentive-compatible deal on private thoughts, only on outside receipts neither side is able to fake.<sup><a href="#fn8">8</a></sup></p>
+<p>Economists ran into this problem decades before modern chat models were built. In 1979, Bengt Holmström studied what happens when one person hires another to act on their behalf without being able to see how hard they are actually trying. That gap in what each side can observe creates moral hazard. You can't write a reliable deal based on private thoughts or hidden effort; you can only tie authority to outside receipts neither side can fake.<sup><a href="#fn8">8</a></sup></p>
 
-<p>So what happens when a personal AI agent bound only to you under an information fiduciary duty of loyalty pays an invoice for you? If the agent keeps your open bank login and relies on text prompts to behave, a rigged PDF can run a prompt injection and hijack that standing power. Dimitrios Stamatios Bouras, Yihan Dai, and Sergey Mechtaev show why authority can't live in a text string: an outer wrapper has to mint a typed capability lease locked to one payee and a two-minute clock, building on Mark Miller, Chip Morningstar, and Bill Frantz's financial capability rules.<sup><a href="#fn9">9</a></sup> When two agents talk, strict instruction hierarchy pipes with taint tracking keep raw invoice data walled off from live tool commands.<sup><a href="#fn9">9</a></sup></p>
+<p>So what happens when a personal AI agent, bound solely to you by a fiduciary duty of loyalty, pays an invoice? If the agent holds your open bank login and only relies on text prompts to behave, a rigged PDF can slip in hidden instructions and hijack that standing access.</p>
+
+<p>Dimitrios Stamatios Bouras, Yihan Dai, and Sergey Mechtaev show why real authority can't live inside a text string. Instead, an outer wrapper mints a typed capability lease locked to one payee and a two-minute clock, building on financial capability rules from Mark Miller, Chip Morningstar, and Bill Frantz.<sup><a href="#fn9">9</a></sup></p>
+
+<p>When two agents talk, the same boundary has to hold between reading and acting. Strict instruction pipes with taint tracking tag raw invoice text as untrusted data, keeping it walled off from live tool commands.<sup><a href="#fn9">9</a></sup></p>
 
 <p>Every tool call that passes that gate is hashed into an append-only Merkle tree kept outside the model's reach, using the open log design Ben Laurie built for Certificate Transparency while fake canary files are planted nearby to catch stray reads.<sup><a href="#fn10">10</a></sup></p>
 
-<p>Those receipts shouldn't flow one way from regular people up to a closed vendor cloud. Old unilateral privacy tried to keep us safe by blinding sensors or hiding files, which mostly let big platforms hoard dark data behind locked doors. When our personal agents deal with each other on a shared log, they can trade proofs at machine speed under mutual net-zero transparency, matching mutual information on both sides so nobody gets a one-way peek while big physical moves wait behind hardware timers and spot replay checks.</p>
+<p>Those receipts shouldn't flow one way from regular people up to a closed vendor cloud. Old unilateral privacy tried to keep us safe by blinding sensors or hiding files, which mostly let big platforms hoard dark data behind locked doors. When our personal agents deal with each other on a shared log, they can trade proofs at machine speed under mutual net-zero transparency. Each side shares the same amount of information so nobody gets a one-way peek, while big physical moves still wait behind hardware timers and spot replay checks.</p>
 
 <h2>When clean receipts crowd out human judgment</h2>
 
 <p>We should be plain about what outside receipts don't fix. A signed Merkle root proves which rule was run and which capability lease backed it, yet it never proves a city rule or clinic rule was fair to start with. Bad policy run inside a tight box still gives people bad results with neat receipts.</p>
 
-<p>There's also a hard tension sitting right between institutional legibility and everyday human care. When clinics or city benefit desks log every small step into permanent receipt trails, workers drift into metric fixation. Staff feel pushed to pick whatever path leaves the cleanest receipt instead of using unlogged tacit knowledge to help an odd family appeal, feeding automation bias and slow deskilling even when every hash checks out.</p>
+<p>There's also a hard tension sitting between clean records and everyday human care. When clinics or city benefit desks log every small step into permanent receipt trails, workers drift into metric fixation. Staff feel pushed to pick whatever path leaves the neatest paper trail instead of using hard-earned judgment on an unusual family appeal. Over time, that breeds automation bias and slow deskilling even when every hash checks out.</p>
 
 <p>We can't throw away inner probes either. Before our own local agent ever asks for an outside capability lease, we still want sparse feature tools to see how it packs habits during offline study at home. How do we keep automated power legible at the wire without freezing human workers into box-ticking? We don't think anyone has cracked that yet. You can read how <a href="/blog/power-on-loan-not-owned/">short-lived capability leases</a> and <a href="/blog/who-is-actually-acting/">signed delegation receipts</a> lock down live tools, or trace calls yourself in <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p>
 
