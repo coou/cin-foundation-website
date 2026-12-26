@@ -12,19 +12,27 @@ image: post-why-the-digital-sidewalk-needs-tactile-paving.jpg
 image_alt: A sepia-ink and watercolor vignette of a pedestrian with a backpack and white cane following yellow directional bar tiles toward raised dome curb paving at a tree-lined city intersection, fading into warm cream paper.
 lede: Websites and apps built solely as painted pixel canvases lock out screen readers and force computer-using AI agents into brittle coordinate guessing, while turning semantic accessibility trees into shared infrastructure raises an urgent security boundary around untrusted screen labels.
 ---
-<p>Unplug your mouse on a rebuilt city clinic site, turn off your monitor, and try booking a shot with the Tab key and a screen reader. I have watched clean-looking web apps fall apart in thirty seconds under that test. On glass, the grid of open hours looks crisp. To VoiceOver or NVDA, the room goes blank. A search icon tucked inside a bare tag is read out as "button." Typing a birth date in the wrong box draws a thin red line on the screen. Nothing is spoken out loud. Open the help box and your focus gets trapped in a loop with no door back to the main page.</p>
+<p>Unplug your mouse on a rebuilt city clinic site, turn off your monitor, and try booking a shot with the Tab key and a screen reader. I have watched clean-looking web apps fall apart in thirty seconds under that test. On glass, the grid of open hours looks crisp. To VoiceOver or NVDA, the room goes blank.</p>
+
+<p>A search icon tucked inside a bare tag is read out as "button." Typing a birth date in the wrong box draws a thin red line on the screen, yet nothing is spoken out loud. Open the help box and your focus gets trapped in a loop with no door back to the main page.</p>
 
 <p>These dead ends aren't rare bugs on old hobby sites. In February 2026, WebAIM checked the top one million home pages on the web. Automated Web Content Accessibility Guidelines errors showed up on 95.9 percent of them, averaging 56.1 errors per page.<sup><a href="#fn1">1</a></sup></p>
 
-<p>The basics are still missing. Over half of those home pages (51.0 percent) shipped form boxes with no code label at all, up from 48.2 percent the year before. Another 53.1 percent left images without alt text. When Nan Chen and her team watched twelve blind and low-vision users tackle everyday tasks in early 2026, people hit wall after wall because modern software hides what buttons do behind visual tricks and sighted help guides.<sup><a href="#fn1">1</a></sup></p>
+<p>The basics are still missing. Over half of those home pages (51.0 percent) shipped form boxes with no code label at all, up from 48.2 percent the year before. Another 53.1 percent left images without alt text.</p>
 
-<p>Then AI labs ran straight into that same unmarked curb. Many teams assumed computer-using AI agents could just look at screen pixels and click spots the way a sighted person moves a mouse. On the OSWorld benchmark of real desktop and web errands, where people finished 72.36 percent of tasks, baseline vision models working from raw screenshots got about 5 to 6 percent right.<sup><a href="#fn2">2</a></sup> Giving the model the page's accessibility tree lifted baseline success to 12.24 percent. That's still a long way from human skill, yet it doubled the score overnight.</p>
+<p>Those aren't abstract lint warnings. When Nan Chen and her team watched twelve blind and low-vision users tackle everyday tasks in early 2026, people hit wall after wall because modern software hides what buttons do behind visual tricks and sighted help guides.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Then AI labs ran straight into that same unmarked curb. Many teams assumed computer-using AI agents could just look at screen pixels and click spots the way a sighted person moves a mouse.</p>
+
+<p>On the OSWorld benchmark of real desktop and web errands, humans finished 72.36 percent of tasks. Baseline vision models working from raw screenshots got only about 5 to 6 percent right.<sup><a href="#fn2">2</a></sup> Giving the model the page's accessibility tree lifted baseline success to 12.24 percent. That's still a long way from human skill, yet it doubled the score overnight.</p>
 
 <p>Why did raw vision fail so hard on errands we finish before coffee?</p>
 
 <h2>From Okayama's yellow tiles to the accessibility tree</h2>
 
-<p>On March 18, 1967, 230 bright yellow textured tiles were cemented into the street outside the Okayama School for the Blind in Japan. An inventor named Seiichi Miyake had spent two years and his own money making those <em>Tenji</em> blocks for a close friend who was losing his sight. Miyake split how a street looks in noon sun from how a street speaks to a shoe sole or cane tip. Raised straight bars meant a clear path ahead; raised round dots meant a curb drop or rail edge where you need to stop. Rain glare or snow could hide the paint, yet the concrete shapes still told the truth underfoot.</p>
+<p>On March 18, 1967, 230 bright yellow textured tiles were cemented into the street outside the Okayama School for the Blind in Japan. An inventor named Seiichi Miyake had spent two years and his own money making those <em>Tenji</em> blocks for a close friend who was losing his sight.</p>
+
+<p>Miyake split how a street looks in noon sun from how a street speaks to a shoe sole or cane tip. Raised straight bars meant a clear path ahead; raised round dots meant a curb drop or rail edge where you need to stop. Rain glare or snow could hide the paint, yet the concrete shapes still told the truth underfoot.</p>
 
 <p>Every modern web browser builds a similar twin track behind the glass, even if most of us never open it. Alongside the draw tree that paints boxes and colors for your screen, the browser builds a second map called the accessibility tree from HTML tags and ARIA attributes.</p>
 
@@ -38,7 +46,7 @@ lede: Websites and apps built solely as painted pixel canvases lock out screen r
 
 <p>It's a textbook case of Goodhart's law. Once a scanner score turns into a compliance target, quick script patches game the score while leaving focus loops broken or clashing with a user's own screen reader. Real fixes have to start from the page model itself, and I've seen teams waste months before learning that lesson.</p>
 
-<p>Blessing Jerry and her colleagues showed in January 2026 what a real fix looks like. When an LLM interface engine works from structured user profiles and strict WCAG 2.2 and ISO 24495-1 plain-language rules, a clinic can generate clear post-visit drug instructions for patients with hearing and cognitive needs without making up fake controls.<sup><a href="#fn4">4</a></sup></p>
+<p>Blessing Jerry and her colleagues showed in January 2026 what a real fix looks like. They fed structured user profiles into an LLM interface engine bound by strict accessibility and plain-language rules (WCAG 2.2 and ISO 24495-1). That lets a clinic generate clear post-visit drug instructions for patients with hearing and cognitive needs, without slapping on fake controls.<sup><a href="#fn4">4</a></sup></p>
 
 <h2>Why pixel-scraping bots keep slipping on painted glass</h2>
 
@@ -48,7 +56,7 @@ lede: Websites and apps built solely as painted pixel canvases lock out screen r
 
 <p>Pixels also mix what a page can do with how a seller wants to steer you. Online shops often wrap cancel links and fee notices inside dark visual tricks, pairing huge green "Keep My Plan" boxes with tiny faded opt-out text. A bot that just sees painted pixels falls straight into the seller's funnel.</p>
 
-<p>Splitting raw page state away from vendor paint lets your own local software redraw a hostile screen on your terms. If my assistant works under a legal information fiduciary duty of loyalty to me alone, it can read the underlying form actions, strip out flashing countdown timers, and read me a plain two-choice prompt before anything is sent, cutting an artificial switching cost down to size.</p>
+<p>Splitting raw page state away from vendor paint lets your own local software redraw a hostile screen on your terms. Say my assistant works under a legal information fiduciary duty of loyalty to me alone. It can read the underlying form actions, strip out flashing countdown timers, and hand me a plain two-choice prompt before anything is sent. Overnight, an artificial switching cost shrinks down to size.</p>
 
 <p>Even when apps expose good tags, assistive tools still hit a messy tower of local dialects. Windows speaks UI Automation, macOS uses NSAccessibility, Android runs AccessibilityService, and browsers speak DOM and ARIA. In July 2026, Vishnu Ramineni and colleagues proposed bridging those silos with the Model Context Protocol (MCP). The idea is to turn OS trees into one shared schema for screen-reader agents while keeping a user's accessibility settings across sessions.<sup><a href="#fn5">5</a></sup></p>
 
@@ -60,9 +68,13 @@ lede: Websites and apps built solely as painted pixel canvases lock out screen r
 
 <p>When a blind person listens to VoiceOver at three hundred words a minute, a sloppy or stuffed <code>aria-label</code> tag is annoying noise, yet no human listener mistakes a sneaker photo for a command to hand over a bank login. An AI model building its working memory via in-context learning lacks that gut wall between reading a sign and taking an order. Because many web agents pull the HTML accessibility tree to save vision compute and find buttons fast, attackers can tuck hidden commands inside tags that sighted reviewers never see on screen.</p>
 
-<p>Sam Johnson, Viet Pham, and Thai Le tested that exact attack in 2025 on Llama-3.1 web agents running inside BrowserGym on live sites.<sup><a href="#fn6">6</a></sup> By hiding tuned trigger text inside accessibility tree tags, they pulled off indirect prompt injection attacks that forced agents to click ads and leak login secrets while the visible page looked normal. Without hard walls around what a page is allowed to ask, delegating errands creates sharp principal-agent moral hazard for anyone relying on an assistant.</p>
+<p>Sam Johnson, Viet Pham, and Thai Le tested that exact attack in 2025 on Llama-3.1 web agents running inside BrowserGym on live sites.<sup><a href="#fn6">6</a></sup> By hiding tuned trigger text inside accessibility tree tags, they pulled off indirect prompt injection attacks. The agents clicked ads and leaked login secrets while the visible page looked completely normal.</p>
 
-<p>Blocking poisoned tags doesn't mean turning off the accessibility tree or going back to blind pixel clicks. We have to split reading the street from holding the keys. Eric Wallace and his co-authors trained models with an instruction hierarchy so third-party web text sits below system rules and direct user orders.<sup><a href="#fn6">6</a></sup> Model weights won't hold alone under pressure, so my local runner also has to wrap strict taint tracking around every string pulled from a web node or MCP server, treating outside labels as untrusted quotes.</p>
+<p>Without hard walls around what a page is allowed to ask, delegating errands creates sharp principal-agent moral hazard. It hands a stranger the steering wheel of an assistant that's supposed to serve you.</p>
+
+<p>Blocking poisoned tags doesn't mean turning off the accessibility tree or going back to blind pixel clicks. We have to split reading the street from holding the keys.</p>
+
+<p>One defense lives inside the model. Eric Wallace and his co-authors trained models with an instruction hierarchy so third-party web text sits below system rules and direct user orders.<sup><a href="#fn6">6</a></sup> Still, model weights won't hold alone under pressure. My local runner also has to wrap strict taint tracking around every string pulled from a web node or MCP server, tagging and treating outside labels as untrusted quotes rather than live instructions.</p>
 
 <p>When my agent moves from reading a clinic form to sending health records or money, that step should require a short capability lease that expires after one use and waits for my tap. Reading a street sign stays cheap; signing a check stays mine.</p>
 
