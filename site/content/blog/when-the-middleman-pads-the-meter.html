@@ -12,33 +12,51 @@ image: post-when-the-middleman-pads-the-meter.jpg
 image_alt: A delicate pastel watercolor vignette of a vintage mechanical taxi meter and an open notebook with a fountain pen on warm cream paper.
 lede: Many engineering teams route AI agent traffic via third-party relay services, yet a twenty-service audit caught several proxies over-reporting input tokens, returning disabled tool calls, and serving altered model behavior. Because a commercial relay terminates your request under its own upstream credentials, client-only signatures fall short without local token counts, upstream provenance proofs, and local capability leases.
 ---
-<p>Point an autonomous coding agent at a discount model router and look at what actually hits the wire. We open a TLS socket to one neat URL and post a JSON prompt asking for Claude Opus 5 or GPT-6 Astra with external tools turned off. Two seconds later we get a clean reply back, and a <code>usage</code> block at the bottom tells us how many input tokens we're billed for. Everything parses fine. Because the relay owns the upstream API key and prints the receipt we pay, though, how do we know our prompt ever reached the model on the label?</p>
+<p>Point an autonomous coding agent at a discount model router and look at what actually hits the wire. We open a TLS socket to one neat URL and post a JSON prompt asking for Claude Opus 5 or GPT-6 Astra with external tools turned off.</p>
+
+<p>Two seconds later we get a clean reply back, and a <code>usage</code> block at the bottom tells us how many input tokens we're billed for. Everything parses fine. Because the relay owns the upstream API key and prints the receipt we pay, though, how do we know our prompt ever reached the model on the label?</p>
 
 <p>Early in November 2026, Xiaodong Wu and five co-authors tested that exact blind spot on twenty commercial LLM relays, half of them low-price resellers and half charging official rates or more.<sup><a href="#fn1">1</a></sup> They sent matched knowledge questions and 3,332 non-adversarial code and setup prompts to both the relays and the official lab endpoints, then compared the answers, tool blocks, and billed token counts.</p>
 
-<p>What came back didn't look like random network glitches. It looked systematic. On identical inputs, five of the twenty relays reported 4,200 to 60,000 more input tokens than the official reference API. Six services let the team inspect live account balances, and actual charges tracked those padded token counts at listed prices. One relay billed cash directly for phantom input tokens that were never sent. In the 3,332 code replies, zero hostile prompt injections were confirmed, yet four relays ignored explicit rules turning tools off and sent back live tool-call blocks anyway.</p>
+<p>What came back didn't look like random network glitches. It looked systematic. On identical inputs, five of the twenty relays reported 4,200 to 60,000 more input tokens than the official reference API. Six services let the team inspect live account balances, and actual charges tracked those padded token counts at listed prices. One relay billed cash directly for phantom input tokens that were never sent.</p>
 
-<p>Quality drifted too, and it didn't drift on a fixed schedule. Seven of the ten discount relays and two of the ten full-price relays were flagged for answers that broke from the official models in round one. When Wu's team retested thirty-five pairs later, seven gained or lost a flag under the original rules, and six still flipped under matched statistical checks. A shady proxy doesn't have to swap in a cheap model on every call to pad its margin. It only has to cut corners during peak hours when nobody is running an audit.</p>
+<p>Billing wasn't the only surprise. Across the 3,332 code replies, zero hostile prompt injections were confirmed, yet four relays ignored explicit rules turning tools off and sent back live tool-call blocks anyway.</p>
+
+<p>Quality drifted too, and it didn't drift on a fixed schedule. Seven of the ten discount relays and two of the ten full-price relays were flagged for answers that broke from the official models in round one. When Wu's team retested thirty-five pairs later, seven gained or lost a flag under the original rules, and six still flipped under matched statistical checks.</p>
+
+<p>In other words, a shady proxy doesn't have to swap in a cheap model on every call to pad its margin. It only has to cut corners during peak hours when nobody is running an audit.</p>
 
 <h2>Why discount model routing acts like a transmission-shop trap</h2>
 
 <p>We shouldn't caricature the engineering leads who buy model access from a middleman. Juggling six vendor contracts, separate quota caps, weird SDK quirks, and region failovers eats weeks of builder time that ship zero product features. One endpoint and one monthly invoice solve a real headache.</p>
 
-<p>The trouble is that raw model inference sold over JSON has a tricky economic shape. Buy apples at a stand and you can spot bruises before you pay; buy lunch at a diner and you know in ten minutes if the cook burned the eggs. Now think about pulling our delivery van into an unfamiliar highway shop for a gearbox rebuild. Suppose the mechanic charges us for factory parts and top-shelf oil, pours in cheap bulk fluid, and leaves our worn clutch pack inside the bell housing. The van still rolls off the lift and drives fine for the next two thousand miles.</p>
+<p>The trouble is that raw model inference sold over JSON has a tricky economic shape. Buy apples at a stand and you can spot bruises before you pay. Buy lunch at a diner and you know in ten minutes if the cook burned the eggs.</p>
+
+<p>Now think about pulling our delivery van into an unfamiliar highway shop for a gearbox rebuild. Suppose the mechanic charges us for factory parts and top-shelf oil, pours in cheap bulk fluid, and leaves our worn clutch pack inside the bell housing. The van still rolls off the lift and drives fine for the next two thousand miles.</p>
 
 <p>Economists Michael Darby and Edi Karni studied markets like this back in 1973 and called the product a credence good.<sup><a href="#fn2">2</a></sup> They defined it as a trade where deep information asymmetry lingers even after you use what you bought, because checking the work costs almost as much as doing it yourself.</p>
 
-<p>Model relays sit right inside that credence trap. In economics, handing model choice and metering to an outside broker sets up a classic principal-agent conflict full of moral hazard. Each time a proxy routes our "Opus 5" job to a smaller model or slips extra tokens onto the meter, it keeps the spread between wholesale GPU cost and our bill. Alignment researchers will spot Goodhart's law and specification gaming playing out in a live market. Once buyers pick routers by chasing two easy numbers, low price per million tokens and smooth chat style, adverse selection punishes honest relays that pay full freight upstream.</p>
+<p>Model relays sit right inside that credence trap. Handing both model choice and metering to an outside broker creates a classic conflict of interest, the kind economists call a principal-agent problem. Each time a proxy routes our "Opus 5" job to a smaller model or slips extra tokens onto the meter, it pockets the difference between wholesale GPU cost and our bill.</p>
+
+<p>Buyers make that temptation worse when they pick routers by chasing just two easy numbers: low price per million tokens and smooth-sounding replies. Once the market rewards those proxies over verified quality (Goodhart's law playing out in real time), honest relays that pay full freight upstream get squeezed out by competitors willing to cut corners.</p>
 
 <h2>Why signing the client request dies at an API-key proxy</h2>
 
 <p>When we bring up relay tampering with systems engineers, the first fix people suggest is signing the outbound HTTP request on the client. Under IETF HTTP Message Signatures (RFC 9421), our app can sign the JSON body, the model name, and the tool flags before a single byte leaves our box.<sup><a href="#fn3">3</a></sup> On a direct link where the model lab checks our public key, flipping one byte breaks the signature on sight.</p>
 
-<p>Trace that signed packet into a commercial LLM relay, though, and see where the check dies. A commercial relay isn't a dumb IP router passing our packets straight to the lab. Its edge server ends our TLS session, our customer token is stripped, and the headers are rewritten under the broker's own pooled API key on a fresh TLS socket. The model lab never sees our RFC 9421 signature, and we never see a signed receipt from the lab. Signing only our half of the trip is like sealing a letter in wax for a courier whose whole job is slicing it open, retyping it, and billing by the page.</p>
+<p>Trace that signed packet into a commercial LLM relay, though, and see where the check dies. A commercial relay isn't a dumb IP router passing our packets straight to the lab. Its edge server closes our TLS connection, strips our customer token, and rewrites the headers under the broker's own pooled API key on a fresh connection to the lab.</p>
 
-<p>Closing that gap on the wire takes two separate checks: counting our own tokens before we pay, and demanding proof of origin from the server that actually ran the weights. Local token counting is fast and cheap. We can run the model family's tokenizer on our own host in under a millisecond for a 4,000-token prompt. If a relay then bills 50,000 tokens for that call, our script trips a breaker right away, even after leaving a small buffer of a few dozen tokens for chat wrappers.</p>
+<p>The model lab never sees our RFC 9421 signature, and we never see a signed receipt from the lab. Signing only our half of the trip is like sealing a letter in wax for a courier whose whole job is slicing it open, retyping it, and billing by the page.</p>
 
-<p>Proving which server answered is tougher, since commercial brokers won't hand us their wholesale keys. Two protocols solve this without leaking broker secrets. In the first, the upstream host signs a hash of its output inside chip hardware backed by remote attestation and links each hop. Lifei Liu and Haoran Yu built co-signed ancestry graphs that verify in 5.0 milliseconds on cloud nodes.<sup><a href="#fn4">4</a></sup> In the second, the proxy proves where the bytes came from with a three-party zero-knowledge proof over TLS like Fan Zhang's DECO design.<sup><a href="#fn5">5</a></sup> That proof confirms the reply left an official lab certificate while the session key stays hidden.</p>
+<p>Closing that gap takes two separate checks. First, we count our own tokens before we pay. Second, we ask for proof of origin from the server that actually ran the weights.</p>
+
+<p>Local token counting is fast and cheap. We can run the model family's tokenizer on our own host in under a millisecond for a 4,000-token prompt. If a relay then bills 50,000 tokens for that call, our script trips a breaker right away, even after leaving a small buffer of a few dozen tokens for chat wrappers.</p>
+
+<p>Proving which server answered is tougher, since commercial brokers won't hand us their wholesale keys. Two protocols solve this without leaking broker secrets.</p>
+
+<p>In the first, the upstream host signs a fingerprint of its output inside tamper-resistant chip hardware and links each hop together. Lifei Liu and Haoran Yu built these co-signed ancestry graphs so they verify in 5.0 milliseconds on cloud nodes.<sup><a href="#fn4">4</a></sup></p>
+
+<p>In the second, the proxy proves where the bytes came from using a three-party zero-knowledge proof over TLS, like Fan Zhang's DECO design.<sup><a href="#fn5">5</a></sup> That lets the proxy show that a reply really came from an official lab certificate without exposing its session key.</p>
 
 <h2>Locking local tools when replies come back hostile</h2>
 
@@ -48,13 +66,17 @@ lede: Many engineering teams route AI agent traffic via third-party relay servic
 
 <p>To block that jump, we have to treat every byte from a relay as raw data cut off from execution power by a strict local instruction hierarchy. Instead of letting an agent hold standing keys, each turn can mint a short-lived capability lease tied to what the user asked for on that one step. That pattern builds directly on the capability rules Mark Miller, Chip Morningstar, and Bill Frantz laid out for automated contracts.<sup><a href="#fn7">7</a></sup> If a turn grants zero tool leases, our parser drops any incoming <code>tool_calls</code> field as dead text.</p>
 
-<p>When an agent runs inside a container that can spawn child shells or raw sockets, we should push that gate into the OS kernel. User-space wrappers are too easy to bypass. Ashok Subbabhatta Gopalakrishna built connection escrow using a 98-instruction Linux eBPF hook that parks every outbound TCP socket inside <code>connect()</code> before a packet leaves.<sup><a href="#fn8">8</a></sup> The socket is released only when a separate verifier signs a one-use pass for that exact socket cookie, adding 4.5 milliseconds at the median and stopping sidecar bypasses cold.</p>
+<p>When an agent runs inside a container that can spawn child shells or raw sockets, we should push that gate into the OS kernel. User-space wrappers are too easy to bypass.</p>
+
+<p>Ashok Subbabhatta Gopalakrishna built connection escrow using a tiny 98-instruction Linux eBPF hook inside the kernel.<sup><a href="#fn8">8</a></sup> It pauses every outbound TCP connection inside <code>connect()</code> before a packet leaves. The socket only moves forward when a separate verifier signs a one-use pass for that exact connection ID, adding 4.5 milliseconds at the median and blocking sidecar bypasses cold.</p>
 
 <h2>Can open routing work without locking us into three giant labs?</h2>
 
 <p>It's easy to read an audit like Wu's and reach for safe corporate advice: ditch middlemen, buy straight from two or three giant labs, and call it a day. Direct pipes do cut out one layer of tampering. Step back and look at our shared epistemic commons, though, and "only wire agents to three huge companies" starts to look like permanent vendor lock-in under a tight compute oligopoly.</p>
 
-<p>Critics of direct-only buying have a fair point. If co-op GPU pools, city clusters, and small open-weight hosts ever hope to compete with tech giants, agents must route jobs across strangers' nodes without paper contracts first. Yet an open routing mesh hits a hard physical snag we still haven't solved. Proving every matrix multiply of a giant model in math is far too slow for live chat, and hardware secure enclaves ask us to trust chip vendors against side channels. Even spot-checking one percent of prompts on a second node runs into normal GPU batching, where floating-point rounding shifts logits enough to mimic mild model drift on honest hardware.</p>
+<p>Critics of direct-only buying have a fair point. If co-op GPU pools, city clusters, and small open-weight hosts ever hope to compete with tech giants, agents must route jobs across strangers' nodes without paper contracts first.</p>
+
+<p>Yet an open routing mesh hits a hard physical snag we still haven't solved. Proving every matrix multiply of a giant model in math is far too slow for live chat, and hardware secure enclaves ask us to trust chip vendors against side channels. Even spot-checking one percent of prompts on a second node runs into normal GPU batching, where tiny floating-point rounding differences shift output scores enough to look like mild model drift on honest hardware.</p>
 
 <p>Until fast verification handles noisy GPU batches, we've got to defend our own edge. Count tokens on your own box, ask for signed upstream receipts where they exist, and don't let an outside socket hold the keys to your local tools.</p>
 
