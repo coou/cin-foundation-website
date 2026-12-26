@@ -1,14 +1,14 @@
 ---
 title: Sensor & Mutual Ledger Wind Tunnel
-heading: Cross-checking unblinded physical sensors and negotiating mutual net-zero transparency.
+heading: Cross-checking unblinded physical sensors under mutual net-zero transparency.
 eyebrow: Labs · Wind Tunnel
-description: Interactive red-team simulation testing why single-sensor digital signatures fail against physical spoofing, and how unblinded cross-modal sensor fusion and mutual net-zero ledger receipts stop both spoofing and one-way extraction.
-reader: Curious readers, builders, safety researchers, and policy staff testing how open sensor corroboration and mutual net-zero transparency work together.
-takeaway: Why a valid hardware signature does not guarantee an honest physical reading, and how cross-checking separate unblinded sensors drops failure rates from 81.9 percent to 0.05 percent with zero unreciprocated extraction.
+description: Interactive workbench testing why hardware signatures fail against upstream physical spoofing, and how cross-modal sensor fusion and mutual net-zero ledger receipts stop both spoofing and one-way extraction.
+reader: Curious readers, builders, safety researchers, and policy staff testing how open sensor checks and mutual net-zero transparency hold up under fault stress.
+takeaway: A valid hardware signature proves chip custody after digitization, not physical truth; cross-checking separate sensors, random spot checks, and independent lineages cuts simulated faults from 81.9 percent to 0.05 percent.
 template: page
 layout: wide
 section: labs
-lede: A digital signature proves which chip signed a number, yet physical light or sound can still be faked beforehand. Adjust the safeguards below to test six real fault modes across open sensor fleets and mutual net-zero ledger boundaries.
+lede: A hardware signature tells you which chip signed a number, not whether light, heat, or sound was tampered with beforehand. Move the controls below to test six sensor and boundary fault modes against response curves fitted to our 2,000-trial red-team suite.
 ---
 <section class="wrap">
 <style>
@@ -408,16 +408,17 @@ lede: A digital signature proves which chip signed a number, yet physical light 
 </style>
 
 <div class="prose wrap-narrow" style="margin-bottom:32px">
-  <p class="big">Why a valid hardware signature does not guarantee an honest physical reading, and how cross-checking separate sensors drops failure rates from 81.9 percent to 0.05 percent with zero private diary bytes exposed. Imagine a cold-storage delivery van carrying vaccines across town. A tamper-proof chip on the thermometer signs every reading, yet someone taped a warm coin beside a cool pack right over the probe.</p>
-  <p>The digital signature is genuine, and the vaccines still spoil. Across physical rooms, roads, and clinics, trusting a single hardware signature fails whenever a signal is faked before digitization, whenever software spots a scheduled inspection, or whenever four cameras share one buggy vendor update.</p>
-  <p>We ran 2,000 simulated fault trials across eight attack and bias scenarios to test how independent sensor channels, random spot checks, and local diary boundaries hold up together.</p>
+  <p class="big">In 2020, hospital doctors in Michigan found that finger-clip pulse oximeters missed low blood oxygen three times as often in Black patients as in white ones.<sup><a href="#fn4">4</a></sup></p>
+  <p>Nobody hacked those clips. Every light diode fired on time, and a signing chip wired onto the board would have stamped each reading as real. Three years earlier, engineers pulling apart diesel car controllers found code that spotted lab steering drills and ran clean only when a test was scheduled.<sup><a href="#fn2">2</a></sup></p>
+  <p>Why do both bugs look so familiar to anyone who builds field gear? Because a chip signature starts only after light, heat, or sound is turned into bits. The key never sees the room. When code treats a signed log as real truth, we get what sociologists call legibility blindness, which means software trusts neat numbers while missing the physical world around the probe.</p>
+  <p>We built this wind tunnel so we could test that seam in the open. I want to be blunt about what runs in your browser. The sliders below plot smooth curves fitted to our offline 2,000-trial Python run, instead of drawing 2,000 live trials on each drag. Pull the controls down to one signed sensor and watch where blind trust fails.</p>
 </div>
 
 <section class="sim-panel" id="sim-panel-sensor" aria-labelledby="sim-sensor-heading">
   <div class="sim-panel-head prose">
-    <p class="eyebrow">Red-Team Workbench · 2,000 Monte Carlo Trials</p>
-    <h2 id="sim-sensor-heading">Cross-checking physical sensors while sealing your personal diary</h2>
-    <p>Compare naive single-sensor signature trust against independent physical channels,<sup><a href="#fn1">1</a></sup> unscheduled spot checks,<sup><a href="#fn2">2</a></sup> and separate hardware lineages.<sup><a href="#fn3">3</a></sup> Raw life logs stay encrypted on your own device for you and your personal assistant alone, while fair uncertainty routing<sup><a href="#fn4">4</a></sup> and compact sequence proofs<sup><a href="#fn5">5</a></sup> verify public claims.</p>
+    <p class="eyebrow">Red-Team Workbench · Curves Fitted to 2,000 Offline Trials</p>
+    <h2 id="sim-sensor-heading">Testing unblinded sensor checks and mutual ledger boundaries</h2>
+    <p>Compare single-signature trust against independent physical channels<sup><a href="#fn1">1</a></sup> and random spot checks.<sup><a href="#fn2">2</a></sup> Add separate hardware lineages<sup><a href="#fn3">3</a></sup> while raw local logs are kept sealed at home, and use fair uncertainty routing<sup><a href="#fn4">4</a></sup> with compact sequence proofs<sup><a href="#fn5">5</a></sup> to check public claims without one-way extraction.</p>
   </div>
 
   <div class="sim-presets" role="group" aria-label="Preset sensor safeguard regimes">
@@ -444,7 +445,7 @@ lede: A digital signature proves which chip signed a number, yet physical light 
           <output id="sim-sensor-spot-out" name="sim_sensor_spot_out" for="sim-sensor-spot" form="sim-sensor-form">80%</output>
         </div>
         <input type="range" id="sim-sensor-spot" name="sim_sensor_spot" min="0" max="100" step="5" value="80" aria-valuetext="80 percent unscheduled spot-check rate">
-        <p class="sim-field-hint">Randomized check windows and transfer velocity freezes blocking scheduled-test gaming.<sup><a href="#fn2">2</a></sup></p>
+        <p class="sim-field-hint">Randomized check windows and transfer velocity freezes blocking predictable calendar gaming.<sup><a href="#fn2">2</a></sup></p>
       </div>
 
       <div class="sim-field">
@@ -453,7 +454,7 @@ lede: A digital signature proves which chip signed a number, yet physical light 
           <output id="sim-sensor-lineages-out" name="sim_sensor_lineages_out" for="sim-sensor-lineages" form="sim-sensor-form">4 lineages</output>
         </div>
         <input type="range" id="sim-sensor-lineages" name="sim_sensor_lineages" min="1" max="4" step="1" value="4" aria-valuetext="4 separate hardware and firmware lineages">
-        <p class="sim-field-hint">Distinct chip, firmware, and owner families preventing correlated single-vendor bugs.<sup><a href="#fn3">3</a></sup></p>
+        <p class="sim-field-hint">Distinct silicon and firmware families run by separate operators to stop correlated bugs.<sup><a href="#fn3">3</a></sup></p>
       </div>
 
       <div class="sim-field">
@@ -462,15 +463,15 @@ lede: A digital signature proves which chip signed a number, yet physical light 
           <output id="sim-sensor-window-out" name="sim_sensor_window_out" for="sim-sensor-window" form="sim-sensor-form">100%</output>
         </div>
         <input type="range" id="sim-sensor-window" name="sim_sensor_window" min="0" max="100" step="10" value="100" aria-valuetext="100 percent continuous sequence proof coverage">
-        <p class="sim-field-hint">Session-fresh sequence receipts blocking cherry-picked omissions without opening raw diaries.<sup><a href="#fn5">5</a></sup></p>
+        <p class="sim-field-hint">Session-fresh sequence receipts blocking selective omissions without exposing raw local logs.<sup><a href="#fn5">5</a></sup></p>
       </div>
     </form>
 
     <div class="sim-viz-col">
       <figure class="explainer" id="ex-sensor-wind-tunnel">
         <svg class="diagram-desktop" viewBox="0 0 680 296" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-sensor-wt-title ex-sensor-wt-desc">
-          <title id="ex-sensor-wt-title">Failure rates across six physical sensor and boundary fault classes under naive versus cross-modal safeguards</title>
-          <desc id="ex-sensor-wt-desc">Horizontal bar chart comparing single-signature baseline failure rates near 82 percent against selected safeguards across six fault classes: spoofed physical signal, scheduled-test gaming, shared vendor bug, sensor calibration gap, replayed or coerced key, and cherry-picked log. Under default cross-modal defense-in-depth, overall failure drops from 81.9 percent to 0.05 percent with zero private diary bytes exposed.</desc>
+          <title id="ex-sensor-wt-title">RT1-RT8 benchmark failure rates: naive baseline vs. slider curve</title>
+          <desc id="ex-sensor-wt-desc">Horizontal bars comparing naive rates (RT1 81.6%, RT2 83.2%, RT4/8 80.6%, RT5 82.4%, RT3/6 83.8%, RT7 79.2%) with active slider outputs; weighted mean drops 81.9% to 0.05%.</desc>
 
           <defs>
             <pattern id="sim-sensor-dot-grid" width="16" height="16" patternUnits="userSpaceOnUse">
@@ -481,9 +482,9 @@ lede: A digital signature proves which chip signed a number, yet physical light 
 
           <!-- Legend -->
           <rect x="188" y="10" width="14" height="10" rx="1.5" fill="#9E4726" opacity="0.34" stroke="#9E4726" stroke-width="1"/>
-          <text x="208" y="19" font-size="11" font-weight="600" fill="#9E4726">Single-signature baseline (81.9%)</text>
+          <text x="208" y="19" font-size="11" font-weight="600" fill="#9E4726">Baseline mean (81.9%)</text>
           <rect x="434" y="10" width="14" height="10" rx="1.5" fill="#0B3F30"/>
-          <text x="454" y="19" font-size="11" font-weight="600" fill="#0B3F30">Selected safeguards</text>
+          <text x="454" y="19" font-size="11" font-weight="600" fill="#0B3F30">Active slider curve</text>
 
           <!-- Gridlines (x=188..612 => width 424) -->
           <line x1="188" y1="30" x2="188" y2="256" stroke="#4D463D" stroke-width="1.5"/>
@@ -493,38 +494,38 @@ lede: A digital signature proves which chip signed a number, yet physical light 
           <line x1="612" y1="30" x2="612" y2="256" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
           <line x1="188" y1="256" x2="612" y2="256" stroke="#4D463D" stroke-width="1.5"/>
 
-          <!-- Row 0: Spoofed physical signal -->
-          <text x="178" y="55" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">Spoofed physical signal</text>
+          <!-- Row 0: RT1 Transduction spoof (81.6% baseline) -->
+          <text x="178" y="55" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">RT1 Transduction spoof</text>
           <rect x="188" y="40" width="346.0" height="8" rx="1.5" fill="#9E4726" opacity="0.30"/>
           <rect id="sim-p3-bar-0" x="188" y="50" width="2.5" height="10" rx="1.5" fill="#0B3F30"/>
           <text id="sim-p3-val-0" x="668" y="58" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
 
-          <!-- Row 1: Scheduled-test gaming -->
-          <text x="178" y="91" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">Scheduled-test gaming</text>
+          <!-- Row 1: RT2 Audit-calendar gaming (83.2% baseline) -->
+          <text x="178" y="91" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">RT2 Audit-calendar game</text>
           <rect x="188" y="76" width="352.8" height="8" rx="1.5" fill="#9E4726" opacity="0.30"/>
           <rect id="sim-p3-bar-1" x="188" y="86" width="2.5" height="10" rx="1.5" fill="#0B3F30"/>
           <text id="sim-p3-val-1" x="668" y="94" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.4%</text>
 
-          <!-- Row 2: Shared vendor bug -->
-          <text x="178" y="127" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">Shared vendor bug</text>
+          <!-- Row 2: RT4/8 OEM fault + Sybil (80.6% baseline) -->
+          <text x="178" y="127" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">RT4/8 OEM fault + Sybil</text>
           <rect x="188" y="112" width="341.7" height="8" rx="1.5" fill="#9E4726" opacity="0.30"/>
           <rect id="sim-p3-bar-2" x="188" y="122" width="2.5" height="10" rx="1.5" fill="#0B3F30"/>
           <text id="sim-p3-val-2" x="668" y="130" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
 
-          <!-- Row 3: Sensor calibration gap -->
-          <text x="178" y="163" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">Sensor calibration gap</text>
+          <!-- Row 3: RT5 Demographic bias (82.4% baseline) -->
+          <text x="178" y="163" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">RT5 Demographic bias</text>
           <rect x="188" y="148" width="349.4" height="8" rx="1.5" fill="#9E4726" opacity="0.30"/>
           <rect id="sim-p3-bar-3" x="188" y="158" width="2.5" height="10" rx="1.5" fill="#0B3F30"/>
           <text id="sim-p3-val-3" x="668" y="166" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
 
-          <!-- Row 4: Replayed or coerced key -->
-          <text x="178" y="199" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">Replayed or coerced key</text>
+          <!-- Row 4: RT3/6 Replay / coercion (83.8% baseline) -->
+          <text x="178" y="199" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">RT3/6 Replay / coercion</text>
           <rect x="188" y="184" width="355.3" height="8" rx="1.5" fill="#9E4726" opacity="0.30"/>
           <rect id="sim-p3-bar-4" x="188" y="194" width="2.5" height="10" rx="1.5" fill="#0B3F30"/>
           <text id="sim-p3-val-4" x="668" y="202" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
 
-          <!-- Row 5: Cherry-picked log -->
-          <text x="178" y="235" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">Cherry-picked log</text>
+          <!-- Row 5: RT7 Selective omission (79.2% baseline) -->
+          <text x="178" y="235" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">RT7 Selective omission</text>
           <rect x="188" y="220" width="335.8" height="8" rx="1.5" fill="#9E4726" opacity="0.30"/>
           <rect id="sim-p3-bar-5" x="188" y="230" width="2.5" height="10" rx="1.5" fill="#0B3F30"/>
           <text id="sim-p3-val-5" x="668" y="238" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
@@ -542,15 +543,15 @@ lede: A digital signature proves which chip signed a number, yet physical light 
     </g>
   </svg>
         <svg class="diagram-mobile" viewBox="0 0 330 436" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-sensor-wt-m-title ex-sensor-wt-m-desc">
-          <title id="ex-sensor-wt-m-title">Mobile view of failure rates across six physical sensor and boundary fault classes</title>
-          <desc id="ex-sensor-wt-m-desc">Stacked phone bar chart comparing single-signature baseline failure rates near 82 percent against active cross-modal safeguards across six fault classes, dropping failure to 0.05 percent with zero private diary bytes exposed.</desc>
+          <title id="ex-sensor-wt-m-title">Mobile chart of RT1 through RT8 failure rates</title>
+          <desc id="ex-sensor-wt-m-desc">Stacked bars comparing offline baseline rates (81.6%, 83.2%, 80.6%, 82.4%, 83.8%, 79.2%) against fitted slider response curves.</desc>
           <rect class="sim-svg-bg" x="0" y="0" width="330" height="436" rx="0"/>
 
           <!-- Mobile Legend -->
           <rect x="16" y="10" width="12" height="9" rx="1" fill="#9E4726" opacity="0.34" stroke="#9E4726" stroke-width="1"/>
           <text x="34" y="18" font-size="11" font-weight="600" fill="#9E4726">Baseline (81.9%)</text>
           <rect x="166" y="10" width="12" height="9" rx="1" fill="#0B3F30"/>
-          <text x="184" y="18" font-size="11" font-weight="600" fill="#0B3F30">Safeguards</text>
+          <text x="184" y="18" font-size="11" font-weight="600" fill="#0B3F30">Active curve</text>
 
           <!-- Vertical Gridlines (x=16..256 => width 240) -->
           <line x1="16" y1="28" x2="16" y2="406" stroke="#4D463D" stroke-width="1.2"/>
@@ -562,37 +563,37 @@ lede: A digital signature proves which chip signed a number, yet physical light 
           <polygon points="13,152 19,152 16,158" fill="#0B3F30"/>
 
           <!-- Row 0 -->
-          <text x="16" y="46" font-size="11.5" font-weight="600" fill="#131014">Spoofed physical signal</text>
+          <text x="16" y="46" font-size="11.5" font-weight="600" fill="#131014">RT1 Transduction spoof (81.6%)</text>
           <rect x="16" y="53" width="195.8" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
           <rect id="sim-p3-m-bar-0" x="16" y="63" width="2.5" height="10" rx="1" fill="#0B3F30"/>
           <text id="sim-p3-m-val-0" x="308" y="72" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
 
           <!-- Row 1 -->
-          <text x="16" y="108" font-size="11.5" font-weight="600" fill="#131014">Scheduled-test gaming</text>
+          <text x="16" y="108" font-size="11.5" font-weight="600" fill="#131014">RT2 Audit-calendar game (83.2%)</text>
           <rect x="16" y="115" width="199.7" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
           <rect id="sim-p3-m-bar-1" x="16" y="125" width="2.5" height="10" rx="1" fill="#0B3F30"/>
           <text id="sim-p3-m-val-1" x="308" y="134" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.4%</text>
 
           <!-- Row 2 -->
-          <text x="16" y="170" font-size="11.5" font-weight="600" fill="#131014">Shared vendor bug</text>
+          <text x="16" y="170" font-size="11.5" font-weight="600" fill="#131014">RT4/8 OEM fault + Sybil (80.6%)</text>
           <rect x="16" y="177" width="193.4" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
           <rect id="sim-p3-m-bar-2" x="16" y="187" width="2.5" height="10" rx="1" fill="#0B3F30"/>
           <text id="sim-p3-m-val-2" x="308" y="196" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
 
           <!-- Row 3 -->
-          <text x="16" y="232" font-size="11.5" font-weight="600" fill="#131014">Sensor calibration gap</text>
+          <text x="16" y="232" font-size="11.5" font-weight="600" fill="#131014">RT5 Demographic bias (82.4%)</text>
           <rect x="16" y="239" width="197.8" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
           <rect id="sim-p3-m-bar-3" x="16" y="249" width="2.5" height="10" rx="1" fill="#0B3F30"/>
           <text id="sim-p3-m-val-3" x="308" y="258" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
 
           <!-- Row 4 -->
-          <text x="16" y="294" font-size="11.5" font-weight="600" fill="#131014">Replayed or coerced key</text>
+          <text x="16" y="294" font-size="11.5" font-weight="600" fill="#131014">RT3/6 Replay / coercion (83.8%)</text>
           <rect x="16" y="301" width="201.1" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
           <rect id="sim-p3-m-bar-4" x="16" y="311" width="2.5" height="10" rx="1" fill="#0B3F30"/>
           <text id="sim-p3-m-val-4" x="308" y="320" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
 
           <!-- Row 5 -->
-          <text x="16" y="356" font-size="11.5" font-weight="600" fill="#131014">Cherry-picked log</text>
+          <text x="16" y="356" font-size="11.5" font-weight="600" fill="#131014">RT7 Selective omission (79.2%)</text>
           <rect x="16" y="363" width="190.1" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
           <rect id="sim-p3-m-bar-5" x="16" y="373" width="2.5" height="10" rx="1" fill="#0B3F30"/>
           <text id="sim-p3-m-val-5" x="308" y="382" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
@@ -602,16 +603,16 @@ lede: A digital signature proves which chip signed a number, yet physical light 
           <text x="136" y="424" text-anchor="middle" font-size="11" fill="#4D463D">50%</text>
           <text x="256" y="424" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">100% fail</text>
         </svg>
-        <figcaption>Faded terracotta bars show the 81.9% average failure rate when software assumes a hardware signature guarantees truth. Solid bars track the active safeguard settings across all six fault classes.</figcaption>
+        <figcaption>Terracotta bars: naive per-scenario baseline (RT1 81.6%, RT2 83.2%, RT4/8 80.6%, RT5 82.4%, RT3/6 83.8%, RT7 79.2%). Forest bars: active safeguard percentages.</figcaption>
       </figure>
 
-      <div class="sim-kpis" aria-label="Sensor verification and privacy summary metrics">
+      <div class="sim-kpis" aria-label="Sensor verification and boundary summary metrics">
         <div class="sim-kpi">
           <span class="sim-kpi-label">Overall failure rate</span>
           <span class="sim-kpi-val" id="sim-p3-kpi-fail">0.05% vs 81.9%</span>
         </div>
         <div class="sim-kpi">
-          <span class="sim-kpi-label">Private diary leaked</span>
+          <span class="sim-kpi-label">Vaulted diary invariant</span>
           <span class="sim-kpi-val" id="sim-p3-kpi-diary">0 B / 4.4 MB sealed</span>
         </div>
         <div class="sim-kpi">
@@ -619,38 +620,48 @@ lede: A digital signature proves which chip signed a number, yet physical light 
           <span class="sim-kpi-val" id="sim-p3-kpi-bias">0.0% (human review)</span>
         </div>
         <div class="sim-kpi">
-          <span class="sim-kpi-label">Escrow balance check</span>
+          <span class="sim-kpi-label">Offline escrow check</span>
           <span class="sim-kpi-val" id="sim-p3-kpi-escrow">0-cent drift (exact)</span>
         </div>
       </div>
 
       <div class="sim-readout" id="sim-p3-readout" role="status" aria-live="polite">
-        <strong>Outcome:</strong> <span id="sim-p3-status-text">Across 2,000 simulated checks, three physical channels and 80% unscheduled spot checks cut overall failure from 81.9% to 0.05%. Four hardware lineages and 100% sequence proofs keep raw private diary exposure at 0 bytes.</span>
+        <strong>Outcome:</strong> <span id="sim-p3-status-text">Fitted to 2,000 offline checks, three physical channels and an 80% unscheduled spot-check rate cut weighted failure from 81.9% to 0.05%. Four hardware lineages and 100% sequence coverage pair with the offline 0-byte vaulted diary invariant.</span>
       </div>
     </div>
   </div>
 </section>
 
 <div class="prose wrap-narrow">
-  <h2>What this wind tunnel tests</h2>
+  <h2>When a valid signature certifies a lie</h2>
+  <p>What is known as remote attestation lets a chip prove which code booted and signed a packet after digitization. It can't tell you if someone shone a laser at the lens or piped sound into a motion chip first.<sup><a href="#fn1">1</a></sup> That analog seam is where real attacks live. If a warm resistor is taped right next to a cold-chain probe, the chip signs a spoiled box of medicine as cold and never blinks.</p>
+  <p>Mixing separate physical principles makes that trick much harder to pull off. Say a camera claims a cargo pallet never moved. A motion chip and a pressure sensor on separate clocks still pick up truck jolts or a lift drop.</p>
+  <p>Still, I don't want to oversell the clean 0.0% bar in the chart above. Our fitted curve hits zero at three channels, yet a skilled team in a closed room can pair sound waves with heat tricks. They can also clip a probe onto the board wire and glitch the clock before a reading is signed by the chip.</p>
 
-  <h3>1. Why a valid chip signature does not prove a physical reading</h3>
-  <p>A cryptographic chip can prove that a message came from a specific camera or thermometer after digitization. When an attacker shines a laser or ultrasonic tone into the analog probe beforehand, the chip signs the distorted measurement anyway.<sup><a href="#fn1">1</a></sup></p>
-  <p>Combining separate physical principles catches those upstream tricks. If an optical camera frame claims a delivery pallet moved, local inertial motion and barometric pressure sensors on independent clocks check whether physical acceleration matched.</p>
+  <h2>Audit calendars, correlated bugs, and calibration bias</h2>
+  <p>Fixed test dates invite moral hazard, meaning operators take hidden risks whenever nobody is watching between visits. Once car software spots a lab test bench, it runs clean on audit day and pollutes on the road.<sup><a href="#fn2">2</a></sup> Economists call that drift Goodhart's law: once a check becomes the target, code optimizes for the check. Random spot checks paired with short transfer holds break the schedule so code can't tell when an audit is live.</p>
+  <p>Four cameras from one maker don't add safety either, because shared bugs fail at the same instant.<sup><a href="#fn3">3</a></sup> A real Byzantine quorum means consensus is checked by separate chip and firmware makers so one bad patch can't pass a lie.</p>
+  <p>Recent hardware co-attack tests show why we need that split. Pairing rigged model weights with a chip trigger fired backdoors in up to 99.9 percent of targeted decoding runs.<sup><a href="#fn10">10</a></sup> Even four rival brands can still share one factory or base microcode, so real diversity has to reach the fab floor. On car wiring, 1.3-microsecond encryption backed by a 48-bit flash counter stopped every replayed steering torque command after power loss.<sup><a href="#fn11">11</a></sup></p>
+  <p>Bias is not the same as malice. In the Michigan hospital study, optical error grew on darker skin because lab training sets failed under distributional shift, meaning the real patients didn't match the test group.<sup><a href="#fn4">4</a></sup></p>
+  <p>I'll point out a real shortcut in our own browser curve here. The slider math ties calibration fairness to channel count and log windows, yet adding a pressure sensor won't fix a light-based skin-tone error on its own. Real fairness takes stratified test sets, plus a rule that spots wide epistemic uncertainty, halts automatic fines, and sends the check to human review.</p>
 
-  <h3>2. Stopping inspection gaming, vendor monocultures, and unfair bias</h3>
-  <p>Fixed inspection calendars fail whenever software spots test conditions and behaves cleanly only during scheduled audits, a pattern documented in automotive emissions defeat devices.<sup><a href="#fn2">2</a></sup> Unscheduled spot checks paired with short transfer holds remove the predictable calendar.</p>
-  <p>Counting four witnesses from the same manufacturer creates a false sense of safety because shared firmware bugs fail together.<sup><a href="#fn3">3</a></sup> Requiring separate chip, software, and owner lineages stops one broken update from rubber-stamping a false claim. Whenever an honest sensor reports wide uncertainty due to lighting or skin-tone calibration limits,<sup><a href="#fn4">4</a></sup> the rule withholds automatic penalties and routes the check to contestable human review.</p>
-  <p>Separate chip vendors also stop split supply-chain traps across weights and accelerators.<sup><a href="#fn11">11</a></sup> Those split traps triggered backdoors in up to 99.9 percent of targeted decoding tests.<sup><a href="#fn11">11</a></sup> On vehicle wires, 1.3-microsecond encryption and a 48-bit flash counter rejected every replayed highway torque command.<sup><a href="#fn12">12</a></sup></p>
+  <h2>Open public capture, mutual transparency, and local custody</h2>
+  <p>For twenty years, privacy groups tried to protect people by blurring faces or blinding street cameras. That reflex backfired. Private fleets kept mapping streets and shops inside closed silos, so ordinary people ended up on the losing side of severe information asymmetry. Hiding your own lens won't shrink a monopoly's fleet.</p>
+  <p>We take the opposite stance in shared public space. Street and transit sensors stay unblinded, and each active fleet sends out open capture notices. That way, even a person carrying no gear at all still knows what's recording nearby and can query the shared feed through a personal or local assistant on equal terms.</p>
+  <p>What about rogue operators who record in secret outside mutual rules? Civic radio monitors flag hidden feeds as espionage, and cooperative trade networks can cut off rogue operators until open receipts are filed and the harm is repaired.</p>
+  <p>Inside your home and work, your personal assistant works for one human alone as a statutory information fiduciary, which means it owes you an undivided duty of loyalty.<sup><a href="#fn7">7</a></sup> Raw audio and health notes are kept sealed in an append-only local vault on your own device.</p>
+  <p>When a buyer needs proof, your assistant negotiates mutual net-zero transparency so neither side gets a one-way edge. It hands out a short, expiring capability lease paired with a compact merkle root over the work window.<sup><a href="#fn5">5</a>,<a href="#fn8">8</a></sup> That chain check stops selective omission, cutting off the adverse selection spiral where sellers hide bad windows while raw personal logs stay off the wire.<sup><a href="#fn6">6</a></sup></p>
+  <p>Real field tests show this boundary has a cost. On a 45-day synthetic wearable cohort, a record-blind code broker cut withheld leaks to 1 in 300 runs.<sup><a href="#fn12">12</a></sup> By contrast, raw context leaked in 55.0 percent of runs and open tools leaked in 23.7 percent.<sup><a href="#fn12">12</a></sup></p>
+  <p>That shield wasn't free: the broker trailed raw context 40 percent to 47 percent on health-benchmark labels.<sup><a href="#fn12">12</a></sup> In a 10-day home trial, 10 older adults rated 96 percent of wearable memory recalls helpful, yet still asked for a quick pause switch when guests stopped by.<sup><a href="#fn13">13</a></sup></p>
 
-  <h3>3. Keeping your personal diary sealed on your own device</h3>
-  <p>Verifying public work must never turn everyday life into a fishbowl. Raw audio, video, and health notes stay encrypted inside an append-only local diary readable only by you and your dedicated personal assistant.</p>
-  <p>When an outside cooperative or buyer needs proof that a delivery arrived safely, your personal assistant shares only a short session-fresh receipt<sup><a href="#fn5">5</a></sup> and a continuous sequence check. That boundary blocks cherry-picked omissions<sup><a href="#fn6">6</a></sup> while keeping raw personal diary bytes exposed at exact zero.</p>
-  <p>On a 45-day synthetic wearable cohort, a record-blind code broker cut leaks to 1 in 300 runs.<sup><a href="#fn13">13</a></sup> Raw context leaked in 55.0 percent of runs and open tools leaked in 23.7 percent.<sup><a href="#fn13">13</a></sup> The broker trailed raw context 40 to 47 percent on health-benchmark labels.<sup><a href="#fn13">13</a></sup> Over 10 days, 10 older adults rated 96 percent of recalls helpful, yet needed a pause switch.<sup><a href="#fn14">14</a></sup></p>
+  <h2>What the sliders leave unsolved</h2>
+  <p>Two KPI tiles above need a plain caveat. Both the 0-byte diary tile and the 0-cent escrow check are fixed numbers carried over from our offline Python suite, not a live browser proof check. Checking integer-cent balance in browser math is easy. Running real zero-knowledge proof circuits on a small wearable battery without slowing the user down is still an unsolved build job.</p>
+  <p>We also face three hard physical limits that code alone won't solve. Passive camera lenses emit zero radio signal, so civic radio checks can't spot a dark lens bolted to a pole without real boots on the ground.</p>
+  <p>An attacker can also flood the uncertainty queue with noisy junk data, jamming human reviewers when a fairness cushion turns into a bottleneck. And no chip key replaces hard physical cutoffs: high-risk gear still needs a one-way data diode, a wired dead-man switch, and polycentric local oversight where neighbors can pull the plug.<sup><a href="#fn9">9</a></sup></p>
 
   <div class="callout">
-    <p class="label">Honest limits</p>
-    <p>Cross-checking separate sensors and hardware lineages raises the cost of physical spoofing sharply, yet it cannot make hardware infallible in an untrusted room. High-stakes medical, safety, and civic decisions still require physical dead-man switches, human appeal paths, and democratic oversight.</p>
+    <p class="label">Open tension</p>
+    <p>Unblinded shared sensors help towns break private surveillance monopolies, yet older adults in real living rooms still reach for a pause switch. We still haven't found the clean line where public checks stop so an afternoon with friends stays easy and unmeasured.</p>
   </div>
 
   <div class="cta-row">
@@ -659,16 +670,15 @@ lede: A digital signature proves which chip signed a number, yet physical light 
     <a class="pill pill-ghost" href="/research/">Read working papers</a>
   </div>
 
-  <aside class="for-researchers"><details><summary>For researchers: Monte Carlo methodology, attestation standards, and conservation invariants</summary><div>
-    <p>This workbench mirrors the deterministic 2,000-trial Python red-team suite in <code>research/ledger_sim/sensorium_ledger_redteam_sim.py</code>. It evaluates 250 trials across eight scenarios using isolated <code>SHA-256</code> random streams with zero phase drift between regimes:</p>
+  <aside class="for-researchers"><details><summary>For researchers: Offline simulation methodology, protocol standards, and open problems</summary><div>
+    <p>This workbench plots closed-form response curves in <code>site/assets/js/site.js</code> fitted to the deterministic 2,000-trial Python red-team suite in <code>research/ledger_sim/sensorium_ledger_redteam_sim.py</code> (250 trials across eight scenarios using isolated <code>SHA-256</code> random streams with zero phase drift between regimes):</p>
     <ul>
-      <li><strong>Transduction realism upstream of digitization (<code>RT1</code>):</strong> Optical or acoustic signal injection succeeds in 100% of attacked trials under naive signature trust (81.6% scenario failure) because Signed Is Not True across the <code>analog hole</code> (Kevin Fu and Wenyuan Xu, Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>).<sup><a href="#fn1">1</a></sup> Fusing heterogeneous sensors in monotonic hardware <code>Device Time</code> with self-assessed observation confidence across orthogonal inertial and barometric kinematics drops failure to 0.0%, backed by silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code>), an optical data diode (<code>optical data diodes</code>), and <code>IEC 61508</code> dead-man relays.</li>
-      <li><strong>Unscheduled spot-escrow and session freshness (<code>RT2</code>, <code>RT3</code>, <code>RT6</code>):</strong> Randomized verification windows cut predictable inspection gaming from 83.2% to 0.4% (Contag et al., 2017).<sup><a href="#fn2">2</a></sup> Session-bound challenger nonces (IETF RFC 9334)<sup><a href="#fn5">5</a></sup> and velocity freezes reduce replay (81.6%) and coerced sweeps (86.0%) to 0.0%.</li>
-      <li><strong>Engineered lineage independence and ring quarantine (<code>RT4</code>, <code>RT8</code>):</strong> Collapsing co-signing witnesses onto separate hardware, firmware, and owner lineages with independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>) cuts correlated vendor faults from 82.0% to 0.0% (Knight &amp; Leveson, 1986).<sup><a href="#fn3">3</a></sup> Cross-vendor parity closes split hardware-model co-attacks that reach 99.5% prompt-trigger and 99.9% self-generated-trigger success across three models (Amgain et al., 2026, <code>arXiv:2611.40062</code>).<sup><a href="#fn11">11</a></sup> On physical actuator buses, 1.3-microsecond <code>Ascon-AEAD128</code> frame encryption with a 48-bit SPI NOR flash counter rejects replayed torque commands across power loss (Krishnamoorthy &amp; Nandha, 2026, <code>arXiv:2611.40593</code>),<sup><a href="#fn12">12</a></sup> and cohesive k-truss checks block 5-node Sybil escrow rings (79.2% to 0.0%).</li>
-      <li><strong>Wearable query brokering and in-the-moment capture control:</strong> Over 9 models and 100 questions on a 45-day synthetic wearable cohort, <code>AskWearables</code> cut withheld-quantity leaks from 55.0% (raw context) and 23.7% (open tools) to 1 of 300 runs (Kodathala, Pollishetty &amp; Cargill, 2026, <code>arXiv:2611.36646</code>).<sup><a href="#fn13">13</a></sup> The deployed broker matched raw context on fresh answerable questions (55% vs 55%) while trailing on <code>PHIA</code> labels (40% vs 47%).<sup><a href="#fn13">13</a></sup> Field deployment of <code>Memoro 2</code> with 10 older adults across 144 hours showed 96% helpfulness on chosen recalls alongside high-stakes skips without instant pause and bystander consent (Zulfikar et al., 2026, <code>arXiv:2611.41402</code>).<sup><a href="#fn14">14</a></sup></li>
-      <li><strong>Calibration fairness and disclosure completeness (<code>RT5</code>, <code>RT7</code>):</strong> Demographic calibration gaps route all 206 under-calibrated honest trials to contestable human review with 0.0% unfair slashing (Sjoding et al., 2020).<sup><a href="#fn4">4</a></sup> Append-only local <code>C2PA</code> v2.1 and <code>Merkle</code> episodic memory vaults for the biological person (Endel Tulving, 1972) pair with a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009; Andy Clark and David Chalmers, Clark &amp; Chalmers, 1998). Bound as a statutory <code>information fiduciary</code> (Jack Balkin, 2016) that preserves unassisted competence,<sup><a href="#fn7">7</a></sup> the model operates behind a statistical <code>Markov blanket</code> (Karl Friston, 2013)<sup><a href="#fn8">8</a></sup> separating the <code>Private Autobiographical Ledger</code> from the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger). Selective <code>ZK</code> proofs, sliding-window Merkle roots, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and expiring Object-Capability and <code>capability lease</code> bounds (Jack B. Dennis and Earl C. Van Horn, Dennis &amp; Van Horn, 1966)<sup><a href="#fn8">8</a></sup> block selective omissions (79.2% to 0.0%; Milgrom, 1981)<sup><a href="#fn6">6</a></sup> with zero private bytes exposed across 4.4 MB vaulted. On the <code>Wide Network Ledger</code>, these proofs sustain <code>Universal Basic Services</code>, plural value accounting (Jacob Meluso et al., 2024), reciprocal <code>mutual credit</code> clearing (James Stodder, 2009), statutory <code>Meidner</code> cooperative equity (Rudolf Meidner, 1978), and polycentric <code>Ostrom</code> commons governance (Elinor Ostrom, 2010; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn9">9</a></sup></li>
+      <li><strong>Transduction realism upstream of digitization (<code>RT1</code>):</strong> Optical or acoustic signal injection succeeds in 100% of attacked trials under single-signature trust (81.6% scenario failure) because <em>Signed Is Not True</em> across the analog hole (Fu &amp; Xu, 2018).<sup><a href="#fn1">1</a></sup> Fusing orthogonal physical channels in monotonic hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS</code> <code>RFC 9334</code>) drops simulated failure to 0.0%, backed by optical data diodes, open capture beacons, and <code>IEC 61508</code> dead-man relays.</li>
+      <li><strong>Spot-escrow cadence and session freshness (<code>RT2</code>, <code>RT3</code>, <code>RT6</code>):</strong> Randomized audit windows cut predictable inspection gaming from 83.2% to 0.4% (Contag et al., 2017).<sup><a href="#fn2">2</a></sup> Session-bound challenger nonces (<code>IETF RFC 9334</code>)<sup><a href="#fn5">5</a></sup> and velocity freezes cut replay (81.6%) and coerced sweeps (86.0%) to 0.0%.</li>
+      <li><strong>Lineage independence and actuator bus authentication (<code>RT4</code>, <code>RT8</code>):</strong> Independent-class Byzantine corroboration (<code>k &gt;= 3f + 1</code>) cuts correlated vendor faults from 82.0% to 0.0% (Knight &amp; Leveson, 1986)<sup><a href="#fn3">3</a></sup> and closes split hardware-model trojans that hit 99.5% prompt-trigger and 99.9% self-generated-trigger rates across three LLMs (Amgain et al., 2026, <code>arXiv:2611.40062</code>).<sup><a href="#fn10">10</a></sup> On CAN FD actuator buses, 1.3-microsecond <code>Ascon-AEAD128</code> authentication with a 48-bit SPI NOR flash counter blocked replayed torque commands across power loss (Krishnamoorthy &amp; Nandha, 2026, <code>arXiv:2611.40593</code>),<sup><a href="#fn11">11</a></sup> while k-truss filtering quarantined 5-node Sybil escrow rings (79.2% to 0.0%).</li>
+      <li><strong>Calibration fairness, local custody, and wearable brokering (<code>RT5</code>, <code>RT7</code>):</strong> Uncertainty inversion routes all 206 under-calibrated honest trials to human review with 0.0% automatic slashing (Sjoding et al., 2020).<sup><a href="#fn4">4</a></sup> Local append-only <code>C2PA</code> v2.1 / Merkle vaults paired with a statutory information fiduciary (Balkin, 2016)<sup><a href="#fn7">7</a></sup> separate internal cognitive state (Friston, 2013) from external claims verified via expiring capability leases (Dennis &amp; Van Horn, 1966) and <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts.<sup><a href="#fn8">8</a></sup> That boundary cuts selective omission from 79.2% to 0.0% (Milgrom, 1981)<sup><a href="#fn6">6</a></sup> under local polycentric governance.<sup><a href="#fn9">9</a></sup> On a 45-day wearable cohort, <code>AskWearables</code> cut leaks from 55.0% (raw context) and 23.7% (open tools) to 1/300 runs while trailing 40% vs. 47% on <code>PHIA</code> labels (Kodathala et al., 2026, <code>arXiv:2611.36646</code>).<sup><a href="#fn12">12</a></sup> <code>Memoro 2</code> scored 96% recall helpfulness across 144 hours with 10 older adults while exposing the need for instant pause and bystander consent (Zulfikar et al., 2026, <code>arXiv:2611.41402</code>).<sup><a href="#fn13">13</a></sup></li>
+      <li><strong>Open engineering problems:</strong> First, <code>sensorium_ledger_redteam_sim.py</code> currently mocks <code>DMTF SPDM</code> quotes with symmetric <code>HMAC-SHA256</code> and omits real <code>Plonky2</code>/<code>Halo2</code> wearable prover latency and energy benchmarks. Second, upstream TSMC foundry, EDA, and ARM microcode monocultures persist beneath distinct OEMs. Third, Civic Electronic Warfare RF monitors cannot detect passive zero-RF CMOS optics without physical sweeps. Fourth, adversarial uncertainty-flooding against contestable human-review queues requires rate-bounded escalation tiers.</li>
     </ul>
-      <p><strong>Five-primitive architectural provenance summary:</strong> Wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code>). Physical actuators remain isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because <em>Signed Is Not True</em> across the <code>analog hole</code> (Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013) and multiscale cognitive light cone (Michael Levin; Levin, 2019), a local append-only <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016) that protects unassisted competence. An Object-Capability reference monitor and expiring <code>capability lease</code> (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966) gate outward actions onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and plural upkeep recognition (Jacob Meluso; Meluso et al., 2024), statutory Rudolf Meidner (1978) cooperative equity, and counter-cyclical reciprocal mutual credit clearing (James Stodder; Stodder, 2009; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn10">10</a></sup></p>
   </div></details></aside>
 
   <section class="footnotes">
@@ -682,11 +692,10 @@ lede: A digital signature proves which chip signed a number, yet physical light 
       <li id="fn7">Jack M. Balkin, "Information Fiduciaries and the First Amendment," <em>UC Davis Law Review</em>, vol. 49, no. 4 (2016), <a href="https://lawreview.law.ucdavis.edu/archives/49/4/information-fiduciaries-and-first-amendment">lawreview.law.ucdavis.edu</a>; Coalition for Content Provenance and Authenticity, <em>C2PA Technical Specification v2.1</em> (2024), <a href="https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html">c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html</a>.</li>
       <li id="fn8">Karl Friston, "Life as we know it," <em>Journal of the Royal Society Interface</em>, vol. 10, no. 86 (2013), <a href="https://doi.org/10.1098/rsif.2013.0475">doi.org/10.1098/rsif.2013.0475</a>; Jack B. Dennis and Earl C. Van Horn, "Programming semantics for multiprogrammed computations," <em>Communications of the ACM</em>, vol. 9, no. 3 (1966), <a href="https://doi.org/10.1145/365230.365252">doi.org/10.1145/365230.365252</a>; Henk Birkholz et al., <em>Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture</em>, IETF RFC 9943 (2026), <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org/rfc/rfc9943</a>.</li>
       <li id="fn9">Elinor Ostrom, "Beyond Markets and States: Polycentric Governance of Complex Economic Systems," <em>American Economic Review</em>, vol. 100, no. 3 (2010), <a href="https://doi.org/10.1257/aer.100.3.641">doi.org/10.1257/aer.100.3.641</a>.</li>
-          <li id="fn10">Rudolf Meidner, <em>Employee Investment Funds: An Approach to Collective Capital Formation</em> (1978), <a href="https://archive.org/details/employeeinvestme0000meid">archive.org/details/employeeinvestme0000meid</a>.</li>
-      <li id="fn11">Sanskar Amgain, Sudipta Paria, Daniel Lobo, Swarup Bhunia, and Fnu Suya, "How to Backdoor LLMs via Hardware Model Co-Attack?," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.40062">arXiv:2611.40062</a>.</li>
-      <li id="fn12">Kaviprashanna Krishnamoorthy and Vyshnav Nandha, "Replay-Protected Authenticated Encryption for CAN FD with Ascon-AEAD128 and Flash-Persisted Freshness on FPGA," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.40593">arXiv:2611.40593</a>.</li>
-      <li id="fn13">Sai Varun Kodathala, Prashanth Pollishetty, and Jaylen Cargill, "AskWearables: Computed, Minimum-Necessary Context for AI Agents over Personal Wearable Data," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.36646">arXiv:2611.36646</a>.</li>
-      <li id="fn14">Wazeer Zulfikar, Sally Ahmed, Manasi Vaidya, Samarth KJ, and Pattie Maes, "Always-On, But Worth It? How Older Adults Use a Wearable AI Memory Agent in Daily Life," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.41402">arXiv:2611.41402</a>.</li>
+      <li id="fn10">Sanskar Amgain, Sudipta Paria, Daniel Lobo, Swarup Bhunia, and Fnu Suya, "How to Backdoor LLMs via Hardware Model Co-Attack?," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.40062">arXiv:2611.40062</a>.</li>
+      <li id="fn11">Kaviprashanna Krishnamoorthy and Vyshnav Nandha, "Replay-Protected Authenticated Encryption for CAN FD with Ascon-AEAD128 and Flash-Persisted Freshness on FPGA," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.40593">arXiv:2611.40593</a>.</li>
+      <li id="fn12">Sai Varun Kodathala, Prashanth Pollishetty, and Jaylen Cargill, "AskWearables: Computed, Minimum-Necessary Context for AI Agents over Personal Wearable Data," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.36646">arXiv:2611.36646</a>.</li>
+      <li id="fn13">Wazeer Zulfikar, Sally Ahmed, Manasi Vaidya, Samarth KJ, and Pattie Maes, "Always-On, But Worth It? How Older Adults Use a Wearable AI Memory Agent in Daily Life," arXiv preprint (2026), <a href="https://arxiv.org/abs/2611.41402">arXiv:2611.41402</a>.</li>
     </ol>
   </section>
 </div>
