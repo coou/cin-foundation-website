@@ -14,7 +14,9 @@ lede: Monitoring frontier AI training runs at multi-megawatt substations, dense 
 ---
 <h2>Industrial training pauses versus consumer chip whitelists</h2>
 
-<p>In October 2026, William Fithian, Wesley Holliday, Stuart Russell, Barry Eichengreen, and twenty-two co-authors published a technical blueprint titled <em>The Feasibility of a Hardwired Pause of Frontier AI Training</em>.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> Speaking on an Existential Risk Observatory panel alongside Buck Shlegeris and Malo Bourgon, co-author David Krueger laid out the mechanism plainly.<sup><a href="#fn1">1</a></sup> Under an international hardware census, states would halt unvetted frontier clusters at wafer-foundry chokepoints and phase general training accelerators toward fixed-function inference silicon.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+<p>In October 2026, William Fithian, Wesley Holliday, Stuart Russell, Barry Eichengreen, and twenty-two co-authors published a technical blueprint titled <em>The Feasibility of a Hardwired Pause of Frontier AI Training</em>.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> Speaking on an Existential Risk Observatory panel alongside Buck Shlegeris and Malo Bourgon, co-author David Krueger laid out the mechanism plainly.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Under an international hardware census, states would stop unvetted frontier clusters at the chip foundries where advanced wafers are made. Over time, manufacturers would shift away from general-purpose training chips toward fixed-function inference silicon: hardware built to run finished models, not train new ones from scratch.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
 
 <p>Pushing hardware locks down into everyday computers carries a severe political risk.</p>
 
@@ -26,31 +28,39 @@ lede: Monitoring frontier AI training runs at multi-megawatt substations, dense 
 
 <h2>Distributed training math erodes the fixed-silicon boundary</h2>
 
-<p>Thermodynamics and supply-chain concentration make giant single-site clusters hard to conceal. Extreme ultraviolet lithography scanners from one Dutch supplier and hundred-megawatt substation feeds for dense optical switch fabrics leave thermal and electrical signatures nobody can hide in a basement.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+<p>Thermodynamics and supply-chain concentration make giant single-site clusters hard to conceal. Cutting-edge extreme ultraviolet lithography scanners come from a single Dutch supplier. Meanwhile, hundred-megawatt substations feeding densely wired server halls leave heat and power signatures that nobody can hide in a basement.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
 
 <p>Modern optimization algorithms steadily blur that clean industrial threshold.</p>
 
-<p>Traditional pre-training synchronized weight gradients across thousands of adjacent accelerators every few milliseconds over short optical fibers. Arthur Douillard's team at Google DeepMind loosened that coupling with DiLoCo, letting separate chip islands run hundreds of inner updates before syncing outer gradients over ordinary wide-area links.<sup><a href="#fn6">6</a></sup> Cutting inter-node bandwidth demands by two orders of magnitude made wide-area distributed pre-training practical.<sup><a href="#fn6">6</a></sup></p>
+<p>Traditional pre-training required thousands of chips sitting side by side, swapping weight updates every few milliseconds over short optical fibers. Arthur Douillard's team at Google DeepMind loosened that coupling with a method called DiLoCo. Separate chip islands can run hundreds of training steps on their own before syncing their overall progress over ordinary wide-area internet links.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Cutting the data traffic between clusters by two orders of magnitude (roughly a hundredfold) made wide-area distributed pre-training practical.<sup><a href="#fn6">6</a></sup></p>
 
 <p>Wide-area runs soon moved from simulation into live weights. Prime Intellect's INTELLECT-1 team trained a ten-billion-parameter language model across dispersed nodes spanning three continents without one centralized hall.<sup><a href="#fn6">6</a></sup> Meanwhile, Sukjun Hwang, Brandon Wang, and Albert Gu introduced dynamic byte-chunking networks that boost sample efficiency per byte, packing stronger capability below fixed compute ceilings.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Foundries cannot rescue a hardwired pause simply by removing backward-pass circuits from licensed inference cards either. Any accelerator capable of fast sixteen-bit or eight-bit forward passes can still optimize weights through forward-pass perturbation methods such as Sadhika Malladi's zeroth-order optimizer.<sup><a href="#fn7">7</a></sup> Those same inference clusters can generate millions of scored trajectories for reinforcement learning with verifiable rewards.</p>
+<p>Foundries cannot rescue a hardwired pause simply by stripping out the standard training circuits from licensed inference cards either. Any chip fast enough to run finished models at sixteen-bit or eight-bit precision can still improve its weights by nudging them slightly and checking the result, a forward-pass method such as Sadhika Malladi's zeroth-order optimizer.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Chasing decentralized math by licensing small consumer GPUs invites textbook regulatory capture. Dominant cloud providers can absorb compliance audits while strict licensing prices out independent universities, civic labs, and regional cooperatives, creating adverse selection as non-compliant operators relocate hardware into unmonitored jurisdictions.</p>
+<p>Those same inference clusters can also generate millions of scored trial runs to refine a model through reinforcement learning with verifiable rewards.</p>
+
+<p>Chasing decentralized math by licensing small consumer GPUs invites textbook regulatory capture. Dominant cloud providers can easily absorb compliance audits, while strict licensing prices out independent universities, civic labs, and regional cooperatives. That also creates adverse selection: operators willing to ignore the rules simply move their hardware into unmonitored jurisdictions.</p>
 
 <h2>What substation telemetry and die counters can actually verify</h2>
 
-<p>Grid transformers alone cannot distinguish prohibited frontier pre-training from lawful high-volume weather modeling or medical inference. To narrow that information asymmetry without inspecting user prompts, Aidan O'Gara, Yonadav Shavit, and colleagues analyze on-die hardware counters and cryptographic remote attestation that log interconnect topology and aggregate tensor throughput.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+<p>Grid transformers alone cannot tell prohibited frontier pre-training apart from lawful weather modeling or medical inference. That leaves regulators in the dark.</p>
+
+<p>To narrow the gap without inspecting anyone's prompts, Aidan O'Gara, Yonadav Shavit, and colleagues study tamper-resistant hardware counters built right onto the chip. Paired with cryptographic remote attestation (digitally signed status reports), these counters record how chips are wired together and how much total math they perform, without revealing the underlying text or data.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
 
 <p>Chip telemetry fails if trusted in isolation when a host state wants to cheat.</p>
 
-<p>On-die enclaves remain vulnerable to physical bus interposers and state-compelled microcode updates.<sup><a href="#fn4">4</a></sup> Credible industrial verification therefore cross-checks chip reports against independent physical observables: substation load harmonics, cooling-tower thermal plumes on commercial satellites, and optical transceiver shipments across wafer-packaging chokepoints.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup> Discrepancies between reported serving workloads and sustained synchronous power draw flag undeclared training facilities for audit without inspecting household traffic.</p>
+<p>On-die enclaves remain vulnerable to physical tampering on the circuit board or state-compelled microcode updates.<sup><a href="#fn4">4</a></sup> Credible industrial verification therefore cross-checks chip reports against independent physical clues: power-grid load patterns at substations, heat plumes from cooling towers on commercial satellites, and shipments of high-speed optical transceivers through chip-packaging chokepoints.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></p>
+
+<p>If a facility claims to be doing light serving work while pulling heavy, synchronized power around the clock, that mismatch flags it for audit without ever inspecting household traffic.</p>
 
 <h2>Verification ceilings and the open dilemma for local computing</h2>
 
 <p>None of the cited verification proposals closes the enforcement gap completely. Shavit and O'Gara caution that state-backed operators can probe board buses with physical interposers or mask cooling loads inside industrial complexes.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup> Fithian's pause blueprint likewise depends on multilateral foundry coordination holding firm before wide-area algorithms drop communication overhead another order of magnitude.<sup><a href="#fn2">2</a>,<a href="#fn6">6</a></sup></p>
 
-<p>Exempting clusters below a megawatt floor leaves room for shell firms to pool thousands of small cards over leased fiber, staging a hardware Sybil attack.<sup><a href="#fn6">6</a></sup> Yet Bourgon and Shlegeris observed that rival safety teams already swap narrow hazard notes informally across borders.<sup><a href="#fn1">1</a></sup></p>
+<p>Exempting clusters below a megawatt floor leaves room for shell firms to pool thousands of small cards over leased fiber. By posing as many tiny operators, they can effectively stage a hardware Sybil attack.<sup><a href="#fn6">6</a></sup> Yet Bourgon and Shlegeris observed that rival safety teams already swap narrow hazard notes informally across borders.<sup><a href="#fn1">1</a></sup></p>
 
 <p>That trade-off frames an open governance tension for collective intelligence and public computing, explored further in <a href="/blog/public-computing-explained/">Public computing, explained</a>. Societies have to work out how to keep multi-megawatt frontier runs verifiable in public view without turning general-purpose personal hardware into centrally licensed appliances.</p>
 
