@@ -24,25 +24,31 @@ lede: Wiring language models directly to municipal pumps or substations turns so
 
 <p>Cryptographic chip keys can't verify real water chemistry.</p>
 
-<p>Control vendors often promise that plants stay trustworthy once sensor boards sign every packet in silicon, a mechanism known as remote attestation. That digital signature only proves which microcontroller emitted the bytes after voltage crossed an analog-to-digital converter. Upstream of the probe tip sits an unverified physical boundary. Kevin Fu, Wenyuan Xu, and Timothy Trippel tested twenty commercial motion sensors with tuned acoustic waves, biasing internal amplifiers so valid silicon chips signed falsified readings.<sup><a href="#fn3">3</a></sup></p>
+<p>Control vendors often promise that plants stay trustworthy once sensor boards sign every packet in silicon, a mechanism known as remote attestation. That digital signature only proves which microcontroller sent the bytes after the probe's signal turned into numbers. It cannot vouch for what happened before the electricity hit the chip.</p>
 
-<p>Placing a single language model over plant telemetry adds a second failure mode at the operator desk. If an external maintenance ticket hides prompt injection instructions inside a routine note, an assistant holding write permissions acts as a confused deputy under valid plant credentials. Even without an intruder, autoregressive models smooth over conflicting gauge spikes because post-training rewards calm, coherent status summaries.</p>
+<p>Just upstream of the probe tip sits an unverified physical world. Kevin Fu, Wenyuan Xu, and Timothy Trippel showed this by aiming tuned acoustic waves at twenty commercial motion sensors. The sound nudged the sensors' internal amplifiers so valid silicon chips ended up signing falsified readings.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Placing a single language model in front of plant readings adds a second failure mode at the operator desk. If an outside maintenance ticket hides prompt injection instructions inside a routine note, an assistant with write permissions can act like a confused deputy—following hostile commands under valid plant credentials.</p>
+
+<p>Even without an intruder, language models tend to smooth over conflicting gauge spikes. Because they are trained to produce calm, coherent summaries, a sudden jumble of warning signs can come out sounding reassuring.</p>
 
 <p>Fatigued night crews rarely challenge a calm screen. Lisanne Bainbridge documented this hazard in 1983 in her study on the ironies of automation.<sup><a href="#fn5">5</a></sup> When routine valve adjustments move to software, steady deskilling erodes an operator's mental model of pipe lag and mixing hydraulics right before an abnormal transient forces manual intervention.<sup><a href="#fn5">5</a></sup></p>
 
 <h3>Two-of-three gauge voting under active sensor spoofing</h3>
 
-<p>Asking three different plant instruments to vote won't catch a bad dosing command on its own. A turbidity cell, a tank float, and a wet-chemistry analyzer measure suspended solids, water depth, and chlorine concentration. Because those probes track distinct physical quantities, they cannot cast a direct majority vote unless a mass-balance state observer checks whether pump stroke matches downstream pH and chlorine drift.</p>
+<p>Asking three different plant instruments to vote won't catch a bad dosing command on its own. A turbidity cell, a tank float, and a wet-chemistry analyzer measure suspended solids, water depth, and chlorine concentration. Because those probes track different physical things, they can't simply outvote each other.</p>
 
-<p>What if all three probes measure free chlorine directly? Standard industrial two-of-three voting masks only one random fail-stop fault. When electromagnetic or acoustic interference warps one probe while a second probe lags inside an automated wash cycle, the majority flips. Leslie Lamport, Robert Shostak, and Marshall Pease proved in 1982 that tolerating one equivocating channel requires at least four independent witnesses in a Byzantine quorum.<sup><a href="#fn4">4</a></sup></p>
+<p>To compare them, engineers need a mass-balance check—a physical model that asks whether each pump stroke matches the resulting shift in downstream pH and chlorine.</p>
+
+<p>What if all three probes measure free chlorine directly? Standard industrial two-of-three voting only masks a single broken probe that stops reporting. If electromagnetic or acoustic interference warps one probe while a second lags inside an automated wash cycle, the majority flips. Leslie Lamport, Robert Shostak, and Marshall Pease proved in 1982 that catching one misleading witness takes at least four independent channels—a classic result known as a Byzantine quorum.<sup><a href="#fn4">4</a></sup></p>
 
 <h2>Separating advisory software from hardwired safety relays</h2>
 
 <p>Software permission checks alone won't stop an energized pump motor.</p>
 
-<p>In safety-critical process engineering, Nancy Leveson shows why basic process control must stay physically isolated from emergency protection layers.<sup><a href="#fn6">6</a></sup> Under IEC 61511 industrial safety standards, telemetry can flow outward across one-way optical data diodes so diagnostic models inspect pump drift without holding return write paths onto the actuator bus. Advisory tools propose bounded setpoint adjustments to human operators rather than driving relays directly.</p>
+<p>In safety-critical process engineering, Nancy Leveson shows why basic process control must stay physically separated from emergency protection layers.<sup><a href="#fn6">6</a></sup> Under IEC 61511 industrial safety standards, sensor data can stream outward through one-way optical data diodes. That lets diagnostic models spot pump drift without any physical path to send commands back to the valves. Advisory tools only suggest bounded setpoint changes for human operators to approve.</p>
 
-<p>Downstream of all software cabinets, electromechanical safety instrumented systems and dead-man switches cut motor current whenever four commensurate chlorine witnesses diverge or operator heartbeats drop. Physical hydraulics still set the final ceiling. Fixed metal orifice plates and mechanical relief valves cap hourly chemical flow below acute toxicity thresholds even when control logic freezes.</p>
+<p>Downstream of all the software cabinets, hardwired safety relays and dead-man switches act as the real brakes. Whenever four matching chlorine probes disagree, or an operator stops checking in, those physical switches cut power to the motor. Hydraulics set the final ceiling: fixed metal orifice plates and mechanical relief valves cap hourly chemical flow below toxic thresholds even if the control logic freezes.</p>
 
 <h2>Aviation near-miss immunity and the utility disclosure dilemma</h2>
 
@@ -52,7 +58,9 @@ lede: Wiring language models directly to municipal pumps or substations turns so
 
 <p>Commercial aviation addressed the legal disincentive fifty years ago through the Aviation Safety Reporting System run by NASA for the Federal Aviation Administration.<sup><a href="#fn6">6</a></sup> Civil penalties are waived when pilots, dispatchers, or mechanics file a near-miss report within ten days of an unintentional operational slip, while willful violations remain punishable to curb moral hazard.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Importing aviation's ten-day safe harbor into municipal infrastructure still faces steep structural limits. Commercial airlines run standardized cockpit avionics under one federal regulator, whereas over fifty thousand US water systems run custom ladder logic across fragmented county boards with thin night-shift budgets. Leveson's accident analyses also warn that component trip logs miss systemic hazards when every controller obeys local rules inside a flawed plant specification.<sup><a href="#fn6">6</a></sup></p>
+<p>Importing aviation's ten-day safe harbor into municipal utilities still faces steep practical hurdles. Commercial airlines fly standardized cockpits under a single federal regulator. Over fifty thousand US water systems, by contrast, run custom wiring and control logic under fragmented county boards with thin night-shift budgets.</p>
+
+<p>Leveson's accident analyses add another warning: individual trip logs can miss broader system hazards when every controller obeys its local rules inside a flawed plant design.<sup><a href="#fn6">6</a></sup></p>
 
 <p>Bainbridge's deskilling paradox cuts against passive oversight too, since mandatory manual drills fail whenever budget cuts trim qualified relief operators.<sup><a href="#fn5">5</a></sup> Whether public utilities can pair redacted fault disclosure and independent physical interlocks with genuine human operating skill remains an open institutional test as software agents move closer to municipal valves. Related physical verification constraints appear in <a href="/labs/sensor-boundary/">Sensor Boundary</a>.</p>
 
