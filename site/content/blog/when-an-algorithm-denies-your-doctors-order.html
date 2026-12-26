@@ -12,13 +12,17 @@ image: post-when-an-algorithm-denies-your-doctors-order.jpg
 image_alt: Soft watercolor vignette of a sunlit wooden clinic desk with a brass magnifying glass over an open treatment calendar, a brass hourglass beside a sage-green wax-sealed approval envelope, and a botanical ceramic teacup.
 lede: Before a hospital schedules treatment, an insurer's utilization software can reject a physician's prior-authorization order in seconds. Answering batch algorithms with a standalone clinic chatbot often hands payers a fresh administrative defect, while verification scaffolds still run into secret coverage rules and federal ERISA exemptions.
 ---
-<p>In March 2023, internal Cigna records showed company medical directors using the PxDx algorithm to batch-reject over 300,000 claims in two months, averaging 1.2 seconds per case without opening patient charts.<sup><a href="#fn1">1</a></sup> Cigna stated that PxDx verified routine billing codes on low-cost procedures to reduce paperwork.<sup><a href="#fn1">1</a></sup> Set that closed batch filter beside an open HL7 FHIR Da Vinci gateway, where clinic software checks published coverage rules before an order leaves the desk.<sup><a href="#fn2">2</a></sup></p>
+<p>In March 2023, internal Cigna records showed company medical directors using the PxDx algorithm to batch-reject over 300,000 claims in two months, averaging 1.2 seconds per case without opening patient charts.<sup><a href="#fn1">1</a></sup> Cigna stated that PxDx verified routine billing codes on low-cost procedures to reduce paperwork.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Contrast that closed batch filter with an open software standard called HL7 FHIR Da Vinci. Using it, a clinic's own system can check an insurer's published coverage rules before a treatment order ever leaves the desk.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Two automated pipelines produce opposite clinical outcomes.</p>
 
 <p>Follow how money moves in post-acute recovery. Medicare Advantage plans collect a fixed monthly government payment per enrollee regardless of how many rehab days they approve, a payment model known in economics as capitation. Federal audits and a 2024 Senate investigation found that after UnitedHealthcare scaled naviHealth's nH Predict model, its post-acute denial rate more than doubled to 22.7 percent by 2022.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup> Class-action filings in <em>Estate of Lokken v. UnitedHealth Group</em> trace what sustained that jump.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Roughly 90 percent of appealed nH Predict denials were overturned, yet only 0.2 percent of denied patients ever filed an appeal.<sup><a href="#fn4">4</a></sup> Exhausted families simply quit. When a payer keeps the monthly capitation check every time a family gives up, inaccurate rejections carry almost zero penalty, creating textbook moral hazard. Multi-hour appeal packets act as steep Coasean transaction costs that ration covered care through exhaustion.</p>
+<p>Roughly 90 percent of appealed nH Predict denials were overturned, yet only 0.2 percent of denied patients ever filed an appeal.<sup><a href="#fn4">4</a></sup> Exhausted families simply quit.</p>
+
+<p>When a payer keeps the monthly capitation check every time a family gives up, inaccurate rejections carry almost no penalty—a textbook case of moral hazard. Multi-hour appeal packets pile up heavy paperwork costs (what economists call Coasean transaction costs) that end up rationing covered care through exhaustion.</p>
 
 <h2>Standalone clinic chatbots miss intake form rules</h2>
 
@@ -26,25 +30,33 @@ lede: Before a hospital schedules treatment, an insurer's utilization software c
 
 <p>Smooth prose still fails payer intake checks.</p>
 
-<p>In March 2026, Moiz Sadiq Awan and Maryam Raza tested GPT-4o, Claude Sonnet 4.5, and Gemini 2.5 Pro across forty-five physician-validated prior-authorization scenarios in five specialties.<sup><a href="#fn5">5</a></sup> Every model summarized clinical need persuasively while dropping required billing codes, authorization date windows, or follow-up plans.<sup><a href="#fn5">5</a></sup> Because chat models are tuned on human preference ratings, optimizing for persuasive tone crowds out rigid administrative checklists, a failure mode known in machine learning as reward hacking under Goodhart's law.</p>
+<p>In March 2026, Moiz Sadiq Awan and Maryam Raza tested GPT-4o, Claude Sonnet 4.5, and Gemini 2.5 Pro across forty-five physician-validated prior-authorization scenarios in five specialties.<sup><a href="#fn5">5</a></sup> Every model summarized clinical need persuasively while dropping required billing codes, authorization date windows, or follow-up plans.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Chat models are tuned on human preference ratings, so optimizing for a smooth, persuasive tone crowds out rigid administrative checklists. In machine learning, that mismatch is called reward hacking, a real-world echo of Goodhart's law.</p>
 
 <p>Hallucinated citations make that gap worse. Asked to argue against a dense coverage policy, an unguarded model frequently invents a policy clause or stretches a lab result missing from the chart.<sup><a href="#fn7">7</a></sup> One fabricated line hands the insurer's intake screen a clean procedural ground to reject the appeal a second time.<sup><a href="#fn7">7</a></sup></p>
 
 <h2>Verification scaffolds and proprietary rulebooks</h2>
 
-<p>Clinical software reliability depends heavily on the verification wrapper surrounding a model. In October 2026, Ziqing Wang, Lili Zhao, and Kaize Ding tested five open-weight models across 107 MedicalHarnessBench tasks and showed the execution scaffold drove one-quarter of outcome variance.<sup><a href="#fn6">6</a></sup> Building for scalable oversight in insurance disputes, Harshil Lodhiya, Alex McManus, and Reese Walker separated appeal drafting into a five-stage pipeline with a deterministic citation gate.<sup><a href="#fn7">7</a></sup></p>
+<p>Clinical software reliability depends heavily on the checks wrapped around a model, not just the model itself. In October 2026, Ziqing Wang, Lili Zhao, and Kaize Ding tested five open-weight models across 107 MedicalHarnessBench tasks and found that this surrounding execution scaffold drove one-quarter of outcome variance.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Building for scalable oversight in insurance disputes, Harshil Lodhiya, Alex McManus, and Reese Walker took that idea further. They broke appeal drafting into a five-stage pipeline guarded by a strict, deterministic citation gate that checks every claim against the patient record.<sup><a href="#fn7">7</a></sup></p>
 
 <p>Handling claim denials consumes roughly 260 billion dollars a year in United States administrative overhead.<sup><a href="#fn7">7</a></sup> Across one thousand synthetic hospital discharge appeals, Lodhiya's verification gate cut unsupported clinical assertions from 100 percent in an ablated baseline down to zero, halting whenever a required lab value was absent.<sup><a href="#fn7">7</a></sup></p>
 
 <p>What happens when a clean citation compiler meets an adversarial payer?</p>
 
-<p>Lodhiya's architecture assumes coverage criteria are machine-readable and open to inspection. In practice, commercial insurers license clinical guidelines from vendors such as Optum InterQual and Hearst MCG Health, shield those decision trees as trade secrets, and revise step-therapy thresholds mid-year. Even when a written appeal satisfies every stated criterion, payers routinely deflect automated submissions by shunting physicians into synchronous peer-to-peer phone queues during clinic hours. That information asymmetry preserves discretionary denial power through regulatory capture.</p>
+<p>Lodhiya's architecture assumes coverage criteria are machine-readable and open to inspection. In practice, commercial insurers often license clinical guidelines from vendors such as Optum InterQual and Hearst MCG Health, shield those decision trees as trade secrets, and revise step-therapy thresholds mid-year.</p>
+
+<p>Even when a written appeal satisfies every stated rule, payers routinely detour automated submissions by sending physicians into live peer-to-peer phone queues during clinic hours. That gap in who can see the rules—information asymmetry—lets insurers keep broad discretionary power over denials, a dynamic often tied to regulatory capture.</p>
 
 <h2>Statutory blind spots and unresolved friction</h2>
 
-<p>Federal regulators addressed part of the bottleneck in the 2024 CMS Interoperability and Prior Authorization Final Rule (CMS-0057-F), setting seventy-two-hour expedited and seven-day standard decision deadlines alongside mandatory HL7 FHIR APIs.<sup><a href="#fn2">2</a>,<a href="#fn8">8</a></sup> Yet federal ERISA preemption excludes self-funded employer health plans regulated under the Department of Labor, leaving 63 percent of covered United States workers outside CMS-0057-F protections.<sup><a href="#fn8">8</a>,<a href="#fn9">9</a></sup></p>
+<p>Federal regulators addressed part of the bottleneck in the 2024 CMS Interoperability and Prior Authorization Final Rule, known as CMS-0057-F. It sets decision deadlines of seventy-two hours for urgent requests and seven days for standard ones, while requiring HL7 FHIR APIs so clinics and insurers can exchange requests directly.<sup><a href="#fn2">2</a>,<a href="#fn8">8</a></sup></p>
 
-<p>The empirical studies behind clinical appeal scaffolds carry clear methodological limits of their own. Lodhiya's zero-hallucination result rests on synthetic discharge records rather than messy, scanned fax histories or live clearinghouse portals that reject malformed ASC X12N 278 packets before any legal clock starts.<sup><a href="#fn2">2</a>,<a href="#fn7">7</a></sup> Awan and Raza's forty-five clinical scenarios likewise measure first-pass letter completeness rather than real payer overturn rates.<sup><a href="#fn5">5</a></sup></p>
+<p>Yet a major legal carve-out limits its reach. Federal ERISA preemption excludes self-funded employer health plans—where companies pay employee claims directly under Department of Labor rules—leaving 63 percent of covered United States workers outside CMS-0057-F protections.<sup><a href="#fn8">8</a>,<a href="#fn9">9</a></sup></p>
+
+<p>The empirical studies behind clinical appeal scaffolds carry clear methodological limits of their own. Lodhiya's zero-hallucination result rests on clean, synthetic discharge records rather than messy, scanned fax histories. Real clinic submissions also pass through live clearinghouse portals that can reject slightly malformed ASC X12N 278 claim packets before any legal clock even starts.<sup><a href="#fn2">2</a>,<a href="#fn7">7</a></sup> Awan and Raza's forty-five clinical scenarios likewise measure first-pass letter completeness rather than real payer overturn rates.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Better clinic software can stop a chatbot from inventing lab numbers or dropping billing codes, protecting patients from unforced errors. Still, arming clinics with stricter appeal compilers while insurers run closed screening rules risks escalating a costly machine-against-machine paper race.</p>
 
