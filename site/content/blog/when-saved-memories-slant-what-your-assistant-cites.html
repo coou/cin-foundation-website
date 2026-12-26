@@ -28,7 +28,9 @@ lede: One short saved note inside an AI search assistant's user profile can shif
 
 <p>Xinyu Zhang and Weiwei Sun studied what happens when a multi-session agent can only pull a handful of stored notes into its short working memory. In their system, AgentMemRec, the assistant picks that shortlist the way a recommender ranks items, an approach researchers call budgeted slate recommendation.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Their ranker needed no extra language-model calls at lookup time, and it ran 3.2 times cheaper than competing approaches. On the LongMemEval benchmark, it beat A-Mem, HippoRAG 2, DynamicRAG, and T-Mem by 10 to 31 points.<sup><a href="#fn3">3</a></sup></p>
+<p>Their ranker did not need to ask a language model to sort through old notes each time a question arrived, which made it 3.2 times cheaper to run than competing approaches.</p>
+
+<p>That shortcut did not hurt accuracy. On LongMemEval, a standard test of long-term assistant memory, it outscored four rival systems (A-Mem, HippoRAG 2, DynamicRAG, and T-Mem) by 10 to 31 points.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Still, a tight shortlist has a catch. If one strong personal opinion gets pulled in early, it crowds out neutral context.<sup><a href="#fn3">3</a></sup></p>
 
@@ -50,7 +52,9 @@ lede: One short saved note inside an AI search assistant's user profile can shif
 
 <h2>Upstream search priors and longitudinal drift</h2>
 
-<p>Stripping local profile notes still leaves clear methodological blind spots. Hagar's TRACE audit freezes single-turn English queries on the 2026 midterms, leaving multi-month belief drift and non-English news unmeasured.<sup><a href="#fn1">1</a></sup> Even before any user memory loads, live search APIs and base model weights carry their own built-in ranking habits. That leaves readers knowing far less than the platforms they rely on, and harder to leave them (information asymmetry and vendor lock-in).</p>
+<p>Stripping local profile notes still leaves clear blind spots. Hagar's TRACE audit freezes single-turn English queries on the 2026 midterms, so it does not measure multi-month belief drift or non-English news.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Even before any user memory loads, live search APIs and base model weights carry their own built-in ranking habits. Readers end up knowing far less than the platforms they rely on, and they have a harder time switching away. That creates a mix of information asymmetry and vendor lock-in.</p>
 
 <p>Compaction vulnerabilities remain unsettled too. A web article fetched during a search can carry hidden instructions (an indirect prompt injection) that poison nightly memory summaries.<sup><a href="#fn5">5</a></sup> Without strict tracking that separates untrusted web text from your own stored notes, attackers can overwrite the scope tags that tell an assistant which memories apply where.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
 
