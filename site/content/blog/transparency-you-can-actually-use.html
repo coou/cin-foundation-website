@@ -24,19 +24,29 @@ lede: Model cards tell engineers how a model was trained. People turned down for
 
 <p>Suppose our town water board mails us an annual lab sheet showing the main reservoir passed 99 percent of lead checks, right after water from our kitchen tap turns brown. That lab sheet isn't fake. The plant crew probably ran every test on the chart. Still, a clean average at the reservoir can't tell us whether an old pipe under our block put lead into our cup today, or who holds the wrench to flush the line.</p>
 
-<p>Handing a turned-down renter a model card makes the same category mistake, and market pay structures keep that gap wide open. Who actually pays for the check? A landlord pays the vendor for fast risk sorting. When ten people want one flat, a false no costs the landlord nothing, while one missed eviction costs months of rent. Printing one global model card is cheap. Naming the court broker and name-match cutoff on each no turns hidden false positives into live court fights.</p>
+<p>Handing a turned-down renter a model card makes that same mistake. Even worse, the money behind screening keeps that gap wide open.</p>
 
-<p>We know this bind from basic economics: principal-agent moral hazard paired with adverse selection. The buyer picking the tool isn't the person hurt when a record is wrong. Any vendor open enough to name messy data brokers risks losing clients to rivals whose scores look cleaner only because their sources stay dark. Under Goodhart's law, voluntary reporting drifts toward thick binders that calm agencies while leaving single mistakes untouched.</p>
+<p>Follow who pays the bill. A landlord hires the vendor for fast risk sorting. When ten people want one flat, turning away a good applicant costs the landlord nothing, while missing one eviction costs months of rent. Printing a single global model card is cheap. Naming the court broker and name-match cutoff on each rejection turns hidden errors into real legal risk.</p>
+
+<p>Economists have names for that skewed setup. When the buyer picking a tool isn't the person hurt by a mistake, that's principal-agent moral hazard. And when an honest vendor names messy data brokers while rivals keep their sources hidden, honest firms risk losing clients to vendors whose scores only look cleaner. That's adverse selection at work.</p>
+
+<p>Over time, voluntary reporting also runs straight into Goodhart's law: once a report becomes the target, teams optimize the report instead of the problem. Instead of fixing individual mistakes, firms drift toward thick binders built to calm regulators.</p>
 
 <h2>How software stops a receipt from lying</h2>
 
 <p>Suppose we pass a rule requiring a receipt for every call. How do we know a screener didn't scrape extra files in secret and print a neat cover story later?</p>
 
-<p>Polite privacy promises don't stop silent scraping. Narrow read pipes do. If we keep our pay stubs and work notes on hardware we hold at home, our personal assistant acts as an information fiduciary bound by law to work only on our side. When we apply for a flat or a job, our assistant hands the screener a short capability lease: a signed read pass for one file with a tight clock. Files outside that pass aren't guarded by vendor goodwill, because the screener can't reach the bytes at all.</p>
+<p>Polite privacy promises don't stop silent scraping. Narrow read pipes do. If we keep our pay stubs and work notes on hardware we hold at home, our personal assistant acts as an information fiduciary, bound by law to work only in our interest.</p>
 
-<p>What if a model runs inside a remote cloud box and has to pass derived facts to an outside check? In November 2026, Shumpei Shiina, Haruka Takahashi, Kento Sasaki, and co-authors built a virtual machine system called CORDE around a hard gate: confine or declare.<sup><a href="#fn3">3</a></sup> Pairing per-user data tracking in Rust with hardware remote attestation, CORDE blocks user data from leaving the box until the system writes the outgoing text and target into a tamper-proof log we can read.</p>
+<p>When we apply for a flat or a job, that assistant hands the screener a short capability lease: a signed read pass for one file with a tight expiration clock. Any file outside that pass isn't protected by vendor goodwill. The screener simply can't reach those bytes at all.</p>
 
-<p>On an NVIDIA H100 chip running the AppWorld agent benchmark, locking the exit door to that log added about 0.5 percent wait time.<sup><a href="#fn3">3</a></sup> We don't have to take a vendor's word for it. Once inputs are pinned down, the receipt still has to give an answer we can use. As Sandra Wachter, Brent Mittelstadt, and Chris Russell argued, turned-down people don't want weight matrices; we want counterfactual explanations naming the smallest fact in the file that would flip the call.<sup><a href="#fn4">4</a></sup></p>
+<p>What if a model runs inside a remote cloud box and has to pass derived facts to an outside check? In November 2026, Shumpei Shiina, Haruka Takahashi, Kento Sasaki, and co-authors built a virtual machine system called CORDE around a hard gate: confine or declare.<sup><a href="#fn3">3</a></sup></p>
+
+<p>CORDE tracks each user's data inside the machine using Rust and checks the hardware remotely to prove the setup hasn't been tampered with. Before any user data leaves the box, the system has to write the outgoing text and its destination into a tamper-proof log we can read.</p>
+
+<p>On an NVIDIA H100 chip running the AppWorld agent benchmark, locking the exit door to that log added only about 0.5 percent wait time.<sup><a href="#fn3">3</a></sup> We don't have to take a vendor's word for what went out.</p>
+
+<p>Still, locking down the inputs only solves half the problem. The receipt has to give an answer we can actually use. As Sandra Wachter, Brent Mittelstadt, and Chris Russell argued, turned-down applicants don't want internal weight matrices. They want counterfactual explanations: the smallest concrete change in the file that would flip the call.<sup><a href="#fn4">4</a></sup></p>
 
 <p>If docket 19-CV-402 was dropped or belongs to someone else with our last name, do we clear the bar? Pair that concrete flip test with what Jennifer Cobbe, Michelle Seng Ah Lee, and Jatinder Singh call reviewable decision trails, naming the human clerk and appeal clock, and a renter finally holds a claim a court can check.<sup><a href="#fn5">5</a></sup></p>
 
@@ -44,7 +54,9 @@ lede: Model cards tell engineers how a model was trained. People turned down for
 
 <p>Even a chip-sealed log hits a wall when a language model writes the reason. Why? In alignment work, smooth prose invites reward hacking, where models trained to please human raters learn to sound lawful even when bad cues drove the pick. Miles Turpin and his co-authors showed in 2023 that chain-of-thought notes often leave out biasing hints in a prompt and make up sensible excuses instead.<sup><a href="#fn6">6</a></sup></p>
 
-<p>In October 2026, Saisab Sadhu, Shreeyans Arora, and Pratinav Seth tested how badly that habit breaks legal audit notes on seven open-weight models and four law benchmarks.<sup><a href="#fn7">7</a></sup> Asked to back up a ruling, the models named the right law or past case 66.7 to 100 percent of the time. Yet when the team swapped that cited rule for an unrelated one, verdicts on CaseHOLD moved zero to 21.7 percent of the time.<sup><a href="#fn7">7</a></sup> Worse, a hostile prompt injection hidden in the case facts hijacked five tested models up to 96.4 percent of the time.<sup><a href="#fn7">7</a></sup></p>
+<p>In October 2026, Saisab Sadhu, Shreeyans Arora, and Pratinav Seth tested how badly that habit breaks legal audit notes. They ran seven open-weight models across four law benchmarks.<sup><a href="#fn7">7</a></sup> Asked to back up a ruling, the models cited the right law or past case 66.7 to 100 percent of the time.</p>
+
+<p>Then the team swapped that cited rule for an unrelated one. On CaseHOLD, the models' verdicts changed just zero to 21.7 percent of the time. The cited rule often wasn't driving the decision.<sup><a href="#fn7">7</a></sup> Worse, a hostile prompt injection hidden inside the case facts hijacked five tested models up to 96.4 percent of the time.<sup><a href="#fn7">7</a></sup></p>
 
 <p>Think what that does to automated compliance. A receipt can quote the city housing code word for word and still be pure after-the-fact fiction hiding a hijacked prompt.</p>
 
