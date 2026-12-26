@@ -18,7 +18,9 @@ lede: Commercial AI teams now predict human brain responses straight from video 
 
 <p>Adding those fake brain scores to ad length and product type lifted rank score from 0.506 to 0.589. It also placed 74.2 percent of ads in the right half of their year.<sup><a href="#fn1">1</a></sup> If we stopped reading there, we might think software can read human feelings straight off a video file.</p>
 
-<p>Now look at what happened when Jiaxi Yuan and co-authors Mingyu Li, Wenjin Qin, and Licong Liu recorded from real heads during 360 trials of movie clips.<sup><a href="#fn2">2</a></sup> Twenty-four viewers wore 64-channel electroencephalography (EEG) caps and 51-channel functional near-infrared spectroscopy (fNIRS) light sensors. Every second, viewers rated how good or bad they felt (valence) and how keyed up they felt (arousal) from 1 to 255.<sup><a href="#fn2">2</a></sup></p>
+<p>Now look at what happened when Jiaxi Yuan and co-authors Mingyu Li, Wenjin Qin, and Licong Liu recorded from real heads across 360 movie-clip trials.<sup><a href="#fn2">2</a></sup> Twenty-four viewers wore two kinds of scalp gear: 64-channel electroencephalography (EEG) caps to read electrical waves and 51-channel functional near-infrared spectroscopy (fNIRS) light sensors to track blood flow.</p>
+
+<p>Every second, those viewers rated their feelings on a 1 to 255 scale. They scored two things: valence, meaning how good or bad they felt, and arousal, meaning how keyed up they felt.<sup><a href="#fn2">2</a></sup></p>
 
 <p>When those models were tested on held-out viewers watching the same clips, every model on the team's ladder got zero percent of how one viewer broke from the group average. On arousal, cross-person brain guesses pointed the wrong way and did worse than throwing the headset out.<sup><a href="#fn2">2</a></sup></p>
 
@@ -38,11 +40,15 @@ lede: Commercial AI teams now predict human brain responses straight from video 
 
 <p>The bow push coming strictly from this one player sits buried as a thin slice of the wave. Train a model on twenty other chairs and it learns the hall wave. It takes floor rumble for personal touch. Until solo lines are recorded with that one player in an empty room, a meter sold to track personal bow skill is mostly measuring the hall.</p>
 
-<p>Yuan and co-authors split human feeling scores into those exact parts.<sup><a href="#fn2">2</a></sup> Over 15 shared films, the common movie curve explained 70.9 percent of total variance in valence (group correlation 0.84) and 45.6 percent in arousal (group correlation 0.67).<sup><a href="#fn2">2</a></sup> The stable personal part, meaning that one viewer differed from peers from clip to clip, came to just 7.4 percent for valence and 8.6 percent for arousal. Random noise inside each person took the last 21.7 percent and 45.8 percent.<sup><a href="#fn2">2</a></sup></p>
+<p>Yuan and co-authors split human feeling scores into those exact parts across 15 shared films.<sup><a href="#fn2">2</a></sup> The common movie curve alone explained 70.9 percent of total variance in valence, with a group correlation of 0.84. On arousal, the movie curve still explained 45.6 percent, with a group correlation of 0.67.<sup><a href="#fn2">2</a></sup></p>
+
+<p>That left very little room for the individual. The stable personal part, meaning how one viewer reliably differed from peers across clips, came to just 7.4 percent for valence and 8.6 percent for arousal. Random noise inside each person took the remaining 21.7 percent and 45.8 percent.<sup><a href="#fn2">2</a></sup></p>
 
 <p>When a benchmark tests new people on the same movie clips used in training, that 70.9 percent movie wave invites what researchers in machine learning call specification gaming under Goodhart's law. Getting a low average error rewards a model for learning the mood curve of the movie while learning zero about the person under the cap.</p>
 
-<p>Even after Yuan's team subtracted the crowd curve, an oracle check fit to each held-out viewer's true scores showed why the personal slice is slippery. A flat mood offset barely moved error, buying just 0.92 points on the 255-point scale. The real split sits in swing size. One viewer keeps every score tucked between 110 and 150, while the neighbor beside them swings from 20 to 240 on the very same scenes, worth 3.02 points when known.<sup><a href="#fn2">2</a></sup></p>
+<p>Even after Yuan's team subtracted the crowd curve, a best-case oracle check—one allowed to peek at each held-out viewer's true scores—showed why the personal slice is so slippery. Giving each person a flat mood offset barely helped, cutting error by just 0.92 points on the 255-point scale.</p>
+
+<p>The real split sits in how wide a person's feelings swing. One viewer keeps every score tucked between 110 and 150, while the neighbor beside them swings from 20 to 240 on the very same scenes. Knowing that personal swing size is worth 3.02 points when you have the true answer in hand.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Because a swing number multiplies the whole crowd curve, guessing it wrong from noisy scalp waves doesn't miss by a little. In Yuan's leave-one-person-out runs, cross-person swing guesses blew error out to between 79 and 138 points.<sup><a href="#fn2">2</a></sup> Growing the pool from 8 to 23 people sharpened the crowd curve from 30.4 down to 29.2, while personal gain stayed stuck at zero.<sup><a href="#fn2">2</a></sup></p>
 
@@ -54,11 +60,17 @@ lede: Commercial AI teams now predict human brain responses straight from video 
 
 <p>Information theory says no, and a fair baseline check shows why.</p>
 
-<p>At test time, TRIBE v2 builds its 20,484-point cortex straight from three frozen media models: Llama-3.2-3B on words (6,144 numbers), w2v-BERT 2.0 on sound (2,048 numbers), and V-JEPA 2 on video frames (2,816 numbers).<sup><a href="#fn1">1</a></sup> No human brain enters the loop when a new ad is scored. Under the data-processing rule, feeding those 11,008 media numbers into a fixed fMRI head can re-weight them. Yet that step cannot make new mutual information with viewer polls beyond what already sat in the words, sound, and video.</p>
+<p>At test time, TRIBE v2 builds its 20,484-point fake cortex straight from three frozen media models. Llama-3.2-3B reads the words and produces 6,144 numbers. Sound goes through w2v-BERT 2.0 for 2,048 numbers, and video frames go through V-JEPA 2 for 2,816 numbers.<sup><a href="#fn1">1</a></sup> That makes 11,008 media numbers in total, with no human brain in the loop when a new ad is scored.</p>
 
-<p>When Chand's group skipped the fMRI head and tested those 11,008 media numbers directly, they saw how uneven math makes a fake winner. In the brain path, the 20,484 points were grouped into 22 brain zones and shrunk to about 68 summary columns, hitting 0.589. Raw media got a worse deal. When those 11,008 media numbers were squeezed into one flat 69-column fit without groups, the fit overfit and fell to 0.518, so the brain model looked better.<sup><a href="#fn1">1</a></sup></p>
+<p>Under the data-processing rule, passing those 11,008 numbers through a fixed fMRI head can only rearrange and re-weight them. It cannot create new mutual information with viewer polls beyond what already sat in the words, sound, and video.</p>
 
-<p>Once those 11,008 media numbers were split into 22 matched groups the same way, plain media jumped to 0.586. That erased the brain model's lead (+0.004, <em>p</em> = 0.90), and 90 percent bounds ruled out a gap bigger than about 0.06 for either side.<sup><a href="#fn1">1</a></sup> Putting brain and media scores together didn't beat the brain block alone (+0.023, <em>p</em> = 0.15). Yet 6,600 test runs proved 80 percent power to catch a real planted brain signal of 0.30 with zero false alarms.<sup><a href="#fn1">1</a></sup></p>
+<p>When Chand's group skipped the fMRI head and tested those 11,008 media numbers directly, they spotted an uneven setup that made the brain model look like a fake winner. On the brain path, the 20,484 cortex points were split into 22 zones and shrunk into about 68 summary columns, reaching 0.589.</p>
+
+<p>Raw media got a much worse deal. All 11,008 media numbers were dumped into one flat, ungrouped 69-column fit. That setup overfit and dropped to 0.518, giving the brain model an artificial edge.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Once the team gave those 11,008 media numbers the same 22-group treatment, plain media jumped to 0.586. That wiped out the brain model's lead, leaving a +0.004 gap (<em>p</em> = 0.90), and 90 percent bounds ruled out a difference bigger than about 0.06 either way.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Combining brain and media scores didn't beat the brain block alone either (+0.023, <em>p</em> = 0.15). That wasn't a blind test: 6,600 runs confirmed 80 percent power to catch a real planted brain signal of 0.30, with zero false alarms.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Brain-zone checks stripped off the last bit of gloss. Chopping the 20,484 points into 22 random buckets ranked ad polls just as well as the real Glasser human brain map (0.584 versus 0.589, <em>p</em> = 0.32).<sup><a href="#fn1">1</a></sup> Pre-picked reward zones came in 383rd out of 970 triplets, and fake nucleus accumbens came in dead last out of seven deep zones.<sup><a href="#fn1">1</a></sup></p>
 
@@ -82,7 +94,9 @@ lede: Commercial AI teams now predict human brain responses straight from video 
 
 <p>Getting past zero personal skill takes weeks of local tuning inside our own home vault. That tuning cannot be rushed. We have to match sensor traces with brief check-ins and passive habits already on our own hardware, like voice pace or calendar blocks, until our personal swing number separates from background body noise.<sup><a href="#fn2">2</a></sup> Doing that responsibly calls for two hard rules.</p>
 
-<p>Under high epistemic uncertainty at cold start, a loyal assistant must keep an abstention gate shut and hold back mood nudges until leave-one-event-out tests on our own logs beat a plain time-of-day guess. A multi-month swing map also holds a far sharper fingerprint of what rattles us than an hour of raw EEG ever did. That local map must stay locked inside a hardware secure enclave at home, behind one-way blocks that stop cloud sync, malware, or third-party fishing.</p>
+<p>When a fresh assistant starts cold and uncertainty is high, it should keep an abstention gate shut. That means holding back mood nudges until leave-one-event-out tests on our own logs beat a plain time-of-day guess.</p>
+
+<p>There is a privacy reason for local care too. A multi-month swing map builds a far sharper fingerprint of what rattles us than an hour of raw EEG ever did. That map belongs inside a hardware secure enclave at home, behind one-way blocks that stop cloud sync, malware, or third-party fishing.</p>
 
 <p>Even if we get those local walls and gates right, a real human tension sits open at the edge of personal software. Five mood sliders a day turn regular life into lab homework, yet making tuning total background work builds a tool that maps what shakes us before we feel it ourselves.</p>
 
