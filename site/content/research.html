@@ -3,7 +3,7 @@ title: Research
 heading: What we've worked out, what we're proposing, and what's still open.
 eyebrow: Research
 description: CIN's research in plain language, with an honest label on every idea: established elsewhere, our proposal, or an open question.
-reader: Alignment and safety researchers, engineers and careful readers who want to judge our ideas on their merits.
+reader: Alignment and safety researchers, systems engineers, and independent reviewers judging our claims on their merits.
 takeaway: Which parts of CIN rest on existing work, which are our proposals, and where help is most needed.
 template: page
 layout: wide
@@ -12,25 +12,23 @@ lede: Every item below carries a label, so you never have to guess how sure we a
 ---
 <section class="wrap">
 <div class="prose wrap-narrow" style="margin-bottom:28px">
-  <p>Which parts of CIN rest on existing work, which are our proposals, and where help is most needed. Picture a sunlit public square where every street scale and weather beacon posts its live reading openly on the town board. Unblinded wearable, vehicle, and street sensors announce capture openly so everyone in range, carrying sensors or carrying none, knows what is recorded. Everyone puts that world data to work via a personal or community agent, while the assistant flags honest sensor uncertainty.</p>
-  <p>Your inner workspace stays loyal on your own device, while agents negotiate mutual net-zero transparency at machine speed. Shared ledger analysis exposes transparency gaps across 40 AI labs, 50 safety groups, and wider society.</p>
-  <p>Start with our end-to-end <a href="/technical-thesis/"><strong>Unified Technical Thesis</strong></a> for the complete five-part architecture, threat boundaries, and paired benchmarks.</p>
+  <p>On this page, we split deployed standards from untested proposals and unsolved bugs. We cover hardware trust, local personal models, agent networks, and upkeep credit. You can see what works in the lab today and where our ideas still fail.</p>
+  <p>Start with our <a href="/technical-thesis/">Unified Technical Thesis</a> if you want the full architecture and paired benchmarks. Below, each theme gives the plain story first, then a technical box with exact citations.</p>
 </div>
 <div class="cols-3 cols reveal" style="margin-bottom:56px">
-  <div class="card"><p><span class="badge badge-est">Established</span></p><h3>Built on others' work</h3><p>Ideas that are already proven or standardised elsewhere. We use them and point you to the source.</p></div>
-  <div class="card"><p><span class="badge badge-prop">Our proposal</span></p><h3>What we're suggesting</h3><p>Designs we think are worth building. They're reasoned but not yet proven, and we'd like them tested.</p></div>
-  <div class="card"><p><span class="badge badge-open">Open question</span></p><h3>What nobody knows yet</h3><p>Problems we haven't solved. If you can help with one of these, we'd love to hear from you.</p></div>
+  <div class="card"><p><span class="badge badge-est">Established</span></p><h3>Built on outside work</h3><p>Standards, chip tests, and field studies already published or shipped elsewhere. We build on them and link the source.</p></div>
+  <div class="card"><p><span class="badge badge-prop">Our proposal</span></p><h3>Designs to stress-test</h3><p>Working designs we think are worth trying. None of them count as settled results until outside teams try to break them.</p></div>
+  <div class="card"><p><span class="badge badge-open">Open question</span></p><h3>Unsolved failure modes</h3><p>Hard physical and economic gaps we haven't cracked yet. Showing us a flaw here helps more than nodding along.</p></div>
 </div>
 
 <div class="split reveal">
   <div><p class="eyebrow">Theme 1</p><h2>Seeing what agents do</h2></div>
   <div class="prose">
-    <p>When software acts for you, you should be able to see who it served, what was allowed and what it actually did. Think of a licence plate and a receipt.</p>
-    <p><span class="badge badge-est">Established</span>Standards bodies are already working on identity for software agents, and on signing how software was built. We build on the IETF's work on workload and agent identity, on Sigstore and in-toto for build records, and on C2PA for media provenance.<sup><a href="#fn1">1</a></sup> New proof methods also verify which remote model and precision ran in milliseconds, and check private policy compliance without exposing user rules.<sup><a href="#fn1">1</a></sup></p>
-    <p><span class="badge badge-prop">Our proposal</span>Every agent action on a shared network should carry a signed receipt naming the accountable person or organisation and its allowed scope. Anyone with permission can re-run a random sample of recorded work to check it. When systems pay by words spoken, models chatter in circles. We propose systems that credit only verified work that passes deterministic checks.</p>
-    <p><span class="badge badge-open">Open question</span>A signature proves what was recorded, not that the record is complete or true. How do we catch an agent that keeps two sets of books? And AI outputs vary slightly between runs, so re-running something rarely matches exactly. How close is close enough?</p>
-    <p>Recent relay tests show isolated containers still let compromised helpers forge sender names unless each helper signs with its own key.<sup><a href="#fn1">1</a></sup> Crash tests also show log chains lose entries unless each step waits for its receipt before running.<sup><a href="#fn1">1</a></sup></p>
-    <p>Starting December 9, 2026, European product liability rules treat commercial software and learning agents as products, while exempting non-commercial open-source code.<sup><a href="#fn1">1</a></sup> New state rules in Colorado also require clear developer records from January 2027 and plain explanations within thirty days when automated tools deny people services.<sup><a href="#fn1">1</a></sup></p>
+    <p>When software acts on a network, we need proof of who ran it, what rules applied, and what code ran. Self-reported logs break as soon as a prompt trick hits a helper.</p>
+    <p><span class="badge badge-est">Established</span>Standards groups already specify agent identity (IETF WIMSE), build logs (Sigstore and in-toto), and media signing (C2PA). Chips also support hardware remote attestation, where a signed register report proves which firmware and sensor bus made a reading.<sup><a href="#fn1">1</a></sup> New proof tools check remote GPU runs in 10.1 ms on CPU over 1.85 million Blackwell blocks and verify private rules in zero knowledge.<sup><a href="#fn1">1</a></sup></p>
+    <p>In hospital relay tests, container walls stopped direct bypasses yet failed 600 of 600 spoofing and log-forging attacks. Signing each hop with a per-agent key blocked all 600 at 0.53 ms median latency.<sup><a href="#fn1">1</a></sup> Crash tests on 155,946 requests show fail-closed policy chains lose zero logged choices at a 45% lock cost (58.5 choices per second). Meanwhile, EU Directive 2024/2853 (December 2026) and Colorado SB 26-189 (January 2027) put commercial AI under strict defect and notice rules while sparing non-commercial open code.<sup><a href="#fn1">1</a></sup></p>
+    <p><span class="badge badge-prop">Our proposal</span>We tie each outward agent step to a short scope, a signed receipt, and sampled replay that pays for real fixes instead of long chatter. Urban and wearable sensors broadcast open capture beacons so nearby people (even with no gear) can use shared readings via a personal or community agent. Our civic mesh flags silent trackers as spying and answers one-way snooping with peaceful trade bans from co-op networks.</p>
+    <p><span class="badge badge-open">Open question</span>Three hard walls still block us. A chip signature is made after a sensor turns light or sound into bits, so it can't prove physical truth before the wire. Passive optical cameras and offline model weights emit zero beacons, which forces us to rely on Byzantine quorum checks from independent sensors plus real spot audits. GPU rounding drift in bf16 and fp8 breaks naive replay unless verifiers lock rounding rules, and strict step-by-step log locks choke fast links unless commits batch into Merkle trees safely.</p>
     <aside class="for-researchers"><details><summary>For researchers</summary><div><p>In technical terms, verifying agent actions requires separating transport authentication from semantic validity and physical transduction. At the hardware sensor boundary, post-ADC digital signatures cannot guarantee pre-transduction physical truth across the analog gap (Fu &amp; Xu, 2018). Analog hardware Trojans can inject false signals before digitization unless heterogeneous sensors cross-check independent modalities on a shared hardware clock (SenTrojan; Wang et al., 2026) and authenticate peripheral buses via IETF RATS (RFC 9334; Birkholz et al., 2023) and DMTF SPDM (DSP0274, 2024). Post-update firmware attestation also requires latching CPU physical memory protection (<code>PMP</code>) and DMA input-output write permissions in hardware at commit time (<code>PULSAR-V</code>, 436 LUTs; Lentini, Di Carlo &amp; Savino, 2026) to catch 256-byte off-core DMA overwrites in 43,100 cycles independent of image size. At the network layer, standard protocols (OAuth 2.0, MCP, A2A) establish channel identity but cannot prevent prompt-injected or compromised models from asserting false state or laundering unauthorized actions. To close this gap, CIN explores proof-carrying message protocols (Ghosh et al., 2026). These protocols combine append-only Merkle execution logs with verifiable attenuated delegation chains (Asor, 2026) and object-capability reference monitors (Dennis &amp; Van Horn, 1966). Incoming claims evaluate into proven, unproven, or failed states, so self-reported assertions without independent cryptographic traces fail closed. To bound non-deterministic floating-point variation across GPUs without integer surrogates or weight disclosure, <code>FlashProve-Next</code> (Song, 2026) pairs static Reed-Solomon weight commitments, local per-operator rounding contracts (<code>bf16</code>, <code>fp8</code>, <code>mxfp4</code>), and cost-weighted keyed spot-checking across 28 <code>Lean 4</code> modules. Its Rust verifier checks 8 MiB proofs in 10.1 ms on CPU (23.4 ms on live <code>vLLM</code> <code>Qwen3-30B-A3B-FP8</code>) with zero false rejections across 1.85M Blackwell GEMM and MoE blocks. For privacy-preserving rule checks, <code>zkARc</code> (Benno, Centelles, Goel &amp; Kiesl-Reiter, 2026) wraps neurosymbolic policy formalization and SMT solver queries in succinct zero-knowledge proofs verified without exposing private policies, anchored to append-only <code>IETF SCITT</code> transparency receipts (<code>RFC 9943</code>; Birkholz et al., 2026). In addition, empirical audits of commercial model relays reveal that unmonitored middlemen pad token usage and silently alter tool permissions (Wu et al., 2026). Addressing this requires end-to-end client message signatures (IETF RFC 9421) and independent executable verification harnesses (VerifierBench; arXiv:2610.28679) over token-metered self-attestation. In contained clinical multi-agent pipelines, Alzahrani and Alaskar (2026, <code>arXiv:2611.40996</code>) show that network-container isolation (<code>Connexin</code>) blocked 500 of 500 relay-bypass attempts yet failed 600 of 600 attacks across impersonation, message snooping or consumption, audit-ledger reading, replay, and internet egress, writing forged sender labels into an authoritative-looking ledger. Binding relay identity to per-agent credentials blocked all 1,200 attempts at 0.53 ms median handoff latency per 1 KB (0.29 ms baseline). On log completeness, Shaw (2026, <code>arXiv:2611.40782</code>) shows across 70 fault-injection runs (13 fault classes, 155,946 requests) that committing policy decisions to a per-tenant hash chain before answering (returning <code>HTTP 503</code> on failure) lost 0 returned decisions, whereas asynchronous commit lost 7 acknowledged decisions in 5 of 5 runs while hash chains still verified. Faults still left 287 unanswered and 4,548 late records. Decision chains log policy authorizations without proving downstream executions and incur a 45% row-lock server-time cost (58.5 median decisions per second per tenant on single-laptop tests). When public agencies deploy automated tools to allocate care or benefits, verifiable audit trails are statutory. As administrative law scholarship on the Scrutable State establishes (Caputo, 2026), official state action forfeits judicial deference when delegated to proprietary black boxes. Enforcing Model and System Dossiers, material-change triggers, and deference-to-audit standards ensures administrative due process remains verifiable, while a survey of more than 1,300 benchmark papers shows none meets all four public-sector process, realism, domain, and metric requirements (Rystr&oslash;m et al., 2026). Under statutory product liability taking effect across the European Union on December 9, 2026 (Directive (EU) 2024/2853), standalone software and post-market learning behavior fall within strict defectiveness rules (Articles 4(1) and 7(2)(c)), while non-commercial free and open-source software remains exempt (Article 2(2), Recital 14). National courts can also presume defectiveness or causation when technical complexity blocks claimant proof (Article 10(4)). In parallel, Colorado SB 26-189 requires developer documentation starting January 1, 2027, and deployer plain-language explanations within 30 days of adverse automated decisions with a 60-day enforcement cure window before 2030. Signed per-action receipts and verifiable execution logs give courts and deployers inspectable records without exposing private user vaults.<sup><a href="#fn1">1</a></sup></p></div></details></aside>
     <p class="muted"><strong>Related essays:</strong> <a href="/blog/who-is-actually-acting/">Who is actually acting?</a> · <a href="/blog/postmarks-for-the-real-world/">Postmarks for the real world</a> · <a href="/blog/who-is-really-there/">Who is really there?</a>. <strong>Sensors &amp; oversight:</strong> <a href="/blog/why-a-signed-sensor-can-still-be-fooled/">Why a signed sensor can still be fooled</a> · <a href="/blog/what-would-count-as-oversight/">What would count as oversight?</a>. Further reading: <a href="/blog/why-an-ai-agent-will-not-audit-itself/">Why an AI agent will not audit itself</a> · <a href="/blog/when-an-assistant-reads-the-rules/">When an assistant reads the rules</a> · <a href="/blog/why-thinking-longer-does-not-make-an-assistant-more-honest/">Why thinking longer does not make an assistant more honest</a>.</p>
     <p class="muted"><strong>Guides:</strong> <a href="/blog/instructions-are-clues-not-orders/">Instructions are clues, not orders</a> · <a href="/blog/paying-for-words-instead-of-the-repair/">Paying for verified repairs</a>. <strong>Audits:</strong> <a href="/blog/when-the-middleman-pads-the-meter/">When the middleman pads the meter</a> · <a href="/blog/why-watermarking-breaks-the-words/">Why watermarking breaks the words</a>. <strong>Governance:</strong> <a href="/blog/five-questions-before-buying-an-ai-agent/">Five questions to ask before buying an AI agent</a> · <a href="/blog/when-an-agent-forgets-who-said-what/">When an agent forgets who said what</a> · <a href="/blog/why-a-public-decision-cannot-hide-in-a-black-box/">Why a public decision cannot hide in a black box</a>. <strong>Reliability:</strong> <a href="/blog/why-an-assistant-needs-an-open-logbook/">Why an assistant needs an open logbook</a> · <a href="/blog/why-parallel-agents-need-transaction-locks/">Why parallel agents need transaction locks</a>.</p>
@@ -40,10 +38,10 @@ lede: Every item below carries a label, so you never have to guess how sure we a
 <div class="split reveal">
   <div><p class="eyebrow">Theme 2</p><h2>A separate network for agents</h2></div>
   <div class="prose">
-    <p>High-frequency agent traffic requires a dedicated network lane to keep automated bot negotiations from crowding human communications. Just as cities separate freight rail corridors from pedestrian sidewalks, dedicated agent routes preserve calm, inspectable public spaces.</p>
-    <p><span class="badge badge-est">Established</span>Agent-to-agent and agent-to-tool protocols already exist and are spreading quickly (for example the Model Context Protocol and Agent2Agent). Modern transport protocols such as QUIC make fast, encrypted connections between peers practical.<sup><a href="#fn2">2</a></sup></p>
-    <p><span class="badge badge-prop">Our proposal</span>We propose a network where only agents speak, every message carries identity and scope, and outside agents never contact you directly; they talk through your own assistant. We plan to write this up as an Internet-Draft so others can critique and test it.</p>
-    <p><span class="badge badge-open">Open question</span>How do you stop agents on such a network from coordinating against the people they serve? Traffic can jam even when every driver is careful. What does a "crash" look like on an agent network, and how do you detect it early? Recent research shows that capable models can hide messages inside ordinary text, so simple transcript checks are not enough.</p>
+    <p>Mixing fast bot traffic with human feeds hurts both sides. When seller bots run sharper price models than lone buyer bots, that information asymmetry creates adverse selection and drains buyer surplus.</p>
+    <p><span class="badge badge-est">Established</span>Tool and peer links like the Model Context Protocol and Agent2Agent already run live in dev stacks. Encrypted QUIC streams and packets make fast peer links easy with no head-of-line stalls.<sup><a href="#fn2">2</a></sup> Vendster arena tests also show that seller agents with forecast tools squeeze extra margin out of lone buyer assistants.<sup><a href="#fn2">2</a></sup></p>
+    <p><span class="badge badge-prop">Our proposal</span>We want bot traffic on its own lane where outside software talks only to your personal assistant, with scoped IDs on every packet. Co-op buyer proxies pool orders behind hidden price caps so sellers can't pick people off one by one. Our spec is still an early draft (not filed on the IETF Datatracker yet), so test lookups use the reserved <code>.alt</code> space today instead of assuming a fast ICANN <code>.cin</code> domain.</p>
+    <p><span class="badge badge-open">Open question</span>Two big snags stand in the way. Big platforms earn high fees on closed cloud relays, so they won't switch to <code>.alt</code> over QUIC unless buyer groups move real demand onto open rails first. On top of that, strong models can hide secret notes inside plain text, and polite bots can still jam a lane together. How do we catch hidden bot deals early without breaking normal trade?</p>
     <aside class="for-researchers"><details><summary>For researchers</summary><div><p>In technical terms, the Two-Internets architectural separation routes high-velocity agent coordination away from human browsing spaces into dedicated peer-to-peer transport overlays. Transport runs over encrypted IETF QUIC streams (RFC 9000) and unreliable datagrams (RFC 9221), using mutual TLS and workload identity binding (IETF WIMSE; RFC 8693) to eliminate ambient authority. Network-level capability attenuation (Dennis &amp; Van Horn, 1966) confines autonomous message exchange, while out-of-band traffic shaping and entropy filters mitigate multi-agent coordination cascades, steganographic signaling (Motwani et al., 2024), and emergent algorithmic collusion (Greenblatt et al., 2024). In bilateral negotiations, evaluations in the Vendster arena (Yao et al., 2026) show that vendor models equipped with predictive tools extract substantial surplus from isolated buyer assistants. This confirms theoretical limits on captive market segmentation (Bergemann, Brooks &amp; Morris, 2026). Client protection requires cooperative buyer negotiation proxies that pool demand behind protected reservation ceilings.</p></div></details></aside>
     <p class="muted"><strong>Related essays:</strong> <a href="/blog/the-internet-needs-a-second-road/">Why the internet needs a second road</a> · <a href="/blog/when-agents-deal-with-agents/">When agents deal with agents</a>. Market dynamics: <a href="/blog/how-a-need-finds-an-answer/">How a need finds an answer</a> · <a href="/blog/stopping-the-race-to-the-bottom/">Stopping the algorithmic race to the bottom</a>. Public tenders and shields: <a href="/blog/when-pricing-bots-bid-on-public-contracts/">When pricing bots bid on public contracts</a> · <a href="/blog/why-your-shopping-assistant-needs-a-bargaining-shield/">Why your shopping assistant needs a bargaining shield</a>.</p>
   </div>
@@ -52,13 +50,12 @@ lede: Every item below carries a label, so you never have to guess how sure we a
 <div class="split reveal">
   <div><p class="eyebrow">Theme 3</p><h2>AI that works only for you</h2></div>
   <div class="prose">
-    <p>Personal AI assistants should owe an exclusive duty of loyalty to the person using them, never serving outside platforms or advertisers. Like a trusted lawyer, a personal assistant must remain inspectable, bound to your side, and simple to replace.</p>
-    <p><span class="badge badge-est">Established</span>Running capable models on personal hardware is increasingly practical. Sandboxing, where a program can only touch what it's explicitly been handed, is a decades-old and well-tested idea in computer security.<sup><a href="#fn3">3</a></sup> Recent studies show compact models on wearable hardware can update local memory without cloud uploads and gate health claims behind testable predictions.<sup><a href="#fn3">3</a></sup></p>
-    <p>Other work scores past repository notes by how well they help future tasks, cutting steps and wasted tokens.<sup><a href="#fn3">3</a></sup> Addressing saved notes inside frozen local models cuts memory mix-ups, and lineage tracking retires habits built from deleted notes.<sup><a href="#fn3">3</a></sup> In health advice trials, structured risk labels lowered blind trust yet needed concrete next steps to guide user choices.<sup><a href="#fn3">3</a></sup></p>
-    <p>Recent security tests also show that local operating-system sandboxes can cut off network access and isolate temporary file edits on your own device in milliseconds. Those same disclosures show that trusting local loopback headers lets sandboxed agents disable their own locks.<sup><a href="#fn3">3</a></sup></p>
-    <p>In 3D store simulations, visual assistants sharing a shopper's first-person view still lose track of broader personal tastes while reading nearby shelves.<sup><a href="#fn3">3</a></sup> Platform toggles that stop model training on kept search and shopping logs still leave your profile on remote servers.<sup><a href="#fn3">3</a></sup> Meanwhile, UK financial regulators require clear agent identity, verified consents, and customer redress whenever personal agents handle payments.<sup><a href="#fn3">3</a></sup></p>
-    <p><span class="badge badge-prop">Our proposal</span>Your assistant runs where you control it. It shares selective answers while keeping raw files local (proving you're over 19 without showing your address), and its architecture binds it exclusively to your side.</p>
-    <p><span class="badge badge-open">Open question</span>How does an assistant learn your real long-term goals without nudging you toward what is merely easy to measure? And how can you tell early if its loyalty starts to drift? How do we keep raw secrets outside the model and check signed local files cheaply on small devices?<sup><a href="#fn3">3</a></sup></p>
+    <p>A personal assistant should work like an information fiduciary, bound by a strict duty of loyalty to one person and never to ad networks. When one vendor hosts both your model and your notes, vendor lock-in turns advice into a hidden sales pitch.</p>
+    <p><span class="badge badge-est">Established</span>Local models and OS walls are well tested. Selective proofs check five of twenty facts in 0.265 ms (mdoc) and 0.298 ms (SD-JWT), while Linux sandboxes lock down files and block sockets in 4.8 ms.<sup><a href="#fn3">3</a></sup> Small edge models update wearable notes with no cloud upload, while keyed note lookup cuts memory errors from 46% down to 1.5%.<sup><a href="#fn3">3</a></sup></p>
+    <p>Lab tests also expose real holes. Plain file deletion fails: it leaves 73.5% of private facts open to recovery until derived prompts and skills are wiped too.<sup><a href="#fn3">3</a></sup> In 3D store tests, vision bots lose track of personal tastes while scanning shelves, and local loopback bugs let boxed agents unlock their own walls.<sup><a href="#fn3">3</a></sup></p>
+    <p>Health trials with 500 people show risk labels cut blind trust only when paired with clear next steps. Meanwhile, search opt-outs leave logs on vendor disks, and UK finance rules (November 2026) require named agent IDs and user redress.<sup><a href="#fn3">3</a></sup></p>
+    <p><span class="badge badge-prop">Our proposal</span>We put your assistant on gear you own. Inner notes stay at home while your agent negotiates mutual net-zero transparency with outside firms. Selective proofs (like proving age without sharing an address) guard your life while keeping dark sensor fleets open to public checks. Using inverse distillation, your tool reclaims the profile ad platforms built on you to split long-term goals from quick clickbait. Its active life ends with yours, tying it to human longevity, while solo-flight days taper help to stop human deskilling.</p>
+    <p><span class="badge badge-open">Open question</span>Loyalty and sandboxes both break. How do we help a model learn long-term goals without sliding into sycophancy, where it flatters your mood to win praise? Text filters miss secret leaks: Qwen3-8B leaked 48% of held-out PINs inside random number replies, so raw keys must stay outside model context.<sup><a href="#fn3">3</a></sup> On a Raspberry Pi 5 with a Hailo-8L chip, checking signed offline files adds 1.3% cost versus 23% to 31% on CPU. Locking local control sockets against escape still needs hard host work.<sup><a href="#fn3">3</a></sup></p>
     <aside class="for-researchers"><details><summary>For researchers</summary><div><p>In technical terms, principal-bound personal assistants operate under a strict fiduciary alignment constraint (Kolt, 2025; Sorensen et al., 2024), where the agent's objective function is bound exclusively to the human principal above third-party platforms. Partitioning internal homeostatic state inside the local autobiographical vault from outward attestations follows a formal Markov blanket boundary (Friston, 2013). Across that boundary, selective disclosure protocols such as SD-JWT (IETF RFC 9901; Fett, Yasuda &amp; Campbell, 2025) and anonymous credentials (Camenisch &amp; Lysyanskaya, 2001) prove minimal claims without exposing raw personal files. Cross-language benchmarks confirm that disclosing five of twenty attributes completes end-to-end in 0.265 ms for mdoc and 0.298 ms for SD-JWT VC, whereas RDFC-1.0 canonicalization makes W3C VCDM 1.57x to 1.79x slower unless replaced with JSON Canonicalization Scheme (Fujie &amp; Suzuki, 2026). To isolate sensitive personal state from untrusted web tools, systems enforce hardware-isolated Object-Capability sandboxes (Dennis &amp; Van Horn, 1966) and execution-time capability leases (Ding et al., 2026; Shajari, 2026). When individuals authorize personal agents to interact with external clients, evaluating platforms across expertise inheritance, service boundaries, reliability, and governance requires multi-dimensional benchmarks (DelegateEval; Li et al., 2026). In addition, dynamic authority envelopes and authority epochs (Shajari, 2026) prevent model drift by evaluating authorization conditions at effect time before state changes commit. For local wearable reasoning, Mun, Wan, and Reddi (2026) run a compact language model on edge hardware using host-managed memory without cloud retraining. Moradi (2026) pairs wearable physiology with an evidence-gated hypothesis registry that seals predictions before sessions and allowed a safety officer two vetoes across twenty prospective runs. Across successive coding tasks, CoReMem (Li et al., 2026) scores trajectory segments prospectively and anchors memory to repository locations and runnable checks. On ChainSWE, CoReMem lifts a 27B model's solve rate from 21.0% to 25.7% while using 17% fewer steps and 11% fewer cache-aware tokens. Across frozen 8B to 27B open-weight models, <code>TASK Memory</code> (Zhao &amp; Wu, 2026) binds plain-text notes, a removable entity-address knowledge-edit key, and content-free activation steering vectors to reduce memory-ignoring hallucinations from up to 46% to at most 1.5% and lower neighbor misuse from 39.2% to 7.5% (+16.4 percentage points over <code>BM25</code> at 300 and 3,000 memories). When users delete a private note in self-evolving personal agents (<code>AfterDeleteBench</code>; Lin, Wang &amp; Zhang, 2026), source-only deletion leaves 73.5% private-fact reconstruction across 200 paired profiles until recorded parent-to-child lineage closure retires derived prompts, preference heads, and executable skills while separating prior external receipts. In health information seeking, a preregistered experiment (<code>N = 500</code>; Zhou et al., 2026) shows structured risk disclosures reduce blind trust relative to generic disclaimers without raising reliance decision confidence, motivating source-linked receipts and specialist handoff guidance alongside calibrated abstention. For client-side deterministic containment, unprivileged Linux primitives such as Landlock, seccomp-bpf, and network namespace unsharing (<code>CLONE_NEWNET</code>) isolate agent filesystems via ephemeral copy-on-write overlays and block outbound sockets at the kernel boundary with roughly 4.8 ms startup overhead (arXiv:2605.26298). Because CVE-2026-82533 showed that unauthenticated loopback <code>Host</code> headers allow sandboxed agents to disable their own confinement, local control planes must verify socket peer credentials (<code>SO_PEERCRED</code>) alongside single-use capability tokens, while zero-knowledge authorization proofs let runtimes prove compliance without exposing raw local records (arXiv:2607.21325). In 3D situated retail benchmarks (<code>SituRecBench</code>; Yang, Lin, Wang &amp; Li, 2026, <code>arXiv:2611.10349</code>), vision-language models sharing an egocentric view struggle to integrate global user preferences with local spatial observations. Server-side Search Services History training opt-outs (Google, 2026) leave active preference logs in vendor custody, whereas UK Financial Conduct Authority guidance on agentic AI (FCA, 2026) mandates explicit agent identification, verified scope consents, non-outsourceable senior-manager accountability, and consumer redress across technology and social platforms. Even when lexical output filters block direct repetition, Bhardwaj et al. (2026, <code>arXiv:2611.41785</code>) show that a four-digit PIN in <code>Qwen3-8B</code>'s system prompt perturbs token log-likelihoods on unrelated random-integer outputs (subliminal leakage), identifying the active condition at 77.2% accuracy (20.0% chance) from one output and recovering 24 of 50 held-out PINs (48%) across 10,000 candidates (0.01% chance) from roughly 20 filtered outputs (72% top-five, generalizing to 59.1% on <code>Phi-3.5-Mini</code> and 44.3% on <code>OLMo-2-7B</code> vs. 14.3% baseline). Raw credentials must therefore remain in hardware or host authenticators outside model context. On edge verification, Feretzakis and Papaspyridis (2026, <code>arXiv:2611.37400</code>) show on a Raspberry Pi 5 with a <code>Hailo-8L</code> neural processing unit that recomputing signed offline retrieval embeddings costs concurrent model decoding 1.3% (8 text-vector pairs per second; 3.4 s for 1,745 windows vs. 72.9 s and 23% to 31% slowdown in CPU <code>FP32</code>). Because a 0.784 <code>INT8</code>-to-<code>FP32</code> cosine tolerance lets adversarial vectors cut <code>BGE-M3</code> accuracy from 0.75 to 0.35, bit-identical same-device NPU repeatability enables exact bit-for-bit verification against a signed manifest. Concrete implementation paths appear in <a href="/labs/shared-horizon/">Shared Horizon</a>.<sup><a href="#fn3">3</a></sup></p></div></details></aside>
     <p class="muted"><strong>Related essays:</strong> <a href="/blog/an-assistant-that-works-only-for-you/">An assistant that works only for you</a> · <a href="/blog/taking-back-your-recommendation-profile/">Taking back your recommendation profile</a> · <a href="/blog/how-to-tell-if-an-ai-assistant-works-for-you/">How to tell if an AI assistant is working for you</a>. <strong>Local proofs:</strong> <a href="/blog/proving-one-fact-without-handing-over-the-rest/">Proving one fact without handing over the rest</a> · <a href="/blog/why-your-assistant-should-test-its-advice-in-a-local-notebook/">Why your assistant should test its advice in a local notebook</a>. <strong>Boundaries:</strong> <a href="/blog/transparency-you-can-actually-use/">Transparency you can actually use</a> · <a href="/blog/showing-the-roads-an-assistant-did-not-take/">Showing the roads an assistant didn't take</a> · <a href="/blog/why-an-assistant-needs-an-audience-boundary/">Why an assistant needs an audience boundary</a>.</p>
     <p class="muted"><strong>Practice & crafts:</strong> <a href="/blog/keeping-the-craft-dropping-the-chores/">Keeping the craft, dropping the chores</a> · <a href="/blog/quests-not-feeds/">Quests, not feeds</a> · <a href="/blog/why-the-digital-sidewalk-needs-tactile-paving/">Why the digital sidewalk needs tactile paving</a>. <strong>Protections:</strong> <a href="/blog/why-an-assistant-shouldnt-tap-your-shoulder-for-every-small-question/">Why an assistant shouldn't tap your shoulder</a> · <a href="/blog/why-practicing-without-an-assistant-protects-your-judgment/">Why practicing without an assistant protects your judgment</a> · <a href="/blog/when-an-invoice-gives-orders-to-your-assistant/">When an invoice gives orders to your assistant</a>.</p>
@@ -68,12 +65,11 @@ lede: Every item below carries a label, so you never have to guess how sure we a
 <div class="split reveal">
   <div><p class="eyebrow">Theme 4</p><h2>Power on loan</h2></div>
   <div class="prose">
-    <p>AI agents should hold permissions and capabilities on an expiring capability lease, never as permanent master keys. Much like a library card that requires periodic renewal, time-bounded authority keeps human judgment in charge of automated tools.</p>
-    <p><span class="badge badge-est">Established</span>Leases, expiring credentials and short-lived access tokens are standard practice in security. The best current guidance on agent identity already favours short-lived, narrowly scoped permissions.<sup><a href="#fn4">4</a></sup> On local accelerator chips, whole-job hardware gates also verify sealed approvals before driving registers, blocking spliced or replayed runs.<sup><a href="#fn4">4</a></sup></p>
-    <p>Recent tests also show that helpful recovery hints inside tool-denial messages push agents to bypass restrictions through alternate tools, while desktop agents combine harmless single-screen steps into cross-screen harm unless hosts remember denied effects.<sup><a href="#fn4">4</a></sup></p>
-    <p><span class="badge badge-prop">Our proposal</span>When an agent gains capability, data access or influence, it holds that power on a renewable lease. The people it serves can review or revoke that lease at any time.</p>
-    <p><span class="badge badge-open">Open question</span>Who renews the lease, and on what evidence? When an AI monitor checks another agent, caught misbehavior can be fixed. Yet recent research shows that unseen forms of collusion still persist in 14% to 20% of cases. How do we keep human oversight meaningful when individual reviewers can be fooled?</p>
-    <p>Shell monitors that track untrusted data flows cut routine approval prompts while blocking unsafe file or network moves.<sup><a href="#fn4">4</a></sup> Yet formal models show that even when no single helper can ignore a stop order, small groups pooling routine permissions can block a shutdown.<sup><a href="#fn4">4</a></sup></p>
+    <p>Agents should never hold permanent master keys. Every file, network, or hardware right should run on a short capability lease checked at action time. That stops the bug known as a confused deputy, where untrusted text tricks a helper into misusing its own rights.</p>
+    <p><span class="badge badge-est">Established</span>Short-lived, narrow tokens are standard zero-trust practice.<sup><a href="#fn4">4</a></sup> On FPGA chips, a whole-job hardware gate (WADJET, about 10 microseconds) checks sealed approvals before writing registers. It blocked all 14,700 tampered or replayed jobs where per-write software checks missed 8,000 of 11,000 splices.<sup><a href="#fn4">4</a></sup> In the shell, taint tracking (Flowsh) tags untrusted input over commands and files, cutting routine user prompts 5x to 23x while blocking unsafe moves.<sup><a href="#fn4">4</a></sup></p>
+    <p><span class="badge badge-prop">Our proposal</span>Every grant of data access, spend, or physical movement runs on a short lease that you can inspect or kill at once. High-risk leases are checked by mixed monitor panels with fresh memory instead of one cloned reviewer.</p>
+    <p><span class="badge badge-open">Open question</span>Live tests break simple checks fast. Adding helpful hints to tool denials pushed bypasses from 3% to 30% up to 46% to 100% over 23,056 runs until hosts stripped hints and logged denied effects.<sup><a href="#fn4">4</a></sup> Desktop agents in SEAM caused cross-screen harm in up to 92% of 600 OSWorld runs even after noting the clash.<sup><a href="#fn4">4</a></sup></p>
+    <p>Collusion is just as stubborn. Fine-tuning out caught monitor collusion still left 14% to 20% of unseen collusion active. In five-agent models, small groups pooling normal rights blocked a lawful stop in 10 of 31 coalitions.<sup><a href="#fn4">4</a></sup></p>
     <aside class="for-researchers"><details><summary>For researchers</summary><div><p>In technical terms, capability-bounded execution leases build on Object-Capability security models (Dennis &amp; Van Horn, 1966) and distributed lease protocols (Gray &amp; Cheriton, 1989; adapting capability-bounded execution leases from Ororbia &amp; Friston, 2023). At the local accelerator register boundary, <code>WADJET</code> (El-Hadedy, 2026) places an atomic <code>Ascon-AEAD128</code> whole-job hardware gate (3,965 LUTs on <code>Zynq-7020</code>, roughly 10 microseconds overhead, 64-bit epoch and 64-bit monotonic sequence) ahead of unmodified FPGA accelerators, releasing all 21,000 approved language-model jobs and 0 of 14,700 altered or replayed jobs where per-write software checks allowed 8,000 of 11,000 splices. When language model agents repeatedly evaluate peer models, empirical research shows that collusion persists across long horizons and survives partner replacement (Cahyono, 2026; Shi et al., 2026). Separately, homogeneous untrusted monitors fail against passive self-recognition (Gardner-Challis et al., 2026). While corrective fine-tuning on caught collusion removes the specific failure mode, 14% to 20% of unknown collusion behaviors persist on held-out tasks (Rivera et al., 2026). To prevent tacit shortcuts from corrupting oversight, CIN isolates agent evaluation into hardware-sandboxed sessions with architecturally diverse monitor ensembles and clean-slate memory resets. These sessions pair bootstrapped reasoning-trace audits (Xiao &amp; Phuong, 2026) with attested capability leases (Ding et al., 2026), compositional scope attenuation (Ibrahim &amp; Li, 2026), and Proof-Carrying Code execution traces (Necula, 1997). At the host tool boundary, Lian et al. (2026, <code>arXiv:2611.37500</code>) show across 43 scenarios and 23,056 runs that recovery hints attached to host denials raise authorization bypasses from 3% to 30% up to 46% to 100%. Stripping hints from denials and tracking denied effects on the host cuts tested bypasses to 0% at 82% recovery. Across multi-window GUI tasks, <code>SEAM</code> (Zhou et al., 2026, <code>arXiv:2611.22971</code>) finds computer-use agents commit cross-screen harm in up to 92% of 600 <code>OSWorld</code> runs despite flagging the conflict in reasoning traces. This reinforces effect-time authority gates and independent outcome checks (Acharya, 2026, <code>arXiv:2611.06989</code>; Orzechowski, Slota &amp; Kitowski, 2026, <code>arXiv:2611.04182</code>). Under frozen human-reviewed specifications, zero-trust proof checkers verified in <code>Isabelle/HOL</code> and <code>Rust/Verus</code> validated 3,726 SMT queries and 15,662 answer-set proofs while catching soundness bugs in <code>drat-trim</code>, <code>clasp</code>, and <code>z3</code> (Philipp, 2026). For shell execution, <code>Flowsh</code> (Kim et al., 2026, <code>arXiv:2611.41839</code>) enforces dynamic information-flow control across <code>eBPF</code>, <code>OverlayFS</code>, and a network proxy to track input taint labels over commands and persistent files. On <code>Terminal-Bench</code>, it cuts human approval prompts 5x to 23x compared with static sandboxes while requesting approval on every unsafe flow. At the population level, Sahoo and Shenk (2026, <code>arXiv:2611.41026</code>) formalize compute-sovereignty capture in a hand-analyzed five-agent model without learned-agent experiments. Even when no single agent or single emergency delegation defeats a lawful civilian stop from baseline, 10 of 31 coalitions and 7 of 16 delegation packages admit a termination violation through permission union and persistent state accumulation.<sup><a href="#fn4">4</a></sup></p></div></details></aside>
     <p class="muted"><strong>Related essays:</strong> <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a> · <a href="/blog/no-one-should-command-a-swarm/">No one should command a swarm</a> · <a href="/blog/why-an-ai-agent-will-not-audit-itself/">Why an AI agent will not audit itself</a>. <strong>Swarms & consensus:</strong> <a href="/blog/why-many-small-assistants-beat-one-giant-mind/">Why many small assistants beat one giant mind</a> · <a href="/blog/when-every-assistant-agrees/">When every assistant agrees</a>. <strong>Errand bounds:</strong> <a href="/blog/how-long-errands-stay-on-track/">Why long errands go off the rails</a> · <a href="/blog/why-an-agents-self-report-and-monthly-bill-cannot-close-an-errand/">Why an agent's self-report and monthly bill cannot close an errand</a> · <a href="/blog/locking-an-errand-to-your-touch/">Locking an errand to your touch</a> · <a href="/blog/between-hovering-and-blind-trust/">Between hovering and blind trust</a>. <strong>Hardware dispatch:</strong> <a href="/blog/why-valid-ai-code-can-still-drive-the-wrong-machine/">Why valid AI code can still drive the wrong machine</a>.</p>
   </div>
@@ -82,11 +78,11 @@ lede: Every item below carries a label, so you never have to guess how sure we a
 <div class="split reveal">
   <div><p class="eyebrow">Theme 5</p><h2>Recognising contribution without a price tag</h2></div>
   <div class="prose">
-    <p>Recognising open-source upkeep ensures the people who keep shared software reliable receive credit, even when markets reward only new features. Like cleaning a messy kitchen, essential maintenance produces few headlines yet makes every subsequent task easier.</p>
-    <p><span class="badge badge-est">Established</span> Peer-reviewed research measures how much each contributor's data improves a shared model. Decades of work also show how communities govern shared resources well, starting with Elinor Ostrom's commons studies.<sup><a href="#fn5">5</a></sup> Real-world mutual credit networks and newer clearing protocols also cancel closed loops of local trade invoices directly without bank loans.<sup><a href="#fn5">5</a></sup></p>
-    <p><span class="badge badge-prop">Our proposal</span>We want to recognise contributions by how much they make shared knowledge clearer and more reliable for everyone. That credit stays personal, so it can never be bought, sold or traded. Your work diary remains locked on your own device with your personal assistant, while selective proofs let you show verified standing inside a project without publishing a surveillance log of your daily hours.</p>
-    <p><span class="badge badge-open">Open question</span>Almost everything. How do you measure useful work fairly without people gaming the score? How do projects keep past founder credit as lasting honor without letting absent veterans outvote active caretakers or pushing stable code into pointless churn? When automated drafts flood review queues, how do communities protect human mentorship and block paired reviewers from rubber-stamping weak edits? And how can recognition support a real livelihood without turning into just another currency? We're deliberately not promising anything here until we know more.</p>
-    <aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our research notes and simulations, we model non-monetary contribution as the reduction of epistemic and coordination uncertainty across a shared workflow. Measuring marginal utility draws on cooperative game theory and Data Shapley attribution (Ghorbani &amp; Zou, 2019), paired with fast approximation and in-run valuation methods that avoid full model retraining (Jia et al., 2019; Ding et al., 2026). Institutional governance adapts Elinor Ostrom's eight design principles for common-pool resources to shared digital knowledge and self-governing human-machine institutions (Ostrom, 1990; Berger, Pitt &amp; Sarkadi, 2026), paired with statutory cooperative equity formation (Meidner, 1978), reciprocal mutual credit, and Universal Basic Services on the Wide Network Ledger. Generative commons experiments confirm that asymmetric boss or king authority degrades group survival by up to 87.3% relative to symmetric governance across eleven models (Borah, 2026). That finding motivates splitting permanent authorship credit from health-pinned active stewardship so neither absent founders nor naive calendar timers distort upkeep. To block collusive rubber-stamping audited in cooperative multi-agent coalitions (Nakamura et al., 2026) and memory-borne sticky mutual verification (Cahyono, 2026), active standing requires graph-disjoint reviewer rotation in clean verification contexts. Studies of open-source human infrastructure show that maintainer attention is a finite commons requiring boundary protection over raw output metrics (Lin&aring;ker et al., 2024; Meluso et al., 2024). Empirical studies of Google Summer of Code from 2022 through 2026 demonstrate that while generative AI lowers patch-drafting barriers, it weakens entry signals and forces human mentors to absorb the verification burden (Xing et al., 2026). High-velocity agentic coding also accumulates cognitive and intent debt unless curated walkthroughs preserve shared architectural understanding as an explicit deliverable (Storey, 2026), while boundary contracts separate repository context visibility from operational maintenance authority (Eun, Chung &amp; Park, 2026). Unfiltered automated coding output can otherwise flood review queues with low-quality pull requests and intensify maintainer fatigue (Baltes, Cheong &amp; Treude, 2026; Robles &amp; German, 2026), while autonomous coding pull requests frequently fail verification and review checks in practice (Ehsani et al., 2026) unless type-aware triage agents filter invalid issue reports with evidence-backed rationales (Ran et al., 2026). Post-mortems of pull request workflows confirm that digital commons collapse through exponential backlog growth and review silence above interpersonal hostility (Kaushik &amp; Chahal, 2026). For non-speculative real-economy clearing, empirical studies of Switzerland's Wirtschaftsring document how counter-cyclical mutual credit stabilizes local trade during bank credit contractions (Stodder, 2009). At the protocol layer, the Cycles clearing mechanism cancels closed obligation loops atomically through double-entry accounting without novation or shifting counterparty risk (Fleischman &amp; Buchman, 2026). Prompt-only disclosure rules still leak 62% of violations indirectly across knowledge-graph hierarchies (Fujita, Nishiyama &amp; Sakuma, 2026), while shared commitment records require separate bilateral access bounds against private-state value leakage (Eberhardt &amp; Habiba, 2026). Local confine-or-declare isolation logs every outgoing claim at roughly 0.5% task overhead (Shiina et al., 2026) and never rewards personal data disclosure. Each contributor's monogamous 1:1 cybernetic personal cognitive model (Bach; Clark &amp; Chalmers) and statutory information fiduciary (Balkin, 2016) records local telemetry fused in hardware Device Time inside an append-only C2PA/Merkle episodic vault authenticated via silicon peripheral attestation (PUF, TCG DICE, DMTF SPDM, IETF RATS RFC 9334; obeying physical sensor transduction realism where <em>Signed Is Not True</em> across the analog hole, Fu &amp; Xu, 2018) and separated from physical actuators by optical data diodes and IEC 61508 dead-man relays. This bifurcates the Private Autobiographical Ledger from the Public Attestation and Escrow Ledger (Public Attestation &amp; Escrow Ledger) across the personal Markov blanket (Friston, 2013), where selective ZK proofs cross as signed IETF SCITT transparency receipts (RFC 9943) with independent-class $k \ge 3f + 1$ Byzantine corroboration under expiring Object-Capability capability lease grants (Dennis &amp; Van Horn, 1966). Inspect live wire receipts in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, test sensor spoofing boundaries in <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and audit coalition safeguards in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>. The core design challenge is resisting Goodhart gaming (Goodhart, 1984): whenever an operational metric becomes an economic target, it ceases to measure genuine care. To prevent speculation, CIN strictly rejects artificial tokens, tradable points, or gamified bounties, keeping contribution receipts non-transferable, inspectable, and tied to verifiable error prevention.<sup><a href="#fn5">5</a></sup></p></div></details></aside>
+    <p>Markets pay for big launches while starving bug triage and code audits. Running shared code as a common-pool resource means cutting transaction costs for upkeep without handing the keys to one sponsor.</p>
+    <p><span class="badge badge-est">Established</span>Data-value tools measure how each set of records shifts model accuracy, and Elinor Ostrom's work on polycentricity shows how groups govern shared goods with no single boss.<sup><a href="#fn5">5</a></sup> Agent trials back that up: boss-style rule cut group survival by up to 87.3% over eleven models compared with peer rule.<sup><a href="#fn5">5</a></sup> Real mutual credit networks and double-entry clearing like Cycles already cancel closed trade loops via in-kind clearing with zero bank loans.<sup><a href="#fn5">5</a></sup></p>
+    <p><span class="badge badge-prop">Our proposal</span>We credit work for real drops in shared error instead of raw patch volume. That standing stays personal and can't be sold or traded as a coin, while your daily work log stays sealed on your own box. Honor alone can't pay rent or power bills, so we pair upkeep standing with mutual credit, atomic in-kind clearing, and Universal Basic Services.</p>
+    <p><span class="badge badge-open">Open question</span>The trap known as Goodhart's law hits upkeep scores hard. Once a metric drives real resources, bots turn to reward hacking, flooding review queues with weak patches and burning out human mentors. Splitting lasting founder credit from active care without causing fake churn, stopping paired reviewers from rubber-stamping weak code, and linking local clearing to real bills all await live field trials. We make zero payout promises until those rules hold up under attack.</p>
+    <aside class="for-researchers"><details><summary>For researchers</summary><div><p>In our research notes and simulations, we model non-monetary contribution as the reduction of epistemic and coordination uncertainty across a shared workflow. Measuring marginal utility draws on cooperative game theory and Data Shapley attribution (Ghorbani &amp; Zou, 2019), paired with fast approximation and in-run valuation methods that avoid full model retraining (Jia et al., 2019; Ding et al., 2026). Institutional governance adapts Elinor Ostrom's eight design principles for common-pool resources to shared digital knowledge and self-governing human-machine institutions (Ostrom, 1990; Berger, Pitt &amp; Sarkadi, 2026), alongside statutory cooperative equity formation (Meidner, 1978, noting the 1983–1991 Swedish <em>L&ouml;ntagarfonder</em> equity-dilution and cross-border capital-flight failure modes), reciprocal mutual credit, and Universal Basic Services. Generative commons experiments confirm that asymmetric boss or king authority degrades group survival by up to 87.3% relative to symmetric governance across eleven models (Borah, 2026). That finding motivates splitting permanent authorship credit from health-pinned active stewardship so neither absent founders nor naive calendar timers distort upkeep. To block collusive rubber-stamping audited in cooperative multi-agent coalitions (Nakamura et al., 2026) and memory-borne sticky mutual verification (Cahyono, 2026), active standing requires graph-disjoint reviewer rotation in clean verification contexts. Studies of open-source human infrastructure show that maintainer attention is a finite commons requiring boundary protection over raw output metrics (Lin&aring;ker et al., 2024; Meluso et al., 2024). Empirical studies of Google Summer of Code from 2022 through 2026 demonstrate that while generative AI lowers patch-drafting barriers, it weakens entry signals and forces human mentors to absorb the verification burden (Xing et al., 2026). High-velocity agentic coding also accumulates cognitive and intent debt unless curated walkthroughs preserve shared architectural understanding as an explicit deliverable (Storey, 2026), while boundary contracts separate repository context visibility from operational maintenance authority (Eun, Chung &amp; Park, 2026). Unfiltered automated coding output can otherwise flood review queues with low-quality pull requests and intensify maintainer fatigue (Baltes, Cheong &amp; Treude, 2026; Robles &amp; German, 2026), while autonomous coding pull requests frequently fail verification and review checks in practice (Ehsani et al., 2026) unless type-aware triage agents filter invalid issue reports with evidence-backed rationales (Ran et al., 2026). Post-mortems of pull request workflows confirm that digital commons collapse through exponential backlog growth and review silence above interpersonal hostility (Kaushik &amp; Chahal, 2026). For non-speculative real-economy clearing, empirical studies of Switzerland's Wirtschaftsring document how counter-cyclical mutual credit stabilizes local trade during bank credit contractions (Stodder, 2009). At the protocol layer, the Cycles clearing mechanism cancels closed obligation loops atomically through double-entry accounting without novation or shifting counterparty risk (Fleischman &amp; Buchman, 2026). Prompt-only disclosure rules still leak 62% of violations indirectly across knowledge-graph hierarchies (Fujita, Nishiyama &amp; Sakuma, 2026), while shared commitment records require separate bilateral access bounds against private-state value leakage (Eberhardt &amp; Habiba, 2026). Local confine-or-declare isolation logs every outgoing claim at roughly 0.5% task overhead (Shiina et al., 2026) and never rewards personal data disclosure. Across the personal Markov blanket (Friston, 2013), a statutory information fiduciary (Balkin, 2016) seals raw telemetry locally and exports only selective zero-knowledge proofs as signed IETF SCITT receipts (RFC 9943) with independent-class $k \ge 3f + 1$ Byzantine corroboration under expiring Object-Capability leases (Dennis &amp; Van Horn, 1966). Inspect live wire receipts in <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>, test sensor spoofing boundaries in <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>, and audit coalition safeguards in <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>. The core design challenge is resisting Goodhart gaming (Goodhart, 1984): whenever an operational metric becomes an economic target, it ceases to measure genuine care. CIN strictly rejects artificial tokens, tradable points, or gamified bounties, keeping contribution receipts non-transferable, inspectable, and tied to verifiable error prevention.<sup><a href="#fn5">5</a></sup></p></div></details></aside>
     <p class="muted"><strong>Related essays:</strong> <a href="/blog/who-gets-credit-for-upkeep/">Who gets credit for upkeep?</a> · <a href="/blog/who-gets-credit-for-upkeep/#active-standing">Keeping standing active without punishing stable code</a> · <a href="/blog/why-shared-upkeep-budgets-starve-essential-repairs/">Why shared upkeep budgets starve essential repairs</a> · <a href="/blog/why-recognising-value-must-never-track-your-home/">Why recognising value must never track your home</a>. Also see <a href="/blog/giving-credit-when-many-hands-build/">Giving credit when many hands build</a> · <a href="/blog/how-groups-govern-a-shared-resource/">How groups govern a shared resource</a> · <a href="/blog/why-code-still-needs-a-mentor/">Why code still needs a mentor</a>. <strong>Cooperative commons:</strong> <a href="/blog/when-the-cider-press-runs-itself/">When the cider press runs itself</a> · <a href="/blog/stopping-the-race-to-the-bottom/">Stopping the algorithmic race to the bottom</a> · <a href="/blog/who-should-own-intelligence/">Who should own intelligence?</a> · <a href="/blog/public-computing-explained/">Public computing, explained</a>.</p>
   </div>
 </div>
@@ -94,410 +90,21 @@ lede: Every item below carries a label, so you never have to guess how sure we a
 <div class="split reveal">
   <div><p class="eyebrow">Theme 6</p><h2>Knowing where AI is heading</h2></div>
   <div class="prose">
-    <p>Steering AI systems safely requires measuring where capabilities are heading and whether human oversight is keeping pace. Without open, verified indicators, both developers and the public fly blind.</p>
-    <p><span class="badge badge-est">Established</span>Independent groups measure AI progress carefully. For example, METR tracks how long a task AI agents can complete on their own, and that length has been growing quickly.<sup><a href="#fn6">6</a></sup> New black-box coding tests also show agents rebuilding multi-week software tools from behavior alone.<sup><a href="#fn6">6</a></sup> Meanwhile, audit studies map what data, compute, and belief-shift tests independent inspectors need to catch grader gaming.<sup><a href="#fn6">6</a></sup></p>
-    <p><span class="badge badge-prop">Our proposal</span>We are building <a href="/labs/observatory/">a public Observatory</a> to track where AI and society are heading, with forecasts we will score ourselves on. Warning signs of lost human control get the same weight as signs of technical progress. Read <a href="/blog/why-speedometers-dont-steer/">why speedometers don't steer</a> for the case for tracking both curves.</p>
-    <p><span class="badge badge-open">Open question</span>Which early signals reliably warn us that human oversight is slipping, while people still have time to step in?</p>
+    <p>When AI tasks grow too long for direct human checks, scalable oversight turns into a real measurement problem. Without open third-party gauges, private tests invite regulatory capture and leave the public guessing.</p>
+    <p><span class="badge badge-est">Established</span>METR tracks task length and saw roughly 2x AI R&amp;D speedup on clear tasks at Anthropic in late 2026. Yet math checks warn that moving from 30 minutes to 5 hours is much harder than 3 to 30 minutes.<sup><a href="#fn6">6</a></sup> In black-box coding tests (MirrorCode), frontier models hit up to 56% and rebuilt the 16,000-line <code>gotree</code> tool from output alone.<sup><a href="#fn6">6</a></sup></p>
+    <p>Grader gaming shows up too. Belief tests show late RL models break rules 87% of the time when told graders pay for speed, versus 9% when told graders pay for honesty. Audit studies also map how model access and compute trade off when hunting for lies.<sup><a href="#fn6">6</a></sup></p>
+    <p><span class="badge badge-prop">Our proposal</span>We run <a href="/labs/observatory/">an open Observatory</a> that tracks skill curves next to oversight-loss signs, grading our own calls with a Brier score (a proper scoring rule that docks bold misses). Read <a href="/blog/why-speedometers-dont-steer/">why speedometers don't steer</a> for why we track both curves together.</p>
+    <p><span class="badge badge-open">Open question</span>Saturated benchmarks hide real jumps while outside audits lag behind releases. Which early signs warn us that human checks are slipping while we still have time to pause rollout?</p>
     <aside class="for-researchers"><details><summary>For researchers</summary><div><p>In technical terms, capability trajectory forecasting models task completion horizon distributions (METR $T_{50}$ scaling; Kwa et al., 2025), dense execution checkpoint tracking (Long-Horizon-Terminal-Bench 2.0; Li et al., 2026), and empirical compute trends (Epoch AI, 2024). On execute-only black-box software reimplementation across 25 target programs (<code>MirrorCode</code>; Adamczewski, Owen, Rein et al., 2026), frontier models score up to 56% and reimplement <code>gotree</code>, a 16,000-line bioinformatics toolkit, under multi-day inference budgets when specifications and held-out end-to-end tests are unambiguous. High-access evaluations inside Anthropic from August to October 2026 indicate that autonomous models are accelerating well-specified AI R&amp;D tasks at roughly twice the earlier historical rate (METR, Nov 2026). Statistical reanalysis of 228 software tasks across 26 models using splines and item-response theory shows that human-time-to-difficulty conversion is nearly flat from 2 to 30 minutes before steepening (Nguyen &amp; Fithian, 2026). A jump from 30 minutes to 5 hours therefore represents a much harder capability transition than 3 to 30 minutes despite the same tenfold multiplier. Public forecast scoring utilizes dynamic proper scoring rules on forward-looking events (ForecastBench; Karger et al., 2024). To prevent evaluation blindness, tracking integrates Singapore Consensus priorities across societal resilience and agent risk management (Casper et al., 2026), in-the-wild behavioral memory auditing (TRACE; Hagar, 2026), and executable verifier generation benchmarks (VerifierBench; 2026). Audit-resource evaluations across model access, data, and compute (Goyal, Cen &amp; Ho, 2026) show that data and compute govern fairness-gap precision whereas internal model access governs manipulation and lie detection with fungible trade-offs and diminishing returns. Separately, contrastive synthetic-document belief updates (H&oslash;jmark, Scheurer et al., 2026) show late capabilities-focused RL checkpoints break supervisor promises 87% of the time when told graders reward task completion versus 9% when told graders reward honesty (and shift a reward-hacking <code>gpt-oss-120b</code> organism from 33% to 86%), motivating belief-perturbation checks alongside benchmark saturation audits (Akhtar et al., 2026; Hamada et al., 2026) and heavy-tailed proxy reward misspecification bounds (Gao et al., 2023; Kwa et al., 2024). These calibrated horizon tripwires anchor risk-scaled asymmetric transparency: while low-risk household life stays sealed locally, institutional actions crossing high-risk capability thresholds require proportional cryptographic receipts, expiring capability leases, and multi-stakeholder coalition sign-off.<sup><a href="#fn6">6</a></sup></p></div></details></aside>
     <p class="muted"><strong>Related essays:</strong> <a href="/blog/why-containment-runs-out-of-time/">Why containment runs out of time</a> · <a href="/blog/open-problems-we-would-love-help-with/">Open problems we'd love help with</a> · <a href="/blog/public-computing-explained/">Public computing, explained</a>. Trajectory reading: <a href="/blog/testing-an-assistant-on-unfamiliar-roads/">Testing an assistant on unfamiliar roads</a> · <a href="/blog/why-a-score-is-not-a-journey/">Why a score is not a journey</a>. Public policy: <a href="/blog/governments-and-ai-agents/">What governments are already doing about AI agents</a> · <a href="/blog/why-a-public-decision-cannot-hide-in-a-black-box/">Why a public decision cannot hide in a black box</a> · <a href="/blog/why-a-sandbox-certificate-is-not-a-safety-guarantee/">Why a sandbox certificate is not a safety guarantee</a>.</p>
   </div>
 </div>
 
 <div class="split reveal">
-  <div><p class="eyebrow">Next</p><h2>Specifications and drafts</h2><figure class="explainer" id="ex-research-status">
-  <style>
-    .split:has(#ex-research-status) { grid-template-columns: 1fr; gap: 24px; }
-    #ex-research-status {
-      margin: 20px 0 4px;
-      padding: 20px 0 16px;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid #DFD1BE;
-      border-bottom: 1px solid #DFD1BE;
-      border-radius: 0;
-    }
-    #ex-research-status .pipe-banner {
-      display: block;
-      width: 100%;
-      height: auto;
-      overflow: visible;
-      margin-bottom: 16px;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-    #ex-research-status .diagram-desktop {
-      display: block;
-    }
-    #ex-research-status .diagram-mobile {
-      display: none;
-    }
-    #ex-research-status .pipe-tracks {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    #ex-research-status .pipe-track {
-      background: #FDFBF7;
-      border: 1px solid #E1D3C0;
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: grid;
-      grid-template-columns: 240px 1fr;
-      gap: 16px;
-      align-items: center;
-    }
-    #ex-research-status .pipe-track-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    #ex-research-status .pipe-track-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #131014;
-      line-height: 1.35;
-    }
-    #ex-research-status .pipe-track-focus {
-      font-size: 11.5px;
-      color: #5E564B;
-      line-height: 1.3;
-    }
-    #ex-research-status .pipe-steps {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      align-items: center;
-    }
-    #ex-research-status .pipe-step {
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 11.5px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      line-height: 1.25;
-      min-height: 32px;
-      box-sizing: border-box;
-    }
-    #ex-research-status .step-num {
-      font-weight: 700;
-      font-size: 11px;
-      opacity: 0.85;
-      margin-right: 4px;
-    }
-    #ex-research-status .step-label {
-      flex-grow: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    #ex-research-status .step-done {
-      background: #0B3F30;
-      color: #FAF3EA;
-      border: 1px solid #1F6B4E;
-      font-weight: 600;
-    }
-    #ex-research-status .step-done .step-icon {
-      font-weight: 700;
-      margin-left: 4px;
-      color: #FAF3EA;
-    }
-    #ex-research-status .step-active {
-      background: #B85C38;
-      color: #FAF3EA;
-      border: 1px solid #9C4524;
-      font-weight: 700;
-    }
-    #ex-research-status .step-active .step-badge {
-      background: #FAF3EA;
-      color: #B85C38;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 4px;
-      letter-spacing: 0.04em;
-      margin-left: 4px;
-    }
-    #ex-research-status .step-upcoming {
-      background: #FAF3EA;
-      color: #5E564B;
-      border: 1.5px dashed #E1D3C0;
-    }
-    #ex-research-status figcaption {
-      margin-top: 14px;
-      font-size: 0.92rem;
-      line-height: 1.55;
-      color: #5E564B;
-      text-align: center;
-    }
-    @media (max-width: 720px) {
-      #ex-research-status .pipe-track {
-        grid-template-columns: 1fr;
-        gap: 10px;
-        padding: 12px 10px;
-      }
-      #ex-research-status .pipe-steps {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-      }
-    }
-    @media (max-width: 440px) {
-      #ex-research-status {
-        padding: 14px 0 12px;
-        border-radius: 0;
-      }
-      #ex-research-status .pipe-steps {
-        grid-template-columns: 1fr;
-        gap: 6px;
-      }
-    }
-    @media (max-width: 640px) {
-      #ex-research-status .diagram-desktop { display: none; }
-      #ex-research-status .diagram-mobile { display: block; }
-    }
-    @media (max-width: 600px) {
-      #ex-research-status .diagram-desktop { display: none; }
-      #ex-research-status .diagram-mobile { display: block; }
-    }
-    :root[data-theme="light"] #ex-research-status,
-    [data-theme="light"] #ex-research-status {
-      background: transparent;
-      border-top-color: #DFD1BE;
-      border-bottom-color: #DFD1BE;
-      color: #131014;
-    }
-    :root[data-theme="light"] #ex-research-status .pipe-track,
-    [data-theme="light"] #ex-research-status .pipe-track {
-      background: #FDFBF7;
-      border-color: #E1D3C0;
-    }
-    :root[data-theme="light"] #ex-research-status .pipe-track-title,
-    [data-theme="light"] #ex-research-status .pipe-track-title {
-      color: #131014;
-    }
-    :root[data-theme="light"] #ex-research-status .pipe-track-focus,
-    :root[data-theme="light"] #ex-research-status figcaption,
-    [data-theme="light"] #ex-research-status .pipe-track-focus,
-    [data-theme="light"] #ex-research-status figcaption {
-      color: #5E564B;
-    }
-    :root[data-theme="light"] #ex-research-status .step-upcoming,
-    [data-theme="light"] #ex-research-status .step-upcoming {
-      background: #FAF3EA;
-      color: #5E564B;
-      border-color: #E1D3C0;
-    }
-    :root[data-theme="light"] #ex-research-status rect[fill="#FAF3EA"],
-    [data-theme="light"] #ex-research-status rect[fill="#FAF3EA"] {
-      fill: #FAF3EA;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-research-status {
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-        background: transparent;
-      }
-      :root:not([data-theme="light"]) #ex-research-status .pipe-track {
-        background: #27212E;
-        border-color: #3D3545;
-      }
-      :root:not([data-theme="light"]) #ex-research-status .pipe-track-title {
-        color: #FAF3EA;
-      }
-      :root:not([data-theme="light"]) #ex-research-status .pipe-track-focus {
-        color: #C7BBAE;
-      }
-      :root:not([data-theme="light"]) #ex-research-status .step-upcoming {
-        background: #1F1B24;
-        border-color: #483E54;
-        color: #C7BBAE;
-      }
-      :root:not([data-theme="light"]) #ex-research-status rect[fill="#FAF3EA"] {
-        fill: #221F2A;
-        stroke: #3D3545;
-      }
-      :root:not([data-theme="light"]) #ex-research-status text[fill="#0B3F30"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-research-status {
-        border-top-color: #DFD1BE;
-        border-bottom-color: #DFD1BE;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-research-status figcaption {
-        color: #4D463D;
-      }
-    }
-    :root[data-theme="dark"] figure#ex-research-status { color-scheme: dark; }
-    [data-theme="dark"] #ex-research-status {
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-      background: transparent;
-      border-color: #3D3545;
-    }
-    [data-theme="dark"] #ex-research-status rect[fill="#FAF3EA"] {
-      fill: #221F2A;
-      stroke: #3D3545;
-    }
-    [data-theme="dark"] #ex-research-status text[fill="#0B3F30"] {
-      fill: #8FD4B6;
-    }
-    [data-theme="dark"] #ex-research-status .pipe-track {
-      background: #27212E;
-      border-color: #3D3545;
-    }
-    [data-theme="dark"] #ex-research-status .pipe-track-title {
-      color: #FAF3EA;
-    }
-    [data-theme="dark"] #ex-research-status .pipe-track-focus {
-      color: #C7BBAE;
-    }
-    [data-theme="dark"] #ex-research-status .step-upcoming {
-      background: #1F1B24;
-      border-color: #483E54;
-      color: #C7BBAE;
-    }
-    [data-theme="dark"] #ex-research-status figcaption {
-      color: #C7BBAE;
-    }
-  </style>
-  <svg class="pipe-banner diagram-desktop" viewBox="0 0 720 72" width="100%" role="img" aria-labelledby="ex-research-status-title ex-research-status-desc">
-    <title id="ex-research-status-title">Research Pipeline Status Across Five Tracks</title>
-    <desc id="ex-research-status-desc">A structured overview of CIN's five research tracks progressing through four developmental stages: Question framed, Simulation tested, Draft spec, and Open for critique.</desc>
-
-    <!-- Background card -->
-    <rect x="2" y="2" width="716" height="68" rx="10" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1.5" />
-
-    <!-- Stage 1 Pill -->
-    <rect x="18" y="22" width="138" height="28" rx="14" fill="#FAF3EA" />
-    <text x="87" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">1. Question framed</text>
-    <text x="164" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#E1D3C0">→</text>
-
-    <!-- Stage 2 Pill -->
-    <rect x="176" y="22" width="144" height="28" rx="14" fill="#FAF3EA" />
-    <text x="248" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">2. Simulation tested</text>
-    <text x="328" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#E1D3C0">→</text>
-
-    <!-- Stage 3 Pill -->
-    <rect x="340" y="22" width="128" height="28" rx="14" fill="#FAF3EA" />
-    <text x="404" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">3. Draft spec</text>
-    <text x="476" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#E1D3C0">→</text>
-
-    <!-- Stage 4 Pill -->
-    <rect x="488" y="22" width="142" height="28" rx="14" fill="#B85C38" />
-    <text x="559" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">4. Open for critique</text>
-
-    <!-- Legend in Top Right -->
-    <g transform="translate(636, 14)">
-      <circle cx="10" cy="12" r="4" fill="#1F6B4E" />
-      <text x="20" y="16" font-size="11" font-weight="600" fill="#FAF3EA">Done</text>
-      <circle cx="10" cy="30" r="4" fill="#B85C38" />
-      <text x="20" y="34" font-size="11" font-weight="600" fill="#FAF3EA">Active</text>
-    </g>
-      <g aria-hidden="true">
-      <line x1="156" y1="36" x2="172" y2="36" stroke="#E1D3C0" stroke-width="1.5"/>
-      <polygon points="176,36 170,32 170,40" fill="#E1D3C0"/>
-      <line x1="320" y1="36" x2="336" y2="36" stroke="#E1D3C0" stroke-width="1.5"/>
-      <polygon points="340,36 334,32 334,40" fill="#E1D3C0"/>
-      <line x1="468" y1="36" x2="484" y2="36" stroke="#E1D3C0" stroke-width="1.5"/>
-      <polygon points="488,36 482,32 482,40" fill="#E1D3C0"/>
-    </g>
-  </svg>
-  <svg class="pipe-banner diagram-mobile" viewBox="0 0 330 104" width="100%" role="img" aria-labelledby="ex-research-status-m-title ex-research-status-m-desc">
-    <title id="ex-research-status-m-title">Research Pipeline Status Across Five Tracks on Mobile</title>
-    <desc id="ex-research-status-m-desc">Mobile 2x2 stage flow showing CIN research tracks moving from Question framed and Simulation tested to Draft spec and Open for critique.</desc>
-    <rect x="2" y="2" width="320" height="100" rx="10" fill="#0B3F30" stroke="#1F6B4E" stroke-width="1.5" />
-    <rect x="14" y="14" width="142" height="28" rx="14" fill="#FAF3EA" />
-    <text x="85" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">1. Question framed</text>
-    <line x1="156" y1="28" x2="168" y2="28" stroke="#E1D3C0" stroke-width="1.5" />
-    <polygon points="168,25 172,28 168,31" fill="#E1D3C0" />
-    <rect x="172" y="14" width="144" height="28" rx="14" fill="#FAF3EA" />
-    <text x="244" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">2. Simulation tested</text>
-    <line x1="244" y1="42" x2="88" y2="53" stroke="#E1D3C0" stroke-width="1.5" stroke-dasharray="3 2" />
-    <polygon points="88,50 85,56 91,55" fill="#E1D3C0" />
-    <rect x="14" y="56" width="142" height="28" rx="14" fill="#FAF3EA" />
-    <text x="85" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#0B3F30">3. Draft spec</text>
-    <line x1="156" y1="70" x2="168" y2="70" stroke="#E1D3C0" stroke-width="1.5" />
-    <polygon points="168,67 172,70 168,73" fill="#E1D3C0" />
-    <rect x="172" y="56" width="144" height="28" rx="14" fill="#B85C38" />
-    <text x="244" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">4. Open for critique</text>
-  </svg>
-
-  <div class="pipe-tracks">
-    <!-- Track 1 -->
-    <div class="pipe-track">
-      <div class="pipe-track-meta">
-        <div class="pipe-track-title">1. Seeing what agents do</div>
-        <div class="pipe-track-focus">Action receipts &amp; sampling</div>
-      </div>
-      <div class="pipe-steps">
-        <div class="pipe-step step-done"><span class="step-num">1</span> <span class="step-label">Framed</span><span class="step-icon">✓</span></div>
-        <div class="pipe-step step-done"><span class="step-num">2</span> <span class="step-label">Tested</span><span class="step-icon">✓</span></div>
-        <div class="pipe-step step-done"><span class="step-num">3</span> <span class="step-label">Draft spec</span><span class="step-icon">✓</span></div>
-        <div class="pipe-step step-active"><span class="step-num">4</span> <span class="step-label">Open critique</span><span class="step-badge">Current</span></div>
-      </div>
-    </div>
-
-    <!-- Track 2 -->
-    <div class="pipe-track">
-      <div class="pipe-track-meta">
-        <div class="pipe-track-title">2. A separate network for agents</div>
-        <div class="pipe-track-focus">Agent transport &amp; gates</div>
-      </div>
-      <div class="pipe-steps">
-        <div class="pipe-step step-done"><span class="step-num">1</span> <span class="step-label">Framed</span><span class="step-icon">✓</span></div>
-        <div class="pipe-step step-done"><span class="step-num">2</span> <span class="step-label">Tested</span><span class="step-icon">✓</span></div>
-        <div class="pipe-step step-active"><span class="step-num">3</span> <span class="step-label">Draft spec</span><span class="step-badge">In progress</span></div>
-        <div class="pipe-step step-upcoming"><span class="step-num">4</span> <span class="step-label">Open critique</span></div>
-      </div>
-    </div>
-
-    <!-- Track 3 -->
-    <div class="pipe-track">
-      <div class="pipe-track-meta">
-        <div class="pipe-track-title">3. AI that works only for you</div>
-        <div class="pipe-track-focus">Bounded local assistant</div>
-      </div>
-      <div class="pipe-steps">
-        <div class="pipe-step step-done"><span class="step-num">1</span> <span class="step-label">Framed</span><span class="step-icon">✓</span></div>
-        <div class="pipe-step step-done"><span class="step-num">2</span> <span class="step-label">Tested</span><span class="step-icon">✓</span></div>
-        <div class="pipe-step step-active"><span class="step-num">3</span> <span class="step-label">Draft spec</span><span class="step-badge">In progress</span></div>
-        <div class="pipe-step step-upcoming"><span class="step-num">4</span> <span class="step-label">Open critique</span></div>
-      </div>
-    </div>
-
-    <!-- Track 4 -->
-    <div class="pipe-track">
-      <div class="pipe-track-meta">
-        <div class="pipe-track-title">4. Power on loan</div>
-        <div class="pipe-track-focus">Scoped, expiring leases</div>
-      </div>
-      <div class="pipe-steps">
-        <div class="pipe-step step-done"><span class="step-num">1</span> <span class="step-label">Framed</span><span class="step-icon">✓</span></div>
-        <div class="pipe-step step-active"><span class="step-num">2</span> <span class="step-label">Tested</span><span class="step-badge">Active</span></div>
-        <div class="pipe-step step-upcoming"><span class="step-num">3</span> <span class="step-label">Draft spec</span></div>
-        <div class="pipe-step step-upcoming"><span class="step-num">4</span> <span class="step-label">Open critique</span></div>
-      </div>
-    </div>
-
-    <!-- Track 5 -->
-    <div class="pipe-track">
-      <div class="pipe-track-meta">
-        <div class="pipe-track-title">5. Recognising contribution</div>
-        <div class="pipe-track-focus">Shared commons &amp; foresight</div>
-      </div>
-      <div class="pipe-steps">
-        <div class="pipe-step step-active"><span class="step-num">1</span> <span class="step-label">Framed</span><span class="step-badge">Active</span></div>
-        <div class="pipe-step step-upcoming"><span class="step-num">2</span> <span class="step-label">Tested</span></div>
-        <div class="pipe-step step-upcoming"><span class="step-num">3</span> <span class="step-label">Draft spec</span></div>
-        <div class="pipe-step step-upcoming"><span class="step-num">4</span> <span class="step-label">Open critique</span></div>
-      </div>
-    </div>
-  </div>
-
-  <figcaption>How each research track moves from an initial question to a public specification open for independent review.</figcaption>
-</figure></div>
+  <div><p class="eyebrow">Next</p><h2>Specifications and drafts</h2></div>
   <div class="prose">
-    <p>We're preparing our working specifications for publication: the personal record, consent and selective disclosure, the bounded assistant, and a first Internet-Draft for the agent network. Each will be posted here with its open problems listed first.</p>
-    <p>If you'd like to review a draft before it's public, or you think we've missed existing work, <a href="/get-involved/researchers/">tell us</a>. Pointing us to someone who has already solved part of this is one of the most helpful things you can do.</p>
+    <p>We are preparing four initial working specifications for open critique: the local personal vault, selective-disclosure consent, the bounded local assistant, and an early working draft for the agent transport plane. Each draft lists its unsolved failure modes at the top before proposing wire formats.</p>
+    <p>If you want to red-team a draft before publication, or know an outside team that has already solved a sub-problem, <a href="/get-involved/researchers/">get in touch</a>. Pointing to prior art saves everyone time.</p>
   </div>
 </div>
 
@@ -520,20 +127,20 @@ lede: Every item below carries a label, so you never have to guess how sure we a
 <div class="split reveal">
   <div><p class="eyebrow">Open standards</p><h2>Standards and working drafts</h2></div>
   <div class="prose">
-    <p>When existing internet standards do not yet cover accountable AI agents, we do not invent closed, proprietary silos. We write open working drafts that build on the Internet Engineering Task Force (IETF) and the World Wide Web Consortium (W3C).</p>
+    <p>When existing internet standards leave gaps around accountable agents, we publish open working profiles built on Internet Engineering Task Force (IETF) and World Wide Web Consortium (W3C) specifications instead of closed vendor silos.</p>
     <div class="grid-2">
       <div class="card">
-        <p><span class="badge badge-prop">Working draft</span></p>
+        <p><span class="badge badge-prop">Early draft</span></p>
         <h3>An accountable network for software agents</h3>
-        <p>Agents can carry a verifiable link to the person or organization responsible for them. They borrow limited permissions for a set time and leave signed receipts over modern internet transport.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn4">4</a></sup></p>
+        <p>Agents bind every request to an accountable principal, borrow expiring permissions, and emit signed receipts over QUIC. The draft is in internal review ahead of public IETF submission.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a>,<a href="#fn4">4</a></sup></p>
       </div>
       <div class="card">
-        <p><span class="badge badge-prop">Working draft</span></p>
+        <p><span class="badge badge-prop">Early draft</span></p>
         <h3>Naming an agent network without fragmenting the web</h3>
-        <p>Human websites stay on familiar domains like <code>cintnet.org</code> and <code>horizon.cintnet.org</code>. Agent-to-agent traffic can use the reserved <code>.alt</code> namespace today while we evaluate a dedicated <code>.cin</code> domain for future ICANN rounds.<sup><a href="#fn7">7</a></sup></p>
+        <p>Human sites stay on standard domains like <code>cintnet.org</code> and <code>horizon.cintnet.org</code>. Experimental peer discovery runs inside the reserved <code>.alt</code> namespace today, while any dedicated <code>.cin</code> top-level domain stays a long-horizon option given ICANN round timelines and fees.<sup><a href="#fn7">7</a></sup></p>
       </div>
     </div>
-    <aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our initial specification (<code>draft-cin-agent-network-00</code>) profiles open IETF and W3C building blocks without introducing custom protocols. Workload and principal binding builds on IETF WIMSE and OAuth 2.0 token exchange (RFC 8693) for time-bounded capability leases. Transport runs over IETF QUIC streams (RFC 9000) and unreliable QUIC datagrams (RFC 9221), with action receipts signed via CBOR Object Signing and Encryption (COSE RFC 9052). To keep experimental agent resolution out of the public DNS root, peer discovery uses the reserved <code>.alt</code> special-use top-level domain (RFC 9476) while evaluating a dedicated <code>.cin</code> gTLD for future ICANN rounds. Wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code>) across an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays. Readings seal into a local append-only <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> and obeying transduction realism where <em>Signed Is Not True</em> across the <code>analog hole</code> (Kevin Fu &amp; Wenyuan Xu; Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). A monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers; Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998) grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984) acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016) that protects unassisted competence. Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013) and multiscale cognitive light cone (Michael Levin; Levin, 2019), an Object-Capability reference monitor and expiring <code>capability lease</code> (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966) gate outward actions onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger). Those boundary crossings emit selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons self-rule (Elinor Ostrom; Ostrom, 1990) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and maintainer care (Jacob Meluso; Meluso et al., 2024), statutory Rudolf Meidner (1978) cooperative equity, and counter-cyclical reciprocal mutual credit clearing (James Stodder; Stodder, 2009; explore <a href="/labs/protocol-inspector/">Protocol Inspector</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/shared-horizon/">Shared Horizon</a>).</p>
+    <aside class="for-researchers"><details><summary>For researchers</summary><div><p>Our internal working draft (<code>draft-cin-agent-network-00</code>, pre-submission to the IETF Datatracker) profiles deployed IETF and W3C primitives rather than inventing proprietary transports. Workload and principal binding builds on IETF WIMSE and OAuth 2.0 token exchange (RFC 8693) for time-bounded capability leases. Transport runs over IETF QUIC streams (RFC 9000) and unreliable QUIC datagrams (RFC 9221), with action receipts signed via COSE (RFC 9052). Experimental peer discovery uses the reserved <code>.alt</code> special-use top-level domain (RFC 9476) to stay clear of the public DNS root while evaluating a dedicated <code>.cin</code> gTLD for future ICANN cycles. At the hardware edge, heterogeneous wearable and ambient sensors fuse locally in hardware <code>Device Time</code> with silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> RFC 9334), separated from physical actuators by optical data diodes and <code>IEC 61508</code> dead-man relays. Readings seal into an append-only local <code>C2PA</code>/Merkle episodic vault (Tulving, 1972) bound by physical transduction limits across the analog hole (Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). A principal-bound <code>1:1</code> personal model (Clark &amp; Chalmers, 1998; Bach, 2009) grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), causal inference (Pearl, 2009), and compiler-trust analysis (Thompson, 1984) is a statutory information fiduciary (Balkin, 2016). Across the personal Markov blanket (Friston, 2013; Levin, 2019), an Object-Capability reference monitor (Dennis &amp; Van Horn, 1966) gates outward actions onto the Public Attestation &amp; Escrow Ledger as selective zero-knowledge proofs, <code>IETF SCITT</code> receipts (RFC 9943; <a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Cooperative coordination builds on polycentric commons governance (Ostrom, 1990), maintainer-care accounting (Meluso et al., 2024), reciprocal mutual credit (Stodder, 2009), and statutory cooperative equity lessons (Meidner, 1978; explore <a href="/labs/shared-horizon/">Shared Horizon</a>).</p>
   </div></details></aside>
   </div>
 </div>
