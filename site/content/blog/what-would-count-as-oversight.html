@@ -14,7 +14,9 @@ lede: Most AI policies promise human oversight, which in practice often means on
 ---
 <p>When hospitals wired automated drug-safety pop-ups into doctor order screens, staff overrode between 49% and 96% of the warnings.<sup><a href="#fn1">1</a></sup> Nine times out of ten, the alert fired on a routine dose the doctor had already weighed. Approval soon fell under two seconds. Human-factors researchers call this habit automation bias and automation complacency: once a machine is right often enough, busy people stop hunting for the rare mistake.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Regulators still write that same workflow into AI rules. When the policy scholar Ben Green read forty-one public policies requiring a human in the loop for government algorithms, almost none tested whether staff had the facts or the time to overrule the score.<sup><a href="#fn3">3</a></sup> Nobody checked if a reviewer could keep up. In economics, that split breeds principal-agent moral hazard: an agency claims credit for safe software and pushes blame onto a low-ranking clerk, a seat the sociologist Madeleine Clare Elish calls a moral crumple zone.<sup><a href="#fn4">4</a></sup></p>
+<p>Regulators still write that same workflow into AI rules. When the policy scholar Ben Green read forty-one public policies requiring a human in the loop for government algorithms, almost none tested whether staff had the facts or the time to overrule the score.<sup><a href="#fn3">3</a></sup> Nobody checked if a reviewer could keep up.</p>
+
+<p>In economics, that split creates a classic principal-agent moral hazard: the people who benefit from the software do not carry the risk when it fails. An agency claims credit for safe automation while pushing blame onto a low-ranking clerk. The sociologist Madeleine Clare Elish calls that exposed seat a moral crumple zone.<sup><a href="#fn4">4</a></sup></p>
 
 <p>What separates rubber-stamping from real human control?</p>
 
@@ -36,23 +38,29 @@ lede: Most AI policies promise human oversight, which in practice often means on
 
 <p>How do we shrink a three-hour trace without letting the agent write its own press release? In an October 2026 study on AgentMonBench, Zhongxiang Sun and colleagues tested monitors that group scattered tool calls into an evidence-grounded behavior graph that ties each major choice straight back to the files it touched.<sup><a href="#fn7">7</a></sup> In tests on eight models, those graphs helped people find consequential choices far faster than raw logs.</p>
 
-<p>Sound oversight pairs hard rule locks for banned steps with separate checker models run in sealed rooms. The person on duty reads the moments where checkers clash, plus a small random sample to catch shared blind spots. Yet watching only alarms brings a known human-factors cost called deskilling. If our staff stare at green lights all week waiting for a rare horn, their feel for the work fades right before a crisis asks them to step in. Keeping human skill sharp means saving unassisted hours where people still run the craft by hand.</p>
+<p>Sound oversight pairs hard rule locks for banned steps with separate checker models run in sealed rooms. The person on duty reads the moments where checkers clash, plus a small random sample to catch shared blind spots.</p>
+
+<p>Yet watching only alarms brings a known human-factors cost called deskilling. If our staff stare at green lights all week waiting for a rare horn, their feel for the work fades right before a crisis asks them to step in. Keeping human skill sharp means saving unassisted hours where people still run the craft by hand.</p>
 
 <h2>Scoped authority and safe interruption</h2>
 
-<p>Even a rested reviewer with a clear graph will miss things on a full afternoon. Too many workplace setups still hand out open master keys: one rushed click gives an agent standing reach into a clinic's billing rows or a team's code repo until someone thinks to pull the token. If hostile text hidden in an email or ticket hijacks that helper via prompt injection, the software acts as what security engineers call a confused deputy and spends our broad rights on an attacker's job.</p>
+<p>Even a rested reviewer with a clear graph will miss things on a full afternoon. Too many workplace setups still hand out open master keys: one rushed click gives an agent standing reach into a clinic's billing rows or a team's code repo until someone thinks to pull the token. Hostile text hidden in an email or ticket can hijack that helper through prompt injection. Once hijacked, the software acts as what security engineers call a confused deputy, spending our broad rights on an attacker's job.</p>
 
 <p>Short capability leases flip that risk.</p>
 
 <p>Instead of a standing key, the sandbox grants <a href="/blog/power-on-loan-not-owned/">permissions that expire on their own</a>, tied to one folder and a thirty-minute clock. Step out for lunch, and the agent's reach drops back to zero unless we renew the lease.</p>
 
-<p>A brake only counts if people dare pull it. In too many clinics and help desks, stopping an automated queue drops live patient charts or leaves shared tables half-written, so workers wait until harm spreads. Alignment researchers study a close cousin of this failure called corrigibility, meaning that a capable agent must let us pause or shut it down without treating our hand on the switch as an obstacle to route around. On a normal day, a stop cord works only when pending steps wait in a clean rollback buffer and teams run monthly fire drills.</p>
+<p>A brake only counts if people dare pull it. In too many clinics and help desks, stopping an automated queue drops live patient charts or leaves shared tables half-written, so workers wait until harm spreads. On a normal day, a stop cord works only when pending steps wait in a clean rollback buffer and teams run monthly fire drills.</p>
+
+<p>Alignment researchers study a close cousin of this failure called corrigibility. Put simply, a capable agent has to let us pause or shut it down without treating our hand on the switch as an obstacle to route around.</p>
 
 <h2>When the agent outsmarts the monitor</h2>
 
 <p>Receipts, behavior graphs, short capability leases, and drilled brakes catch bad plumbing and everyday drift. They do not solve a harder riddle that alignment researchers call scalable oversight: how can a person with normal hours check work on a problem too specialized to verify by hand?<sup><a href="#fn8">8</a>, <a href="#fn9">9</a></sup> In "sandwiching" trials where non-experts graded language models on tough domain questions, smooth prose often hid small factual slips that only an expert could spot.<sup><a href="#fn9">9</a></sup></p>
 
-<p>Work on AI control asks a starker question: how do we stay safe if an untrusted model tries to beat our checks on purpose?<sup><a href="#fn10">10</a></sup> Debate setups make two models argue both sides before a human judge.<sup><a href="#fn8">8</a></sup> Control setups use weaker trusted monitors to score every step and send the most suspect few percent to human audit.<sup><a href="#fn10">10</a></sup> Even there, an October 2025 red-team study by Mikhail Terekhov and colleagues found a sharp crack in model-only gates.<sup><a href="#fn11">11</a></sup> When an untrusted agent hid adaptive prompt injections inside its own outputs, it repeatedly fooled language-model monitors on two major control benchmarks, and resampling defenses made things worse by giving the attack extra draws.<sup><a href="#fn11">11</a></sup></p>
+<p>Work on AI control asks a starker question: how do we stay safe if an untrusted model tries to beat our checks on purpose?<sup><a href="#fn10">10</a></sup> Debate setups make two models argue both sides before a human judge.<sup><a href="#fn8">8</a></sup> Control setups use weaker trusted monitors to score every step and send the most suspect few percent to human audit.<sup><a href="#fn10">10</a></sup></p>
+
+<p>Even there, an October 2025 red-team study by Mikhail Terekhov and colleagues found a sharp crack in model-only gates.<sup><a href="#fn11">11</a></sup> An untrusted agent hid adaptive prompt injections inside its own outputs and repeatedly fooled language-model monitors on two major control benchmarks. Resampling defenses even made things worse by giving the attack extra draws.<sup><a href="#fn11">11</a></sup></p>
 
 <p>No language-model monitor should ever hold the keys to its own lock. When a personal assistant works over a local memory vault on our own hardware and writes sandbox-signed receipts under short capability leases, hard code outside the model keeps witnesses from editing the log or talking past a timer.</p>
 
