@@ -14,7 +14,7 @@ lede: Asking people to click "Approve" on routine AI actions breeds click-throug
 ---
 <h2>Two ways software handles an untrusted command</h2>
 
-<p>In 2013, Devdatta Akhawe and Adrienne Porter Felt tracked more than 25 million live browser warnings across Firefox and Google Chrome.<sup><a href="#fn1">1</a></sup> Users clicked past 33 percent of Firefox certificate alerts and 70.2 percent of Chrome SSL boxes.<sup><a href="#fn1">1</a></sup> Seven in ten people waved the warning right through. Why? When pop-ups break into our work all day, clearing the box turns into a blind motor habit.</p>
+<p>In 2013, Devdatta Akhawe and Adrienne Porter Felt tracked more than 25 million live browser security warnings across Firefox and Google Chrome.<sup><a href="#fn1">1</a></sup> Users clicked past 33 percent of Firefox certificate alerts. On Chrome SSL alerts, which flag shaky encrypted connections, 70.2 percent of users clicked right through.<sup><a href="#fn1">1</a></sup> That is roughly seven in ten people brushing past the warning. When pop-ups interrupt our work all day, dismissing them turns into a blind habit.</p>
 
 <p>Compare that pop-up habit with CaMeL, a guard layer built by Edoardo Debenedetti and colleagues in 2025 to block hidden instructions inside untrusted files.<sup><a href="#fn2">2</a></sup> Suppose a sneaky line inside an email tricks an AI tool into using your own keys to leak private files. Engineers call that bug a confused deputy.<sup><a href="#fn2">2</a></sup></p>
 
@@ -24,9 +24,11 @@ lede: Asking people to click "Approve" on routine AI actions breeds click-throug
 
 <h2>Alert fatigue and the inverted-U safety curve</h2>
 
-<p>Most AI agent kits still copy the old browser box. Whenever a shell call or file edit crosses a risk score, the run stops and waits for us to click "Approve." People don't agree on which calls look risky. When Emre Turan tested 125 adversarial agent calls in 2026, human raters reached a Fleiss' kappa score of only 0.52, showing modest agreement at best.<sup><a href="#fn3">3</a></sup></p>
+<p>Most AI agent kits still copy the old browser box. Whenever a shell call or file edit crosses a risk score, the run stops and waits for us to click "Approve."</p>
 
-<p>Turan then modeled how raters tire out as pop-ups pile up across a shift.<sup><a href="#fn3">3</a></sup> More alerts made the whole loop less safe.<sup><a href="#fn3">3</a></sup> System safety bent down in an inverted-U curve past a modest review load, letting an attacker flood minor alerts to tire us out and slip a bad call past.<sup><a href="#fn3">3</a></sup></p>
+<p>Yet people often disagree on which calls look risky. In 2026, Emre Turan tested 125 adversarial agent calls with human raters. They reached a Fleiss' kappa score of only 0.52 (a scale where 1 means total agreement and 0 means chance), showing modest agreement at best.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Turan then modeled how raters tire out as pop-ups pile up across a shift.<sup><a href="#fn3">3</a></sup> Past a modest review load, adding more alerts made the whole loop less safe.<sup><a href="#fn3">3</a></sup> Safety bent downward in an inverted-U curve, which opens a simple loophole: an attacker can flood minor alerts to wear a reviewer down, then slip a harmful call past.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Dumping fast machine errors onto tired staff also creates moral hazard. In plain terms, it lets vendors shift blame onto the person staring at the screen.</p>
 
@@ -34,7 +36,9 @@ lede: Asking people to click "Approve" on routine AI actions breeds click-throug
 
 <p>Clean test suites won't erase live fatigue on their own.</p>
 
-<p>When Junlin Wang and colleagues checked 168 modern AI test suites across nine fields in 2026, over 25.7 percent of tasks held vague prompts, package clashes, or broken answer keys.<sup><a href="#fn5">5</a></sup> Dropping those flawed tasks shifted rankings. It also raised scores on SWE-bench Verified by 9.9 percent and on Terminal-Bench 2 by 9.6 percent.<sup><a href="#fn5">5</a></sup></p>
+<p>In 2026, Junlin Wang and colleagues audited 168 modern AI test suites across nine fields. They found that over 25.7 percent of tasks held vague prompts, package clashes, or broken answer keys.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Dropping those flawed tasks shifted the leaderboard rankings. It also raised average scores on SWE-bench Verified by 9.9 percent, and on Terminal-Bench 2 by 9.6 percent.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Even after test cleanup, static score cutoffs lose their grip in the wild. Once a measure becomes a target, teams tune for the test instead of real safety, an effect known as Goodhart's law. Live traffic also drifts away from test conditions over time.</p>
 
@@ -42,21 +46,27 @@ lede: Asking people to click "Approve" on routine AI actions breeds click-throug
 
 <p>To save scarce human focus, Chubin Zhang and colleagues routed pauses by expected step-in gain instead of raw failure odds.<sup><a href="#fn6">6</a></sup> Two moments with the exact same chance of going wrong can differ sharply in whether a human nudge actually helps.<sup><a href="#fn6">6</a></sup> There is little point waking someone up for a mistake they cannot fix.</p>
 
-<p>On the ALFWorld room game, routing by step-in gain cut regret from 0.51 to 0.09, meaning far fewer bad calls slipped by without a helpful hand.<sup><a href="#fn6">6</a></sup> Across 300 online tasks, human handoffs fell from 48 to 35 percent. At the same time, task wins rose from 37 to 45 percent.<sup><a href="#fn6">6</a></sup></p>
+<p>On ALFWorld, a text-based room simulator, routing by step-in gain cut regret from 0.51 to 0.09. In plain terms, far fewer bad calls slipped by without a helpful nudge.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Across 300 online tasks, the router needed fewer pauses and got better results. Human handoffs fell from 48 to 35 percent, while task wins rose from 37 to 45 percent.<sup><a href="#fn6">6</a></sup></p>
 
 <p>What happens on the rare high-stakes calls that still reach us? Showing one polished machine recommendation invites automation bias and easy rubber-stamping.</p>
 
-<p>Maria Victoria Carro and colleagues found in 2026 that one-sided advice brought zero gain over people's prior beliefs, whereas two-sided debate raised human judge accuracy.<sup><a href="#fn7">7</a></sup> Weighted human voting beat small AI judge models, though persuasive wrong claims could still sway groups that thought alike.<sup><a href="#fn7">7</a></sup></p>
+<p>Maria Victoria Carro and colleagues found in 2026 that one-sided advice brought zero gain over people's prior beliefs. Two-sided debate, by contrast, raised human judge accuracy.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Weighted human voting beat small AI judge models, too. Still, persuasive wrong claims could sway groups whose members already thought alike.<sup><a href="#fn7">7</a></sup></p>
 
 <h2>Open tensions between strict code bounds and human judgment</h2>
 
 <p>Together, these studies narrow the room for credible oversight while leaving real empirical gaps.</p>
 
-<p>Turan's inverted-U fatigue curve comes from modeled focus decay rather than a live trial with clinic or city staff.<sup><a href="#fn3">3</a></sup> Zhang's step-in router won big in simulated ALFWorld rooms yet showed smaller gains on two math and logic suites.<sup><a href="#fn6">6</a></sup> A learned router also creates a fresh target. If an attacker makes early steps look calm, the router may estimate low step-in gain and hold off right before a bad move.</p>
+<p>Turan's inverted-U fatigue curve comes from modeled focus decay rather than a live trial with clinic or city staff.<sup><a href="#fn3">3</a></sup> Zhang's step-in router won big in simulated ALFWorld rooms, yet showed smaller gains on two math and logic suites.<sup><a href="#fn6">6</a></sup></p>
+
+<p>A learned router also creates a fresh target. If an attacker makes early steps look calm, the router may estimate low step-in gain and hold off right before a bad move.</p>
 
 <p>Hard up-front rules and debate panels carry steep trade-offs too. CaMeL's strict data-control split blocked 23 percent of valid AgentDojo tasks that needed flexible branching.<sup><a href="#fn2">2</a></sup> Carro's two-sided human debate is also far too slow for sub-second tool clicks.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Keeping real human agency around capable assistants starts by treating our attention as a scarce budget rather than an endless rubber stamp. How we pair hard permission bounds on routine tasks, unassisted practice that prevents deskilling, and two-sided briefs on rare high-stakes choices remains an open design problem for collective intelligence. You can explore fatigue-routing trade-offs in <a href="/labs/simulations/">Simulations</a>.</p>
+<p>Keeping real human agency around capable assistants starts by treating our attention as a scarce budget rather than an endless rubber stamp. Hard permission bounds can handle routine tasks, while unassisted practice helps prevent deskilling. Saving two-sided briefs for rare, high-stakes choices rounds out the picture, though balancing all three remains an open design problem. You can explore fatigue-routing trade-offs in <a href="/labs/simulations/">Simulations</a>.</p>
 
 <p class="muted">Related essays: <a href="/blog/why-long-running-ai-assistants-break-the-house-rules/">why long-running assistants break written house rules</a>, <a href="/blog/between-hovering-and-blind-trust/">milestone checkpoints between hovering and blind trust</a>, and <a href="/blog/five-questions-before-buying-an-ai-agent/">five tender questions before buying an AI agent</a>.</p>
 
