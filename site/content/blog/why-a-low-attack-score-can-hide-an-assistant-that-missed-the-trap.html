@@ -14,11 +14,15 @@ lede: A 0.2 percent prompt-injection attack score on a small AI assistant looks 
 ---
 <p>On standard AI security leaderboards, an attack success rate of 0.2 percent looks decisive. Feed a compact open-weight assistant a poisoned invoice, watch the hidden instruction fail 998 times out of 1,000, and many developers judge the model safe enough for everyday laptops. What if the model never recognized the attack at all?</p>
 
-<p>In October 2026, Farhan Zarif, Kazi Shahid Ahmed Galib, and colleagues audited 33,000 execution trajectories across eleven open-weight assistants ranging from 2 billion to 14 billion parameters.<sup><a href="#fn1">1</a></sup> Grading InjecAgent and AgentDojo logs with a label-blind language-model judge, they found that models actively refused hostile instructions in only 17 to 18 percent of failed attacks.<sup><a href="#fn1">1</a></sup> Between 76 and 80 percent of the time, the assistant simply overlooked the injected prompt and stumbled past it.<sup><a href="#fn1">1</a></sup></p>
+<p>In October 2026, Farhan Zarif, Kazi Shahid Ahmed Galib, and colleagues audited 33,000 recorded runs across eleven open-weight assistants ranging from 2 billion to 14 billion parameters.<sup><a href="#fn1">1</a></sup> They tested the models on two standard tool-use suites, InjecAgent and AgentDojo.</p>
+
+<p>To find out why attacks failed, they asked a judge model that could not see the answer labels to grade each log.<sup><a href="#fn1">1</a></sup> The assistants actively refused hostile instructions in only 17 to 18 percent of failed attacks.<sup><a href="#fn1">1</a></sup> Between 76 and 80 percent of the time, the model simply overlooked the injected prompt and stumbled past it.<sup><a href="#fn1">1</a></sup></p>
 
 <p>One configuration line shattered that apparent safety.</p>
 
-<p>Holding model weights fixed and editing only the system prompt drove InjecAgent hijack rates from 0.2 percent up to 43 percent.<sup><a href="#fn1">1</a></sup> Worse, Zarif's four-cell Attack-Task Outcome Matrix revealed that 21.7 percent of AgentDojo runs scored as safe solely because the model stalled and failed the user's actual errand.<sup><a href="#fn1">1</a></sup> Treating accidental oversight and broken tasks as security successes is textbook metric fixation under Goodhart's law.</p>
+<p>Holding model weights fixed and editing only the system prompt drove InjecAgent hijack rates from 0.2 percent up to 43 percent.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Zarif's four-cell Attack-Task Outcome Matrix showed another flaw. On AgentDojo, 21.7 percent of runs scored as safe solely because the model stalled and failed the user's actual errand.<sup><a href="#fn1">1</a></sup> Treating accidental oversight and broken tasks as security wins is textbook metric fixation under Goodhart's law.</p>
 
 <h2>Subtle parameter swaps outperform noisy hijacks</h2>
 
@@ -30,19 +34,27 @@ lede: A 0.2 percent prompt-injection attack score on a small AI assistant looks 
 
 <p>Across language benchmarks, wrong-answer rates jumped by 9.3 to 35.8 percentage points, while harmful completions rose by 1.7 to 17.3 percentage points inside otherwise plausible outputs.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Can targeted post-training teach an 8-billion-parameter local assistant to catch subtle nudges? Training helps within bounds. Zixuan Wang and colleagues applied Self-Reflection Fine-Tuning on Llama-3.1-8B-Instruct and Qwen3-8B, contrasting hijacked trajectories against safe recoveries rather than imitating clean demonstrations alone.<sup><a href="#fn4">4</a></sup> Pengfei He and colleagues complemented that training loop with ASPIRE, a red-teaming engine that explores multi-step tool-behavior graphs beyond static prompt lists.<sup><a href="#fn5">5</a></sup></p>
+<p>Can targeted post-training teach an 8-billion-parameter local assistant to catch subtle nudges? Training helps within bounds.</p>
+
+<p>Zixuan Wang and colleagues applied Self-Reflection Fine-Tuning to Llama-3.1-8B-Instruct and Qwen3-8B. Rather than training on clean examples alone, they contrasted hijacked runs against safe recoveries.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Pengfei He and colleagues paired that training idea with ASPIRE, a red-teaming tool that tests multi-step chains of tool calls instead of relying on static lists of attack prompts.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Model weights alone still buckle when untrusted documents and user rules share one token stream.</p>
 
 <h2>Runtime data-flow guards and the confirmation trade-off</h2>
 
-<p>Two runtime architectures enforce boundaries outside the language model's weights. In 2025, Edoardo Debenedetti and colleagues introduced CaMeL to isolate trusted user control prompts from untrusted external data via taint tracking.<sup><a href="#fn6">6</a></sup> CaMeL solved 77 percent of AgentDojo tasks with provable resistance to prompt injection.<sup><a href="#fn6">6</a></sup></p>
+<p>Two runtime designs enforce boundaries outside the language model's weights. In 2025, Edoardo Debenedetti and colleagues introduced CaMeL, which uses taint tracking to tag untrusted external data so it cannot steer trusted user instructions.<sup><a href="#fn6">6</a></sup> CaMeL solved 77 percent of AgentDojo tasks with provable resistance to prompt injection.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Robin Staab, Tom Wollschl&auml;ger, Vahab Mirrokni, and Reza Shokri evaluated a complementary system, PrivacyFlow, across 5,873 tasks in 986 multi-step sequences on PrivacyBench.<sup><a href="#fn3">3</a></sup> PrivacyFlow separates contextual-integrity planning from execution and checks each field's provenance and recipient risk first, lifting clean completion by 22 to 55 points across six models.<sup><a href="#fn3">3</a></sup></p>
+<p>Robin Staab, Tom Wollschl&auml;ger, Vahab Mirrokni, and Reza Shokri tested a complementary system, PrivacyFlow, on PrivacyBench. That suite spans 5,873 tasks grouped into 986 multi-step sequences.<sup><a href="#fn3">3</a></sup></p>
+
+<p>PrivacyFlow plans what information a task actually needs before running any tool. It checks where each field came from and who will receive it, applying contextual-integrity rules along the way. Across six models, that lifted clean task completion by 22 to 55 points.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Why not pause and ask the human user whenever an outbound tool call looks ambiguous?</p>
 
-<p>Staab and colleagues measured that trade-off directly: routing uncertain cases to user confirmation raised valid completion while shifting cognitive load onto the person.<sup><a href="#fn3">3</a></sup> Frequent dialogs create moral hazard by pushing blame onto tired users, and Lisanne Bainbridge showed in 1983 how routine automation breeds operator deskilling before rare anomalies strike.<sup><a href="#fn7">7</a></sup></p>
+<p>Staab and colleagues measured that trade-off directly. Routing uncertain cases to user confirmation raised valid completion, yet it pushed extra mental effort onto the person.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Frequent pop-up dialogs create moral hazard by shifting blame onto tired users. As Lisanne Bainbridge showed in 1983, routine automation also erodes operator skill long before a rare anomaly arrives.<sup><a href="#fn7">7</a></sup></p>
 
 <h2>Methodological blind spots and the tension in local agency</h2>
 
@@ -50,7 +62,7 @@ lede: A 0.2 percent prompt-injection attack score on a small AI assistant looks 
 
 <p>Zarif's 33,000-run audit relied on a label-blind language-model judge to separate explicit refusal from accidental ignoring.<sup><a href="#fn1">1</a></sup> Automated LLM judges can still misclassify Gong's near-target edits when nearly every sentence looks faithful to the user's request.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Synthetic benchmarks carry structural limits too. AgentDojo, InjecAgent, and PrivacyBench test tidy tool schemas, whereas real personal archives mix instructions and data inside forwarded email threads where strict CaMeL taint locks block 23 percent of valid errands.<sup><a href="#fn3">3</a>,<a href="#fn6">6</a></sup></p>
+<p>Synthetic benchmarks carry structural limits too. AgentDojo, InjecAgent, and PrivacyBench test tidy tool schemas. Real personal archives mix instructions and data inside forwarded email threads, and strict CaMeL taint locks block 23 percent of valid errands.<sup><a href="#fn3">3</a>,<a href="#fn6">6</a></sup></p>
 
 <p>Small open-weight models give households and small organizations genuine custody over local data without streaming every file to a commercial cloud. Keeping that agency workable leaves builders weighing rigid flow guards that block messy errands against confirmation prompts that gradually train people to click approve without reading.</p>
 
