@@ -17,7 +17,9 @@ lede: Wrapping each automated assistant in stateless prompt rules and output fil
 
 <p>Clean prompts can still corrupt shared books.</p>
 
-<p>Consider a city emergency rent fund with 10,000 dollars remaining at nine in the morning. Agent A evaluates an 8,000-dollar relief grant for one household while Agent B checks a 7,000-dollar grant for another family two milliseconds later. Both stateless policy filters read the same 10,000-dollar balance snapshot, confirm room under the spending cap, and approve disbursement. The municipal fund drops 5,000 dollars into overdraft without either model breaking a single prompt rule.</p>
+<p>Consider a city emergency rent fund with 10,000 dollars remaining at nine in the morning. Agent A evaluates an 8,000-dollar relief grant for one household. Two milliseconds later, Agent B checks a 7,000-dollar grant for another family.</p>
+
+<p>Both stateless policy filters read the same 10,000-dollar balance, see enough room under the cap, and approve disbursement. The fund drops 5,000 dollars into overdraft without either model breaking a single prompt rule.</p>
 
 <p>Systems engineers call that read-to-write window a time-of-check to time-of-use race condition. Benchmarking concurrent agent fleets in 2026, Yuxiang Peng and Xiaodi Wu named this failure stale authorization: an approval valid when checked and wrong once money moves.<sup><a href="#fn1">1</a></sup> Prompt engineering cannot close a timing gap between two parallel processes.</p>
 
@@ -25,13 +27,13 @@ lede: Wrapping each automated assistant in stateless prompt rules and output fil
 
 <p>Putting an agent's entire multi-step task inside a traditional pessimistic SQL row lock creates the opposite failure. Classic database locks were designed to guard two milliseconds of compiled transaction code.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Language models operate on a completely different clock. A single reasoning turn can stall for twenty seconds while waiting on remote token generation and external web lookups. Holding row locks across multi-second inference imposes severe Coasean transaction costs, the coordination drag that limits how much activity can scale inside one organization.<sup><a href="#fn4">4</a></sup></p>
+<p>Language models operate on a completely different clock. A single reasoning turn can stall for twenty seconds while waiting on remote token generation and external web lookups. Holding row locks during that pause introduces severe Coasean transaction costs: the coordination drag that limits how much work one organization can run smoothly at once.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Queues quickly back up behind slow, thinking models. Worse, if two agents grab the budget row and the applicant row in opposite orders, they deadlock cold, each waiting forever for the other to let go.</p>
 
 <p>Transactional agent gateways solve this by separating slow model planning from fast state commits. Following H. T. Kung and John Robinson's optimistic concurrency control model, each agent reasons freely over a read snapshot without locking anything.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Locks appear only at the final commit millisecond under Serializable Snapshot Isolation, and the tool proxy aborts the write if any policy row it inspected changed in the meantime.<sup><a href="#fn5">5</a></sup> In Peng and Wu's Postgres-backed MasuGate experiments, that commit-time check blocked concurrent budget overruns while keeping unrelated agent tasks moving.<sup><a href="#fn1">1</a></sup></p>
+<p>Locks appear only at the final commit millisecond. Using a method called Serializable Snapshot Isolation, the tool proxy checks whether any policy row the agent inspected has changed in the meantime. If it has, the write is aborted and retried.<sup><a href="#fn5">5</a></sup> In Peng and Wu's Postgres-backed MasuGate experiments, that commit-time check blocked concurrent budget overruns while keeping unrelated agent tasks moving.<sup><a href="#fn1">1</a></sup></p>
 
 <h2>External payment rails have no database rollback</h2>
 
@@ -41,23 +43,23 @@ lede: Wrapping each automated assistant in stateless prompt rules and output fil
 
 <p>Network stalls add a second hazard. Agent A can freeze for forty seconds during a packet drop, lose its lease, and wake up after Agent B finishes the case.</p>
 
-<p>Distributed systems research handles stalled "zombie" workers and irreversible external calls with three mechanisms. First, monotonic fencing tokens, described by Martin Kleppmann, stamp every worker lease with a strictly climbing sequence number so the storage gateway rejects delayed writes from a stalled agent on sight.<sup><a href="#fn6">6</a></sup></p>
+<p>Distributed systems research handles stalled "zombie" workers and irreversible external calls with three mechanisms. First, monotonic fencing tokens (described by Martin Kleppmann) give each worker lease a strictly climbing sequence number. If a stalled agent wakes up late with an older number, the storage gateway rejects its write on sight.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Second, before releasing external funds, staging gateways place internal budget holds and attach unique idempotency keys (request IDs that let the receiving rail recognize duplicates) so network crash retries never pay the same grant twice.</p>
+<p>Second, before releasing external funds, staging gateways place an internal budget hold and attach a unique idempotency key to the payment request. That key lets the receiving bank rail recognize duplicates, so retries after a network crash never pay the same grant twice.</p>
 
 <p>Third, what if a downstream step fails after earlier reservations succeed, such as a housing registry rejecting an address check on step three? The gateway then runs a deterministic compensating workflow, called a Saga by Hector Garcia-Molina and Kenneth Salem in 1987.<sup><a href="#fn7">7</a></sup> Explicit cancellation steps release internal holds and record an auditable trail of both the attempt and its reversal.<sup><a href="#fn7">7</a></sup></p>
 
 <h2>Contention storms, legacy mainframes, and public accountability</h2>
 
-<p>Adopted in 2024, the Council of Europe's Framework Convention on Artificial Intelligence commits signatory states to keep automated public-sector decisions auditable and open to human contestation.<sup><a href="#fn8">8</a></sup> High-level legal duties do not stop millisecond write skew on their own unless procurement rules test concurrent agent workloads rather than single-turn chatbots.</p>
+<p>Adopted in 2024, the Council of Europe's Framework Convention on Artificial Intelligence commits signatory states to keep automated public-sector decisions auditable and open to human contestation.<sup><a href="#fn8">8</a></sup> High-level legal duties do not stop millisecond timing errors on their own. Procurement rules have to test concurrent agent workloads, not just single-turn chatbots.</p>
 
-<p>Even well-engineered transactional gateways face sharp operational limits documented in Peng and Wu's study and classic database literature. MasuGate guarantees policy-state serializability only when every agent reads and mutates shared state through the same mediating gateway; any side script or vendor integration touching an unguarded endpoint bypasses snapshot validation entirely.<sup><a href="#fn1">1</a></sup></p>
+<p>Even well-engineered transactional gateways face sharp operational limits documented in Peng and Wu's study and classic database literature. MasuGate can keep policy checks in strict serial order only when every agent reads and updates shared state through the same gateway. Any side script or vendor integration that hits an unguarded endpoint skips the snapshot check entirely.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Optimistic Serializable Snapshot Isolation also hits abort-and-retry storms on hot records like one citywide relief counter, burning fresh inference tokens whenever a stale plan restarts.<sup><a href="#fn1">1</a>,<a href="#fn5">5</a></sup></p>
 
 <p>Beyond contention, many legacy state benefit mainframes still lack idempotency keys or pre-disbursement hold APIs. That leaves Saga compensations exposed to manual reconciliation when a connection drops mid-call.<sup><a href="#fn7">7</a></sup></p>
 
-<p>As public agencies and cooperatives move from single chat assistants to parallel software fleets, behavioral alignment inside one model is no longer enough to keep shared institutions honest. Designing shared state gateways that prevent machine-speed race hazards while giving human clerks and residents time to contest consequential rulings remains an essential systems question for collective governance.</p>
+<p>As public agencies and cooperatives move from single chat assistants to parallel software fleets, good behavior inside one model is no longer enough to keep shared books honest. Shared state gateways have to catch machine-speed race errors while still giving human clerks and residents time to question consequential rulings.</p>
 
 <aside class="for-researchers">
   <details>
