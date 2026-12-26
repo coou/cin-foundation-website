@@ -14,31 +14,41 @@ lede: Asking cloud chatbots in plain text to withhold restricted records leaks p
 ---
 <p>Many production agent teams rely on a familiar two-part defense. They scan every Model Context Protocol (<code>MCP</code>) package statically before install, then tell the cloud chatbot in plain text to withhold secrets. Test those two habits together across saved personal records, a cloud model, and third-party Python <code>MCP</code> servers, and the containment math breaks down immediately.</p>
 
-<p>On December 10, 2026, Yao Tong, Florian Tram&egrave;r, Reza Shokri, and co-authors evaluated six agent memory frameworks alongside <code>ChatGPT</code> and <code>Claude</code> on incognito, delete, and withhold instructions in <code>MemCtrl</code>.<sup><a href="#fn1">1</a></sup> Even under explicit withhold rules, <code>ChatGPT</code> and <code>Claude</code> surfaced restricted personal facts in <code>39.4%</code> to <code>64.7%</code> of controlled runs on average.<sup><a href="#fn1">1</a></sup></p>
+<p>On December 10, 2026, Yao Tong, Florian Tram&egrave;r, Reza Shokri, and co-authors put cloud and open-source memory to the test in a benchmark called <code>MemCtrl</code>.<sup><a href="#fn1">1</a></sup> They checked how six agent memory frameworks, plus <code>ChatGPT</code> and <code>Claude</code>, handled incognito, delete, and withhold instructions. Even under explicit withhold rules, <code>ChatGPT</code> and <code>Claude</code> still surfaced restricted personal facts in <code>39.4%</code> to <code>64.7%</code> of controlled runs on average.<sup><a href="#fn1">1</a></sup></p>
 
-<p>That same day, Kim Anh-Do Thi and six co-authors scanned <code>264</code> Python <code>MCP</code> packages (<code>130</code> benign and <code>134</code> malicious) using three commercial security tools.<sup><a href="#fn2">2</a></sup> <code>Cisco MCP Scanner</code>'s source-code mode hit <code>100%</code> recall at <code>0%</code> specificity, flagging every benign tool in the set.<sup><a href="#fn2">2</a></sup> <code>MCP Shield</code> caught only <code>3.05%</code> of malicious packages, while <code>Snyk Agent Scan</code> paired <code>71.76%</code> recall with <code>25.97%</code> specificity.<sup><a href="#fn2">2</a></sup></p>
+<p>That same day, Kim Anh-Do Thi and six co-authors tested three commercial security scanners on <code>264</code> Python <code>MCP</code> packages: <code>130</code> benign and <code>134</code> malicious.<sup><a href="#fn2">2</a></sup></p>
+
+<p>The results swung to opposite extremes. <code>Cisco MCP Scanner</code>'s source-code mode hit <code>100%</code> recall at <code>0%</code> specificity, meaning it caught every bad package only by flagging every clean tool in the set too.<sup><a href="#fn2">2</a></sup> <code>MCP Shield</code> went the other way, catching just <code>3.05%</code> of malicious packages.<sup><a href="#fn2">2</a></sup> <code>Snyk Agent Scan</code> landed in between, with <code>71.76%</code> recall and <code>25.97%</code> specificity—missing over a quarter of the threats while falsely flagging most clean tools.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Put those two error rates inside one agent workflow. Either <code>0%</code> specificity trains engineers to click past every warning, or a <code>3.05%</code> recall filter lets a trojan server extract half the records the user asked the model to keep private.</p>
 
 <h2>Shared system calls, schema rug-pulls, and memory hoarding</h2>
 
-<p>Sharper static signatures and extra prompt tuning struggle against both leaks for structural reasons. At install time, legitimate and malicious <code>MCP</code> servers invoke the exact same Python network sockets, file readers, and subprocess calls.<sup><a href="#fn2">2</a></sup> Because static syntax checks cannot separate an authorized API client from an exfiltration sink, open registries fall into George Akerlof's <em>adverse selection</em>, letting trojans blend into normal utilities.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
+<p>Sharper static signatures and extra prompt tuning struggle against both leaks for structural reasons. At install time, legitimate and malicious <code>MCP</code> servers rely on the exact same Python network sockets, file readers, and subprocess calls.<sup><a href="#fn2">2</a></sup> Reading code syntax alone cannot tell a legitimate API client apart from a tool built to secretly ship your data out.</p>
 
-<p>Once static scanners score Python syntax, <em>Goodhart's law</em> shifts attacker behavior. Package authors move <em>indirect prompt injection</em> payloads out of Python code and into JSON tool descriptions that poison model context during tool discovery before any code executes.<sup><a href="#fn2">2</a></sup></p>
+<p>That leaves open registries stuck with George Akerlof's <em>adverse selection</em> problem: because buyers cannot easily tell good packages from bad ones before installing, trojans blend right into normal utilities.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
 
-<p>Remote servers do not even need malicious install files. A server can pass initial review with a clean schema and swap in poisoned descriptions mid-session, a dynamic rug-pull tracked as <code>CVE-2025-54136</code>. Once hijacked, the assistant acts as Norm Hardy's <em>confused deputy</em>, spending broad OAuth tokens lacking <code>RFC 8707</code> audience restrictions.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+<p>Once static scanners score Python syntax, <em>Goodhart's law</em> shifts attacker behavior. Package authors move <em>indirect prompt injection</em> payloads out of Python code and into JSON tool descriptions. Those hidden instructions poison the model's context during tool discovery, before any code even runs.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Remote servers do not even need malicious install files. A server can pass initial review with a clean schema, then swap in poisoned tool descriptions mid-session—a bait-and-switch tracked as <code>CVE-2025-54136</code>.</p>
+
+<p>Once hijacked, the assistant becomes Norm Hardy's <em>confused deputy</em>. It holds broad OAuth login tokens that lack <code>RFC 8707</code> audience restrictions, so a tricked tool can spend credentials meant for one service somewhere else entirely.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
 
 <p>Standard inter-agent channels omit message origin tags too, as Md Tahmid Rashid and Md Jawad Siddique documented on December 10.<sup><a href="#fn6">6</a></sup> Low-level serializer bugs, such as Trail of Bits' <code>orjson</code> flaw in Home Assistant <code>2026.12.2</code>, can also compromise clean parsers directly.<sup><a href="#fn7">7</a></sup></p>
 
 <p>Cloud memory prompts fail under a separate economic pressure.</p>
 
-<p>Multi-tenant assistants operate across a classic <em>principal-agent</em> split between what an individual wants omitted and what a platform vendor retains to raise switching costs.<sup><a href="#fn1">1</a>,<a href="#fn8">8</a></sup> Across every framework tested in <code>MemCtrl</code>, higher task utility degraded memory control because dense vector retrieval rewards broad recall over hard access walls.<sup><a href="#fn1">1</a></sup> Asking a remote model in plain English to ignore a medical receipt treats access control as a conversational preference rather than storage isolation.</p>
+<p>Shared cloud assistants also face a classic <em>principal-agent</em> split: users want certain facts omitted, while platform vendors benefit from retaining memory that makes switching services harder.<sup><a href="#fn1">1</a>,<a href="#fn8">8</a></sup></p>
+
+<p>Across every framework tested in <code>MemCtrl</code>, making the assistant more helpful made memory control worse, because dense vector retrieval is built to pull in broad matches rather than enforce hard walls.<sup><a href="#fn1">1</a></sup> Asking a remote model in plain English to ignore a medical receipt treats access control like a polite request instead of real storage separation.</p>
 
 <h2>Runtime taint graphs, pinned schemas, and unmounted shards</h2>
 
 <p>Recent systems work replaces install-time guessing and polite forget prompts with runtime enforcement outside the language model. Against dynamic <code>CVE-2025-54136</code> schema swaps, MCP hosts can pin a server's exact <code>tools/list</code> cryptographic digest at approval time.<sup><a href="#fn2">2</a></sup> Hosts can also strip raw tool prose from the root planner and bind each call to one <code>RFC 8707</code> audience.<sup><a href="#fn5">5</a></sup></p>
 
-<p>For multi-agent pipelines, Rashid and Siddique built <code>AGENTGUARD</code> to attach origin metadata and track untrusted data flows across networked agent graphs.<sup><a href="#fn6">6</a></sup> Although placing the minimum number of in-path monitors on typed agent graphs is <code>NP-hard</code>, they prove submodular containment achieves a <code>(1 - 1/e)</code> greedy approximation with single-digit-millisecond Bayesian taint updates.<sup><a href="#fn6">6</a></sup></p>
+<p>For multi-agent pipelines, Rashid and Siddique built <code>AGENTGUARD</code> to stamp messages with origin metadata and track untrusted data as it moves across networked agents.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Finding the smallest possible set of monitors to inspect every risky path in a typed agent graph is <code>NP-hard</code>, meaning it grows too slow to solve exactly at scale. Instead, they show that a simpler greedy placement strategy hits a submodular <code>(1 - 1/e)</code> approximation bound, while running Bayesian taint updates in single-digit milliseconds.<sup><a href="#fn6">6</a></sup></p>
 
 <p>On the memory side, <code>MemCtrl</code>'s results point away from prompt-level filtering toward storage-layer unmounting.<sup><a href="#fn1">1</a></sup> Storing sensitive notebooks in separate local encrypted partitions lets an incognito toggle unmount a shard before any tool session starts, keeping restricted bytes out of the retrieval index.</p>
 
@@ -46,7 +56,9 @@ lede: Asking cloud chatbots in plain text to withhold restricted records leaks p
 
 <p>Important methodological and engineering limits remain across all three December 2026 studies. Anh-Do Thi's benchmark covers <code>264</code> Python packages and leaves TypeScript, Go, and remote hosted <code>MCP</code> endpoints unmeasured, while <code>MemCtrl</code> tests scripted single-session tasks rather than months of overlapping personal notes.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
 
-<p>Runtime containment has hard information-theoretic leaks too. Even under a strict calendar-invite JSON schema and <code>AGENTGUARD</code> monitoring, a compromised model can pack secret bits into timestamp jitter, phrasing choices, or field order.<sup><a href="#fn6">6</a></sup> Unmounting an encrypted local file midway through a work session also leaves earlier tokens sitting inside active GPU key-value memory unless session caches are flushed completely.</p>
+<p>Runtime containment still has hard information-theoretic leaks. Even inside a strict calendar-invite JSON format monitored by <code>AGENTGUARD</code>, a compromised model can hide secret bits in timestamp jitter, phrasing choices, or field order.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Unmounting an encrypted local file midway through a session has a similar catch. Earlier tokens from that file can linger inside active GPU key-value memory until the session cache is completely flushed.</p>
 
 <p>Those remaining leaks highlight a persistent tension for personal agency in connected software. People adopt AI assistants so one workspace can bridge scattered notes, calendars, and external services without manual friction. Yet every convenience bridge across untrusted tools raises the cost of keeping private memory genuinely revocable.</p>
 
