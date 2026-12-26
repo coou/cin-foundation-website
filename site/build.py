@@ -518,14 +518,14 @@ FOOTER = f"""<footer class="site-footer">
     <div class="footer-about">
       <p class="footer-name"><img class="footer-mark" src="/assets/img/logo-192.png" alt="" width="28" height="28">Collective Intelligence Network</p>
       <p>An independent research foundation working on one question: as AI grows more capable, how do people keep the ability to see what it is doing, and a say in what it does?</p>
-      <p class="muted small">This site is written with the help of AI agents and reviewed by a person. It sets no cookies, runs no analytics and makes no third-party requests.</p>
+      <p class="muted small">Up to 80% of the material on this site has been generated or modified by leading large language models and may contain errata. We deliberately use frontier LLM capabilities to advance transparent, open content management alongside human review and a public <a href="/corrections/">corrections log</a>. This site sets no cookies, runs no analytics, and makes no third-party requests.</p>
     </div>
     <nav aria-label="Foundation"><p class="footer-h">Foundation</p>
       <a href="/vision/">Vision</a><a href="/research/">Research</a><a href="/labs/">Labs</a><a href="/blog/">Blog</a><a href="/about/">About</a></nav>
     <nav aria-label="Get involved"><p class="footer-h">Get involved</p>
       <a href="/get-involved/policy/">Policy makers</a><a href="/get-involved/researchers/">Researchers</a><a href="/get-involved/labs/">AI labs</a><a href="/get-involved/builders/">Builders</a><a href="/get-involved/civil-society/">Civil society</a><a href="/get-involved/everyone/">Everyone</a></nav>
-    <nav aria-label="Policies"><p class="footer-h">Policies</p>
-      <a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/cookies/">Cookies</a><a href="/support/">Support</a><a href="/corrections/">Corrections</a><a href="/contact/">Contact</a></nav>
+    <nav aria-label="Policies"><p class="footer-h">Community &amp; policies</p>
+      <a href="https://discord.gg/AANETMGc6Z">Discord</a><a href="https://github.com/cintnet">GitHub</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/cookies/">Cookies</a><a href="/support/">Support</a><a href="/corrections/">Corrections</a><a href="/contact/">Contact</a></nav>
   </div>
   <div class="wrap footer-base"><span>© {dt.date.today().year} Collective Intelligence Network</span><span>Ottawa, Canada</span></div>
 </footer>"""
