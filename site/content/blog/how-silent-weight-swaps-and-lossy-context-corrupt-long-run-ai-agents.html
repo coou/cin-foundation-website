@@ -18,19 +18,25 @@ lede: Hosted AI endpoints and lossy context compressors alter long agent runs be
 
 <p>Everyday users almost never detect the swap.</p>
 
-<p>On December 14, 2026, Zihan Chen, Di Zhu, and Lei Nico Zheng examined 866,527 public conversations on a free chat platform spanning seven unannounced backend model replacements and two announced updates.<sup><a href="#fn1">1</a></sup> Output distributions shifted immediately after every swap. Automated classifiers separated pre-swap from post-swap replies at 0.70 to 0.88 <code>AUC</code>, compared with 0.57 during stable weeks.<sup><a href="#fn1">1</a></sup></p>
+<p>On December 14, 2026, Zihan Chen, Di Zhu, and Lei Nico Zheng examined 866,527 public conversations on a free chat platform.<sup><a href="#fn1">1</a></sup> Their sample spanned seven unannounced backend model replacements and two announced updates.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Code blocks free of incomplete placeholders rose from 35.0 percent to 42.9 percent, while stock <code>"As an AI language model"</code> disclaimers dropped from 5.0 percent to 0.8 percent.<sup><a href="#fn1">1</a></sup> Even so, user follow-up rates across five <code>GPT-4</code> replacements moved by only 0.2 percentage points.<sup><a href="#fn1">1</a></sup> Aggregate engagement metrics caught zero of seven silent swaps, and just 11 conversations out of 866,527 mentioned that the model felt different.<sup><a href="#fn1">1</a></sup></p>
+<p>The model's outputs shifted right away after every swap. Automated classifiers could tell pre-swap replies from post-swap replies at 0.70 to 0.88 <code>AUC</code> (where 0.50 is a coin flip and 1.0 is perfect separation), compared with 0.57 during stable weeks.<sup><a href="#fn1">1</a></sup></p>
+
+<p>The changes were real on the surface. Code blocks free of incomplete placeholders rose from 35.0 percent to 42.9 percent, while stock <code>"As an AI language model"</code> disclaimers dropped from 5.0 percent to 0.8 percent.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Even so, user follow-up rates across five <code>GPT-4</code> replacements moved by only 0.2 percentage points.<sup><a href="#fn1">1</a></sup> Aggregate engagement metrics caught zero of seven silent swaps, and just 11 conversations out of 866,527 mentioned that the model felt different.<sup><a href="#fn1">1</a></sup></p>
 
 <h2>Information asymmetry across silent swaps, lossy context, and missing premises</h2>
 
 <p>Why doesn't ordinary customer churn punish an API provider that quantizes or replaces weights behind a stable model identifier?</p>
 
-<p>No individual developer samples enough prompts to separate stochastic decoding variance from a silent checkpoint swap.<sup><a href="#fn1">1</a></sup> In economics, that measurement gap produces asymmetric information and George Akerlof's adverse selection: providers can substitute cheaper inference backends under one label because buyers cannot verify weight identity before paying.<sup><a href="#fn7">7</a></sup> Across that principal-agent divide, the host trims GPU spend while downstream software absorbs unexpected behavior drift.</p>
+<p>No single developer sends enough prompts to tell normal random variation apart from an unannounced model swap behind the scenes.<sup><a href="#fn1">1</a></sup> In economics, that blind spot creates asymmetric information and George Akerlof's adverse selection.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Because buyers cannot verify which model weights are actually running before they pay, providers can substitute cheaper inference backends under the same familiar label. The host cuts its GPU bill while downstream software absorbs unexpected shifts in behavior.</p>
 
 <p>Pinning exact model weights still won't rescue an eight-hour coding run if its memory harness discards evidence mid-task. Anton Sokolov benchmarked context-compression methods at equal token budgets against gold fact sets drawn from short documents and long coding-agent transcripts, scoring retained facts separately from final task accuracy.<sup><a href="#fn2">2</a></sup> Evidence retention swung from zero to complete recall, and no compressor preserved more than roughly two-thirds of facts scattered across prose.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Abstractive summaries performed worse on provenance. Model-generated transcript summaries fabricated identifier names absent from the raw log, while a learned token pruner stripped verbatim quotes yet kept high downstream answer scores.<sup><a href="#fn2">2</a></sup> Optimizing compressors solely for end-task accuracy triggers Goodhart's law, where a proxy benchmark stays green even after primary evidence disappears.</p>
+<p>Written summaries fared even worse at keeping track of source facts. Model-generated transcript summaries invented identifier names that never appeared in the raw log, while a learned token pruner stripped out exact quotes yet still kept high final answer scores.<sup><a href="#fn2">2</a></sup> Optimizing compressors solely for end-task accuracy triggers Goodhart's law, where a proxy benchmark stays green even after primary evidence disappears.</p>
 
 <p>End-task grading conceals missing physical premises as well.</p>
 
@@ -38,15 +44,21 @@ lede: Hosted AI endpoints and lossy context compressors alter long agent runs be
 
 <h2>Closing the speed gap in local MoE and confidential GPU serving</h2>
 
-<p>Opaque cloud endpoints force users into a false choice between convenience and auditability. Analyzing 187,098 Anthropic user interviews on December 14, Oleg Smirnov found that daily AI users favored broader deployment nearly twice as often as occasional users, at 25.4 percent versus 13.2 percent.<sup><a href="#fn8">8</a></sup> Yet roughly one in five daily expanders, 59 of 283 respondents, explicitly demanded stronger human oversight.<sup><a href="#fn8">8</a></sup></p>
+<p>Opaque cloud endpoints force users into a false choice between convenience and auditability. On December 14, Oleg Smirnov analyzed 187,098 Anthropic user interviews.<sup><a href="#fn8">8</a></sup></p>
 
-<p>Until recently, running verifiable weights locally or inside hardware enclaves carried steep latency penalties. Serial offloading of Mixture-of-Experts, or <code>MoE</code>, weights on consumer GPUs loses up to 6.35 times decode speed.<sup><a href="#fn4">4</a></sup> Enabling <code>NVIDIA H100</code> Confidential Computing during background key-value cache transfers similarly cuts <code>vLLM</code> throughput by roughly 30 percent and pushes <code>SGLang</code> 99th-percentile latency to 101 milliseconds.<sup><a href="#fn5">5</a></sup></p>
+<p>Daily AI users favored broader deployment nearly twice as often as occasional users, at 25.4 percent versus 13.2 percent.<sup><a href="#fn8">8</a></sup> Yet roughly one in five of those daily expanders, 59 of 283 respondents, explicitly asked for stronger human oversight.<sup><a href="#fn8">8</a></sup></p>
+
+<p>Until recently, running verifiable weights locally or inside protected hardware enclaves meant accepting steep slowdowns. Shuffling Mixture-of-Experts, or <code>MoE</code>, weights one piece at a time on consumer GPUs loses up to 6.35 times decode speed.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Turning on <code>NVIDIA H100</code> Confidential Computing during background key-value cache transfers carries a similar cost. It cuts <code>vLLM</code> throughput by roughly 30 percent and pushes <code>SGLang</code> 99th-percentile latency to 101 milliseconds.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Two December 2026 serving engines narrow most of that performance gap.</p>
 
 <p>Nengneng Yu and colleagues built <code>BigRabbit</code> using zero-copy <code>CUDA</code> virtual-memory pools for 35B to 320B <code>MoE</code> models on local GPUs.<sup><a href="#fn4">4</a></sup> Dynamic batching landed within 1.4 percent of an offline oracle and sped up multi-agent runs up to 6.58 times.<sup><a href="#fn4">4</a></sup></p>
 
-<p>On shared servers, Tsubasa Takahashi's team built <code>BOLT-KV</code> to pipeline confidential <code>H100</code> cache transfers in byte-bounded chunks off legacy <code>CUDA</code> streams.<sup><a href="#fn5">5</a></sup> That redesign restored <code>SGLang</code> to 99.7 percent of baseline speed at 8-millisecond 99th-percentile latency, making enclave weight verification practical alongside append-only Merkle transcript logs that preserve raw agent evidence.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></p>
+<p>On shared servers, Tsubasa Takahashi's team built <code>BOLT-KV</code> to send confidential <code>H100</code> cache transfers in small, fixed-size chunks outside legacy <code>CUDA</code> streams.<sup><a href="#fn5">5</a></sup></p>
+
+<p>That redesign restored <code>SGLang</code> to 99.7 percent of baseline speed at 8-millisecond 99th-percentile latency.<sup><a href="#fn5">5</a></sup> That speed makes enclave weight checks practical alongside append-only Merkle transcript logs that keep raw agent evidence intact.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></p>
 
 <h2>Insider roots, hardware side-channels, and unresolved benchmark limits</h2>
 
@@ -54,7 +66,9 @@ lede: Hosted AI endpoints and lossy context compressors alter long agent runs be
 
 <p>Hardware enclave remote attestation raises a parallel governance question today. Relying on one GPU maker's firmware root simply moves trust from a cloud host to one silicon vendor. Boot-time measurements also miss mid-run swaps toward lower-precision shards unless runtime loaders hash active expert tensors continuously.</p>
 
-<p>Each of the December 2026 studies leaves empirical limits open as well. Under <code>BOLT-KV</code>, external <code>vLLM</code> cache throughput reaches 88.5 percent at 41-millisecond tail latency, while unpadded <code>PCIe</code> timing still leaks prompt lengths and <code>DDR5</code> prices constrain 320B home rigs.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup> Chen's public chat sample cannot observe private enterprise SLA drift, while Kautsar's two-reading prompts double token marginal cost and fail under distributional shift when both readings share one blind spot.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a></sup></p>
+<p>Each of the December 2026 studies leaves open limits as well. Under <code>BOLT-KV</code>, external <code>vLLM</code> cache throughput reaches 88.5 percent at 41-millisecond tail latency.<sup><a href="#fn5">5</a></sup> Unpadded <code>PCIe</code> timing can still leak prompt lengths, and <code>DDR5</code> memory prices limit who can build a 320B home rig.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+
+<p>The evaluation samples have boundaries too. Chen's public chat logs cannot see private enterprise service-agreement drift.<sup><a href="#fn1">1</a></sup> And Kautsar's two-reading prompts double the token cost per question and still miss omissions when both readings share the same blind spot.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Whether faster local and enclave serving gives users durable custody over long-horizon agents, or simply shifts opacity into closed firmware and lossy memory harnesses, remains an open systems test.</p>
 
