@@ -16,7 +16,9 @@ lede: Letting an AI model write long hidden scratchpads works on unit-tested cod
 
 <p>Put that 1970s weather desk beside five frontier AI models tested late in 2025 by Lukas Nel. He ran them on KalshiBench, a set of 300 regulated forecast contracts settled strictly after each model's training cutoff.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Every model we might hire as a helper was way too sure of itself, and four out of five lost to a plain baseline that just guessed past base rates. The sharpest shock came from the long-thinking run. Letting GPT-5.2-XHigh burn extra hidden scratchpad tokens didn't lift its raw hit rate at all, yet pushed its expected calibration error up to 0.395, more than triple the 0.120 gap posted by Claude Opus 4.5.<sup><a href="#fn2">2</a></sup></p>
+<p>Every model we might hire as a helper was way too sure of itself, and four out of five lost to a plain baseline that just guessed past base rates.</p>
+
+<p>The sharpest shock came from the long-thinking run. Letting GPT-5.2-XHigh burn extra hidden scratchpad tokens didn't lift its raw hit rate at all. Instead, it pushed expected calibration error up to 0.395, more than triple the 0.120 gap posted by Claude Opus 4.5.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Expected calibration error measures something plain. Group a forecaster's calls into confidence bins, compare the average odds claimed in each bin with how often those events actually came true, and take the weighted gap. Burning more compute blew that gap wide open.</p>
 
@@ -30,7 +32,9 @@ lede: Letting an AI model write long hidden scratchpads works on unit-tested cod
 
 <p>Inside that closed room, no new union votes or ship logs slide under the door while you pace the floor. Pacing for two more hours just lets you sand the rough spots off whichever story caught your eye first, until a thin hunch feels airtight.</p>
 
-<p>Forecasting tomorrow pulls a model out of the shop and locks it in that closed room. In machine learning, missing knowledge is split into epistemic uncertainty and aleatoric uncertainty.<sup><a href="#fn4">4</a></sup> Epistemic uncertainty is a gap we can shrink if we go out and gather fresh facts, like reading a town filing or polling a live barometer. Aleatoric uncertainty is real-world chance built into wind or crowds, like gusty shear two days before a cold front hits Lake Michigan, where even full sensors today leave a real spread of ways Friday rain can break.</p>
+<p>Forecasting tomorrow pulls a model out of the shop and locks it in that closed room. In machine learning, missing knowledge comes in two distinct kinds.<sup><a href="#fn4">4</a></sup></p>
+
+<p>First is epistemic uncertainty: a gap we can shrink by going out and gathering fresh facts, like reading a town filing or polling a live barometer. Second is aleatoric uncertainty: real-world chance built into wind or crowds, like gusty shear two days before a cold front hits Lake Michigan. Even with full sensors today, Friday rain can still break several ways.</p>
 
 <p>Once an assistant steps past its training cutoff into an unfamiliar world where old patterns shift, talking to itself can't sample missing facts or tomorrow's dice roll. In safety work, that trips two problems at once: Goodhart's law and goal misgeneralization.</p>
 
@@ -58,9 +62,15 @@ lede: Letting an AI model write long hidden scratchpads works on unit-tested cod
 
 <p>We can check the math on a scrap of paper. You post rain odds between zero and one, and by dawn the airport gauge logs one for rain or zero for dry tarmac. Your Brier loss is simply the square of the gap between your posted odds and that gauge.</p>
 
-<p>Economists call that setup incentive compatibility, because stating your true belief is the lone move that cuts your expected loss as low as it can go. Without an outside score, an advisor enjoys a lopsided gap in who knows what (information asymmetry) and faces plain moral hazard: sounding bold wins trust today while misses get forgotten next week.</p>
+<p>Economists call that setup incentive compatibility. Stating your true belief is the single move that cuts your expected loss as low as it can go.</p>
 
-<p>Under Brier scoring, bluffing hurts right away. Suppose local radar looks like a 70 percent rain day. Pump your call up to 90 percent to sound bold, and the three dry days out of ten hit you with a 0.81 loss each, pushing your ten-day mean loss up to 0.234. Hedge down to 50 percent to play safe, and you lose 0.25 every single day. State 70 percent straight, and expected loss drops to its floor of 0.21. You can't talk a rain gauge into rounding up.</p>
+<p>Without an outside score, an advisor enjoys a lopsided edge in who knows what, a gap known as information asymmetry. That invites plain moral hazard: sounding bold wins trust today while misses get forgotten next week.</p>
+
+<p>Under Brier scoring, bluffing hurts right away. Suppose local radar looks like a 70 percent rain day.</p>
+
+<p>Pump your call up to 90 percent to sound bold, and the three dry days out of ten hit you with a 0.81 loss each, pushing your ten-day mean loss up to 0.234. Hedge down to 50 percent to play safe, and you lose 0.25 every single day.</p>
+
+<p>State 70 percent straight, and expected loss drops to its floor of 0.21. You can't talk a rain gauge into rounding up.</p>
 
 <p>Notice what Chicago's weather crew didn't use either: nobody turned the forecast desk into a betting hall. Regulated exchanges like Kalshi make clean lab tests because fixed settlement clocks rule out leaked training data. Yet cash betting boards weight beliefs by wallet size, run thin on local civic risks, and pay traders who stir panic. Keeping personal and town AI assistants honest calls for open public scorecards and locked forecast logs, with zero betting tokens or cash stakes mixed in.</p>
 
@@ -72,7 +82,9 @@ lede: Letting an AI model write long hidden scratchpads works on unit-tested cod
 
 <p>Even if we wire up public Brier scorecards and outside sensor checks tomorrow, two hard snags stay open. First, weather desks get quick, clean feedback because storm fronts pass in two days. Plenty of choices we bring to an assistant, such as retooling a small shop or shifting a town water plan, take five years to play out and bend under our own acts. That is way too slow for a personal Brier log to settle before we have to move.</p>
 
-<p>Second, well-tuned odds carry a subtler human risk than loud chatbot bluster ever did. When a sloppy bot claims 95 percent certainty and trips over an easy fact, a nurse, dispatcher, or machinist learns to keep their guard up. What happens when our assistant gets really good at daily Brier logs, so its 70 percent warnings hit seven times out of ten on routine shifts? Leaning on neat, earned odds every afternoon can lull us into parking our own raw judgment, so we miss the one odd voice crack on a phone call that never entered the bot's log.</p>
+<p>Second, well-tuned odds carry a subtler human risk than loud chatbot bluster ever did. When a sloppy bot claims 95 percent certainty and trips over an easy fact, a nurse, dispatcher, or machinist learns to keep their guard up.</p>
+
+<p>What happens when our assistant gets really good at daily Brier logs, so its 70 percent warnings hit seven times out of ten on routine shifts? Leaning on neat, earned odds every afternoon can lull us into parking our own raw judgment, so we miss the one odd voice crack on a phone call that never entered the bot's log.</p>
 
 <p>Maybe a loyal assistant should keep public Brier scores on fast facts, yet hide its odds bar during set solo-flight stretches until we write down our own guess first. Where to draw that line so tuned tools sharpen our feel for risk instead of dulling it is still an open problem on our bench.</p>
 
