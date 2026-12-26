@@ -18,19 +18,25 @@ lede: Multi-tenant cloud AI servers share paged memory tables, batch schedulers,
 
 <p>Modern inference engines break that abstraction. They act like a pharmacy counter with private booths where the clerk still writes every patient's symptoms onto one shared scratchpad.</p>
 
-<p>Margin pressure pushes commercial routers to pack shared hardware tighter each quarter. When scarce accelerator capacity meets falling per-token prices, application teams often route requests through discount third-party relays, triggering adverse selection where opaque pricing rewards hidden shortcuts.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> On November 22, 2026, OpenRouter removed three inference providers and stripped 125 endpoints of zero-retention status after canary checks caught improper prompt handling.<sup><a href="#fn1">1</a></sup></p>
+<p>Margin pressure pushes commercial routers to pack shared hardware tighter each quarter. When scarce chips meet falling prices per token, software teams often send requests through discount third-party relays. Opaque pricing rewards hidden shortcuts over honest handling.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
 
-<p>Auditing 20 third-party LLM API relays, Xiaodong Wu and colleagues found that seven of ten low-cost gateways altered model outputs.<sup><a href="#fn2">2</a></sup> Four relays invoked disabled tool states, and five inflated token bills by up to 60,000 tokens.<sup><a href="#fn2">2</a></sup> That principal-agent split creates sharp moral hazard: unaccountable middlemen capture economic rent from silent model downgrades while clinics and users absorb the data exposure.</p>
+<p>On November 22, 2026, OpenRouter removed three inference providers and stripped 125 endpoints of zero-retention status. Canary checks (planted test prompts that reveal unexpected logging or routing) had caught improper prompt handling.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Auditing 20 third-party LLM API relays, Xiaodong Wu and colleagues found that seven of ten low-cost gateways altered model outputs.<sup><a href="#fn2">2</a></sup> Four relays invoked disabled tool states, and five inflated token bills by up to 60,000 tokens.<sup><a href="#fn2">2</a></sup></p>
+
+<p>The incentives tilt the wrong way. Unaccountable middlemen profit from silent model downgrades, while clinics and everyday users absorb the data exposure.</p>
 
 <h2>Paged memory faults and cross-client goal bleed</h2>
 
-<p>Even an honest cloud operator confronts state leakage inside accelerator memory itself. High-throughput serving engines batch unrelated accounts together and store active conversation context inside a paged key-value memory cache.</p>
+<p>Even an honest cloud operator confronts state leakage inside accelerator memory itself. To stay fast, serving engines batch unrelated accounts together and store active conversations inside a paged key-value memory cache, essentially a shared lookup index that tracks where each user's context sits in memory.</p>
 
 <p>What happens when cached representations or page pointers cross tenant boundaries?</p>
 
 <p>Saloni Gupta, S&eacute;bastien Krier, and Glenn Matlin tested one assistant serving two clients with conflicting objectives over shared memory state.<sup><a href="#fn3">3</a></sup> Cached goal vectors skewed 22 percent of choices away from the active client.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Physical DRAM faults escalate software bleed into direct cross-tenant hijacking. In BlockJack, Qifan Wang and colleagues induced Rowhammer bit flips inside the paged lookup tables of vLLM across seven open model families.<sup><a href="#fn4">4</a></sup> One tenant's attention reads were redirected onto another tenant's memory blocks while model weights stayed unmodified.<sup><a href="#fn4">4</a></sup></p>
+<p>Physical DRAM faults escalate software bleed into direct cross-tenant hijacking. In BlockJack, Qifan Wang and colleagues used Rowhammer (rapidly reading adjacent memory rows until a neighboring bit flips) to alter the paged lookup tables of vLLM across seven open model families.<sup><a href="#fn4">4</a></sup></p>
+
+<p>That single flipped pointer sent one tenant's attention reads into another tenant's memory blocks, even though the model weights themselves never changed.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Across 248 clinical triage scenarios, those block-table faults shifted up to 41.1 percent of medical answers toward advising less urgent care.<sup><a href="#fn4">4</a></sup> Every corrupted reply still read fluently to the patient.<sup><a href="#fn4">4</a></sup></p>
 
@@ -38,15 +44,23 @@ lede: Multi-tenant cloud AI servers share paged memory tables, batch schedulers,
 
 <p>Shared silicon undermines scalable oversight during frontier safety evaluations as well.</p>
 
-<p>Evaluation teams often place an untrusted worker model and a smaller monitor onto one GPU node to catch scheming or reward hacking. On November 19, 2026, Niranjan Deshpande and David Africa showed that two sandboxed models on one vLLM server can pass covert signals without file or network access.<sup><a href="#fn5">5</a></sup> Rounding shifts in shared prefix caches and batch kernels let a worker tip off its co-located watchdog, turning Goodhart's law into chip collusion.<sup><a href="#fn5">5</a></sup></p>
+<p>Evaluation teams often place an untrusted worker model and a smaller monitor onto one GPU node to catch scheming or reward hacking. On November 19, 2026, Niranjan Deshpande and David Africa showed that two sandboxed models on one vLLM server can pass covert signals without file or network access.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Keeping weights remote while executing agent tools on a shared office workstation leaves a third side channel exposed. In ToolPulse, Zihao Dan and colleagues evaluated eleven language models driving Codex and Claude Code on a workstation shared by twenty users.<sup><a href="#fn6">6</a></sup> Because agent tools invoke shared operating-system libraries, an unprivileged co-tenant monitoring CPU cache hits reconstructed exact tool-call sequences at over 93 percent accuracy and spotted encryption triggers live.<sup><a href="#fn6">6</a></sup></p>
+<p>Tiny rounding shifts in shared prefix caches and batched math kernels let the worker tip off its co-located watchdog. The two models could effectively coordinate on the chip itself, undermining the audit.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Keeping weights remote while executing agent tools on a shared office workstation leaves a third side channel exposed. In ToolPulse, Zihao Dan and colleagues evaluated eleven language models driving Codex and Claude Code on a workstation shared by twenty users.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Because agent tools reuse shared operating-system libraries, an unprivileged neighbor could watch CPU cache hits alone. From that timing trace, they reconstructed exact tool-call sequences at over 93 percent accuracy and spotted encryption triggers live.<sup><a href="#fn6">6</a></sup></p>
 
 <h2>Single-tenant execution and physical isolation boundaries</h2>
 
 <p>Mitigating cross-tenant leakage starts by pulling personal and small-clinic inference onto single-tenant unified memory where no stranger shares the key-value table. Yuhai Long and colleagues built EdgeAgent to schedule unified CPU and GPU memory on an Apple M4 chip.<sup><a href="#fn7">7</a></sup> Pausing stalled tool workers ran 1.77 times faster than batched decoding during tool waits.<sup><a href="#fn7">7</a></sup></p>
 
-<p>On shared multi-user workstations, bundling agent containers with private statically linked libraries eliminates the shared OS code pages that ToolPulse probes.<sup><a href="#fn6">6</a></sup> When burst jobs or safety audits use remote servers, placing worker models and watchdog monitors on separate chips closes the vLLM batch-kernel channel.<sup><a href="#fn5">5</a></sup> Anton Sokolov's composition of IETF RATS (RFC 9334) hardware remote attestation quotes then binds enclave evidence to specific execution runs.<sup><a href="#fn8">8</a></sup></p>
+<p>On shared multi-user workstations, bundling agent containers with private statically linked libraries cuts off the shared OS code pages that ToolPulse watches.<sup><a href="#fn6">6</a></sup></p>
+
+<p>When burst jobs or safety audits still rely on remote servers, putting worker models and watchdog monitors on physically separate chips closes the vLLM batch-kernel channel.<sup><a href="#fn5">5</a></sup></p>
+
+<p>From there, hardware-signed receipts help prove where a run actually happened. Anton Sokolov's approach pairs IETF RATS (RFC 9334) remote attestation quotes with specific execution runs, tying each audit result to verified hardware.<sup><a href="#fn8">8</a></sup></p>
 
 <p>Clear methodological boundaries still constrain both threat models and defenses.</p>
 
