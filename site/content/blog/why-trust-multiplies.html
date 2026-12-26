@@ -391,21 +391,25 @@ lede: Large groups, of people or of AI agents, struggle to cooperate when everyo
 
 <p>That quorum rule already runs under our web browsers every day.</p>
 
-<p>Before 2013, a hacked authority could mint a fake login pass for a major site and hide it from the owner. Ben Laurie and Adam Langley broke that information asymmetry with Certificate Transparency logs.<sup><a href="#fn7">7</a></sup> Each new pass is hashed into an append-only Merkle tree, where entry pairs fold upward into one short Merkle root that outside monitors swap and check.<sup><a href="#fn7">7</a></sup> If a log server shows two histories to two visitors, comparing those signed roots catches the split right away.</p>
+<p>Before 2013, a hacked authority could mint a fake login pass for a major site and hide it from the owner. Ben Laurie and Adam Langley broke that information asymmetry with Certificate Transparency logs.<sup><a href="#fn7">7</a></sup> Each new pass is locked into an append-only record called a Merkle tree. Entry pairs are hashed together upward until the whole history folds into one short fingerprint (a Merkle root) that outside monitors swap and check.<sup><a href="#fn7">7</a></sup> If a log server shows two histories to two visitors, comparing those signed roots catches the split right away.</p>
 
 <h2>Where signed agent receipts work, and where they break</h2>
 
 <p>Multi-agent AI chains are hitting this exact pair-by-pair wall right now. Moving one mobile clinic van can set off twenty software agents trading room slots and lab pickups at machine speed. Can we trust their handoffs if every vendor runs a closed log?</p>
 
-<p>On November 5, 2026, Xiaobo Chen and colleagues tested 1,440 multi-agent runs under five attack types, comparing plain text or JSON notes against signed task manifests checked by fixed code.<sup><a href="#fn8">8</a></sup> When attackers tampered with messages in flight, unsigned manifests let bad edits pass in 79 percent of runs.<sup><a href="#fn8">8</a></sup></p>
+<p>On November 5, 2026, Xiaobo Chen and colleagues ran 1,440 multi-agent tests under five kinds of attacks.<sup><a href="#fn8">8</a></sup> They compared ordinary plain-text or JSON notes against signed task manifests checked by fixed code. When attackers tampered with messages in flight, unsigned manifests let bad edits pass in 79 percent of runs.<sup><a href="#fn8">8</a></sup></p>
 
-<p>Signed manifests cut in-flight tampering commits to zero and dropped total unsafe commits from 69.4 percent down to 9.0 percent.<sup><a href="#fn8">8</a></sup> Fixed deterministic code also caught 78.7 percent of bad moves with 7 percent false alarms, beating an LLM judge at 59.0 percent and 50 percent false alarms.<sup><a href="#fn8">8</a></sup></p>
+<p>Signed manifests cut those in-flight tampering commits to zero, and they dropped total unsafe commits from 69.4 percent down to 9.0 percent.<sup><a href="#fn8">8</a></sup></p>
+
+<p>The checker mattered too. Simple, fixed code caught 78.7 percent of bad moves and raised false alarms just 7 percent of the time.<sup><a href="#fn8">8</a></sup> Using another AI model as a judge did far worse, catching 59.0 percent while triggering false alarms half the time (50 percent).<sup><a href="#fn8">8</a></sup></p>
 
 <p>Signatures still can't save a poisoned input.</p>
 
-<p>When Chen's group slipped one hostile line in before the lead agent wrote and signed the manifest, unsafe commits jumped back up to 37.5 percent on Qwen3-8B and 75.0 percent on GPT-5.6-luna.<sup><a href="#fn8">8</a></sup> The signature simply locked in a bad summary. Kevin Fu and Wenyuan Xu showed the physical side of that limit in 2018.<sup><a href="#fn9">9</a></sup> Sound or radio waves can trick a sensor before voltages become bits, so a signature proves custody after capture, never physical truth on its own.<sup><a href="#fn9">9</a></sup></p>
+<p>When Chen's group slipped one hostile line in before the lead agent wrote and signed the manifest, unsafe commits jumped back up. They hit 37.5 percent on Qwen3-8B and 75.0 percent on GPT-5.6-luna.<sup><a href="#fn8">8</a></sup> The signature simply locked in a bad summary.</p>
 
-<p>What if an agent leaks our private files without writing a log entry first? On November 4, 2026, Shumpei Shiina's team tested a fail-closed virtual machine rule that blocks any outbound message until its text and target are written synchronously to a user-checked log.<sup><a href="#fn10">10</a></sup> On an NVIDIA H100 chip running the AppWorld benchmark, waiting for that log write added just 0.5 percent to task time.<sup><a href="#fn10">10</a></sup></p>
+<p>Kevin Fu and Wenyuan Xu showed the physical side of that same limit in 2018.<sup><a href="#fn9">9</a></sup> Sound or radio waves can trick a sensor before voltages even become bits. So a signature proves custody after capture, never physical truth on its own.<sup><a href="#fn9">9</a></sup></p>
+
+<p>What if an agent leaks our private files without writing a log entry first? On November 4, 2026, Shumpei Shiina's team tested a strict virtual-machine rule that blocks every outbound message until its text and destination are written right then to a user-checked log.<sup><a href="#fn10">10</a></sup> On an NVIDIA H100 chip running the AppWorld benchmark, pausing for that log write added just 0.5 percent to task time.<sup><a href="#fn10">10</a></sup></p>
 
 <h2>Open receipts without one-way surveillance</h2>
 
