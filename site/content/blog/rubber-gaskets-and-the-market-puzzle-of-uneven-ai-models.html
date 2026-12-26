@@ -16,7 +16,9 @@ lede: Economists and safety researchers often treat multi-step AI agents like ch
 
 <p>Four months after that, list prices in the same market showed an even bigger gap. Anthropic's non-reasoning Claude 4 Sonnet hit the 87th percentile on MMLU-Pro questions while dropping to the 10th percentile on Humanity's Last Exam.<sup><a href="#fn5">5</a></sup> That drop put its average at the 51st percentile. Open-weight low-reasoning gpt-oss-120b scored higher on average at the 53rd percentile and held a much safer 31st-percentile floor.<sup><a href="#fn5">5</a></sup> Prices went the other way. Claude 4 Sonnet sold for twenty-three times the per-token list price of gpt-oss-120b.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Now put that coding market beside a second case where buyers had no public test scores to look at. On OpenRouter, teams swap model endpoints behind one billing key. Inside the eight task groups backed by public tests, token use tracked each model's highest test scores (slope 0.304, standard error 0.084, p = 0.002).<sup><a href="#fn5">5</a></sup> When four everyday task groups without public tests were added to make twelve groups in all, task sorting disappeared (0.056, standard error 0.053).<sup><a href="#fn5">5</a></sup></p>
+<p>Now put that coding market beside a second case where buyers had no public test scores to look at. On OpenRouter, teams swap model endpoints behind one billing key. Inside the eight task groups backed by public tests, token use closely tracked each model's highest test scores.<sup><a href="#fn5">5</a></sup> The measured slope was 0.304, with a standard error of 0.084 and p = 0.002.</p>
+
+<p>Add four everyday task groups without public tests to make twelve groups in all, and that sorting disappeared.<sup><a href="#fn5">5</a></sup> The slope fell to 0.056, with a standard error of 0.053.</p>
 
 <p>Why do uneven AI models get big price premiums in one market and stall in another?</p>
 
@@ -24,17 +26,25 @@ lede: Economists and safety researchers often treat multi-step AI agents like ch
 
 <h2>Why single-model agent chains break while routed markets pay for peaks</h2>
 
-<p>When one model has to run a long job alone, it really does fail like Kremer's chained gaskets. Ming Zhong and colleagues ran 17 models on 1,400 prompts that asked for two skills at once, and 38 of 58 paired scores fell below each skill tested alone.<sup><a href="#fn2">2</a></sup> In retail and airline support chats built by Shunyu Yao and colleagues, GPT-4o solved under half of tasks once, and eight-try retail pass rates fell below 25 percent.<sup><a href="#fn3">3</a></sup> Toby Ord found in May 2025 that multi-hour agent runs decay at a steady per-minute failure rate.<sup><a href="#fn4">4</a></sup></p>
+<p>When one model has to run a long job alone, it really does fail like Kremer's chained gaskets. Ming Zhong and colleagues ran 17 models on 1,400 prompts that asked for two skills at once. In 38 of 58 paired tests, the combined score fell below each skill tested alone.<sup><a href="#fn2">2</a></sup></p>
 
-<p>On December 21, 2026, economists Yukun Zhang and Qiqi Xu asked whether real AI buyers price models by that weak floor.<sup><a href="#fn5">5</a></sup> They gathered ten-test Artificial Analysis scores for 261 models from 29 labs released up to January 2026, the last cohort before three tests were retired. Then they matched those 261 models to 2,592 model-months of list prices up to November 2026, 5,375 OpenRouter task-month logs, and 52 web apps rebuilt from old web snapshots.<sup><a href="#fn5">5</a></sup></p>
+<p>The same drop shows up in multi-step support work and long runs. In retail and airline chats built by Shunyu Yao and colleagues, GPT-4o solved under half of tasks on a first try, and eight-try retail pass rates fell below 25 percent.<sup><a href="#fn3">3</a></sup> Toby Ord found in May 2025 that multi-hour agent runs decay at a steady per-minute failure rate.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Inside a single-model tool test, skills still needed each other. Holding a model's mean score fixed on support tool calls, raising its worst skill lifted task completion (log-weakest-component slope 0.48, 95 percent interval 0.11 to 0.88).<sup><a href="#fn5">5</a></sup> Then those 261 models met real buyers. The price sign flipped. At the same mean score, a higher worst-skill floor carried a negative price slope of minus 0.38 (95 percent interval minus 0.65 to minus 0.06).<sup><a href="#fn5">5</a></sup></p>
+<p>On December 21, 2026, economists Yukun Zhang and Qiqi Xu asked whether real AI buyers price models by that weak floor.<sup><a href="#fn5">5</a></sup> They gathered ten-test Artificial Analysis scores for 261 models from 29 labs released up to January 2026, the last cohort before three tests were retired.</p>
+
+<p>Then they matched those models to real-world prices and usage. Their dataset covered 2,592 model-months of list prices up to November 2026, 5,375 OpenRouter task-month logs, and 52 web apps rebuilt from old web snapshots.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Inside a single-model tool test, skills still needed each other. When Zhang and Xu held a model's average score fixed on support tool calls, raising its worst skill lifted task completion. The log-weakest-component slope was 0.48, with a 95 percent interval from 0.11 to 0.88.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Then those 261 models met real buyers, and the price sign flipped. At the same average score, a higher worst-skill floor actually correlated with a lower price. The slope was minus 0.38, with a 95 percent interval from minus 0.65 to minus 0.06.<sup><a href="#fn5">5</a></sup></p>
 
 <p>What happened between the isolated agent test and the open market?</p>
 
 <p>Think about the difference between a fixed factory press and a joiner's wooden workbench. Put a crosscut blade and a mortise chisel onto one automatic press that shapes every oak frame untouched from start to finish. One dull blade ruins every frame. Put a joiner at an open tool chest, and the shop math changes right away. We never use a thin Japanese pull-saw to drive brass screws, and we don't throw out a sharp chisel because its ash handle makes a bad mallet. When we match each cut to the tool built for that joint, uneven specialist tools beat one middle-of-the-road blade every time.</p>
 
-<p>API markets get that same specialist gain when switching costs drop near zero, meaning that a team can swap one model endpoint for another behind the same code interface in minutes. When DeepSeek put out three uneven models, rival models lost token share on DeepSeek's best skills (11.43, standard error 3.22).<sup><a href="#fn5">5</a></sup> Rival share barely moved on DeepSeek's weak skills (1.55, standard error 4.67).<sup><a href="#fn5">5</a></sup> Because buyers sort tasks, an O-ring index understates yearly quality-adjusted price drops by 9.8 percentage points (95 percent interval 4.5 to 14.2), while an equal-weight mean lands within 1.2 points of market prices.<sup><a href="#fn5">5</a></sup></p>
+<p>API markets get that same specialist gain when switching costs drop near zero. A team can swap one model endpoint for another behind the same code interface in minutes. When DeepSeek released three uneven models, rivals lost token share on DeepSeek's best skills (11.43, standard error 3.22).<sup><a href="#fn5">5</a></sup> On DeepSeek's weak skills, rival share barely moved (1.55, standard error 4.67).<sup><a href="#fn5">5</a></sup></p>
+
+<p>That sorting also skews how economists track falling AI prices. An O-ring index understates yearly quality-adjusted price drops by 9.8 percentage points (95 percent interval 4.5 to 14.2). A plain equal-weight mean lands within 1.2 points of actual market prices.<sup><a href="#fn5">5</a></sup></p>
 
 <h2>Where developer choice stops and unbenchmarked errands begin</h2>
 
@@ -46,7 +56,9 @@ lede: Economists and safety researchers often treat multi-step AI agents like ch
 
 <p>Where public tests don't exist, buyers walk into what is known in economics as adverse selection, where hidden quality lets smooth talk crowd out sound work because nobody can check accuracy upfront. Zhang and Xu flag two clear limits. Price bonuses for single-skill spikes get noisy once model-family errors are grouped together, and task sorting falls to 0.056 when the four untested OpenRouter task groups enter the pool.<sup><a href="#fn5">5</a></sup> Blind spots stay hidden without a test.</p>
 
-<p>Field data show how fast fluent text hides those blind spots from people too. In a 2026 study of 758 staff at Boston Consulting Group, Fabrizio Dell'Acqua and colleagues tracked workers using GPT-4 on 18 tasks inside the model's strong zone.<sup><a href="#fn6">6</a></sup> Those workers finished 12.2 percent more tasks and went 25.1 percent faster. High scores nearby gave no warning. On a problem set outside that jagged edge, where spreadsheet totals clashed with interview notes, AI users were 19 percent less likely to get the right answer than peers working without AI.<sup><a href="#fn6">6</a></sup></p>
+<p>Field data show how fast fluent text hides those blind spots from people too. In a 2026 study of 758 staff at Boston Consulting Group, Fabrizio Dell'Acqua and colleagues tracked workers using GPT-4 on 18 tasks inside the model's strong zone.<sup><a href="#fn6">6</a></sup> Those workers finished 12.2 percent more tasks and went 25.1 percent faster.</p>
+
+<p>High scores nearby gave no warning. On a problem set outside that jagged edge, where spreadsheet totals clashed with interview notes, AI users were 19 percent less likely to get the right answer than peers working without AI.<sup><a href="#fn6">6</a></sup></p>
 
 <h2>Moving the router home relocates the weakest link into context slicing</h2>
 
@@ -54,7 +66,9 @@ lede: Economists and safety researchers often treat multi-step AI agents like ch
 
 <p>Putting that router on home hardware stops broker snooping by making our personal assistant act as an information fiduciary, defined as an agent bound by an undivided duty of loyalty to one person alone. Expiring permissions still don't make files easy to split. A zoning appeal or an old hospital bill almost never breaks into clean, context-free pieces. Cut out the surrounding pages before calling an outside model and we lose the cross-page clash that decides the case. Send the full folder out and we leak our home record.</p>
 
-<p>Giving dispatch to a small local model also raises what researchers in machine learning call scalable oversight on unfamiliar inputs. How is a small router on our desk supposed to know when an untested errand goes past both its own slicing skill and an outside model's narrow peak? Scoreboard routing also feeds Goodhart's law in our shared epistemic commons. Labs win traffic by training for scored coding puzzles while starving unmeasured glue work like catching a clash between two sub-answers.</p>
+<p>Giving dispatch to a small local model also raises the problem of scalable oversight on unfamiliar inputs. How is a small router on our desk supposed to know when an untested errand goes past both its own slicing skill and an outside model's narrow peak?</p>
+
+<p>Scoreboard routing feeds Goodhart's law as well, warping the shared benchmarks everyone trusts. When a measure becomes a target, labs chase scored coding puzzles to win traffic. Unmeasured glue work, like catching a clash between two sub-answers, gets starved for attention.</p>
 
 <p>If a home router guesses how to slice an untested errand, that router becomes the new weakest link. On verifiable steps, open routing logs can track each model's accuracy over time with dated Brier score records. When a job has no runnable check and local models disagree, the router needs a hard stop rule. It must quit slicing. Keeping the raw file at home, it hands the whole job back to unassisted human solo-flight judgment.</p>
 
