@@ -18,25 +18,37 @@ lede: Authentic camera signatures and clean startup hashes still break down when
 
 <p>Live sequences break that assumption fast.</p>
 
-<p>Arrange three authentic porch-camera frames in reverse order, and a neighbor returning a borrowed wrench at noon appears to walk up empty-handed and leave carrying tools. Every image came unmodified from an honest lens, yet the inverted sequence fabricates a theft. Sociologists call this gap metric fixation and false legibility: an auditor verifies the cheap per-file hash and misses the real causal timeline.</p>
+<p>Arrange three authentic porch-camera frames in reverse order, and a neighbor returning a borrowed wrench at noon appears to walk up empty-handed and leave carrying tools. Every image came unmodified from an honest lens, yet the inverted sequence fabricates a theft.</p>
 
-<p>Jinwei Hu and colleagues measured this failure mode across twelve vision-language models using 544 target claims and 33,200 authentic photographs spanning eight domains.<sup><a href="#fn1">1</a></sup> Ordering real photos alongside locally accurate captions inside their VisualMontage benchmark steered proprietary models into false beliefs 61.93 percent of the time.<sup><a href="#fn1">1</a></sup> Open-weight models fell for the spliced sequences 68.71 percent of the time.<sup><a href="#fn1">1</a></sup></p>
+<p>Sociologists call this mismatch metric fixation and false legibility. An auditor checks the cheap, easy-to-measure stamp on each file and misses what actually happened over time.</p>
 
-<p>Automated guardrails barely slowed the manipulation down. Model-based validity judges approved 92.65 percent of the reordered feeds, and 35.3 to 76.7 percent survived a second downstream review pass.<sup><a href="#fn1">1</a></sup> Once per-image signatures become the grading target, Goodhart's law takes over and adverse selection follows, as cheap spliced clips crowd out field reporting while carrying valid shutter badges.</p>
+<p>Jinwei Hu and colleagues measured how often this fools AI systems. They tested twelve vision-language models across 544 target claims, drawing on 33,200 authentic photographs from eight domains.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Inside their VisualMontage benchmark, the researchers paired real photos with locally accurate captions and rearranged the order. Proprietary models drew false conclusions 61.93 percent of the time.<sup><a href="#fn1">1</a></sup> Open-weight models fell for the spliced sequences 68.71 percent of the time.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Automated guardrails barely slowed the manipulation down. Model-based validity judges waved through 92.65 percent of the reordered feeds, and between 35.3 and 76.7 percent survived a second downstream review pass.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Once per-image signatures become the grading target, Goodhart's law kicks in: the badge stops being a reliable clue to honesty because people optimize for the badge itself. Adverse selection follows close behind, as cheap spliced clips carrying valid shutter stamps crowd out slower, real field reporting.</p>
 
 <h2>Overlapping voices and post-boot bus writes</h2>
 
-<p>Shared audio pipelines fail along a similar seam when a single room microphone listens to an entire household. Qihao Lin and colleagues evaluated thirteen voice agents across 800 multi-speaker sessions in twenty domains on their &mu;-Bench benchmark.<sup><a href="#fn2">2</a></sup> Closed commercial agents peaked at 62.24 percent joint task success without tools and 65.44 percent with tools, while open-weight models dropped below 20 percent.<sup><a href="#fn2">2</a></sup></p>
+<p>Shared audio pipelines fail along a similar seam when a single room microphone listens to an entire household. Qihao Lin and colleagues built the &mu;-Bench benchmark to test thirteen voice agents across 800 multi-speaker sessions in twenty everyday domains.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Even the top commercial agents struggled to track who asked for what. Their joint task success peaked at 62.24 percent without tools and 65.44 percent with tools, while open-weight models fell below 20 percent.<sup><a href="#fn2">2</a></sup></p>
 
 <p>One shared microphone turns a household assistant into a confused deputy. In computer security, that failure occurs when overlapping voices trick privileged software into applying one speaker's calendar or payment authority to another person's request.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Hardware startup checks suffer from the same point-in-time blind spot.</p>
 
-<p>On a RISC-V FPGA board, Niccol&ograve; Lentini, Stefano Di Carlo, and Alessandro Savino triggered a 256-byte direct-memory write from an adjacent Arm core milliseconds after boot verification finished.<sup><a href="#fn3">3</a></sup> That peripheral bus write altered live program behavior, yet standard CPU remote attestation still reported a clean startup hash.<sup><a href="#fn3">3</a></sup> Checking firmware once at boot creates moral hazard: chip vendors pass static audits while device owners absorb runtime bus risk.</p>
+<p>On a RISC-V FPGA board, Niccol&ograve; Lentini, Stefano Di Carlo, and Alessandro Savino let boot verification finish normally. Milliseconds later, a neighboring Arm core slipped in a 256-byte direct-memory write along a shared peripheral bus.<sup><a href="#fn3">3</a></sup></p>
+
+<p>That tiny write changed how the running program behaved, yet standard CPU remote attestation still reported a clean startup hash.<sup><a href="#fn3">3</a></sup> Checking firmware only once at boot creates moral hazard: chip vendors pass static startup audits, while device owners carry the risk of what happens on the bus afterward.</p>
 
 <h2>Continuous bus checks and lineage-tracked deletion</h2>
 
-<p>Closing these composition gaps requires verifying transitions across time rather than isolated snapshots. In PULSAR-V, Lentini's group wired a 436-logic-element commit latch directly onto the RISC-V memory bus, using 4.6 percent of chip logic to inspect direct-memory writes in 43,100 clock cycles.<sup><a href="#fn3">3</a></sup> That hardware bus check completed 41 times faster than re-hashing a 16-kilobyte memory region in software, as modeled in <a href="/labs/sensor-boundary/">Sensor Boundary</a>.<sup><a href="#fn3">3</a></sup></p>
+<p>Closing these composition gaps means checking transitions across time rather than trusting isolated snapshots. In their PULSAR-V prototype, Lentini's group wired a tiny hardware checkpoint—a 436-logic-element commit latch—directly onto the RISC-V memory bus to watch direct-memory writes as they happen.<sup><a href="#fn3">3</a></sup></p>
+
+<p>That latch took up just 4.6 percent of the chip's logic and finished its inspection in 43,100 clock cycles.<sup><a href="#fn3">3</a></sup> Put plainly, the hardware check ran 41 times faster than asking software to re-hash a 16-kilobyte slice of memory, a trade-off modeled in <a href="/labs/sensor-boundary/">Sensor Boundary</a>.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Visual and audio pipelines face an equivalent chaining requirement. Binding consecutive camera frames to a monotonic hardware sequence clock flags dropped intervals or inverted timestamps before a vision-language model summarizes a clip.<sup><a href="#fn1">1</a>,<a href="#fn5">5</a></sup> Separating speaker channels through personal microphones rather than a single counter array reduces the attribution collisions documented in &mu;-Bench.<sup><a href="#fn2">2</a></sup></p>
 
@@ -46,7 +58,11 @@ lede: Authentic camera signatures and clean startup hashes still break down when
 
 <p>Each of these studies carries concrete methodological limits.</p>
 
-<p>VisualMontage evaluates curated image sequences against automated model judges rather than contested newsroom investigations where human editors cross-check raw field archives.<sup><a href="#fn1">1</a></sup> PULSAR-V demonstrates its 436-element bus latch on a single <code>CV32E40S</code> FPGA core, whereas consumer phone chips route camera data through closed image-signal buses that lack open attestation latches.<sup><a href="#fn3">3</a></sup> And lineage-tracked deletion in text stores cannot erase habits already folded into fine-tuned model weights.<sup><a href="#fn4">4</a></sup></p>
+<p>VisualMontage evaluates curated image sequences against automated model judges, rather than contested newsroom investigations where human editors cross-check raw field archives.<sup><a href="#fn1">1</a></sup></p>
+
+<p>PULSAR-V proves its 436-element bus latch on a single <code>CV32E40S</code> FPGA core. Consumer phone chips, by contrast, route camera data through closed image-signal buses that do not expose open attestation latches.<sup><a href="#fn3">3</a></sup></p>
+
+<p>And lineage-tracked deletion only works on explicit text stores; it cannot erase habits already folded into fine-tuned model weights.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Even chained hardware clocks cannot catch a staged physical scene ahead of the lens, because sensor physics stays vulnerable to deception before light or sound becomes signed bytes.<sup><a href="#fn5">5</a></sup> Reviewing hours of continuous multi-camera evidence also hits a scalable oversight bottleneck whenever human reviewers only skim compressed summaries, a limit explored in <a href="/labs/protocol-inspector/">Protocol Inspector</a>.<sup><a href="#fn1">1</a></sup></p>
 
