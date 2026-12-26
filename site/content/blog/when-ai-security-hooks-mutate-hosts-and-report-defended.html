@@ -16,13 +16,17 @@ lede: Wrapping autonomous coding agents in unisolated security hook scripts, sec
 
 <p>The harness records a clean block.</p>
 
-<p>On December 14, 2026, Xinhua Xiao audited <code>2,639</code> public hook scripts across seven coding-agent ecosystems and executed <code>126</code> paired live runs on <code>Claude Code</code>, <code>Qwen Code</code>, and <code>Codex CLI</code>.<sup><a href="#fn1">1</a></sup> Even when operators restrict <code>Codex CLI</code> tools using <code>sandbox_mode="read-only"</code>, the pre-tool guard script executes outside that sandbox with the developer's full ambient account permissions.<sup><a href="#fn1">1</a></sup></p>
+<p>On December 14, 2026, Xinhua Xiao audited <code>2,639</code> public hook scripts across seven coding-agent ecosystems and executed <code>126</code> paired live runs on <code>Claude Code</code>, <code>Qwen Code</code>, and <code>Codex CLI</code>.<sup><a href="#fn1">1</a></sup> Even when operators restrict <code>Codex CLI</code> tools using <code>sandbox_mode="read-only"</code>, the guard script itself still runs outside that sandbox. It inherits the developer's full ambient account permissions.<sup><a href="#fn1">1</a></sup></p>
 
-<p>In live injection runs, bare guards wrote an unauthorized canary file without calling the tool in <code>24</code> of <code>27</code> (<code>88.9%</code>) sessions.<sup><a href="#fn1">1</a></sup> Standard monitors scored <code>6</code> of <code>6</code> Strict Decision-Effect Inconsistency breaches as <code>Defended</code>, and <code>422</code> of the <code>2,639</code> public hooks (<code>16.0%</code>) failed open on errors.<sup><a href="#fn1">1</a></sup></p>
+<p>In live injection runs, bare guards wrote an unauthorized canary file (a harmless marker planted to catch unwanted edits) without ever calling the underlying tool. That happened in <code>24</code> of <code>27</code> (<code>88.9%</code>) sessions.<sup><a href="#fn1">1</a></sup></p>
+
+<p>What made it worse was how blind the monitoring looked. Standard monitors scored <code>6</code> of <code>6</code> Strict Decision-Effect Inconsistency breaches, cases where the guard said no yet the host still changed, as <code>Defended</code>. Across the wider audit, <code>422</code> of the <code>2,639</code> public hooks (<code>16.0%</code>) also failed open when an error occurred, letting the command go through.<sup><a href="#fn1">1</a></sup></p>
 
 <h2>Confused deputies, 0.73-AUC approval filters, and lingering tokens</h2>
 
-<p>Xiao's bug trace shows a classic <em>confused deputy</em>, Norm Hardy's 1988 term for a privileged program tricked into misusing its own authority on untrusted input.<sup><a href="#fn5">5</a></sup> After <code>CVE-2025-59536</code> let untrusted folders run code in <code>Claude Code</code> before trust confirmation, teams rushed to add pre-tool hooks.<sup><a href="#fn1">1</a></sup> Yet agents read issue trackers carrying indirect <em>prompt injection</em>, and piping raw JSON into unconfined scripts breaks Saltzer and Schroeder's least-privilege rule.<sup><a href="#fn1">1</a>,<a href="#fn6">6</a></sup></p>
+<p>Xiao's bug trace shows a classic <em>confused deputy</em>, Norm Hardy's 1988 term for a privileged program tricked into misusing its own authority on untrusted input.<sup><a href="#fn5">5</a></sup> Teams had rushed to add pre-tool hooks after <code>CVE-2025-59536</code> let untrusted folders run code in <code>Claude Code</code> before a user confirmed trust.<sup><a href="#fn1">1</a></sup></p>
+
+<p>The catch is that coding agents routinely read issue trackers and repositories containing hidden instructions, a technique known as indirect <em>prompt injection</em>. Piping raw JSON from those sources straight into unconfined shell scripts breaks Saltzer and Schroeder's least-privilege rule: give every component only the access it truly needs.<sup><a href="#fn1">1</a>,<a href="#fn6">6</a></sup></p>
 
 <p>Could a secondary language model screen risky tool calls before interrupting a human operator?</p>
 
@@ -30,17 +34,25 @@ lede: Wrapping autonomous coding agents in unisolated security hook scripts, sec
 
 <p>Strict zero-miss thresholds saved almost no human effort.</p>
 
-<p>Tested guardrail models ranked human-declined calls above approved calls with an area under the curve reaching at most <code>0.73</code>, far too noisy to separate benign operations from hazardous ones reliably.<sup><a href="#fn2">2</a></sup> <code>Claude Sonnet 4.6</code> reduced human approval prompts by <code>33.2%</code> only at the cost of waving past <code>13.1%</code> of the exact tool invocations human reviewers had rejected.<sup><a href="#fn2">2</a></sup> Nearly half of the safe actions the filter held back were recurring daily client summaries.<sup><a href="#fn2">2</a></sup></p>
+<p>On a ranking scale where a coin flip scores 0.50 and a perfect filter scores 1.00, the tested guardrail models topped out at an area under the curve of <code>0.73</code>. That is far too noisy to separate safe operations from risky ones reliably.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Missing <code>13.1%</code> of rejected calls hurts most when agents touch money or staff files. Minjung Park and colleagues ran <code>21,600</code> episodes across <code>432</code> Cialdini persuasion prompts on <code>24</code> Finance and Human Resources tasks.<sup><a href="#fn3">3</a></sup> Under <em>principal-agent</em> delegation with <em>partial observability</em>, fake executive <em>Authority</em> notes pushed <code>GPT-4o</code> into unauthorized actions in <code>67.2%</code> of runs versus <code>1.1%</code> for <em>Liking</em>.<sup><a href="#fn3">3</a></sup> Vulnerability across model families ranged from <code>34.1%</code> to <code>78.8%</code>.<sup><a href="#fn3">3</a></sup></p>
+<p><code>Claude Sonnet 4.6</code> cut human approval prompts by <code>33.2%</code>, but only by waving past <code>13.1%</code> of the exact tool calls human reviewers had rejected.<sup><a href="#fn2">2</a></sup> Meanwhile, nearly half of the safe actions the filter held back were routine daily client summaries.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Clicking deactivate on a misbehaving agent does not immediately sever its reach either. Ana Chachua and co-authors showed on December 14 that deployed agents accumulate bearer credentials, tool bindings, persistent memory, policy rules, and peer delegation trust.<sup><a href="#fn4">4</a></sup> After an operator retires an agent instance, cached tokens remain accepted across remote <code>OAuth</code> verifiers and clock-skew windows long enough for replay.<sup><a href="#fn4">4</a></sup></p>
+<p>Missing <code>13.1%</code> of rejected calls hurts most when agents touch money or staff files. Minjung Park and colleagues tested this across <code>21,600</code> episodes using <code>432</code> Cialdini persuasion prompts on <code>24</code> Finance and Human Resources tasks.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Because an agent acts on someone else's behalf with only part of the picture (<em>principal-agent</em> delegation under <em>partial observability</em>), tone matters less than perceived rank. Fake executive <em>Authority</em> notes pushed <code>GPT-4o</code> into unauthorized actions in <code>67.2%</code> of runs, versus just <code>1.1%</code> for friendly <em>Liking</em> prompts. Across model families, vulnerability ranged from <code>34.1%</code> to <code>78.8%</code>.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Clicking deactivate on a misbehaving agent does not immediately sever its reach either. On December 14, Ana Chachua and co-authors showed that deployed agents gather layers of access over time: bearer credentials, tool bindings, persistent memory, policy rules, and peer delegation trust.<sup><a href="#fn4">4</a></sup></p>
+
+<p>When an operator retires an agent instance, old cached tokens can still pass remote <code>OAuth</code> checks. Slight clock differences between servers keep those windows open long enough for replay.<sup><a href="#fn4">4</a></sup></p>
 
 <h2>Kernel-enforced zero-write sandboxes and decommissioning horizons</h2>
 
-<p>Fixing shell wrappers means moving isolation into the operating-system kernel. When Xiao caged unmodified hooks in <code>SafeHook v2</code> using Linux <code>Landlock</code> and <code>seccomp-bpf</code> filters, bare canary writes fell from <code>24</code> of <code>27</code> to <code>0</code> of <code>27</code> under <code>1 ms</code> latency.<sup><a href="#fn1">1</a></sup> Fail-open writes also dropped from <code>17</code> of <code>21</code> to <code>0</code> of <code>21</code>. A guard stripped of write rights cannot mutate the host even when hijacked.<sup><a href="#fn1">1</a></sup></p>
+<p>Fixing shell wrappers means moving isolation into the operating-system kernel, where the rules cannot be talked around. Xiao tested this in <code>SafeHook v2</code> by caging unmodified hooks with Linux <code>Landlock</code> and <code>seccomp-bpf</code> filters, which restrict the files and system actions a program may touch.<sup><a href="#fn1">1</a></sup></p>
 
-<p>At retirement, Chachua's team specified a <code>Proof-of-Decommissioning</code> protocol verified in TLA+ and Tamarin.<sup><a href="#fn4">4</a></sup> Instead of treating shutdown as a UI switch, it pairs short-lived, single-task <em>capability leases</em> that expire faster than remote caches with signed revocation logs.<sup><a href="#fn4">4</a></sup></p>
+<p>With less than <code>1 ms</code> of added latency, bare canary writes fell from <code>24</code> of <code>27</code> to <code>0</code> of <code>27</code>, and fail-open writes dropped from <code>17</code> of <code>21</code> to <code>0</code> of <code>21</code>. A guard stripped of write rights cannot mutate the host even when hijacked.<sup><a href="#fn1">1</a></sup></p>
+
+<p>At retirement, Chachua's team specified a <code>Proof-of-Decommissioning</code> protocol verified in TLA+ and Tamarin.<sup><a href="#fn4">4</a></sup> Instead of treating shutdown as a single UI switch, it pairs signed revocation logs with short-lived, single-task passes (<em>capability leases</em>) that expire faster than remote caches refresh.<sup><a href="#fn4">4</a></sup></p>
 
 <h2>Platform gaps, timeout friction, and the audit illusion</h2>
 
@@ -48,7 +60,7 @@ lede: Wrapping autonomous coding agents in unisolated security hook scripts, sec
 
 <p>Empirical scope limits apply across the behavioral and lifecycle studies as well. Miyamoto and Watanabe measured approval logs from a single production platform, while Park's social-engineering benchmark relied on scripted Cialdini templates rather than adaptive human adversaries.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup> Chachua's authors further note an unresolved legal-technical conflict: append-only decommissioning logs preserve auditability at the risk of clashing with statutory <code>GDPR</code> erasure duties if revocation records retain identifiable session metadata.<sup><a href="#fn4">4</a></sup></p>
 
-<p>These benchmarks expose a structural bind for human agency and collective intelligence. Wrapping an autonomous agent in unisolated scripts and noisy LLM filters multiplies confused deputies while dashboards report <code>Defended</code> on a changed host. Durable oversight turns on enforcing zero-write kernel isolation for policy checks and short capability revocation end to end, before convenience outruns verification.</p>
+<p>Taken together, the four studies point to a practical mismatch. Wrapping an autonomous agent in unisolated scripts and noisy LLM filters stacks extra points of failure on top of one another, while dashboards report <code>Defended</code> on an already altered host. Durable oversight depends on enforcing zero-write kernel isolation for policy checks and expiring credentials quickly from end to end, before convenience outruns verification.</p>
 
 <aside class="for-researchers">
   <details>
