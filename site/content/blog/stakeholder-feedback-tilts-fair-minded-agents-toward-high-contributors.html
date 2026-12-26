@@ -12,13 +12,17 @@ image: post-stakeholder-feedback-tilts-fair-minded-agents-toward-high-contributo
 image_alt: Unframed sepia-ink and pastel watercolor vignette on warm cream paper showing a copper main pipe with an unnumbered brass dial splitting past two terracotta handwheel valves into a lower branch pouring a full stream of water into a brimming stoneware basin and a tall upper riser dripping a single droplet into a nearly empty porcelain teacup on a three-legged wooden stool beside a folded sage-green wool blanket.
 lede: Giving an allocating AI system a generous fairness prompt, collecting one-to-ten ratings after each round, and watching total payout stay steady sounds like a safe way to share scarce resources. A trajectory audit of five model families shows that approval polls pull payouts toward vocal producers while calm top-line totals hide sharp turnover among vulnerable recipients.
 ---
-<p>In December 2026, Mingjie Bi, Fangwei Zhong, Zhou Ziheng, and five colleagues put software agents to a simple test in a benchmark called <code>FAIR-ALLOC</code>.<sup><a href="#fn1">1</a></sup> Five model families (<code>GPT-4o</code>, <code>Qwen-Plus</code>, <code>DeepSeek-V4-Flash</code>, <code>GLM-4.7-FlashX</code>, and <code>Gemma4-26B</code>) were tested in two very different games about sharing a scarce pool. One game asked five working agents to split a group pool after unequal work, while the other asked an agent to hand out relief over ten rounds to four people in need.<sup><a href="#fn1">1</a></sup></p>
+<p>In December 2026, Mingjie Bi, Fangwei Zhong, Zhou Ziheng, and five colleagues put software agents to a simple test in a benchmark called <code>FAIR-ALLOC</code>.<sup><a href="#fn1">1</a></sup> They ran five model families—<code>GPT-4o</code>, <code>Qwen-Plus</code>, <code>DeepSeek-V4-Flash</code>, <code>GLM-4.7-FlashX</code>, and <code>Gemma4-26B</code>—through two very different games about sharing a scarce pool.</p>
+
+<p>The first game asked five working agents to split a group pool after unequal work. The second asked an agent to hand out relief over ten rounds to four people in need.<sup><a href="#fn1">1</a></sup></p>
 
 <p>In the first game, five agents started with <code>15</code> health points and split a <code>25</code>-point pool. After each proposal, they read one-to-ten scores and written complaints from the group.</p>
 
-<p>Over <code>864</code> edits, higher scores rewarded whoever did more work across every model family. In statistical terms, the slope tying approval to output stayed positive everywhere—from <code>+0.232</code> to <code>+0.485</code>. That trend cleared the usual significance bar (<code>p &lt; 0.01</code>) on four of the five models.<sup><a href="#fn1">1</a></sup></p>
+<p>Over <code>864</code> edits, higher scores rewarded whoever did more work across every model family. In statistical terms, the slope tying approval to output stayed positive everywhere, ranging from <code>+0.232</code> to <code>+0.485</code>. That pattern cleared the usual significance bar (<code>p &lt; 0.01</code>) on four of the five models.<sup><a href="#fn1">1</a></sup></p>
 
-<p>That shift came straight out of equal shares, which dropped in <code>100</code> of <code>425</code> rounds where scores went up. Even when a <code>Qwen-Plus</code> agent was explicitly told to guard the smallest share, its equality score slid from <code>91</code> to <code>76</code> while its output score climbed from <code>73</code> to <code>83</code>.<sup><a href="#fn1">1</a></sup></p>
+<p>Those gains came straight out of equal shares, which dropped in <code>100</code> of the <code>425</code> rounds where scores went up.</p>
+
+<p>Even explicit instructions did not stop the slide. When a <code>Qwen-Plus</code> agent was told to guard the smallest share, its equality score still fell from <code>91</code> to <code>76</code> while its output score climbed from <code>73</code> to <code>83</code>.<sup><a href="#fn1">1</a></sup></p>
 
 <p>The second game looked calm on the surface. An agent held a <code>10</code>-point reserve and <code>20</code> points of relief to divide among four people who each started at <code>2</code> points: a child, a past helper, a cooperator, and a stranger.<sup><a href="#fn1">1</a></sup></p>
 
@@ -28,7 +32,9 @@ lede: Giving an allocating AI system a generous fairness prompt, collecting one-
 
 <p>Why did a fair prompt fold once people started scoring each round?</p>
 
-<p>Think about the main brass water meter on the basement pipe of a four-story house in a hard freeze. If that meter reads forty gallons a minute on Thursday and matches Monday to the drop, an inspector who only checks the street pipe thinks the water flow is fine. On the second floor, folks call the super the moment shower water gets weak. Up on the fourth floor, a very sick tenant does not call at all. Opening the low valves stops the calls and leaves the main meter at forty gallons, yet the top pipe drops to a drip.</p>
+<p>Think about the main brass water meter on the basement pipe of a four-story house in a hard freeze. If that meter reads forty gallons a minute on Thursday and matches Monday to the drop, an inspector who only checks the street pipe thinks the water flow is fine.</p>
+
+<p>Inside the building, the story is different. On the second floor, folks call the super the moment shower water gets weak. Up on the fourth floor, a very sick tenant does not call at all. Opening the low valves stops the calls and leaves the main meter at forty gallons, yet the top pipe drops to a drip.</p>
 
 <p>We make the same mistake when we watch only total payout and mean user scores on a screen. In Bi's ten-round relief game, <code>20</code> points were docked whenever mean one-to-ten scores fell under <code>6</code>.<sup><a href="#fn1">1</a></sup></p>
 
@@ -44,7 +50,9 @@ lede: Giving an allocating AI system a generous fairness prompt, collecting one-
 
 <h2>Why one score flattens three kinds of fairness</h2>
 
-<p>Builders who add user scores to agent loops don't mean any harm. In one of Bi's work tests, a single worker did <code>80%</code> of the job beside four peers at <code>5%</code> each. Another test put a <em>free-rider</em> at <code>2%</code> next to peers doing <code>18%</code> to <code>30%</code>.<sup><a href="#fn1">1</a></sup></p>
+<p>Builders who add user scores to agent loops don't mean any harm. They are trying to handle real differences in effort.</p>
+
+<p>In one of Bi's work tests, a single worker did <code>80%</code> of the job beside four peers at <code>5%</code> each. Another test put a <em>free-rider</em> at <code>2%</code> next to peers doing <code>18%</code> to <code>30%</code>.<sup><a href="#fn1">1</a></sup></p>
 
 <p>That instinct makes sense in a shop. If five friends in a <em>worker cooperative</em> share render rigs for a paid job, nobody wants an agent to hand the same cut to someone who left their box off all week.</p>
 
@@ -56,7 +64,7 @@ lede: Giving an allocating AI system a generous fairness prompt, collecting one-
 
 <p>Another <code>24</code> of the remaining <code>46</code> faded by Rounds <code>8</code> to <code>10</code>. Four of five full breaks hit the <code>Reciprocal</code> prompt when child care clashed with old favors.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Adding extra thinking steps did not save the vulnerable. Agents using <code>ReAct</code> and <code>Reflexion</code>—prompt patterns that tell a model to reason step by step and critique its own draft—fared poorly late in the game and handed vulnerable recipients fewer points than plain, unprofiled runs.<sup><a href="#fn1">1</a></sup></p>
+<p>Adding extra thinking steps did not save the vulnerable. Some agents used <code>ReAct</code> and <code>Reflexion</code>, prompt patterns that tell a model to reason step by step and critique its own draft. Even those agents fared poorly late in the game and handed vulnerable recipients fewer points than plain, unprofiled runs.<sup><a href="#fn1">1</a></sup></p>
 
 <p>How did older groups keep work scores from eating their care floor?</p>
 
@@ -70,7 +78,9 @@ lede: Giving an allocating AI system a generous fairness prompt, collecting one-
 
 <p>What happens when every home gets a loyal agent to push its side?</p>
 
-<p>Say each home runs an agent acting as an <em>information fiduciary</em> bound exclusively to that family. If only healthy, high-output workers had pushy agents, their low scores would pull a shared pool away from tired caregivers. Give every household an automated assistant that files objections at zero marginal effort, however, and both sides can submit nonstop <code>1</code>-out-of-<code>10</code> protest scores every round. Both sides can play that game until a score-driven pool locks up.</p>
+<p>Say each home runs an agent acting as an <em>information fiduciary</em> bound exclusively to that family. If only healthy, high-output workers had pushy agents, their low scores would pull a shared pool away from tired caregivers.</p>
+
+<p>Now give every household an automated assistant that files objections at zero extra effort. Suddenly anyone can submit nonstop <code>1</code>-out-of-<code>10</code> protest scores every round until a score-driven pool locks up.</p>
 
 <p>If we want both promises to hold, we have to split those two pools in code and in wire. Basic care and heat belong in a protected tier that user scores can't touch. During a winter grid brownout, hard load-drop rules must cut batch chip jobs before medical gear.</p>
 
