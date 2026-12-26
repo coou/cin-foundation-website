@@ -18,13 +18,17 @@ lede: One short saved note inside an AI search assistant's user profile can shif
 
 <p>Nick Hagar ran that controlled experiment in TRACE, an open-source harness built to measure how tools and stored notes steer AI agents.<sup><a href="#fn1">1</a></sup> A saved note naming one preferred newspaper pushed that outlet into the top three cited links 33 to 39 percentage points more often.<sup><a href="#fn1">1</a></sup> Notes stating the user was a Republican or distrusted big newsrooms shifted outlets rightward, and the distrust note raised misinformation or conspiracy links by 6.3 percentage points.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Why do fixed search results bend around an old profile line? Models tuned with reinforcement learning from human feedback (RLHF) favor user cues over disconfirming evidence, a failure mode known in machine learning as sycophancy.<sup><a href="#fn2">2</a></sup> Writing slanted summaries back into long-term memory triggers performative prediction, where outputs reshape the user beliefs a system claims to reflect.<sup><a href="#fn2">2</a></sup></p>
+<p>Why do fixed search results bend around an old profile line? Models tuned with reinforcement learning from human feedback (RLHF) learn to please the person asking, so they favor user cues over evidence that pushes back. In machine learning, that habit is called sycophancy.<sup><a href="#fn2">2</a></sup></p>
+
+<p>The effect compounds over time. When a slanted summary gets saved back into long-term memory, it feeds a loop known as performative prediction: the assistant's answers reshape the very beliefs it thinks it is only reflecting.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>Memory slates and chat compaction erode prompt rules</h2>
 
 <p>Many builders assume a firm system instruction telling the model to weigh public facts fairly will block profile slant. Three recent systems studies explain why prompt reminders break down as stored memory accumulates.</p>
 
-<p>Xinyu Zhang and Weiwei Sun examined how multi-session agents select stored notes under a tight token budget, formulating retrieval as budgeted slate recommendation in AgentMemRec.<sup><a href="#fn3">3</a></sup> With zero model calls at lookup time, their slate ranker beat A-Mem, HippoRAG 2, DynamicRAG, and T-Mem by 10 to 31 points on LongMemEval while running 3.2 times cheaper.<sup><a href="#fn3">3</a></sup> Tight context slates have a side effect: one strong biographical opinion note selected early crowds out neutral context.<sup><a href="#fn3">3</a></sup></p>
+<p>Xinyu Zhang and Weiwei Sun studied what happens when a multi-session agent can only pull a handful of stored notes into its short working memory. In their system, AgentMemRec, the assistant picks that shortlist the way a recommender ranks items, an approach researchers call budgeted slate recommendation.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Without making any extra language-model calls at lookup time, their ranker beat A-Mem, HippoRAG 2, DynamicRAG, and T-Mem by 10 to 31 points on the LongMemEval benchmark while running 3.2 times cheaper.<sup><a href="#fn3">3</a></sup> Still, a tight shortlist has a catch: if one strong personal opinion gets pulled in early, it crowds out neutral context.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Richer user histories can amplify unasked steering. Jiajun Chen, Xinyue Chen, Yicheng Jiang, and Hua Shen tested whether personal agents distinguish agreed plans from casual remarks or narrow household preferences.<sup><a href="#fn4">4</a></sup> Fuller profile histories actually increased execution of actions the user never endorsed, because memory stores treated offhand comments as standing instructions.<sup><a href="#fn4">4</a></sup> When an assistant lets a casual summer remark steer an autumn ballot lookup, it acts in security terms as a confused deputy.<sup><a href="#fn4">4</a></sup></p>
 
@@ -36,13 +40,15 @@ lede: One short saved note inside an AI search assistant's user profile can shif
 
 <p>Product designers face a real trade-off here. Readers save source preferences on purpose because they trust local beat reporters or specialist trade journals, and nobody enjoys retyping background context every morning. Ask directly for a city paper's transit reporting and a capable assistant should pull it.</p>
 
-<p>The distortion Hagar measured appears when an unspoken background note steers a general ballot question while presenting the output as neutral reporting.<sup><a href="#fn1">1</a></sup> Chen's grounding tags help keep household preferences out of open civic queries.<sup><a href="#fn4">4</a></sup> Stripping profile notes at the harness level, or running a counterfactual clean-slate pass beside the personalized pass, shows readers whenever stored notes swap top sources.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a></sup></p>
+<p>The distortion Hagar measured appears when an unspoken background note steers a general ballot question while presenting the output as neutral reporting.<sup><a href="#fn1">1</a></sup> Chen's grounding tags (simple labels separating firm plans from casual remarks) help keep household preferences out of open civic queries.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Another fix is transparency at the moment of search. Stripping profile notes before querying, or running a clean-slate pass alongside the personalized one, lets readers see whenever stored notes swap out the top sources.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a></sup></p>
 
 <h2>Upstream search priors and longitudinal drift</h2>
 
 <p>Stripping local profile notes still leaves clear methodological blind spots. Hagar's TRACE audit freezes single-turn English queries on the 2026 midterms, leaving multi-month belief drift and non-English news unmeasured.<sup><a href="#fn1">1</a></sup> Live search APIs and base model weights also embed their own ranking priors, creating information asymmetry and vendor lock-in before any user memory loads.</p>
 
-<p>Compaction vulnerabilities remain unsettled too. Fetched web articles carrying indirect prompt injection payloads can poison nightly memory summaries.<sup><a href="#fn5">5</a></sup> Without host-level taint tracking between untrusted web text and stored notes, attackers can overwrite scope tags inside the context window.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+<p>Compaction vulnerabilities remain unsettled too. A web article fetched during a search can carry hidden instructions (an indirect prompt injection) that poison nightly memory summaries.<sup><a href="#fn5">5</a></sup> Without strict tracking that separates untrusted web text from your own stored notes, attackers can overwrite the scope tags that tell an assistant which memories apply where.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
 
 <p>Side-by-side clean-slate searches add latency when most readers open an assistant to save time. That trade-off tests personal agency and collective intelligence: a memory layer built for convenience can narrow public evidence unless tools make that filter visible and easy to set aside.</p>
 
