@@ -35,16 +35,21 @@
     "all": true,
     "any": true,
     "lab": true,
+    "safety": true,
     "sovereign": true
   };
   var LAB_PAPER_ROUTES = {
     "ai2": "/labs/lab-papers/ai2/",
     "aleph-alpha": "/labs/lab-papers/aleph-alpha/",
     "alibaba-qwen": "/labs/lab-papers/alibaba-qwen/",
+    "amazon-foundation-ai": "/labs/lab-papers/amazon-agi/",
     "anthropic": "/labs/lab-papers/anthropic/",
     "apple-mlr": "/labs/lab-papers/apple-mlr/",
+    "baidu-research": "/labs/lab-papers/baidu-research/",
     "cohere": "/labs/lab-papers/cohere/",
     "contextual-ai": "/labs/lab-papers/contextual-ai/",
+    "corp-bytedance-seed": "/labs/lab-papers/bytedance-seed/",
+    "corp-tencent-ai": "/labs/lab-papers/tencent-hunyuan/",
     "databricks-mosaic": "/labs/lab-papers/databricks-mosaic/",
     "deepseek": "/labs/lab-papers/deepseek/",
     "google-deepmind": "/labs/lab-papers/google-deepmind/",
@@ -52,9 +57,11 @@
     "kyutai": "/labs/lab-papers/kyutai/",
     "magic": "/labs/lab-papers/magic/",
     "meta-ai": "/labs/lab-papers/meta-ai/",
+    "microsoft-ai": "/labs/lab-papers/microsoft-ai/",
     "mistral-ai": "/labs/lab-papers/mistral-ai/",
     "moonshot-ai": "/labs/lab-papers/moonshot-ai/",
     "nous-research": "/labs/lab-papers/nous-research/",
+    "nvidia-research": "/labs/lab-papers/nvidia-research/",
     "openai": "/labs/lab-papers/openai/",
     "poolside": "/labs/lab-papers/poolside/",
     "prime-intellect": "/labs/lab-papers/prime-intellect/",
@@ -62,12 +69,43 @@
     "runway": "/labs/lab-papers/runway/",
     "sakana-ai": "/labs/lab-papers/sakana-ai/",
     "writer": "/labs/lab-papers/writer/",
+    "xai": "/labs/lab-papers/xai/",
     "zero-one-ai": "/labs/lab-papers/zero-one-ai/",
     "zhipu-ai": "/labs/lab-papers/zhipu-ai/"
   };
+  var SAFETY_PAPER_ROUTES = {
+    "apollo-research": "/labs/safety-papers/apollo-research/",
+    "arc": "/labs/safety-papers/arc/",
+    "caisi": "/labs/safety-papers/caisi/",
+    "cip": "/labs/safety-papers/cip/",
+    "cohort-dair-institute": "/labs/safety-papers/dair-institute/",
+    "cohort-santa-fe-institute": "/labs/safety-papers/santa-fe-institute/",
+    "cohort-tufts-allen-discovery-levin": "/labs/safety-papers/levin-lab-tufts/",
+    "cohort-ucl-active-inference-friston": "/labs/safety-papers/friston-ucl/",
+    "eleutherai": "/labs/safety-papers/eleutherai/",
+    "epoch-ai": "/labs/safety-papers/epoch-ai/",
+    "eu-ai-office": "/labs/safety-papers/eu-ai-office/",
+    "far-ai": "/labs/safety-papers/far-ai/",
+    "georgetown-cset": "/labs/safety-papers/georgetown-cset/",
+    "goodfire": "/labs/safety-papers/goodfire/",
+    "j-aisi": "/labs/safety-papers/j-aisi/",
+    "krueger-lab": "/labs/safety-papers/krueger-lab/",
+    "metr": "/labs/safety-papers/metr/",
+    "movement-future-of-life-institute": "/labs/safety-papers/future-of-life/",
+    "palisade-research": "/labs/safety-papers/palisade-research/",
+    "plurality-institute": "/labs/safety-papers/plurality-institute/",
+    "rand-meselson-center": "/labs/safety-papers/rand-meselson/",
+    "redwood-research": "/labs/safety-papers/redwood-research/",
+    "securedna": "/labs/safety-papers/securedna/",
+    "transluce": "/labs/safety-papers/transluce/",
+    "uk-aisi": "/labs/safety-papers/uk-aisi/",
+    "univ-anu-hmi": "/labs/safety-papers/anu-hmi/",
+    "univ-kaist-ai": "/labs/safety-papers/kaist-anthropocentric/",
+    "univ-pku-cfcs": "/labs/safety-papers/pku-alignment/",
+    "us-aisi": "/labs/safety-papers/us-aisi/"
+  };
   var SOVEREIGN_PAPER_ROUTES = {
     "us-nist": "/labs/sovereign-papers/united-states/",
-    "us-aisi": "/labs/sovereign-papers/united-states/",
     "us-nsf-nairr": "/labs/sovereign-papers/united-states/",
     "us-ntia": "/labs/sovereign-papers/united-states/",
     "us-cisa": "/labs/sovereign-papers/united-states/",
@@ -82,15 +120,14 @@
     "uk-ico": "/labs/sovereign-papers/united-kingdom/",
     "uk-ncsc": "/labs/sovereign-papers/united-kingdom/",
     "uk-ofcom": "/labs/sovereign-papers/united-kingdom/",
-    "uk-aisi": "/labs/sovereign-papers/in-aisi-network/",
-    "caisi": "/labs/sovereign-papers/in-aisi-network/",
-    "j-aisi": "/labs/sovereign-papers/in-aisi-network/",
+    "bsi-germany": "/labs/sovereign-papers/germany/",
     "tbs-canada": "/labs/sovereign-papers/canada/",
     "opc-canada": "/labs/sovereign-papers/canada/",
     "parliament-canada-ethi": "/labs/sovereign-papers/canada/",
     "ised-canada": "/labs/sovereign-papers/canada/",
     "shared-services-canada": "/labs/sovereign-papers/canada/",
     "cai-quebec": "/labs/sovereign-papers/canada/",
+    "govtech-imda-singapore": "/labs/sovereign-papers/singapore/",
     "japan-digital-agency": "/labs/sovereign-papers/japan/",
     "cnil-france": "/labs/sovereign-papers/france/",
     "australia-esafety-oaic": "/labs/sovereign-papers/australia/",
@@ -196,6 +233,9 @@
       if (LAB_PAPER_ROUTES[rec.id]) {
         rec.paperUrl = LAB_PAPER_ROUTES[rec.id];
         rec.paperKind = "lab";
+      } else if (SAFETY_PAPER_ROUTES[rec.id]) {
+        rec.paperUrl = SAFETY_PAPER_ROUTES[rec.id];
+        rec.paperKind = "safety";
       } else if (SOVEREIGN_PAPER_ROUTES[rec.id]) {
         rec.paperUrl = SOVEREIGN_PAPER_ROUTES[rec.id];
         rec.paperKind = "sovereign";
@@ -212,6 +252,7 @@
         rec.bottleneck + " " +
         stepJoined + " " +
         (rec.paperKind === "lab" ? "technical paper lab dossier" : "") + " " +
+        (rec.paperKind === "safety" ? "safety paper alignment evaluation dossier" : "") + " " +
         (rec.paperKind === "sovereign" ? "sovereign paper treaty standards dossier" : "")
       ).toLowerCase();
       byId[rec.id] = rec;
@@ -376,7 +417,9 @@
     }
     function buildPaperActionLink(org) {
       if (!org.paperUrl) return null;
-      var label = org.paperKind === "lab" ? "Read Technical Paper \u2197" : "Read Sovereign Paper \u2197";
+      var label = org.paperKind === "lab"
+        ? "Read Technical Paper \u2197"
+        : (org.paperKind === "safety" ? "Read Safety Paper \u2197" : "Read Sovereign Paper \u2197");
       return el("a", {
         className: "ia-paper-link",
         href: org.paperUrl,
@@ -397,7 +440,7 @@
             className: "ia-pill ia-pill-slot-" + slotTag,
             textContent: (slotTag === "a" ? "Organisation A · " : "Organisation B · ") + (ROLE_LABELS[org.role] || org.role)
           }),
-          el("span", { className: "ia-score-badge", textContent: "Alignment " + org.score + "/100" })
+          el("span", { className: "ia-score-badge", textContent: "Index " + org.score + "/100" })
         ]),
         el("h3", { className: "ia-comp-title", textContent: org.name }),
         el("p", { className: "ia-submeta", textContent: org.region + " · " + org.subsector }),
@@ -497,6 +540,7 @@
         if (state.region !== "all" && r.region !== state.region) continue;
         if (state.paperFilter === "any" && !r.paperKind) continue;
         if (state.paperFilter === "lab" && r.paperKind !== "lab") continue;
+        if (state.paperFilter === "safety" && r.paperKind !== "safety") continue;
         if (state.paperFilter === "sovereign" && r.paperKind !== "sovereign") continue;
         if (tokens.length) {
           var ok = true;
@@ -561,7 +605,9 @@
       var paperBadge = org.paperKind
         ? el("span", {
             className: "ia-paper-badge",
-            textContent: org.paperKind === "lab" ? "Lab Paper" : "Sovereign Paper"
+            textContent: org.paperKind === "lab"
+              ? "Lab Paper"
+              : (org.paperKind === "safety" ? "Safety Paper" : "Sovereign Paper")
           })
         : null;
       var dossierPaperLink = buildPaperActionLink(org);
