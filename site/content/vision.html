@@ -7,398 +7,81 @@ reader: A thoughtful newcomer, including policy staff and researchers, who wants
 takeaway: AI software is starting to act for people without the accountability we expect from human representatives; CIN proposes five fixes, tests them in the open, and publishes what doesn't work.
 template: page
 section: vision
-lede: AI software now pays bills, fills in forms, and negotiates prices on your behalf. Our roadmap pairs a one-to-one digital representative over on-device records with time-limited permissions and signed action receipts so people keep real control.
+lede: AI software now pays bills, fills in forms, and negotiates prices on your behalf. Our roadmap pairs a one-to-one personal representative over hardware-attested local records with time-limited permissions and signed action receipts so people keep real control.
 image: vision-two-roads.jpg
 image_alt: Drawing of a town from above, with a footpath where people walk beside a separate canal where small tagged boats carry parcels.
 ---
 <div class="prose wrap-narrow">
-<p class="big">AI software is starting to act for people without the accountability we expect from human representatives; CIN proposes five fixes, tests them in the open, and publishes what doesn't work. Until recently, anything that acted on your behalf was a person: a clerk, a lawyer or a broker. You could ask what they did. If they worked against you, you could fire them, and the law gave you ways to hold them to account.</p>
+<p class="big">Since 2019, the length of software tasks an autonomous model can finish half the time has doubled roughly every seven months.<sup><a href="#fn1">1</a></sup> Over that same span, automated bots grew to 51 percent of all web requests in 2024, while the cost to train frontier models rose more than 2.4 times each year.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup></p>
 
-<p>Software agents now do some of that work, and they will do much more. Since 2019, the length of task an AI agent can finish on its own has roughly doubled every seven months.<sup><a href="#fn1">1</a></sup> The rules we use for human representatives don't exist for software yet. Today, most agents:</p>
+<p>Until recently, anyone acting for you in a clinic or a brokerage was a person. You could check their books, fire them if they sold you out, and take them to court. Software agents now pay bills and contest claims with none of those rules in place.</p>
 
-<ul>
-<li>leave no record you can check of what they did, or for whom.</li>
-<li>answer to the company that runs them, which may not be you.</li>
-<li>hold permissions that never expire unless someone remembers to remove them.</li>
-<li>run on computing owned by a handful of firms.<sup><a href="#fn2">2</a></sup></li>
-</ul>
-
-<p>We think each of these can be fixed, and that fixing them is easier now than after the contracts and habits have set.</p>
+<p>Most agents today leave no record you can audit of what they did or who told them to do it. They answer to the firm running the server, keep open access until someone remembers to cut it off, and run on chips owned by a few companies. We propose five structural fixes, test them in open code, and publish every failure mode we find.</p>
 
 <h2>What we propose</h2>
 
-<p>Five proposals. Each is a working idea with known weak spots, and we publish the weak spots.</p>
+<p>We built this roadmap around five connected layers. Each layer targets one gap in today's agent stack, and we state its hard limits right beside the design.</p>
 
-<figure class="explainer" id="ex-five-proposals">
-  <style>
-    #ex-five-proposals {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-warn: #B85C38;
-      margin: 2.1rem 0;
-      padding: 1.35rem 0 1.15rem;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--ex-rule);
-      border-bottom: 1px solid var(--ex-rule);
-      border-radius: 0;
-      color: var(--ex-ink);
-    }
-    :root[data-theme="light"] #ex-five-proposals,
-    [data-theme="light"] #ex-five-proposals {
-      --ex-paper: #FAF3EA;
-      --ex-slip: #F3E8D8;
-      --ex-ink: #131014;
-      --ex-muted: #5E564B;
-      --ex-rule: #E1D3C0;
-      --ex-signal: #0B3F30;
-      --ex-warn: #B85C38;
-    }
-    :root[data-theme="light"] #ex-five-proposals svg,
-    [data-theme="light"] #ex-five-proposals svg {
-      background: transparent;
-      border-radius: 0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #ex-five-proposals {
-        --ex-paper: #18161E;
-        --ex-slip: #221F2A;
-        --ex-ink: #EDE6DC;
-        --ex-muted: #C2B8AC;
-        --ex-rule: #322E3D;
-        --ex-signal: #8FD4B6;
-        --ex-warn: #F09D82;
-      }
-      :root:not([data-theme="light"]) #ex-five-proposals svg {
-        background: var(--ex-paper);
-        border-radius: 12px;
-      }
-      :root:not([data-theme="light"]) #ex-five-proposals line[stroke="#E1D3C0"] {
-        stroke: #322E3D;
-      }
-      :root:not([data-theme="light"]) #ex-five-proposals line[stroke="#0B3F30"] {
-        stroke: #8FD4B6;
-      }
-      :root:not([data-theme="light"]) #ex-five-proposals polygon[fill="#0B3F30"] {
-        fill: #8FD4B6;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-five-proposals {
-        color: #131014;
-        border-top-color: #E1D3C0;
-        border-bottom-color: #E1D3C0;
-      }
-      :root:not([data-theme="light"]):not([data-theme="dark"]) #ex-five-proposals figcaption {
-        color: #4D463D;
-        border-top-color: #E1D3C0;
-      }
-    }
-    :root[data-theme="dark"] #ex-five-proposals,
-    [data-theme="dark"] #ex-five-proposals {
-      --ex-paper: #18161E;
-      --ex-slip: #221F2A;
-      --ex-ink: #EDE6DC;
-      --ex-muted: #C2B8AC;
-      --ex-rule: #322E3D;
-      --ex-signal: #8FD4B6;
-      --ex-warn: #F09D82;
-    }
-    :root[data-theme="dark"] #ex-five-proposals svg,
-    [data-theme="dark"] #ex-five-proposals svg {
-      background: var(--ex-paper);
-      border-radius: 12px;
-    }
-    :root[data-theme="dark"] #ex-five-proposals line[stroke="#E1D3C0"],
-    [data-theme="dark"] #ex-five-proposals line[stroke="#E1D3C0"] {
-      stroke: #322E3D;
-    }
-    :root[data-theme="dark"] #ex-five-proposals line[stroke="#0B3F30"],
-    [data-theme="dark"] #ex-five-proposals line[stroke="#0B3F30"] {
-      stroke: #8FD4B6;
-    }
-    :root[data-theme="dark"] #ex-five-proposals polygon[fill="#0B3F30"],
-    [data-theme="dark"] #ex-five-proposals polygon[fill="#0B3F30"] {
-      fill: #8FD4B6;
-    }
-    #ex-five-proposals svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #ex-five-proposals .diagram-desktop {
-      display: block;
-    }
-    #ex-five-proposals .diagram-mobile {
-      display: none;
-    }
-    #ex-five-proposals .fp-badge {
-      fill: var(--ex-slip);
-      stroke: var(--ex-rule);
-      stroke-width: 1;
-    }
-    #ex-five-proposals .fp-card {
-      fill: var(--ex-paper);
-      stroke: var(--ex-rule);
-      stroke-width: 1.5;
-    }
-    #ex-five-proposals .fp-num {
-      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, monospace;
-      font-size: 11px;
-      font-weight: 700;
-      fill: var(--ex-signal);
-    }
-    #ex-five-proposals .fp-title {
-      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-      font-size: 14px;
-      font-weight: 600;
-      fill: var(--ex-signal);
-    }
-    #ex-five-proposals .fp-sub {
-      font-size: 11px;
-      font-weight: 600;
-      fill: var(--ex-warn);
-      letter-spacing: 0.02em;
-    }
-    #ex-five-proposals .fp-text {
-      font-size: 11px;
-      fill: var(--ex-muted);
-      line-height: 1.4;
-    }
-    #ex-five-proposals .fp-lead {
-      font-size: 11px;
-      font-weight: 600;
-      fill: var(--ex-ink);
-    }
-    #ex-five-proposals figcaption {
-      margin-top: 0.9rem;
-      padding-top: 0.7rem;
-      border-top: 1px solid var(--ex-rule);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--ex-muted);
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      #ex-five-proposals {
-        padding: 1rem 0 0.85rem;
-      }
-      #ex-five-proposals .diagram-desktop {
-        display: none;
-      }
-      #ex-five-proposals .diagram-mobile {
-        display: block;
-      }
-    }
-    @media (max-width: 600px) {
-      #ex-five-proposals {
-        padding: 1rem 0 0.85rem;
-      }
-      #ex-five-proposals .diagram-desktop {
-        display: none;
-      }
-      #ex-five-proposals .diagram-mobile {
-        display: block;
-      }
-    }
-  </style>
-  <svg class="diagram-desktop" viewBox="0 0 700 370" width="100%" height="auto" role="group" aria-labelledby="ex-five-proposals-title ex-five-proposals-desc">
-    <title id="ex-five-proposals-title">Five proposals for accountable agent infrastructure</title>
-    <desc id="ex-five-proposals-desc">Architectural map showing the five foundational layers of accountable software: signed action receipts, duty of loyalty on local hardware, expiring capability permissions, a second road for agent traffic, and public computing commons.</desc>
+<h3>1. Open capture beacons, attested local memory, and action receipts</h3>
 
-    <!-- Header Banner -->
-    <rect x="180" y="14" width="340" height="30" rx="15" fill="#0B3F30"/>
-    <text x="350" y="34" text-anchor="middle" font-family='system-ui, -apple-system, sans-serif' font-size="11.5" font-weight="700" letter-spacing="0.08em" fill="#FAF3EA">FIVE PILLARS OF ACCOUNTABLE AGENCY</text>
+<p>Corporate fleets of cameras and street sensors already map public life inside closed silos. Trying to protect people by hiding or blinding sensors leaves ordinary bystanders in the dark while big operators keep a full view. We pair unblinded capture with open capture beacons. Anyone walking into a filmed space knows capture is on and can use that shared view via a personal or group agent, even without hardware.</p>
 
-    <!-- Row 1: Three Cards -->
-    <!-- Card 1: Action Receipts -->
-    <g>
-      <rect class="fp-card" x="20" y="60" width="206" height="138" rx="14"/>
-      <rect class="fp-badge" x="32" y="72" width="26" height="18" rx="6"/>
-      <text class="fp-num" x="45" y="85" text-anchor="middle">01</text>
-      <text class="fp-title" x="66" y="86">Action receipts</text>
-      <text class="fp-sub" x="32" y="106">Tamper-evident logs</text>
-      <line x1="32" y1="114" x2="214" y2="114" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="32" y="132">Signed records of who acted<tspan x="32" dy="16">and what was permitted.</tspan></text>
-      <text class="fp-lead" x="32" y="172">Kept in independent places.</text>
-    </g>
+<p>Wearable and room devices sign readings in silicon via remote attestation, then store your daily log in an encrypted local vault. A civic watch mesh flags undeclared rogue sensors, and cooperative trade networks bar covert collectors. Signatures prove custody only after a chip digitizes a signal, so they can't stop analog-hole spoofing or passive zero-RF cameras. High-risk moves therefore require checks across separate sensor types, counter-signed public receipts, and physical cutoff relays before software moves money or machinery. We trace the design in <a href="/blog/who-is-actually-acting/">Who is actually acting</a>.</p>
 
-    <!-- Card 2: Duty of Loyalty -->
-    <g>
-      <rect class="fp-card" x="247" y="60" width="206" height="138" rx="14"/>
-      <rect class="fp-badge" x="259" y="72" width="26" height="18" rx="6"/>
-      <text class="fp-num" x="272" y="85" text-anchor="middle">02</text>
-      <text class="fp-title" x="293" y="86">Duty of loyalty</text>
-      <text class="fp-sub" x="259" y="106">Principal-bound helpers</text>
-      <line x1="259" y1="114" x2="441" y2="114" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="259" y="132">Runs on personal hardware<tspan x="259" dy="16">without hidden kickbacks.</tspan></text>
-      <text class="fp-lead" x="259" y="172">Shares only minimum facts.</text>
-    </g>
+<h3>2. A personal helper bound as an information fiduciary</h3>
 
-    <!-- Card 3: Expiring Leases -->
-    <g>
-      <rect class="fp-card" x="474" y="60" width="206" height="138" rx="14"/>
-      <rect class="fp-badge" x="486" y="72" width="26" height="18" rx="6"/>
-      <text class="fp-num" x="499" y="85" text-anchor="middle">03</text>
-      <text class="fp-title" x="520" y="86">Expiring leases</text>
-      <text class="fp-sub" x="486" y="106">Time-bounded power</text>
-      <line x1="486" y1="114" x2="668" y2="114" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="486" y="132">Narrow capability grants<tspan x="486" dy="16">that expire with the task.</tspan></text>
-      <text class="fp-lead" x="486" y="172">Single-grant revocation.</text>
-    </g>
+<p>When a cloud firm runs your agent, you face what economists call a principal-agent problem. The firm has a direct reason to steer your choices toward sponsors or engagement traps instead of your own goals. We propose a one-to-one personal model that runs on hardware you control and carries the legal duty of an information fiduciary, meaning a duty of loyalty like the one binding doctors and lawyers.</p>
 
-    <!-- Row 2: Two Wider Cards -->
-    <!-- Card 4: The Second Road -->
-    <g>
-      <rect class="fp-card" x="20" y="210" width="317" height="136" rx="14"/>
-      <rect class="fp-badge" x="32" y="222" width="26" height="18" rx="6"/>
-      <text class="fp-num" x="45" y="235" text-anchor="middle">04</text>
-      <text class="fp-title" x="66" y="236">The second road</text>
-      <text class="fp-sub" x="32" y="256">Separate agent transport</text>
-      <line x1="32" y1="264" x2="325" y2="264" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="32" y="284">Machine traffic runs over signed, authenticated channels.<tspan x="32" dy="18">Bot volume is separated from public conversation.</tspan></text>
-      <text class="fp-lead" x="32" y="326">Human forums and inboxes stay usable by people.</text>
-    </g>
+<p>We also want tools that prevent operator deskilling. When software makes every call on its own, human skill fades until a person misses costly errors. A loyal tool reports honest error odds, protects unassisted practice, and respects your right to stay offline. Two big hurdles block this layer today. Current law gives you no private right to sue over model weights, and a small phone model struggles against a datacenter cluster outside fixed rules. We unpack those limits in <a href="/blog/an-assistant-that-works-only-for-you/">An assistant that works only for you</a>.</p>
 
-    <!-- Card 5: Public Computing -->
-    <g>
-      <rect class="fp-card" x="363" y="210" width="317" height="136" rx="14"/>
-      <rect class="fp-badge" x="375" y="222" width="26" height="18" rx="6"/>
-      <text class="fp-num" x="388" y="235" text-anchor="middle">05</text>
-      <text class="fp-title" x="409" y="236">Public computing</text>
-      <text class="fp-sub" x="375" y="256">Civic digital commons</text>
-      <line x1="375" y1="264" x2="668" y2="264" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="375" y="284">Compute capacity and evaluation tools on public terms.<tspan x="375" dy="18">Available to clinics, schools, researchers, and cities.</tspan></text>
-      <text class="fp-lead" x="375" y="326">Infrastructure that serves the public interest.</text>
-    </g>
-      <g aria-hidden="true">
-      <line x1="226" y1="129" x2="243" y2="129" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="247,129 241,125 241,133" fill="#0B3F30"/>
-      <line x1="453" y1="129" x2="470" y2="129" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="474,129 468,125 468,133" fill="#0B3F30"/>
-      <line x1="337" y1="278" x2="359" y2="278" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="363,278 357,274 357,282" fill="#0B3F30"/>
-    </g>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 620" width="100%" height="auto" role="group" aria-labelledby="ex-five-proposals-m-title ex-five-proposals-m-desc">
-    <title id="ex-five-proposals-m-title">Five proposals for accountable agent infrastructure</title>
-    <desc id="ex-five-proposals-m-desc">Stacked mobile architectural map showing the five foundational layers of accountable software: signed action receipts, duty of loyalty on local hardware, expiring capability permissions, a second road for agent traffic, and public computing commons.</desc>
+<h3>3. Split local and public ledgers with capability leases</h3>
 
-    <rect x="8" y="8" width="314" height="30" rx="15" fill="#0B3F30"/>
-    <text x="165" y="27" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="0.06em" fill="#FAF3EA">FIVE PILLARS OF ACCOUNTABLE AGENCY</text>
+<p>Your private notes and health logs belong in local custody, while outside deals and payments need public proof. Across that line, agents settle on mutual net-zero transparency at machine speed, so neither side builds a one-way spy advantage. Standing passwords linger for years and widen every leak. We replace them with short-lived capability leases: narrow passes bound to one task that expire on their own and revoke cleanly one by one.</p>
 
-    <g transform="translate(8, 48)">
-      <rect class="fp-card" x="0" y="0" width="314" height="104" rx="12"/>
-      <rect class="fp-badge" x="12" y="12" width="28" height="20" rx="6"/>
-      <text class="fp-num" x="26" y="26" text-anchor="middle" font-size="11">01</text>
-      <text class="fp-title" x="48" y="27" font-size="13.5">Action receipts</text>
-      <text class="fp-sub" x="12" y="46" font-size="11">Tamper-evident logs</text>
-      <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="12" y="72" font-size="11.5">Signed records of who acted and why.</text>
-      <text class="fp-lead" x="12" y="90" font-size="11.5">Kept in independent places.</text>
-    </g>
+<p>Any untrusted file, web page, or outside model reply goes into a tool-free sandbox before it touches your keys. That wall stops indirect prompt injection, where hidden text inside a document tricks an agent into misusing its owner's access. Even a hijacked reader can't wire cash or copy private files when it has zero active tools. We walk through the threat model in <a href="/blog/power-on-loan-not-owned/">Power on loan, not owned</a>.</p>
 
-    <g transform="translate(8, 162)">
-      <rect class="fp-card" x="0" y="0" width="314" height="104" rx="12"/>
-      <rect class="fp-badge" x="12" y="12" width="28" height="20" rx="6"/>
-      <text class="fp-num" x="26" y="26" text-anchor="middle" font-size="11">02</text>
-      <text class="fp-title" x="48" y="27" font-size="13.5">Duty of loyalty</text>
-      <text class="fp-sub" x="12" y="46" font-size="11">Principal-bound helpers</text>
-      <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="12" y="72" font-size="11.5">Runs locally with zero kickbacks.</text>
-      <text class="fp-lead" x="12" y="90" font-size="11.5">Shares only minimum facts.</text>
-    </g>
+<h3>4. Signed channels for agent traffic</h3>
 
-    <g transform="translate(8, 276)">
-      <rect class="fp-card" x="0" y="0" width="314" height="104" rx="12"/>
-      <rect class="fp-badge" x="12" y="12" width="28" height="20" rx="6"/>
-      <text class="fp-num" x="26" y="26" text-anchor="middle" font-size="11">03</text>
-      <text class="fp-title" x="48" y="27" font-size="13.5">Expiring leases</text>
-      <text class="fp-sub" x="12" y="46" font-size="11">Time-bounded power</text>
-      <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="12" y="72" font-size="11.5">Narrow task passes that expire.</text>
-      <text class="fp-lead" x="12" y="90" font-size="11.5">Single-grant revocation.</text>
-    </g>
+<p>Automated bots already make up 51 percent of web traffic.<sup><a href="#fn3">3</a></sup> Pouring high-speed agents into human forums and inboxes breaks spaces built for people. We propose dedicated agent lanes where software talks to services and other agents over cryptographically signed links bound to an accountable owner.</p>
 
-    <g transform="translate(8, 390)">
-      <rect class="fp-card" x="0" y="0" width="314" height="104" rx="12"/>
-      <rect class="fp-badge" x="12" y="12" width="28" height="20" rx="6"/>
-      <text class="fp-num" x="26" y="26" text-anchor="middle" font-size="11">04</text>
-      <text class="fp-title" x="48" y="27" font-size="13.5">The second road</text>
-      <text class="fp-sub" x="12" y="46" font-size="11">Separate agent transport</text>
-      <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="12" y="72" font-size="11.5">Signed channels for machine traffic.</text>
-      <text class="fp-lead" x="12" y="90" font-size="11.5">Human forums stay usable by people.</text>
-    </g>
+<p>Voluntary signing on its own triggers adverse selection: honest agents pay verification overhead while unsigned scrapers and bot swarms keep free-riding on open human pages. Moving traffic onto signed rails takes real gates set by site operators, such as attested rate tiers and clearinghouse reciprocity that make signed channels faster and cheaper than anonymous scraping. We examine how those gates work in <a href="/blog/the-internet-needs-a-second-road/">The internet needs a second road</a>.</p>
 
-    <g transform="translate(8, 504)">
-      <rect class="fp-card" x="0" y="0" width="314" height="104" rx="12"/>
-      <rect class="fp-badge" x="12" y="12" width="28" height="20" rx="6"/>
-      <text class="fp-num" x="26" y="26" text-anchor="middle" font-size="11">05</text>
-      <text class="fp-title" x="48" y="27" font-size="13.5">Public computing</text>
-      <text class="fp-sub" x="12" y="46" font-size="11">Civic digital commons</text>
-      <line x1="12" y1="54" x2="302" y2="54" stroke="#E1D3C0" stroke-width="1"/>
-      <text class="fp-text" x="12" y="72" font-size="11.5">Compute and evals on public terms.</text>
-      <text class="fp-lead" x="12" y="90" font-size="11.5">Serves the public interest.</text>
-    </g>
-      <g aria-hidden="true">
-      <line x1="165" y1="152" x2="165" y2="158" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="165,162 161,156 169,156" fill="#0B3F30"/>
-      <line x1="165" y1="266" x2="165" y2="272" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="165,276 161,270 169,270" fill="#0B3F30"/>
-      <line x1="165" y1="380" x2="165" y2="386" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="165,390 161,384 169,384" fill="#0B3F30"/>
-      <line x1="165" y1="494" x2="165" y2="500" stroke="#0B3F30" stroke-width="1.5"/>
-      <polygon points="165,504 161,498 169,498" fill="#0B3F30"/>
-    </g>
-  </svg>
-  <figcaption>Five interlocking proposals keep software agents accountable to people. Each layer sets clear boundaries before automated tools act.</figcaption>
-</figure>
+<h3>5. Public compute, mutual credit, and shared equity</h3>
 
-<p><strong>1. A local memory vault and a receipt for every agent action.</strong> Trusted wearable and ambient sensors capture daily context into a sealed local memory vault encrypted on your device. Because noisy or spoofed sensor readings can mislead software, high-stakes actions cross-check multiple sources before leaving a tamper-evident receipt. <a href="/blog/who-is-actually-acting/">Read the essay</a>.</p>
+<p>Frontier model training costs climb more than 2.4 times each year.<sup><a href="#fn2">2</a></sup> Most clinics and public schools end up renting access from a few firms. Shared public compute clusters and open test suites let local bodies audit models under polycentric governance, meaning overlapping local groups set rules close to the work instead of waiting on one central boss.</p>
 
-<p><strong>2. A 1:1 personal assistant with undivided loyalty.</strong> One personal model is adapted to one person alone, bound by a strict duty of loyalty to your wishes and wellbeing and free of vendor ad auctions. It flags honest uncertainty without bluffing, so human judgment stays in charge. <a href="/blog/an-assistant-that-works-only-for-you/">Read the essay</a>.</p>
+<p>To coordinate local upkeep and supply loops without speculative tokens, consenting groups can clear work with zero-interest mutual credit, where debits and credits sum to zero on a shared ledger. Cooperative share funds can also route part of automated output back to workers and local communities. Because statutory levies on mobile shares often spark cross-border capital flight, durable funds must anchor stakes in fixed physical assets such as regional power grids and municipal fiber. We lay out that ownership model in <a href="/blog/who-should-own-intelligence/">Who should own intelligence</a>.</p>
 
-<p><strong>3. Split private and public ledgers with permissions that expire.</strong> We separate your private ledger, kept strictly local for your own wellbeing and skill, from a public ledger used for outside work. Across that boundary, your agent treats authority as power on loan, granting only selective signed proofs and short-lived permissions while inspecting untrusted files or outside models in a quarantined read room without tools. You can revoke any single permission cleanly. <a href="/blog/power-on-loan-not-owned/">Read the essay</a>.</p>
-
-<p><strong>4. A separate channel for agent traffic.</strong> More than half of web traffic is already automated.<sup><a href="#fn3">3</a></sup> We propose a second road where agents talk to services and to each other over signed channels tied to an accountable owner. Forums, reviews, and inboxes meant for people can then stay usable by people. Making unsigned bots worse off than signed ones remains an open problem. <a href="/blog/the-internet-needs-a-second-road/">Read the essay</a>.</p>
-
-<p><strong>5. Public computing and cooperative clearing.</strong> A few companies train the largest models and everyone else rents access. Compute and evaluation tools for clinics, schools, researchers, and municipalities should be available on public terms. Alongside them, consenting people can coordinate public tasks through mutual-credit clearing and cooperative share funds without turning contributions into a currency. <a href="/blog/who-should-own-intelligence/">Read the essay</a>.</p>
-
-<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Hardware-attested wearable and ambient sensors fused in local <code>Device Time</code> (<code>TCG DICE</code>, <code>IETF RATS RFC 9334</code>) write into an encrypted <code>C2PA</code> episodic vault bounded by analog-hole transduction limits. A <code>1:1</code> personal exocortex acts as a statutory information fiduciary across a personal Markov blanket, separating private autobiographical state from <code>IETF SCITT</code> receipts, <code>zk-SNARKs</code>, zero-tool airlocks, and expiring capability leases. Signed agent transport channels connect to public-good compute, Ostrom polycentric self-rule, capacity-backed mutual credit clearing, and Meidner share-issuance funds across our 40 AI lab and 50 safety group overlays documented on our <a href="/research/">Research</a> page.</p>    <p><strong>Five-primitive architectural provenance summary:</strong> Wearable and ambient heterogeneous sensors form a multimodal egocentric and ambient perceptual sensorium fused locally in hardware <code>Device Time</code> with self-assessed observation confidence and silicon peripheral attestation (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, and <code>IETF RATS</code> under <code>RFC 9334</code>). Physical actuators remain isolated by an optical data diode (<code>optical data diodes</code>) and <code>IEC 61508</code> dead-man relays because under transduction realism, <em>Signed Is Not True</em> across the <code>analog hole</code> (Fu &amp; Xu, 2018; <a href="/labs/sensor-boundary/">/labs/sensor-boundary/</a>). Across the personal <code>Markov blanket</code> (Karl Friston; Friston, 2010; Friston, 2013) and multiscale cognitive light cone (Michael Levin; Levin, 2019), a local append-only <code>C2PA</code> and <code>Merkle</code> episodic memory vault (Endel Tulving; Tulving, 1972) encrypted strictly for the biological person on the <code>Private Autobiographical Ledger</code> serves a monogamous <code>1:1</code> personal cognitive model and cybernetic exocortex (Joscha Bach, 2009; Extended Mind, Andy Clark &amp; David Chalmers, Andy Clark and David Chalmers; Clark &amp; Chalmers, 1998). Grounded in the Good Regulator theorem (Conant &amp; Ashby, 1970), interventional causal inference <code>do(x)</code> (Pearl, 2009), and compiler-trust reflection proofs (Thompson, 1984), the personal model acts as a statutory <code>information fiduciary</code> (Jack Balkin; Balkin, 2016) that protects unassisted competence. An Object-Capability reference monitor and expiring <code>capability lease</code> (Jack B. Dennis and Earl C. Van Horn; Dennis &amp; Van Horn, 1966) gate outward actions onto the <code>Public Attestation &amp; Escrow Ledger</code> (Public Attestation and Escrow Ledger) using selective zero-knowledge (<code>ZK</code>) proofs, verifiable <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts (<a href="/labs/protocol-inspector/">/labs/protocol-inspector/</a>), and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration. Sovereign dyads coordinate on the <code>Wide Network Ledger</code> through polycentric <code>Ostrom</code> commons governance (Elinor Ostrom; Ostrom, 1990) and frontier-lab overlays (Bracale Syrnikov et al., 2026) for <code>Universal Basic Services</code>, merit-bonded tasks and plural upkeep recognition (Jacob Meluso; Meluso et al., 2024), statutory Rudolf Meidner (1978) cooperative equity, and counter-cyclical reciprocal mutual credit clearing (James Stodder; Stodder, 2009; <a href="/labs/shared-horizon/">/labs/shared-horizon/</a>).<sup><a href="#fn4">4</a>,<a href="#fn5">5</a>,<a href="#fn6">6</a>,<a href="#fn7">7</a>,<a href="#fn8">8</a>,<a href="#fn9">9</a>,<a href="#fn10">10</a>,<a href="#fn11">11</a></sup></p>
-  </div></details></aside>
+<aside class="for-researchers"><details><summary>For researchers</summary><div><p>Hardware-attested wearable and ambient sensors fused in local <code>Device Time</code> (<code>PUF</code>, <code>TCG DICE</code>, <code>DMTF SPDM</code>, <code>IETF RATS RFC 9334</code>)<sup><a href="#fn5">5</a></sup> emit open capture beacons and write into an encrypted, append-only <code>C2PA v2.1</code><sup><a href="#fn6">6</a></sup> and Merkle episodic vault. Physical actuation sits behind optical data diodes and <code>IEC 61508</code> dead-man relays because transduction across the analog hole breaks single-sensor certainty (<em>Signed Is Not True</em>, Fu &amp; Xu, 2018;<sup><a href="#fn4">4</a></sup> <a href="/labs/sensor-boundary/">Sensor Boundary lab</a>). Across a personal Markov blanket (Friston, 2013),<sup><a href="#fn8">8</a></sup> a <code>1:1</code> personal exocortex is a statutory information fiduciary (Balkin, 2016)<sup><a href="#fn7">7</a></sup> that gates outward actions with Object-Capability leases (Dennis &amp; Van Horn, 1966),<sup><a href="#fn9">9</a></sup> dual-LLM taint isolation, zero-knowledge selective proofs, <code>IETF SCITT</code> (<code>RFC 9943</code>) transparency receipts,<sup><a href="#fn10">10</a></sup> and independent-class <code>k &gt;= 3f + 1</code> Byzantine corroboration (<a href="/labs/protocol-inspector/">Protocol Inspector</a>). Signed agent transport rails (<code>MCP</code>, <code>A2A</code>, HTTP Message Signatures) connect to public-good compute, Ostrom polycentric governance, capacity-backed reciprocal mutual credit, and Rudolf Meidner (1978)<sup><a href="#fn11">11</a></sup> share-issuance funds across our frontier-lab and safety-body overlays (<a href="/research/">Research</a>; <a href="/labs/shared-horizon/">Shared Horizon</a>).</p></div></details></aside>
 
 <h2>What would change</h2>
 
-<ul>
-<li><strong>A medical bill.</strong> Your assistant checks each billing code against the published rules on your own device. It shows which charges look duplicated and cites the rule. Your records never leave the device. <a href="/blog/reading-the-fine-print-on-a-medical-bill/">How it works</a>.</li>
-<li><strong>Small shops buying together.</strong> Twenty independent clinics pool a supply order to reach wholesale prices without showing each other their volumes. <a href="/blog/pooling-orders-without-showing-your-books/">How it works</a>.</li>
-<li><strong>A public consultation.</strong> Residents prove they live in the area without handing over ID. Each one spreads a fixed budget of votes across the issues they care about, so officials see how strongly people feel, and a flood of bot submissions counts for nothing. <a href="/blog/hearing-care-not-just-volume/">How it works</a>.</li>
-</ul>
+<p>Take a disputed hospital bill. Your personal agent checks each billing code locally against published fee rules and flags duplicate lines with exact citations. It then bargains over a mutual-transparency link where the insurer's pricing logic faces the same check as your claim, while your medical notes stay in local custody. We trace each step in <a href="/blog/reading-the-fine-print-on-a-medical-bill/">our medical bill walkthrough</a>.</p>
+
+<p>Now picture twenty small clinics ordering supplies together. By pooling order volumes via blinded set intersection, they unlock wholesale prices without showing rivals their books, and they expose hidden price discrimination from suppliers. We show the math in <a href="/blog/pooling-orders-without-showing-your-books/">how pooled buying works</a>.</p>
+
+<p>In a local public vote or comment period, residents prove they live in the district with unlinkable credentials so bot floods count for zero. Each resident spreads a fixed budget of voice credits over local priorities, so officials see how strongly people care instead of raw spam volume. We cover that mechanism in <a href="/blog/hearing-care-not-just-volume/">how weighted input works</a>.</p>
 
 <h2>What we actually do</h2>
 
 <ul>
-<li><strong>Research notes and draft specifications</strong> for each proposal, in plain language with a technical appendix. See <a href="/research/">Research</a>.</li>
-<li><strong>Simulations</strong> that test the proposals, with the failures published alongside the results. See <a href="/labs/">Labs</a>.</li>
-<li><strong><a href="/labs/shared-horizon/">Shared Horizon</a></strong> maps concrete next steps for over three hundred organisations: labs, procurement offices, hospitals, standards bodies.</li>
-<li><strong>The <a href="/labs/observatory/">Observatory</a></strong> tracks compute concentration, agent autonomy and institutional readiness, and scores our own forecasts against what happens.</li>
-<li><strong><a href="/about/principles/">Nineteen floor principles</a></strong>: limits our designs must respect regardless of what a vote or an optimiser prefers.</li>
+<li>We publish plain-language notes and draft specs for each proposal, backed by technical appendices on our <a href="/research/">Research</a> page.</li>
+<li>We run open simulations in <a href="/labs/">Labs</a> that test scalable oversight and sensor spoofing, and we publish the broken runs next to the ones that pass.</li>
+<li>We maintain <a href="/labs/shared-horizon/">Shared Horizon</a>, which maps concrete next steps for more than three hundred labs, hospitals, and municipal agencies.</li>
+<li>We run the <a href="/labs/observatory/">Observatory</a> to track compute concentration and autonomous task horizons, and we score our own forecasts with Brier calibration against real events.</li>
+<li>We bind every design to <a href="/about/principles/">nineteen floor principles</a> that no vote or optimizer may trade away.</li>
 </ul>
 
 <h2>What we haven't solved</h2>
 
 <ul>
-<li>How to prove an agent didn't keep a second, hidden set of books.</li>
-<li>How to verify that someone is a real, local person without building a surveillance system.</li>
-<li>How a small assistant on your phone holds its own against a much larger model working for the other side.</li>
-<li>How people keep a livelihood as AI takes over routine work. We have early ideas about <a href="/research/">recognising contribution without turning it into a currency</a>. We don't have an answer.</li>
+<li>We can't yet prove that an outside agent didn't keep a hidden second set of books off its signed receipt log.</li>
+<li>We haven't found a clean way to verify a local human being without pooling ID data in one state or corporate database that builds one-way spy power.</li>
+<li>We don't know how to keep a frontier datacenter cluster from outsmarting a compact phone model once a deal moves past fixed price rules.</li>
+<li>We don't have a full answer for how people keep a steady livelihood as automation absorbs routine jobs. We are testing early designs for <a href="/research/">crediting real upkeep without turning it into a currency</a>.</li>
 </ul>
 
-<p>The full list, with what would help, is in <a href="/blog/open-problems-we-would-love-help-with/">Open problems</a>.</p>
+<p>We keep the full list of open problems, plus concrete ways to pitch in, in <a href="/blog/open-problems-we-would-love-help-with/">Open problems</a>.</p>
 
 <div class="cta-row"><a class="pill pill-dark" href="/research/">See the research</a><a class="pill pill-ghost" href="/labs/shared-horizon/">Explore Shared Horizon</a><a class="pill pill-ghost" href="/get-involved/">Get involved</a></div>
 
