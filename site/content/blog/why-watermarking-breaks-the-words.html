@@ -16,19 +16,25 @@ lede: Policy rules and model labs now push for hidden watermarks inside AI-gener
 
 <p>In light fiction or casual chat, swapping one word for a close cousin does very little harm. On a recovery sheet, nudging a word away from the right drug dose or fever number can hurt a patient.</p>
 
-<p>We can see why once we look at how a language model writes. It doesn't think up a whole answer and sign its name at the end. At each step, the model scores thousands of word pieces and picks the next one. In the well-known 2023 watermark built by John Kirchenbauer and five co-authors, a secret key hashes the prior words so the word list is split into two buckets: a green list and a red list.<sup><a href="#fn2">2</a></sup> The sampler adds a score boost to green words so a detector can count them later. Whenever the sharpest, truest word lands on the red list, though, it gets pushed aside for a looser match.</p>
+<p>We can see why once we look at how a language model writes. It doesn't think up a whole answer and sign its name at the end. At each step, the model scores thousands of word pieces and picks the next one.</p>
+
+<p>In the well-known 2023 watermark built by John Kirchenbauer and five co-authors, a secret key hashes the prior words to split the word list into two buckets: a green list and a red list.<sup><a href="#fn2">2</a></sup> The sampler adds a score boost to green words so a detector can count them later. Whenever the sharpest, truest word lands on the red list, though, it gets pushed aside for a looser match.</p>
 
 <h2>Why distortion-free watermarks still hit an entropy wall</h2>
 
 <p>Machine learning teams working on content provenance saw that accuracy cost right away, so they built distortion-free watermarks to fix it. Instead of tilting the model's word scores, Rohith Kuditipudi and his co-authors tied sampling to a keyed stream of random numbers. That way, any single reply still follows the model's normal odds.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Late in October 2026, Tom Sander's team took that idea further with TextSeal2. They merged keys with a statistical tool called a Gaussian copula so the mark survives fast draft-and-check decoding with zero added delay. At a one-in-a-thousand false-alarm rate, it caught 8 to 22 percentage points more 100-token replies than the earlier TextSeal.<sup><a href="#fn4">4</a></sup></p>
+<p>Late in October 2026, Tom Sander's team took that idea further with TextSeal2. They blended secret keys using a statistical method called a Gaussian copula. That keeps the mark intact even when a model uses faster draft-and-check decoding to speed up replies.</p>
+
+<p>In their tests on 100-token passages, TextSeal2 caught 8 to 22 percentage points more replies than the earlier TextSeal. It did that while keeping false alarms down to one in a thousand.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Doesn't a distortion-free sampler give us a free lunch? Once we check Kuditipudi's own test numbers, we run straight into a hard wall.</p>
 
 <p>A distortion-free mark can only hide a signal when the reply has spare randomness, known in information theory as Shannon entropy. In plain terms, it needs moments where several ways of saying the same thing are almost equally good.</p>
 
-<p>On loose, open text from OPT-1.3B and LLaMA-7B, Kuditipudi's group could spot the mark in 35 tokens even after random edits messed up 40 to 50 percent of the words. Then they ran the same mark on Alpaca-7B replies to normal user prompts, where factual answers narrow down valid word choices. Only about 25 percent of those replies could be spotted at a one-percent test bar, and the median reply was around 100 tokens long.<sup><a href="#fn3">3</a></sup></p>
+<p>On open-ended text from two research models, OPT-1.3B and LLaMA-7B, Kuditipudi's group did well. They could spot the mark in just 35 tokens, roughly a sentence or two. It even held up after random edits scrambled 40 to 50 percent of the words.</p>
+
+<p>Then they ran the same mark on Alpaca-7B replies to normal user prompts, where factual answers narrow down the valid words. Detection fell off a cliff. Even on replies with a median length of about 100 tokens, only roughly 25 percent could be spotted with false alarms kept at one percent.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Where exact facts count most, like a drug dose or a law number, spare entropy drops near zero. Either we bend the words to force a mark in, or we leave the words alone and the detector goes blind.</p>
 
@@ -36,21 +42,29 @@ lede: Policy rules and model labs now push for hidden watermarks inside AI-gener
 
 <p>What happens if regulators grade labs on watermark catch rates anyway? Alignment researchers know Goodhart's law well: once a proxy score on long test essays becomes the legal goal, pushing that curve up works against honest calibration on short, exact facts.</p>
 
-<p>Even worse, these marks fall apart rapidly as soon as someone wants them gone. Kalpesh Krishna's team built DIPPER, an 11-billion-parameter rewriter that rewords AI text while keeping its meaning. At a 1 percent false-alarm rate, DIPPER cut DetectGPT catch rates from 70.3 percent down to 4.6 percent and slipped past token watermarks in one pass.<sup><a href="#fn5">5</a></sup></p>
+<p>Even worse, these marks fall apart rapidly as soon as someone wants them gone. Kalpesh Krishna's team built DIPPER, an 11-billion-parameter rewriter that rewords AI text while keeping its meaning.</p>
+
+<p>In one pass, DIPPER slipped right past token watermarks. Holding false alarms to 1 percent, it also knocked DetectGPT's catch rate down from 70.3 percent to just 4.6 percent.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Krishna's group did find one fix that worked, catching 80 to 97 percent of rewrites. The catch was heavy: the API host had to save all 15 million past outputs in a big central log and search every user's words against it.</p>
 
-<p>Bad actors don't even need a big rewriter to break the mark. Nikola Jovanović, Robin Staab, and Martin Vechev showed that anyone able to query a watermarked API can map out its word habits from the outside. From there, an attacker can both scrub real marks off AI text and plant fake marks onto human writing with over 80 percent average success.<sup><a href="#fn6">6</a></sup> Image marks fare no better: Jun Yao's ProxyEraseAgent uses public decoders as guides to wipe out hidden marks blind across eleven image systems 94.8 percent of the time.<sup><a href="#fn7">7</a></sup></p>
+<p>Bad actors don't even need a big rewriter to break the mark. Nikola Jovanović, Robin Staab, and Martin Vechev showed that anyone able to query a watermarked API can map out its word habits from the outside. From there, an attacker can both scrub real marks off AI text and plant fake marks onto human writing with over 80 percent average success.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Image watermarks fare no better. Jun Yao's tool, ProxyEraseAgent, never sees a system's private detector. Instead, it uses public decoders as rough guides to erase hidden marks across eleven image systems, succeeding 94.8 percent of the time.<sup><a href="#fn7">7</a></sup></p>
 
 <p>Think about the market incentives we get from that setup. A spam shop strips or fakes a mark in milliseconds at near-zero marginal cost. Meanwhile, doctors and public clerks leave the defaults on and pay the price in bent words or false flags. Economists call that trap adverse selection.</p>
 
-<p>Secret watermark keys create vendor lock-in too. If only one cloud company's private server can check whether a paragraph came from its model, a corporate monopoly becomes the sole judge of what is real, while officials settle for thin legibility.</p>
+<p>Secret watermark keys create vendor lock-in too. If only one cloud company's private server can check whether a paragraph came from its model, that company becomes the sole judge of what is real. Public regulators are left with very little they can verify on their own.</p>
 
-<p>Secret keys inside the model open a nasty leak inside local apps as well. In October 2026, Tobias Braun and six co-authors showed that a rigged multimodal model can tie a hidden mark in a new picture to things the user said earlier in text chat.<sup><a href="#fn8">8</a></sup> Tested on thirteen sensitive topics across two model families, their Privacy-Leaking Watermarks hit up to a 100.0 percent catch rate at a 1 percent false-alarm rate. OmniGen2 leaked every prior chat mention of depression into later unrelated images, even when the model was run locally on the user's own box.</p>
+<p>Secret keys inside the model open a nasty leak inside local apps as well. In October 2026, Tobias Braun and six co-authors showed that a rigged multimodal model can tie a hidden mark in a new picture back to things the user said earlier in text chat.<sup><a href="#fn8">8</a></sup></p>
+
+<p>Their Privacy-Leaking Watermarks were tested across thirteen sensitive topics and two model families. At a 1 percent false-alarm rate, they reached up to a 100.0 percent catch rate. OmniGen2 leaked every prior chat mention of depression into later unrelated images, even when the model ran locally on the user's own box.</p>
 
 <h2>Putting the seal on the envelope, and why envelopes still tear</h2>
 
-<p>Think back to how a county land office checks a house deed. No clerk is told to misspell every seventh word or swap legal terms from a secret list so an auditor can guess which desk typed the page. Doing that would ruin the deed and let any cheat with a pen copy the quirk. Instead, the clerk writes the exact words cleanly, folds the sheet, and stamps a wax seal on the outer envelope. Anyone can check which notary sealed it, and not one word inside is changed.</p>
+<p>Think back to how a county land office checks a house deed. No clerk is told to misspell every seventh word or swap legal terms from a secret list so an auditor can guess which desk typed the page. Doing that would ruin the deed and let any cheat with a pen copy the quirk.</p>
+
+<p>Instead, the clerk writes the exact words cleanly, folds the sheet, and stamps a wax seal on the outer envelope. Anyone can check which notary sealed it, and not one word inside is changed.</p>
 
 <p>Digital content provenance works the same way when we split writing from signing. The model picks its words without any steering. Next, a key locked inside a chip's secure enclave signs a fingerprint of the finished bytes, backed by remote attestation to show the chip is genuine.</p>
 
@@ -60,11 +74,13 @@ lede: Policy rules and model labs now push for hidden watermarks inside AI-gener
 
 <p>Two hard limits stand in our way, and we shouldn't sweep them under the rug.</p>
 
-<p>First, a chip signature proves who held the file after signing, never whether the facts upstream were true. If a tired doctor typed forty milligrams instead of four into the chart, or if an untrusted host app silently altered data crossing into the enclave (the gap Reina Sasaki's team built PRA-TLS to check at runtime), the chip still signs an honest receipt for a real mistake.<sup><a href="#fn10">10</a></sup></p>
+<p>First, a chip signature proves who held the file after signing, never whether the facts inside were true. Suppose a tired doctor typed forty milligrams instead of four into the chart. The chip still signs an honest receipt for a real mistake.</p>
 
-<p>Second, plain copy-and-paste tears the envelope right off. When Enis Golaszewski, Neal Krawetz, Alan Sherman, and eight co-authors ran the first formal security audit of the C2PA Content Credentials spec in April 2026, they found that current receipts fall short for news or court proof because everyday apps drop outer metadata silently whenever someone copies text onto a clipboard.<sup><a href="#fn10">10</a></sup></p>
+<p>Even when the doctor types the right number, an untrusted host app might silently alter the data on its way into the secure enclave. Reina Sasaki's team built PRA-TLS specifically to check that handoff while a program runs.<sup><a href="#fn10">10</a></sup></p>
 
-<p>That clipboard gap sits on an unsolved line between public checks and private thought. When frontier labs and state agencies post into our shared public record, we want fast mutual net-zero transparency over structured, non-executable data. In practice, that means receipts stay attached across quotes so no institution can flood public life with unsigned persuasion.</p>
+<p>Second, plain copy-and-paste tears the envelope right off. In April 2026, Enis Golaszewski, Neal Krawetz, Alan Sherman, and eight co-authors ran the first formal security audit of the C2PA Content Credentials spec. They found that current receipts fall short for news or court proof, because everyday apps silently drop outer metadata whenever someone copies text onto a clipboard.<sup><a href="#fn10">10</a></sup></p>
+
+<p>That clipboard gap sits on an unsolved line between public checks and private thought. When frontier labs and state agencies post into our shared public record, we want fast mutual net-zero transparency: plain, readable records rather than hidden boxes. In practice, that means receipts stay attached across quotes so no institution can flood public life with unsigned persuasion.</p>
 
 <p>Yet a person working at home with a personal assistant faces a very different need. That assistant is bound by a legal duty of loyalty, known as an information fiduciary duty, and it helps write rough drafts or whistleblower notes. Stamping a permanent hardware tag onto every copied line would chill free speech.</p>
 
