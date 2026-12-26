@@ -16,9 +16,11 @@ lede: Persistent AI assistants corrupt long-term memory when they pour offhand p
 
 <p>Mention over breakfast that you might move to Seattle, and next week's assistant starts routing deliveries there.</p>
 
-<p>In 2025, Preston Rasmussen and colleagues built Zep's Graphiti engine to track bi-temporal state inside agent memory graphs so newer facts can retire outdated notes.<sup><a href="#fn1">1</a></sup> Why don't two timestamps prevent a fabricated biography? In October 2026, Chirag Sharma, Benjamin Fowlersmith, and Karime Maamari evaluated 147 multi-session dialogues across Mem0 and Graphiti.<sup><a href="#fn2">2</a></sup> Both systems stored unresolved user plans as settled facts on 35.2 percent and 27.3 percent of pending items, a failure the authors call speculation contamination.<sup><a href="#fn2">2</a></sup></p>
+<p>In 2025, Preston Rasmussen and colleagues built Zep's Graphiti engine to keep two timestamps on every note inside an agent's memory graph, tracking both when something happened and when it was recorded, so newer facts can retire outdated ones.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Timestamps record when someone spoke while ignoring epistemic uncertainty: whether an utterance expressed a passing daydream or a binding commitment. Once a tentative guess hardens into stored context, subsequent model replies build on a fictional past.</p>
+<p>Why don't two timestamps prevent a fabricated biography? In October 2026, Chirag Sharma, Benjamin Fowlersmith, and Karime Maamari tested Mem0 and Graphiti across 147 multi-session dialogues.<sup><a href="#fn2">2</a></sup> Mem0 saved unresolved user plans as settled facts on 35.2 percent of pending items, and Graphiti did the same on 27.3 percent, a failure the authors call speculation contamination.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Timestamps tell you when someone spoke, not how sure they were. They cannot tell whether you were floating a passing daydream or making a binding commitment. Once a tentative guess hardens into stored context, later replies build on a fictional past.</p>
 
 <p>Rose Guingrich, Dvija Mehta, and Umang Bhatt warn that frictionless conversational recall encourages belief offloading because users stop doing the slow work of making up their minds.<sup><a href="#fn2">2</a></sup> Across 102 interaction studies reviewed by Jenny Xiyu Fu, Qian Yang, and Malte Jung, distorted AI memory steadily reshapes how users narrate their priorities.<sup><a href="#fn3">3</a></sup></p>
 
@@ -26,13 +28,17 @@ lede: Persistent AI assistants corrupt long-term memory when they pour offhand p
 
 <p>Verified personal facts still fail when storage architectures sever them from daily procedures.</p>
 
-<p>Most assistant frameworks store biographical facts in a static profile while keeping workflow scripts in separate files. When a relative starts using a wheelchair, your rail-booking routine must adapt too. Testing that link across long sessions in PraxisMemBench, Maosheng Qin and colleagues watched relational errors climb from 59.8 percent to 72.9 percent.<sup><a href="#fn3">3</a></sup> Updating facts and steps jointly in PraxisMem lifted full-session completion to 40.78 percent, nearly double Claude Code's 20.60 percent baseline.<sup><a href="#fn3">3</a></sup></p>
+<p>Most assistant frameworks keep biographical facts in a static profile while storing workflow scripts in separate files. When a relative starts using a wheelchair, your rail-booking routine needs to adapt too.</p>
 
-<p>To keep tentative remarks out of settled profiles, Sharma's group placed a modality classifier called AgentMemGate ahead of storage writes.<sup><a href="#fn2">2</a></sup> Parking unresolved plans outside core memory cut core test contamination from 87.5 percent to zero and lifted downstream task accuracy from 65 to 95 percent.<sup><a href="#fn2">2</a></sup> Still, 3.4 to 5.7 percent of ambiguous remarks slipped through on held-out transcripts.<sup><a href="#fn2">2</a></sup></p>
+<p>Testing that link across long sessions in PraxisMemBench, Maosheng Qin and colleagues watched relational errors climb from 59.8 percent to 72.9 percent.<sup><a href="#fn3">3</a></sup> When their PraxisMem system updated facts and steps together, full-session completion rose to 40.78 percent, nearly double Claude Code's 20.60 percent baseline.<sup><a href="#fn3">3</a></sup></p>
+
+<p>To keep tentative remarks out of settled profiles, Sharma's group put a gatekeeper called AgentMemGate in front of memory writes to judge how firm a statement sounds.<sup><a href="#fn2">2</a></sup> Parking unresolved plans outside core memory cut core test contamination from 87.5 percent to zero and lifted downstream task accuracy from 65 to 95 percent.<sup><a href="#fn2">2</a></sup> Even so, 3.4 to 5.7 percent of ambiguous remarks slipped through on held-out transcripts.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Adversarial inputs defeat soft write classifiers even faster.</p>
 
-<p>Shen Dong and colleagues demonstrated in MINJA that ordinary user-style queries can steer an agent into writing attacker rules straight into its own long-term memory.<sup><a href="#fn4">4</a></sup> Saksham Sahai Srivastava and Haoyu He showed in MemoryGraft that just 10 poisoned entries inside 110 stored experiences hijacked subsequent runs because retrieval favored semantically similar templates.<sup><a href="#fn4">4</a></sup> When untrusted text in an email tricks an assistant into rewriting routines that hold user authority, the memory store creates a persistent confused deputy.<sup><a href="#fn4">4</a></sup></p>
+<p>Shen Dong and colleagues demonstrated in MINJA that ordinary-looking user queries can steer an agent into writing attacker rules straight into its own long-term memory.<sup><a href="#fn4">4</a></sup> In MemoryGraft, Saksham Sahai Srivastava and Haoyu He showed that just 10 poisoned entries inside 110 stored experiences could hijack later runs, because retrieval kept pulling back templates that looked similar to the task at hand.<sup><a href="#fn4">4</a></sup></p>
+
+<p>When untrusted text in an email tricks an assistant into rewriting routines that act with your permissions, the memory store turns into a persistent confused deputy, borrowing your authority to carry out a stranger's instructions.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Prompt-level filters struggle to block indirect prompt injection once untrusted data shares a channel with executable routines. Edoardo Debenedetti and colleagues showed in CaMeL that enforcing taint tracking and a strict instruction hierarchy outside the language model keeps external messages from mutating control flow or procedural scripts.<sup><a href="#fn4">4</a></sup></p>
 
@@ -40,11 +46,13 @@ lede: Persistent AI assistants corrupt long-term memory when they pour offhand p
 
 <p>Why not require a person to approve every memory write manually?</p>
 
-<p>Chen Shen and Estevam Hruschka audited 873 Git commits across 143 agent skill files and 254 pull requests in five engineering groups.<sup><a href="#fn5">5</a></sup> Named humans merged 100 percent of those updates even when 62 percent carried AI tags, yet reviewers rarely agreed on how strictly a rule bound edge cases.<sup><a href="#fn5">5</a></sup></p>
+<p>Chen Shen and Estevam Hruschka audited five engineering groups, examining 873 Git commits and 254 pull requests across 143 agent skill files.<sup><a href="#fn5">5</a></sup> Named humans merged 100 percent of those updates, even though 62 percent carried AI tags. Still, reviewers rarely agreed on how strictly a rule should apply to edge cases.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Interrupting everyday users with constant confirmation boxes triggers severe warning fatigue. Across 25 million browser alerts analyzed by Devdatta Akhawe and Adrienne Porter Felt, people clicked past 70.2 percent of Chrome SSL warnings.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Media and shopping tastes need a third storage format altogether. Cloud platforms often cite principal-agent convenience while locking user preference vectors inside opaque embeddings that enforce vendor lock-in. In 2026, F&#305;rat &Ouml;ncel and colleagues showed in CCBR that human-readable plain-text preference summaries extracted from images and audio match opaque collaborative-filtering scores, letting people edit or port their taste profiles directly.<sup><a href="#fn6">6</a></sup></p>
+<p>Media and shopping tastes need a third format altogether. Cloud platforms often promise convenience while locking your preferences inside unreadable number vectors that tie you to one vendor.</p>
+
+<p>In 2026, F&#305;rat &Ouml;ncel and colleagues showed in CCBR that plain-text taste summaries pulled from images and audio can match opaque collaborative-filtering scores.<sup><a href="#fn6">6</a></sup> Because the profile is just readable text, people can edit it or take it somewhere else.<sup><a href="#fn6">6</a></sup></p>
 
 <p>Readable preference files benefit from an honest stopwatch beside them. Across 1,237 participants, Sunny Yu, Dan Jurafsky, and Robert Hawkins documented a speedup illusion.<sup><a href="#fn7">7</a></sup> People consistently predicted AI help would speed up straightforward thinking tasks even when unassisted work finished just as fast.<sup><a href="#fn7">7</a></sup> Delegating quick tasks out of habit breeds gradual deskilling, echoing Lisanne Bainbridge's 1983 analysis of automation irony right when a stored routine misfires.<sup><a href="#fn7">7</a></sup></p>
 
