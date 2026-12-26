@@ -16,9 +16,9 @@ lede: Independent clinics and local shops pay far more for basic supplies than h
 
 <p>In US health care, Group Purchasing Organizations arose to aggregate small clinic and hospital orders into bulk contracts. A 2010 Government Accountability Office report found that federal safe-harbor rules let those brokers collect seller-paid fees up to three percent of purchase value, or higher when disclosed in writing.<sup><a href="#fn1">1</a></sup> Most large purchasing pools are funded by the suppliers they negotiate against.</p>
 
-<p>Vendor-funded brokerage creates a sharp principal-agent split.</p>
+<p>Vendor-funded brokerage creates a sharp principal-agent split: the middleman is supposed to fight for the clinics, yet gets paid by the suppliers.</p>
 
-<p>When a purchasing intermediary collects percentage rebates from dominant manufacturers while inspecting every member clinic's invoices, savings leak away through rent dissipation and multi-year sole-source vendor lock-in. Yet three independent clinics on the same avenue rarely bypass the broker by emailing spreadsheets back and forth.</p>
+<p>When a broker collects percentage rebates from dominant manufacturers while inspecting every member clinic's invoices, savings erode. Fees eat into discounts, and contracts lock clinics into a single vendor for years. Yet three independent clinics on the same avenue rarely bypass the broker by emailing spreadsheets back and forth.</p>
 
 <p>No clinic hands a nearby competitor its raw inventory burn rate.</p>
 
@@ -32,27 +32,39 @@ lede: Independent clinics and local shops pay far more for basic supplies than h
 
 <p>Below the minimum buyer count and volume floor, output has to stay silent.</p>
 
-<p>Cryptographers call finding common catalog items without revealing unmatched rows private set intersection, formalized by Michael Freedman, Kobbi Nissim, and Benny Pinkas in 2004.<sup><a href="#fn3">3</a></sup> In December 2025, Le Yang, Weijing You, and colleagues built traceable over-threshold multi-party pools that reveal nothing unless a minimum quorum of buyers requests the same item code.<sup><a href="#fn3">3</a></sup> Across five buyers with a three-shop threshold and 16,384-item catalogs, their secret-sharing protocol ran 15,056 times faster than prior baselines.<sup><a href="#fn3">3</a></sup></p>
+<p>Cryptographers have a name for finding common catalog items without revealing unmatched rows: private set intersection, formalized by Michael Freedman, Kobbi Nissim, and Benny Pinkas in 2004.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Their stronger variant resisted collusion even when four of five participants tried to reconstruct a holdout's inputs, running 505 times faster than earlier multi-party designs.<sup><a href="#fn3">3</a></sup> A local credit union or trade association can host the matching relay over staple SKU codes without ever holding raw clinic ledgers.</p>
+<p>In December 2025, Le Yang, Weijing You, and colleagues pushed that idea further with a matching pool that stays completely blank unless enough buyers ask for the same item code.<sup><a href="#fn3">3</a></sup></p>
+
+<p>In a test with five buyers, a three-shop minimum, and 16,384-item catalogs, their secret-sharing protocol ran 15,056 times faster than prior baselines.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Their stronger variant resisted collusion even when four of five participants tried to reconstruct a holdout's inputs. It still ran 505 times faster than earlier multi-party designs.<sup><a href="#fn3">3</a></sup> A local credit union or trade association can run the matching step over shared item codes without ever holding raw clinic ledgers.</p>
 
 <h2>Automated quote solicitation and double-order hazards</h2>
 
-<p>Computing a joint 120-box order is only half the deal; someone still has to solicit quotes and close a purchase. Delegating that step to procurement agents opens a security hazard if a vendor catalog hides prompt injection text that turns an agent into a confused deputy.<sup><a href="#fn4">4</a></sup> In Zhiyang Ding's September 2026 Model Context Protocol benchmark, single-call capability permissions blocked post-login hijacks while adding 25.7 percent to 95th-percentile latency.<sup><a href="#fn4">4</a></sup></p>
+<p>Computing a joint 120-box order is only half the deal. Someone still has to solicit quotes and close a purchase. Handing that step to procurement software opens a security hazard if a vendor catalog hides prompt injection text—sneaky instructions written to trick the agent into acting for the seller instead of the buyer, a classic "confused deputy" failure.<sup><a href="#fn4">4</a></sup></p>
+
+<p>In Zhiyang Ding's September 2026 Model Context Protocol benchmark, giving agents one-time permissions tied to a single call blocked those post-login hijacks. The speed cost was modest: the slowest 5 percent of calls took 25.7 percent longer to finish.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Parallel negotiation introduces an economic failure mode of its own.</p>
 
-<p>If a buying pool dispatches five autonomous threads to solicit binding deals simultaneously and three distributors accept in the same second, the clinics accidentally purchase 360 boxes. In October 2026, Xiaolin Xu and Donghao Zhu modeled deadline-constrained agent procurement and proved that parallel bidding gains flatten rapidly once over-commitment penalties appear.<sup><a href="#fn5">5</a></sup> Soliciting non-binding quotes in small batches under a single reservation cap outperformed aggressive parallel commitments.<sup><a href="#fn5">5</a></sup></p>
+<p>If a buying pool sends five autonomous threads to solicit binding deals at once and three distributors accept in the same second, the clinics accidentally buy 360 boxes. In October 2026, Xiaolin Xu and Donghao Zhu modeled agent procurement under tight deadlines and showed that parallel bidding gains flatten fast once over-commitment penalties kick in.<sup><a href="#fn5">5</a></sup> Asking for non-binding quotes in small batches under one spending cap beat aggressive parallel commitments.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Supplier automation raises the stakes further. Jia Wang's March 2026 ProcureGym study modeled seven rounds of national volume-based drug procurement across 325 pharmaceuticals and 2,267 manufacturers.<sup><a href="#fn5">5</a></sup> Suppliers trained with multi-agent reinforcement learning consistently extracted higher margins against rule-based and language-model buyers unless the buyer coalition enforced hard ceiling prices tied to guaranteed volume tiers.<sup><a href="#fn5">5</a></sup></p>
+<p>Supplier automation raises the stakes further. Jia Wang's March 2026 ProcureGym study modeled seven rounds of national volume-based drug procurement across 325 pharmaceuticals and 2,267 manufacturers.<sup><a href="#fn5">5</a></sup> Automated suppliers trained with reinforcement learning consistently pushed margins higher against both rule-based and language-model buyers. Buyers only held the line when their coalition enforced hard ceiling prices tied to guaranteed order volumes.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Once a single winning quote locks in, local credit-union pools can settle shared freight and staple invoices through zero-interest mutual credit and multilateral netting.<sup><a href="#fn6">6</a></sup> Elinor Ostrom documented how self-governing member rules sustain shared pools, and James Stodder's 2009 panel study of Switzerland's WIR network found that mutual-credit clearing stabilizes small enterprises when commercial bank credit tightens.<sup><a href="#fn6">6</a></sup> Periodic manual unit-price audits by clinic managers also counter the operator deskilling Lisanne Bainbridge identified in automated workflows.<sup><a href="#fn6">6</a></sup></p>
+<p>Once a single winning quote locks in, local credit-union pools can settle shared freight and staple invoices through zero-interest mutual credit, canceling out overlapping debts across members.<sup><a href="#fn6">6</a></sup> Elinor Ostrom documented how self-governing member rules keep shared pools healthy. James Stodder's 2009 panel study of Switzerland's WIR network found that mutual-credit clearing also steadies small businesses when commercial bank credit tightens.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Automation still needs human eyes on the receipts. Periodic manual unit-price audits by clinic managers guard against the operator deskilling Lisanne Bainbridge identified in automated workflows, keeping people sharp enough to spot a bad deal when the software misses it.<sup><a href="#fn6">6</a></sup></p>
 
 <h2>Antitrust safe harbors and unresolved pooling limits</h2>
 
-<p>Cooperative buyer power faces explicit legal boundaries. Under Statement 7 of the 1996 Department of Justice and Federal Trade Commission health-care antitrust guidelines, joint purchasing stays inside a federal safety zone when two thresholds hold.<sup><a href="#fn7">7</a></sup> Combined purchases must remain below 35 percent of the relevant wholesale market, and pooled inputs must stay under 20 percent of each participant's total revenue.<sup><a href="#fn7">7</a></sup> Beyond those caps, countervailing buyer power risks crossing into unlawful monopsony.</p>
+<p>Cooperative buyer power also faces explicit legal boundaries. Under Statement 7 of the 1996 Department of Justice and Federal Trade Commission health-care antitrust guidelines, joint purchasing stays inside a federal safety zone only when two limits hold.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Several empirical blind spots remain unsolved in the underlying studies. Yang's threshold protocols protect privacy only when honest buyers outnumber colluding accounts.<sup><a href="#fn3">3</a></sup> A hospital chain that opens two shell clinics inside a three-party pool can isolate the third clinic's order via a Sybil attack.<sup><a href="#fn3">3</a></sup> ProcureGym's simulations likewise assume interchangeable generics, whereas distributors often bundle monopoly drugs with commodity gloves to fracture small coalitions.<sup><a href="#fn5">5</a></sup></p>
+<p>Combined purchases must stay below 35 percent of the relevant wholesale market, and pooled inputs must stay under 20 percent of each participant's total revenue.<sup><a href="#fn7">7</a></sup> Beyond those caps, collective bargaining risks crossing into unlawful monopsony, where a dominant buyer squeezes suppliers the way a monopoly squeezes customers.</p>
+
+<p>Several empirical blind spots remain unsolved in the underlying studies. Yang's threshold protocols protect privacy only when honest buyers outnumber colluding accounts.<sup><a href="#fn3">3</a></sup> A hospital chain that opens two shell clinics inside a three-party pool can isolate the third clinic's order through a fake-identity Sybil attack.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Market habits complicate the simulations too. ProcureGym assumes interchangeable generics, whereas real distributors often bundle monopoly drugs with commodity gloves to break small coalitions apart.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Physical logistics leak volume outside any cryptographic relay as well. A driver dropping 40 cartons at one clinic and 30 next door observes exact split ratios unless deliveries route through a shared depot. That tension sits squarely before collective intelligence design: giving small institutions wholesale bargaining power without recreating the opaque brokers or brittle automation they set out to escape.</p>
 
