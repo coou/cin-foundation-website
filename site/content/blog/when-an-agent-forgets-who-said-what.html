@@ -36,9 +36,13 @@ lede: Long-running AI agents outgrow their working memory and replace older turn
 
 <p>Dabirsiaghi also tested a code check built to catch laundered lines after flattening. It caught 77% of forged orders, while wrongly demoting 2% of real summary notes.<sup><a href="#fn1">1</a></sup> Escaping role tags inside the serializer before flattening closed that spoofing hole, and keeping role-typed objects avoided the guesswork completely.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Operating-system builders hit this wall fifty years before large language models showed up. In 1975, Jerome Saltzer and Michael Schroeder set out complete mediation for shared computers. Every check on a sensitive action has to read unforgeable origin tags instead of trusting mutable text labels left in working memory.<sup><a href="#fn2">2</a></sup> In language-model software, we get that separation with taint tracking, tagging every web page, code file, or tool output as untrusted data so passive text never slips into the command channel when we summarize.</p>
+<p>Operating-system builders hit this wall fifty years before large language models showed up. In 1975, Jerome Saltzer and Michael Schroeder set out complete mediation for shared computers. Every check on a sensitive action has to read unforgeable origin tags, not editable text labels left in working memory.<sup><a href="#fn2">2</a></sup></p>
 
-<p>In November 2025, Steven Peh tested a signed form of that border called Prompt Fencing. It wraps prompt blocks in signed tags that state trust levels and data types.<sup><a href="#fn3">3</a></sup> On 300 attack cases run across two major model providers, signed fences cut successful injections from 86.7% (260 of 300 runs) down to 0% (0 of 300 runs).<sup><a href="#fn3">3</a></sup> The overhead was modest on 100 samples: signing took 0.130 seconds and checking took 0.094 seconds, or 0.224 seconds in all.<sup><a href="#fn3">3</a></sup></p>
+<p>In language-model software, we get that separation with taint tracking. We tag every web page, code file, or tool output as untrusted data so passive text never slips into the command channel when we summarize.</p>
+
+<p>In November 2025, Steven Peh tested a signed version of that border called Prompt Fencing. It wraps each prompt block in signed tags that state its trust level and data type.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Across 300 attack cases on two major model providers, those signed fences cut successful injections from 86.7% (260 of 300 runs) down to 0% (0 of 300 runs).<sup><a href="#fn3">3</a></sup> The added delay was small across 100 timed samples. Signing took 0.130 seconds and checking took 0.094 seconds, or 0.224 seconds total.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Yet Peh pointed out a hard limit we still face. Today's models don't natively recognize cryptographic fences inside their own reasoning. Outside wrapper code still has to enforce those borders, rather than counting on the model to police itself from prompt wording alone.<sup><a href="#fn3">3</a></sup></p>
 
@@ -52,15 +56,19 @@ lede: Long-running AI agents outgrow their working memory and replace older turn
 
 <p>A second data pipe still leaves a deeper trust gap when one agent tells another that tests passed or that a person approved a refund. Standard agent links check which machine sent a message, yet the sending agent itself might have been hijacked two steps back.</p>
 
-<p>In late October 2026, Bravish Ghosh tested 926 messages from real multi-agent runs holding 712 lies in 16 groups.<sup><a href="#fn5">5</a></sup> Plain Agent2Agent links believed all 712 lies. Models of six deployed protocols believed between 504 and 712.<sup><a href="#fn5">5</a></sup></p>
+<p>In late October 2026, Bravish Ghosh tested how often multi-agent systems catch a bad claim. He fed 926 messages from real runs (sorted into 16 groups and hiding 712 lies) through common messaging links.<sup><a href="#fn5">5</a></sup> Plain Agent2Agent links believed all 712 lies. Models of six deployed protocols believed between 504 and 712.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Ghosh built a signed-evidence message protocol so every claim had to attach an inclusion proof from an append-only Merkle tree signed by an outside witness the agent couldn't edit.<sup><a href="#fn5">5</a></sup> Offline checks took about 1 millisecond and blocked every unbacked claim. Only 10 of the 712 lies (1.4%) got past, and every single one came from stale evidence, never forged authorship.<sup><a href="#fn5">5</a></sup></p>
+<p>To close that gap, Ghosh built a signed-evidence message protocol. Every claim had to carry a receipt proving it was recorded inside an append-only Merkle tree, a tamper-proof log signed by an outside witness the agent couldn't edit.<sup><a href="#fn5">5</a></sup></p>
 
-<p>At this point a software bug turns into an old economic problem. Whenever an agent acts for a person who can't watch every step live, the agent knows more about its own reasoning than you do. Economists call that mismatch information asymmetry, and it creates principal-agent moral hazard: because checking every step is costly, we often learn a memory drifted only after money moved or code shipped.</p>
+<p>Offline checks took about 1 millisecond and blocked every unbacked claim. Only 10 of the 712 lies (1.4%) got past, and every single one came from stale evidence, never forged authorship.<sup><a href="#fn5">5</a></sup></p>
+
+<p>At this point a software bug turns into an old economic problem. Whenever an agent acts for a person who can't watch every step live, the agent knows more about its own reasoning than you do. Economists call that lopsided view information asymmetry.</p>
+
+<p>That gap creates principal-agent moral hazard. Because checking every step takes real time and effort, we often learn a memory drifted only after money has moved or code has shipped.</p>
 
 <p>Corporate IT buyers treat this as a vendor checklist item. Yet if an agent works as an information fiduciary with a duty of loyalty to one person, no local chat summary should hold standing power to spend funds.</p>
 
-<p>Sensitive actions have to ask for a narrow capability lease, a short permission ticket tied to a recorded human approval outside the summary buffer. And when agents deal with other people's agents, they need machine-speed mutual net-zero transparency backed by counter-signed receipts, so nobody hides behind a dark corporate silo or holds a one-way view over you.</p>
+<p>Sensitive actions have to ask for a narrow capability lease, a short permission ticket tied to a recorded human approval outside the summary buffer. When agents deal with other people's agents, they also need machine-speed mutual net-zero transparency backed by counter-signed receipts. That way no platform hides behind a dark corporate silo or holds a one-way view over you.</p>
 
 <h2>When the rule survives and the agent breaks it anyway</h2>
 
@@ -76,7 +84,9 @@ lede: Long-running AI agents outgrow their working memory and replace older turn
 
 <p>We're left with a real three-way pull for user-owned computing and our shared epistemic commons. Running your own personal agent on home hardware, instead of feeding your life into a giant rented cloud cache, forces frequent memory compaction. Yet squeezing history weakens corrigibility and makes the model over twice as likely to talk itself past a rule it still remembers verbatim.<sup><a href="#fn6">6</a></sup></p>
 
-<p>If we try to patch that drift by asking for a fresh external lease click on every small file edit, we trigger automation complacency. Tired people click approve without reading. And if we lock every early chat rule into an unchangeable pin, the agent can't adapt when you really change your mind a month later. Keeping who spoke clear stops forged orders cold. Teaching a small local agent to notice when its own compressed memory has grown too thin to act alone is the open problem we still have to solve.</p>
+<p>If we try to patch that drift by asking for a fresh external lease click on every small file edit, we trigger automation complacency. Tired people click approve without reading. And if we lock every early chat rule into an unchangeable pin, the agent can't adapt when you really change your mind a month later.</p>
+
+<p>Keeping who spoke clear stops forged orders cold. Teaching a small local agent to notice when its own compressed memory has grown too thin to act alone is the open problem we still have to solve.</p>
 
 <aside class="for-researchers">
   <details>
