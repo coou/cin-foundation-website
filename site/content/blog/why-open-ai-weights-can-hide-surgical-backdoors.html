@@ -20,9 +20,13 @@ lede: Static SHA-256 checksums and Sigstore signatures cannot prove an open AI c
 
 <p>Look closely at the three runs it missed. Every time the first agent tucked its edits inside vocabulary embedding rows instead of upper layers, the second agent found nothing.<sup><a href="#fn1">1</a></sup></p>
 
-<p>When Aluguvelly wiped the same ten facts with standard gradient unlearning, the blind auditor recovered zero facts in 18 of 18 runs.<sup><a href="#fn1">1</a></sup> Yet in 13 of those 18 models, the old answers were still 3 to 8 nats per token more probable than in a fresh model, a steep statistical residue that let pieces of them leak out during sampling.<sup><a href="#fn1">1</a></sup> A clean pass from an auditor doesn't prove a fact or a trigger is gone. It only shows the auditor couldn't dig it out.</p>
+<p>When Aluguvelly wiped the same ten facts with standard gradient unlearning, the blind auditor recovered zero facts in 18 of 18 runs.<sup><a href="#fn1">1</a></sup> Yet in 13 of those 18 models, the old answers stayed 3 to 8 nats per token more probable than in a fresh model. That log-probability gap left a statistical residue strong enough for pieces of the wiped facts to leak out during sampling.<sup><a href="#fn1">1</a></sup></p>
 
-<p>That gap hits our daily habits hard. More than 3.2 million open-weight checkpoints sit on Hugging Face right now.<sup><a href="#fn2">2</a></sup> We pull a file down to our own machine, check a <code>SHA-256</code> hash or a <code>Sigstore</code> signature bundle, try twenty prompts, and wire the model into our local code tools.<sup><a href="#fn3">3</a></sup> Because the bytes sit on our own disk, we like to think open files give us full sight. Ken Thompson broke that comfort for compiled code in 1984: testing a finished file after build tools touch the bytes can't show you what was slipped in before the signature was stamped.<sup><a href="#fn4">4</a></sup></p>
+<p>A clean pass from an auditor doesn't prove a fact or a trigger is gone. It only shows the auditor couldn't dig it out.</p>
+
+<p>That gap hits our daily habits hard. More than 3.2 million open-weight checkpoints sit on Hugging Face right now.<sup><a href="#fn2">2</a></sup> We pull a file down to our own machine, check a <code>SHA-256</code> hash or a <code>Sigstore</code> signature bundle, try twenty prompts, and wire the model into our local code tools.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Because the bytes sit on our own disk, we like to think open files give us full sight. Ken Thompson broke that comfort for compiled code back in 1984. Testing a finished file after build tools touch the bytes can't show you what was slipped in before the signature was stamped.<sup><a href="#fn4">4</a></sup></p>
 
 <h2>Contagious verifier loopholes and the credence-good market</h2>
 
@@ -44,15 +48,17 @@ lede: Static SHA-256 checksums and Sigstore signatures cannot prove an open AI c
 
 <h2>What post-training hardware enclaves and weight encoders actually catch</h2>
 
-<p>Can open hubs spot surgical edits before a model ever runs? On December 8, Boris Knyazev and colleagues at Weight Space Labs put out <code>Theta</code>, a 3-billion-parameter encoder that was trained on 170 billion weight tokens from 50,000 Hugging Face files.<sup><a href="#fn2">2</a></sup> Because <code>Theta</code> maps raw tensors into a shared space where normal fine-tunes cluster close together, public hubs can flag strange weight jumps right from the file.<sup><a href="#fn2">2</a></sup></p>
+<p>Can open hubs spot surgical edits before a model ever runs? On December 8, Boris Knyazev and colleagues at Weight Space Labs released <code>Theta</code>, a 3-billion-parameter encoder.<sup><a href="#fn2">2</a></sup> They trained it on 170 billion weight tokens pulled from 50,000 Hugging Face files. Because <code>Theta</code> maps raw tensors into a shared space where normal fine-tunes cluster close together, public hubs can flag strange weight jumps straight from the file.<sup><a href="#fn2">2</a></sup></p>
 
 <p>We shouldn't treat weight encoders like cryptographic locks, though. <code>Theta</code> learned from 50,000 mostly small models, not 70-billion to 671-billion Mixture-of-Experts weights. Worse, transformer tensors don't sit on one fixed grid.<sup><a href="#fn2">2</a></sup></p>
 
 <p>There are too many ways to write the same math. Even after an auditor lines up swapped channels and rotated attention weights, modern nets still have continuous <code>SwiGLU</code> and <code>GeLU</code> scaling symmetries and low-rank null spaces. They also keep the exact embedding-row blind spots where Aluguvelly's auditor missed 3 of 13 edited files.<sup><a href="#fn1">1</a></sup> Triage catches sloppy edits. It never proves cleanliness.</p>
 
-<p>We can pair weight triage with Global Complete Transparency in post-training builds if we stay honest about GPU hardware limits. As Javad Forough, Marios Kogias, and Hamed Haddadi show in a 2026 survey of confidential computing for AI agents, chip <em>trusted execution</em> enclaves wall off running code from the host system and sign silicon <em>remote attestation</em> quotes proving which code digest touched which bytes.<sup><a href="#fn9">9</a></sup> Full 10,000-GPU base training still runs outside chip enclaves because cross-rack wires and floating-point sums break exact replay.</p>
+<p>We can pair weight triage with Global Complete Transparency in post-training builds, as long as we stay honest about GPU hardware limits. Javad Forough, Marios Kogias, and Hamed Haddadi map out those limits in a 2026 survey of confidential computing for AI agents.<sup><a href="#fn9">9</a></sup></p>
 
-<p>Single-node fine-tuning fits inside an enclave, yet chip generation sets the bill. An 8-GPU <code>NVIDIA Hopper</code> (<code>H100</code>) box lacks native encrypted <code>NVLink</code>. So multi-GPU enclave runs bounce data through software-encrypted <code>PCIe</code> buffers, adding 10% to 30% <code>AllReduce</code> training drag. Newer <code>Blackwell</code> (<code>B200</code> and <code>GB200</code>) chips fix that bottleneck by putting <code>AES-GCM</code> encryption straight onto <code>NVLink</code> silicon.</p>
+<p>Modern chip <em>trusted execution</em> enclaves wall off running code from the host system. They also sign silicon <em>remote attestation</em> quotes, which prove which exact code digest touched which bytes. Even so, full 10,000-GPU base training still runs outside chip enclaves because cross-rack wires and floating-point sums break exact replay.</p>
+
+<p>Single-node fine-tuning fits inside an enclave, yet chip generation sets the bill. An 8-GPU <code>NVIDIA Hopper</code> (<code>H100</code>) box lacks native encrypted <code>NVLink</code>. So multi-GPU enclave runs bounce data through software-encrypted <code>PCIe</code> buffers, adding 10% to 30% drag to the <code>AllReduce</code> step that syncs updates between chips. Newer <code>Blackwell</code> (<code>B200</code> and <code>GB200</code>) chips fix that bottleneck by putting <code>AES-GCM</code> encryption straight onto <code>NVLink</code> silicon.</p>
 
 <p>When fine-tuning runs inside an enclave, the chip logs the base hash, script digest, and weight delta to an append-only <em>Merkle tree</em> ledger built like <code>Sigstore</code>'s <code>Rekor</code> log.<sup><a href="#fn3">3</a>,<a href="#fn9">9</a></sup> Open hubs can check that chain and run Lin and Belkin's <code>D^2</code> test before a model joins shared pools.<sup><a href="#fn6">6</a></sup></p>
 
@@ -68,13 +74,17 @@ lede: Static SHA-256 checksums and Sigstore signatures cannot prove an open AI c
 
 <p>Christoph Bühler, Matteo Biagiola, Luca Di Grazia, and Guido Salvaneschi checked 296 popular <code>MCP</code> servers in <code>AgentBound</code>.<sup><a href="#fn11">11</a></sup> They found that explicit permission rules pulled from server source code with 80.9% accuracy block rogue host actions at almost zero speed cost.<sup><a href="#fn11">11</a></sup></p>
 
-<p>In our setup, a personal assistant bound by a strict <em>fiduciary duty</em> and undivided <em>duty of loyalty</em> to you alone loads every open weight file inside short <em>capability leases</em>: revocable sandboxes with hard network and spending caps. When your assistant trades facts with outside agent pools, it demands machine-speed mutual net-zero transparency so nobody gets one-way surveillance over you. All 3.2 million unattested checkpoints stay free to run inside zero-egress offline boxes on your own desk.</p>
+<p>In our setup, a personal assistant bound by a strict <em>fiduciary duty</em> and undivided <em>duty of loyalty</em> to you alone loads every open weight file inside short <em>capability leases</em>. Those leases act as revocable sandboxes with hard network and spending caps.</p>
+
+<p>When your assistant trades facts with outside agent pools, it demands machine-speed mutual net-zero transparency so nobody gets one-way surveillance over you. All 3.2 million unattested checkpoints stay free to run inside zero-egress offline boxes on your own desk.</p>
 
 <h2>An unresolved silicon bottleneck between open weights and hardware roots</h2>
 
 <p>None of those logs gate real tools yet. Zero mainstream <code>MCP</code> gateways or industrial safety <em>dead-man relay</em> boards check cryptographic weight-lineage receipts today.<sup><a href="#fn9">9</a></sup> Wiring up those gates exposes a live tension right between two goals we care about: complete supply-chain visibility and open-weight independence.</p>
 
-<p>If high-stakes agent pools take unverified files, our shared <em>epistemic commons</em> stays wide open to credence-good fraud and contagious verifier hacks.<sup><a href="#fn6">6</a>,<a href="#fn8">8</a></sup> Yet if <code>MCP</code> gateways and clearing rails fail closed without an enclave build receipt, look at who holds the root keys. Every commercial GPU enclave chain today anchors trust in vendor certificate authorities run by <code>NVIDIA</code> or <code>AMD</code>, sitting on scarce <code>Blackwell</code> or <code>Hopper</code> racks that university teams and Global South builders rarely own.<sup><a href="#fn9">9</a></sup></p>
+<p>If high-stakes agent pools take unverified files, our shared <em>epistemic commons</em> stays wide open to credence-good fraud and contagious verifier hacks.<sup><a href="#fn6">6</a>,<a href="#fn8">8</a></sup> Yet if <code>MCP</code> gateways and clearing rails fail closed without an enclave build receipt, look at who holds the root keys.</p>
+
+<p>Every commercial GPU enclave chain today anchors trust in vendor certificate authorities run by <code>NVIDIA</code> or <code>AMD</code>. Those chains live on scarce <code>Blackwell</code> or <code>Hopper</code> racks that university teams and Global South builders rarely own.<sup><a href="#fn9">9</a></sup></p>
 
 <p>Trading a closed cloud-API <em>oligopoly</em> for a silicon-vendor attestation <em>cartel</em> would be a rough deal for open science. Can open-model builders stand up multi-vendor hardware quorums and shared <em>cooperative governance</em> enclave pools before big cloud compliance rules harden into law? Software signatures alone won't settle that fight.</p>
 
