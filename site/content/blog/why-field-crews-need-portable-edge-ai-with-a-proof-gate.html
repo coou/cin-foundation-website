@@ -30,29 +30,45 @@ lede: Offline crews on ships, rural clinics, and utility lines lose cloud AI ass
 
 <p>If tampered board firmware alters a pressure value in memory before the model reads it, the diagnostic assistant becomes a confused deputy. That systems term describes a trusted program tricked into misusing its authority on falsified inputs. Hamid Noori and Carlton Shepherd closed that bus gap on open RISC-V microcontrollers with SensorGuard-RV.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Each sample is encrypted and signed at the sensor pin using a hardware key. Once replay checks pass, it is decrypted straight into a CPU register.<sup><a href="#fn5">5</a></sup> Running at 100 megahertz, a protected read finishes in 51.9 microseconds. That works out to 19,015 samples per second, 5.3 percent faster than software polling.<sup><a href="#fn5">5</a></sup></p>
+<p>Each sample is encrypted and signed right at the sensor pin with a hardware key. After checks confirm it isn't a replayed old reading, the chip decrypts it straight into a CPU register, leaving no plaintext copy exposed in memory.<sup><a href="#fn5">5</a></sup></p>
+
+<p>The speed holds up under real polling loads. Running at 100 megahertz, each protected read finishes in 51.9 microseconds. That works out to 19,015 samples per second, which is 5.3 percent faster than standard software polling.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Does a valid register tag prove the steam pipe or blood-pressure cuff is safe? No.</p>
 
-<p>Cryptographic signatures stop at the analog hole before digitization begins. Kevin Fu and Wenyuan Xu demonstrated that acoustic tones, electromagnetic noise, or heat injected ahead of an analog-to-digital converter can feed false waveforms that silicon dutifully signs as authentic.<sup><a href="#fn6">6</a></sup> Careful field benches therefore cross-check independent physical channels, comparing fuel pressure against exhaust temperature and shaft vibration, and drop actuators into a mechanical hold when gauges disagree.</p>
+<p>Cryptographic signatures only start after a reading becomes digital. They stop at the analog hole, the physical world before digitization begins. Kevin Fu and Wenyuan Xu showed that sound waves, electromagnetic noise, or heat aimed at a sensor can create fake signals that the chip then dutifully signs as authentic.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Careful field benches therefore cross-check independent physical channels. They compare fuel pressure against exhaust temperature and shaft vibration, dropping actuators into a mechanical hold whenever the gauges disagree.</p>
 
 <h2>System-call proofs and fault containment across local tools</h2>
 
 <p>Once corroborated readings reach a local model, multi-step tool scripts create a second failure mode. An assistant that reads a patient chart on step one and queues a radio packet on step four slips past single-command filters. Scalable oversight breaks down when one tired technician can't audit forty shell calls by hand.</p>
 
-<p>Meghana Aparna Sistla and colleagues built Tether to place a mathematical check ahead of runtime tool execution.<sup><a href="#fn7">7</a></sup> It runs each proposed action inside a disposable sandbox and watches live system calls. It then enforces rules that track where data came from and where it may go, formally proved in Lean 4.<sup><a href="#fn7">7</a></sup> Across coding-agent benchmarks, one shared policy blocked 100 percent of in-scope multi-step leaks with under 5 percent false positives.<sup><a href="#fn7">7</a></sup></p>
+<p>Meghana Aparna Sistla and colleagues built Tether to put a mathematical check in front of every tool call.<sup><a href="#fn7">7</a></sup> It runs each proposed action inside a disposable sandbox and watches the live system calls. Using rules formally verified in the Lean 4 proof assistant, it tracks where data came from and where it is allowed to go.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Long shifts also fray at the handoff seams inside an agent harness. Deep Shah and Nehal Kathrotia showed that context compaction drops safety constraints, memory merges strip source authority, and rollbacks leave stale key-value state active in cache.<sup><a href="#fn8">8</a></sup> Across 240 fault-injection runs, hash-chained transfer logs caught boundary corruptions that ordinary tool logs missed at microsecond overhead.<sup><a href="#fn8">8</a></sup></p>
+<p>The payoff shows up in testing. Across coding-agent benchmarks, a single shared policy blocked 100 percent of in-scope multi-step leaks while keeping false alarms under 5 percent.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Multi-agent delegation widens that exposure. Bravish Ghosh tested local Model Context Protocol and Agent2Agent handoffs across a 926-message run. Plain messages accepted all 712 falsified claims. Adding one-millisecond offline proof receipts blocked 98.6 percent of them.<sup><a href="#fn9">9</a></sup></p>
+<p>Long shifts also wear down the handoff seams inside an agent harness. Deep Shah and Nehal Kathrotia cataloged three ways those seams fail.<sup><a href="#fn8">8</a></sup></p>
 
-<p>When bad state still slips into a workflow, Zhonghao Zhan's Airlock traces where each value came from across 1,832 testbed runs and 161 room runs. Instead of rolling back the whole job, it isolates only the tainted branches. That preserved 68 to 96 percentage points more valid work than a full rollback.<sup><a href="#fn10">10</a></sup></p>
+<p>Summarizing old context can drop safety constraints. Merging memories can strip out who authorized a value. And rolling back a step can leave stale state sitting in the cache.<sup><a href="#fn8">8</a></sup></p>
+
+<p>Across 240 fault-injection runs, hash-chained transfer logs caught those boundary corruptions at microsecond overhead, spotting errors that ordinary tool logs missed.<sup><a href="#fn8">8</a></sup></p>
+
+<p>Multi-agent delegation widens that exposure. Bravish Ghosh tested two common local handoff protocols, Model Context Protocol and Agent2Agent, across a 926-message run. Plain messages accepted all 712 falsified claims. Adding one-millisecond offline proof receipts blocked 98.6 percent of them.<sup><a href="#fn9">9</a></sup></p>
+
+<p>When bad state still slips into a workflow, Zhonghao Zhan's Airlock avoids scrapping the whole job. It traces where each value came from and isolates only the tainted branches.</p>
+
+<p>Researchers tested that selective containment across 1,832 testbed runs and 161 room runs. It preserved 68 to 96 percentage points more valid work than a full rollback.<sup><a href="#fn10">10</a></sup></p>
 
 <h2>False alarms at sea and the technician override dilemma</h2>
 
-<p>Bench proofs still face harsh limits outside clean laboratories. SensorGuard-RV secures a 100-megahertz RISC-V bus, yet industrial hulls and clinics still rely on legacy serial lines that lack cryptographic pins, and Fu and Xu's analog spoofing floor remains unsolved in software.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup> Both Ghosh's offline proof receipts and Zhan's Airlock were evaluated under scripted fault injections rather than multi-month salt-air wear.<sup><a href="#fn9">9</a>,<a href="#fn10">10</a></sup></p>
+<p>Bench proofs still hit hard limits outside clean labs. SensorGuard-RV secures a 100-megahertz RISC-V bus, yet most industrial hulls and clinics still run legacy serial lines without cryptographic pins. Fu and Xu's analog spoofing floor also remains unsolved in software.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup></p>
 
-<p>Tether's 4 percent false-positive rate raises an equally sharp human question at three in the morning in heavy seas.<sup><a href="#fn7">7</a></sup> Blocking one valid diagnostic script in twenty-five collides with Lisanne Bainbridge's automation irony, where routine machine assistance causes manual deskilling right when an operator must intervene. Offline proof gates free field crews from cloud monopolies, yet balancing mathematical execution locks against a technician's break-glass judgment remains an open design tension.</p>
+<p>The workflow defenses face a similar field gap. Both Ghosh's offline proof receipts and Zhan's Airlock were tested under scripted fault injections, not multi-month salt-air wear.<sup><a href="#fn9">9</a>,<a href="#fn10">10</a></sup></p>
+
+<p>Tether's 4 percent false-positive rate raises an equally sharp human question at three in the morning in heavy seas.<sup><a href="#fn7">7</a></sup> That means blocking one valid diagnostic script in twenty-five. It collides with Lisanne Bainbridge's automation irony: when machines handle routine work, human skills dull right before an operator has to step in.</p>
+
+<p>Offline proof gates free field crews from cloud monopolies. Still, balancing strict execution locks against a technician's break-glass judgment remains an open design tension.</p>
 
 <p class="muted">Related essays: see <a href="/blog/why-shared-ai-servers-leak-across-tenants/">shared AI server leaks across tenants</a> and <a href="/blog/why-your-ai-workspace-should-not-belong-to-the-model-vendor/">keeping your AI workspace independent of model vendors</a>. Read more on <a href="/blog/why-real-photos-in-the-wrong-order-still-fool-an-ai-assistant/">out-of-order photos in AI assistants</a> and <a href="/blog/why-faster-code-still-waits-on-the-test-bench/">why faster code still waits on the test bench</a>.</p>
 
