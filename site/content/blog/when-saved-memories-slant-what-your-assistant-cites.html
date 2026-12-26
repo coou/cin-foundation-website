@@ -28,13 +28,17 @@ lede: One short saved note inside an AI search assistant's user profile can shif
 
 <p>Xinyu Zhang and Weiwei Sun studied what happens when a multi-session agent can only pull a handful of stored notes into its short working memory. In their system, AgentMemRec, the assistant picks that shortlist the way a recommender ranks items, an approach researchers call budgeted slate recommendation.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Without making any extra language-model calls at lookup time, their ranker beat A-Mem, HippoRAG 2, DynamicRAG, and T-Mem by 10 to 31 points on the LongMemEval benchmark while running 3.2 times cheaper.<sup><a href="#fn3">3</a></sup> Still, a tight shortlist has a catch: if one strong personal opinion gets pulled in early, it crowds out neutral context.<sup><a href="#fn3">3</a></sup></p>
+<p>Their ranker needed no extra language-model calls at lookup time, and it ran 3.2 times cheaper than competing approaches. On the LongMemEval benchmark, it beat A-Mem, HippoRAG 2, DynamicRAG, and T-Mem by 10 to 31 points.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Richer user histories can amplify unasked steering. Jiajun Chen, Xinyue Chen, Yicheng Jiang, and Hua Shen tested whether personal agents distinguish agreed plans from casual remarks or narrow household preferences.<sup><a href="#fn4">4</a></sup> Fuller profile histories actually increased execution of actions the user never endorsed, because memory stores treated offhand comments as standing instructions.<sup><a href="#fn4">4</a></sup> When an assistant lets a casual summer remark steer an autumn ballot lookup, it acts in security terms as a confused deputy.<sup><a href="#fn4">4</a></sup></p>
+<p>Still, a tight shortlist has a catch. If one strong personal opinion gets pulled in early, it crowds out neutral context.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Richer user histories can make unasked steering worse. Jiajun Chen, Xinyue Chen, Yicheng Jiang, and Hua Shen tested whether personal agents can tell agreed plans apart from casual remarks or narrow household preferences.<sup><a href="#fn4">4</a></sup></p>
+
+<p>When profile histories grew fuller, agents actually took more actions the user had never endorsed, because memory stores treated offhand comments like standing instructions.<sup><a href="#fn4">4</a></sup> In security terms, an assistant that lets a casual summer remark steer an autumn ballot lookup is acting as a confused deputy: a helper tricked into misusing the authority it holds.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Context compaction weakens operating rules further.</p>
 
-<p>Yiwei Zha, Qingyu Meng, Herbert Bos, and Min Chen built ARCBench to test rule adherence after long chat histories are summarized to fit context windows.<sup><a href="#fn5">5</a></sup> Compaction passes rarely deleted an explicit rule outright.<sup><a href="#fn5">5</a></sup> Even when the rule survived inside the summary text, compacted trajectories violated it more than twice as often as full-history runs, and targeted prompt injection during summarization more than doubled violations again.<sup><a href="#fn5">5</a></sup></p>
+<p>Yiwei Zha, Qingyu Meng, Herbert Bos, and Min Chen built ARCBench to test rule adherence after long chat histories are summarized to fit context windows.<sup><a href="#fn5">5</a></sup> Compaction passes rarely deleted an explicit rule outright.<sup><a href="#fn5">5</a></sup> Even when the rule survived inside the summary text, the shortened chats broke it more than twice as often as full-history runs. When someone slipped a hidden instruction (a targeted prompt injection) into the text being summarized, violations more than doubled again.<sup><a href="#fn5">5</a></sup></p>
 
 <h2>Personal convenience against unslanted lookup</h2>
 
@@ -46,7 +50,7 @@ lede: One short saved note inside an AI search assistant's user profile can shif
 
 <h2>Upstream search priors and longitudinal drift</h2>
 
-<p>Stripping local profile notes still leaves clear methodological blind spots. Hagar's TRACE audit freezes single-turn English queries on the 2026 midterms, leaving multi-month belief drift and non-English news unmeasured.<sup><a href="#fn1">1</a></sup> Live search APIs and base model weights also embed their own ranking priors, creating information asymmetry and vendor lock-in before any user memory loads.</p>
+<p>Stripping local profile notes still leaves clear methodological blind spots. Hagar's TRACE audit freezes single-turn English queries on the 2026 midterms, leaving multi-month belief drift and non-English news unmeasured.<sup><a href="#fn1">1</a></sup> Even before any user memory loads, live search APIs and base model weights carry their own built-in ranking habits. That leaves readers knowing far less than the platforms they rely on, and harder to leave them (information asymmetry and vendor lock-in).</p>
 
 <p>Compaction vulnerabilities remain unsettled too. A web article fetched during a search can carry hidden instructions (an indirect prompt injection) that poison nightly memory summaries.<sup><a href="#fn5">5</a></sup> Without strict tracking that separates untrusted web text from your own stored notes, attackers can overwrite the scope tags that tell an assistant which memories apply where.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
 
