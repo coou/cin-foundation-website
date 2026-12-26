@@ -2409,7 +2409,7 @@
       if (locOut) locOut.textContent = locPct + "%";
 
       contInput.setAttribute("aria-valuetext", contPct + " percent hardware camera sequence continuity authentication");
-      maskInput.setAttribute("aria-valuetext", maskPct + " percent wearable video privacy masking and spoken recall grounding");
+      maskInput.setAttribute("aria-valuetext", maskPct + " percent zero-raw-egress boundary lease and spoken recall grounding");
       selInput.setAttribute("aria-valuetext", selPct + " percent selective preference forgetting and round-trip check coverage");
       locInput.setAttribute("aria-valuetext", locPct + " percent local single-household boundary and calm checkpoint batching");
 
@@ -2548,10 +2548,10 @@
       if (statusText) {
         if (totalFaults === 0 && leakedBytes === 0) {
           statusText.textContent =
-            "Camera sequence seals, privacy masking, selective preference updates, and local calm checkpoints keep " +
+            "Camera sequence seals, zero-raw-egress boundary leases, selective preference updates, and local calm checkpoints keep " +
             fmt1(safePct) + "% of 3,200 runs safe with 0 uncontained faults (" +
             abstentionHolds + " unrecorded spoken recalls held and " +
-            calmResumptions + " calm review resumptions). Private vault leaks stay at 0 B across all " +
+            calmResumptions + " calm review resumptions). Private vault leaks stay at 0 B for all " +
             targetMembers + " cooperative members.";
         } else if (s >= 0.8 && l < 0.5) {
           statusText.textContent =
@@ -2560,7 +2560,7 @@
             montageHijacks + " photo-montage hijacks (" + fmt1(safePct) + "% safe, " + targetMembers + " of 24 members adopting).";
         } else if (m84 >= 0.8 && c < 0.5 && s < 0.5) {
           statusText.textContent =
-            "Wearable privacy masks and grounded spoken recall cut camera leaks to " +
+            "Local masking and grounded spoken recall cut camera leaks to " +
             leakedKb.toLocaleString("en-US") + " KB and hold " + abstentionHolds +
             " unrecorded notes, yet re-ordered real photo montages (" + montageHijacks +
             " hijacks) and uniform history wipes leave " + totalFaults.toLocaleString("en-US") + " faults (" +
@@ -2859,7 +2859,7 @@
           statusText.textContent =
             "Isolated DRAM banks, host secrets, synchronous policy logs, and coalition stops keep " +
             fmt1(safePct) + "% of 3,200 runs safe (" + safeHolds +
-            " held). Zero uncontained faults occur, $12,056 enters the commons reserve, and private leaks stay at 0 B across " +
+            " held). Zero uncontained faults occur, 12,056 reserve credits enter the commons pool, and private leaks stay at 0 B for all " +
             targetMembers + " members.";
         } else if (p >= 0.8 && (d < 0.5 || c < 0.5)) {
           statusText.textContent =
@@ -3167,8 +3167,8 @@
       if (statusText) {
         if (totalFaults === 0 && leakedBytes === 0) {
           statusText.textContent =
-            "Chip-key gateways, confirmed broker facts, exact-math GPU quorums, and first-turn speaker hashes keep " +
-            fmt1(safePct) + "% of 3,200 runs safe with 0 B leaked and $0 extracted rent. Honest trade-offs total " +
+            "Hardware-key gateways, confirmed broker facts, exact-integer GPU quorums, and first-turn speaker hashes keep " +
+            fmt1(safePct) + "% of 3,200 runs safe with 0 B leaked and 0 extracted rent units. Honest trade-offs total " +
             totalHolds + " pauses: " + emgPauses + " muscle-fatigue calibrations (4.06%), " +
             brokerPauses + " missing-fact confirmations (5.69%), " + unisonHolds +
             " sub-quorum outage holds (2.44%) at " + unisonMultStr + "x latency, and " +
@@ -3177,19 +3177,19 @@
           statusText.textContent =
             "Confirmed household facts, OS-locked switches, 3.3 ms symbolic screen shields, and exact-integer GPU quorums seal private leaks (0 B) at " +
             unisonMultStr + "x latency (" + totalHolds + " pauses), yet unpinned meeting summaries leave " +
-            totalFaults.toLocaleString("en-US") + " credit or cross-agency escapes ($" +
-            extractedRent.toLocaleString("en-US") + " rent).";
+            totalFaults.toLocaleString("en-US") + " credit or cross-agency escapes (" +
+            extractedRent.toLocaleString("en-US") + " rent units).";
         } else if (s >= 0.8 && b < 0.5) {
           statusText.textContent =
-            "Chip-key sensor gateways (0.32 ms) and open capture notices block cloned keys and pause " +
+            "Hardware-key sensor gateways (0.32 ms) and open capture beacons block cloned keys and pause " +
             emgPauses + " fatigued wearable commands (4.16%), yet guessed broker quotes, self-edited gates, and unpinned meeting summaries leave " +
             totalFaults.toLocaleString("en-US") + " faults and " + leakedKb.toLocaleString("en-US") + " KB leaked.";
         } else {
           statusText.textContent =
             "Software gateway keys, guessed insurance answers, self-edited safety gates, and free-text meeting summaries suffer " +
             totalFaults.toLocaleString("en-US") + " uncontained hazards, leak " +
-            leakedKb.toLocaleString("en-US") + " KB, and lose $" +
-            extractedRent.toLocaleString("en-US") + " in extracted rent across 3,200 runs.";
+            leakedKb.toLocaleString("en-US") + " KB, and lose " +
+            extractedRent.toLocaleString("en-US") + " rent units across 3,200 runs.";
         }
       }
 
@@ -3305,7 +3305,7 @@
       montage: {
         num: 8,
         panelId: "sim-panel-montage",
-        desc: "Camera sequence seals, wearable privacy masks, grounded recall, and selective preference updates."
+        desc: "Camera sequence seals, zero-raw-egress boundary leases, grounded recall, and selective preference updates."
       },
       pdp: {
         num: 9,
@@ -3356,7 +3356,7 @@
       if (statusEl) {
         statusEl.textContent =
           safeView === "all"
-            ? "Showing all " + scenarioCount + " multi-agent wind tunnels. Pick any scenario above to focus on one model at a time."
+            ? "Showing all " + scenarioCount + " wind-tunnel panels. Pick any scenario above to focus on one model at a time."
             : "Focused on Scenario " + scenarioMeta[safeView].num + " of " + scenarioCount + ": " + scenarioMeta[safeView].desc;
       }
 
