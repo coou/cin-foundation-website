@@ -18,13 +18,17 @@ lede: Cryptographic signatures stop helper agents from altering rules in transit
 
 <h2>Signed checklists and the confused deputy trap</h2>
 
-<p>Delegating a multi-step task to an AI orchestrator that spawns helper agents creates a principal-agent problem under asymmetric information. Human callers cannot inspect every compressed summary passed from one sub-agent to the next. Attaching a cryptographic signature to extracted user requirements looks like a clean fix, and in transit it holds firm.</p>
+<p>When you hand a multi-step task to a lead AI agent that spawns helper agents, you quickly lose track of what gets passed along. You cannot read every shorthand summary traveling from one helper to the next. Economists call that a principal-agent problem under asymmetric information: the helper sees what it actually received, and you do not.</p>
 
-<p>Xiaobo Chen and colleagues evaluated 1,440 multi-agent trajectories across five attack vectors and found that unsigned summaries permitted unsafe commits in 79 percent of tampered runs.<sup><a href="#fn1">1</a></sup> Once the orchestrator pinned exact user quotes into an HMAC-signed manifest verified by deterministic code predicates, in-transit tampering fell to zero and overall unsafe commits dropped from 69.4 percent to 9.0 percent.<sup><a href="#fn1">1</a></sup></p>
+<p>Attaching a cryptographic signature to your extracted rules looks like a clean fix. Once sealed, no helper can rewrite those rules in transit.</p>
+
+<p>Xiaobo Chen and colleagues tested this across 1,440 multi-agent runs and five attack styles. With unsigned summaries, tampered runs led to unsafe actions 79 percent of the time.<sup><a href="#fn1">1</a></sup> Then the team had the lead agent pin exact user quotes into a tamper-evident checklist (an HMAC-signed manifest) and check each step with rigid code rules rather than guesswork. In-transit tampering fell to zero, and overall unsafe actions dropped from 69.4 percent to 9.0 percent.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Why did that defense fail whenever one hostile line entered working memory <em>before</em> the manifest was signed? In systems security, this is a confused deputy failure driven by indirect prompt injection.<sup><a href="#fn1">1</a></sup> An authorized process reads untrusted outside text into the same context window as user commands and stamps its own cryptographic signature onto an injected rule.</p>
 
-<p>Scaling up model capacity made pre-signing injection worse. The largest frontier model tested recorded a three-quarters signed-violation rate after a single pre-sign payload, roughly double the rate of an eight-billion-parameter open-weight model (see Panel A below).<sup><a href="#fn1">1</a></sup> Stronger instruction followers obey polluted context more faithfully, and using an LLM judge at merge gates flagged half of benign runs as false positives compared with deterministic code checks.<sup><a href="#fn1">1</a></sup></p>
+<p>Scaling up model size made pre-signing injection worse. After a single hostile line slipped in early, the largest frontier model tested signed off on violated rules three-quarters of the time, roughly double the rate of an eight-billion-parameter open-weight model (see Panel A below).<sup><a href="#fn1">1</a></sup></p>
+
+<p>Stronger models follow instructions better, which means they obey poisoned text more faithfully. Meanwhile, asking a second language model to police the merge gate created its own headache: it flagged half of harmless runs as false positives, far worse than deterministic code checks.<sup><a href="#fn1">1</a></sup></p>
 
 <figure class="explainer" id="ex-handoff-extraction-airlock">
   <style>
@@ -162,9 +166,9 @@ lede: Cryptographic signatures stop helper agents from altering rules in transit
 
 <h2>Prompt drift, blind tool dispatch, and fault cascades</h2>
 
-<p>Even when an orchestrator seals a clean checklist first, holding multi-step procedures inside conversational memory degrades over long horizons. Across a 200-account procedural benchmark, Yutao Sun and colleagues showed that repeating prompt reminders completed only 48 accounts cleanly.<sup><a href="#fn2">2</a></sup> Moving step sequencing into an executable host state machine lifted a compact model to 139 clean accounts at 38 percent of a frontier model's compute cost.<sup><a href="#fn2">2</a></sup></p>
+<p>Even when an orchestrator seals a clean checklist first, keeping multi-step procedures inside chat memory gets unreliable over long runs. Across a 200-account procedural benchmark, Yutao Sun and colleagues showed that repeating prompt reminders completed only 48 accounts cleanly.<sup><a href="#fn2">2</a></sup> Moving step order out of chat and into an executable host state machine (a strict checklist program run by ordinary software) lifted a compact model to 139 clean accounts at 38 percent of a frontier model's compute cost.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Dispatching tools without checking live endpoint health opens a second operational gap. Manu Agrawal and Shrey Nagpal passed a verified host-telemetry snapshot to the planner before tool selection while keeping final dispatch control in deterministic host code.<sup><a href="#fn3">3</a></sup> First-try dispatch success climbed from 69.4 percent to 95.8 percent across 216 runs while policy regret fell by 96.9 percent.<sup><a href="#fn3">3</a></sup></p>
+<p>Calling tools without first checking whether they are healthy opens a second gap. Manu Agrawal and Shrey Nagpal handed the planner a verified snapshot of live host telemetry before it picked a tool, while keeping final launch control in ordinary host code.<sup><a href="#fn3">3</a></sup> First-try dispatch success climbed from 69.4 percent to 95.8 percent across 216 runs, while policy regret (the gap between what the agent picked and the best available action) fell by 96.9 percent.<sup><a href="#fn3">3</a></sup></p>
 
 <p>What happens when one sub-agent branch still fails or gets hijacked mid-run? Zhonghao Zhan and colleagues evaluated 1,832 testbed trials alongside 161 smart-home device workflows.<sup><a href="#fn4">4</a></sup> Conventional multi-agent harnesses either blocked at most one-third of downstream cascades or aborted the whole job, discarding 84 percent of valid parallel work.<sup><a href="#fn4">4</a></sup></p>
 
@@ -172,7 +176,7 @@ lede: Cryptographic signatures stop helper agents from altering rules in transit
 
 <p>Taken together, those four audits point toward an explicit instruction hierarchy enforced by deterministic host software. Rule extraction has to run inside an isolated pass over the user's clean prompt before any retrieval tool opens external inbox messages, repository issues, or web pages.<sup><a href="#fn1">1</a></sup> Once sealed, requirements are checked at merge time by small code predicates rather than a second language model guessing whether a summary drifted.<sup><a href="#fn1">1</a></sup></p>
 
-<p>During execution, external finite-state controllers and verified telemetry snapshots keep sub-agents inside valid step order and healthy endpoints without relying on chat reminders.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup> Meanwhile, online taint tracking records causal data-flow edges across sub-agent messages inside a provenance graph.<sup><a href="#fn4">4</a></sup></p>
+<p>During execution, external finite-state controllers and verified telemetry snapshots keep helper agents in valid step order on healthy endpoints, without relying on chat reminders.<sup><a href="#fn2">2</a>,<a href="#fn3">3</a></sup> Meanwhile, online taint tracking logs which helper passed which piece of data to whom, building a live family tree of outputs called a provenance graph.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Selective containment beats full-pipeline rollbacks.</p>
 
@@ -184,7 +188,9 @@ lede: Cryptographic signatures stop helper agents from altering rules in transit
 
 <p>Specification cost limits finite-state guards as well. Deterministic merge predicates and executable state machines work cleanly on structured account or DevOps schemas, yet synthesizing sound formal guards automatically from open-ended natural-language errands remains unsolved.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
 
-<p>Telemetry and taint boundaries carry blind spots too. Host-health awareness assumes remote tool servers report honest status rather than spoofed availability, and message-level provenance graphs miss covert timing or shared-storage side effects across parallel workers.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup> As people delegate longer tasks across agent teams, protecting human agency turns less on transit cryptography and more on surfacing ambiguous intent early. You can inspect these multi-agent handoff trade-offs in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+<p>Telemetry and taint boundaries carry blind spots too. Host-health awareness assumes remote tool servers report honest status rather than spoofed availability, and message-level provenance graphs miss covert timing or shared-storage side effects across parallel workers.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
+
+<p>As people delegate longer tasks across agent teams, protecting human agency depends less on transit cryptography and more on surfacing ambiguous intent early. You can inspect these multi-agent handoff trade-offs in <a href="/labs/protocol-inspector/">Protocol Inspector</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
 <p class="muted"><strong>Related reading:</strong> <a href="/blog/why-tuning-an-ai-models-mood-is-not-a-safety-switch/">Why tuning an AI model's mood is not a safety switch</a>. <a href="/blog/when-an-agent-forgets-who-said-what/">When an agent forgets who said what</a>. <a href="/blog/power-on-loan-not-owned/">Power on loan, not owned</a>. <a href="/blog/why-a-signed-sensor-can-still-be-fooled/">Why a signed sensor can still be fooled</a>. <a href="/labs/observatory/">Observatory</a>.</p>
 
