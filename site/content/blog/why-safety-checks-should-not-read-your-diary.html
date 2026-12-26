@@ -16,7 +16,9 @@ lede: Third-party safety guardrails become plaintext surveillance whenever an ex
 
 <p>Every safety check feeds a live third-party log.</p>
 
-<p>System-prompt redaction fails to stop that leakage. In 2023, Niloofar Mireshghallah and Yejin Choi's group built ConfAIde to test what Helen Nissenbaum calls contextual integrity.<sup><a href="#fn1">1</a></sup> That principle defines privacy as keeping personal facts inside the relationship and purpose for which they were shared.<sup><a href="#fn1">1</a></sup> GPT-4 and ChatGPT still leaked private facts in 39 percent and 57 percent of scenarios where human evaluators stayed silent, even when prompted explicitly to reason step by step about privacy.<sup><a href="#fn1">1</a></sup></p>
+<p>System-prompt redaction fails to stop that leakage. In 2023, Niloofar Mireshghallah and Yejin Choi's group built ConfAIde to test what Helen Nissenbaum calls contextual integrity.<sup><a href="#fn1">1</a></sup> That principle defines privacy as keeping personal facts inside the relationship and purpose for which they were shared.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Even when told to reason step by step about privacy, the models still spilled secrets. GPT-4 leaked private facts in 39 percent of scenarios where human evaluators stayed silent, and ChatGPT leaked them in 57 percent.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Targeted adversarial prompts break in-context boundaries even faster. When Eugene Bagdasarian and colleagues tested single-query context hijacking on Gemini Ultra in 2024, protection of off-task user facts dropped from 94 percent to 45 percent.<sup><a href="#fn2">2</a></sup> Containment returned to 97 percent only after a separate AirGapAgent filter minimized sensitive notes outside the primary conversation loop.<sup><a href="#fn2">2</a></sup></p>
 
@@ -26,25 +28,31 @@ lede: Third-party safety guardrails become plaintext surveillance whenever an ex
 
 <p>How can an independent safety auditor flag a risky tool call before execution without reading raw user files? Applied cryptography offers a narrow inspection channel.</p>
 
-<p>In October 2026, Yixiang Luo and Jiqiang Liu's team built SealCall so remote safety monitors never inspect plain text.<sup><a href="#fn3">3</a></sup> Before an assistant triggers an external tool, a small client module encodes the candidate action into a compact feature vector and encrypts it locally under CKKS homomorphic encryption.<sup><a href="#fn3">3</a></sup> The remote auditor scores that ciphertext against known hazard patterns and returns an encrypted verdict without reading a single word.<sup><a href="#fn3">3</a></sup></p>
+<p>In October 2026, Yixiang Luo and Jiqiang Liu's team built SealCall so remote safety monitors never inspect plain text.<sup><a href="#fn3">3</a></sup> Before an assistant triggers an external tool, a small client module converts the candidate action into a compact list of numbers. It then locks that vector on your device using CKKS homomorphic encryption, a method that allows math to run directly on encrypted data.<sup><a href="#fn3">3</a></sup> The remote auditor scores that locked input against known hazard patterns and sends back an encrypted verdict without reading a single word.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Evaluated across 1,252 public binary tool-call cases, SealCall reached a 0.840 mean harmonic precision-recall score at 0.176 seconds per check.<sup><a href="#fn3">3</a></sup> Its encrypted verdicts matched its plaintext classifier on every run.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Pause over that 0.840 harmonic score.</p>
 
-<p>Even when encrypted arithmetic matches plaintext scoring, a learned classifier still misjudges roughly one in six difficult edge cases. Under Goodhart's law, relying on a statistical score alone invites reward hacking once attackers probe the decision boundary, while routing uncertain calls into constant user pop-ups fails human-factors tests. Across 25 million browser warnings, Devdatta Akhawe and Adrienne Porter Felt found that users clicked straight past 70.2 percent of Chrome SSL alerts.<sup><a href="#fn7">7</a></sup></p>
+<p>Even when encrypted arithmetic matches plaintext scoring, a learned classifier still misjudges roughly one in six difficult edge cases. Under Goodhart's law, relying on a single statistical score invites attackers to probe and game its cutoff.</p>
 
-<p>Encrypted scoring therefore works best as an early filter paired with deterministic local enforcement. Edoardo Debenedetti's 2025 CaMeL runtime solved 77 percent of AgentDojo tasks securely by enforcing taint tracking and an explicit instruction hierarchy that keeps untrusted file text out of control commands.<sup><a href="#fn6">6</a></sup> At the network socket, replacing broad login cookies with short-lived capability leases, modeled on Jack Dennis and Earl Van Horn's 1966 design of narrow, single-target permissions, drops unauthorized calls locally.<sup><a href="#fn7">7</a></sup></p>
+<p>Routing uncertain calls to constant user pop-ups does not rescue that design either. Across 25 million browser warnings, Devdatta Akhawe and Adrienne Porter Felt found that users clicked straight past 70.2 percent of Chrome SSL alerts.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Encrypted scoring therefore works best as an early filter paired with hard local rules. In 2025, Edoardo Debenedetti's CaMeL runtime solved 77 percent of AgentDojo tasks securely by tracking where data comes from and keeping untrusted file text separate from control commands.<sup><a href="#fn6">6</a></sup></p>
+
+<p>At the network boundary, broad login cookies should also give way to short-lived capability leases. Modeled on Jack Dennis and Earl Van Horn's 1966 design for narrow, single-target permissions, these leases drop unauthorized calls locally before they ever leave the device.<sup><a href="#fn7">7</a></sup></p>
 
 <h2>Receiver-attested receipts and durable disk latency</h2>
 
 <p>Pre-execution filters still leave a second audit gap once a tool call runs: who writes the permanent record? Most agent toolkits allow the agent runtime or its cloud host to log its own trace. In economics, self-auditing creates a sharp principal-agent conflict with severe moral hazard, because a compromised or faulty host can omit failed calls after the fact.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Juan Figuera's June 2026 Sello protocol moves attestation to the receiving service.<sup><a href="#fn4">4</a></sup> When an external endpoint processes a call, that receiver signs an observation receipt and encrypts it to the user's key with HPKE.<sup><a href="#fn4">4</a></sup> It then posts the digest on a witness-cosigned Merkle tree log.<sup><a href="#fn4">4</a></sup></p>
+<p>Juan Figuera's June 2026 Sello protocol moves attestation to the receiving service.<sup><a href="#fn4">4</a></sup> When an external endpoint processes a call, it signs an observation receipt and locks it to the user's key with HPKE encryption.<sup><a href="#fn4">4</a></sup> It then posts a cryptographic fingerprint of that receipt to a witness-cosigned Merkle tree log, a public ledger that makes silent tampering obvious.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Owners can verify a tamper-evident history without trusting the agent's self-report. Related verification designs appear in <a href="/blog/why-an-ai-agent-will-not-audit-itself/">why an AI agent will not audit itself</a> and <a href="/blog/proving-one-fact-without-handing-over-the-rest/">proving one fact without handing over the rest</a>.</p>
 
-<p>Crash-durable audit evidence also imposes a physical storage latency that RAM buffers conceal. Testing Ed25519 policy receipts in RuntimeGuard-AI on a four-thread Apple M4 Pro with 2,048-byte prompts, Neeraj Kumar Singh Beshane recorded 27,193 requests per second at a 141.9-microsecond median wait in memory.<sup><a href="#fn5">5</a></sup> Requiring full per-record disk sync reduced throughput to roughly 242 requests per second with a 16.0-millisecond median wait, sealing 100,000 records in 97.0 milliseconds.<sup><a href="#fn5">5</a></sup></p>
+<p>Making audit records survive a crash also runs into physical disk limits that fast memory hides. In RuntimeGuard-AI, Neeraj Kumar Singh Beshane benchmarked Ed25519 policy receipts on a four-thread Apple M4 Pro using 2,048-byte prompts. Kept in memory alone, the system handled 27,193 requests per second with a 141.9-microsecond median wait.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Forcing a full disk sync for every record changed the picture sharply. Throughput fell to roughly 242 requests per second, and the median wait jumped to 16.0 milliseconds. Sealing a batch of 100,000 records took 97.0 milliseconds.<sup><a href="#fn5">5</a></sup></p>
 
 <h2>Encoder trust, receipt suppression, and open audit tensions</h2>
 
