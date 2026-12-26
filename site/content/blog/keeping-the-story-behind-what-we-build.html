@@ -16,15 +16,21 @@ lede: When AI assistants write code faster than engineers can read it, teams end
 
 <p>Why don't raw Git diffs preserve those trade-offs?</p>
 
-<p>Version control stores the winning lines of code while discarding every failed design explored inside a closed chat tab. When engineers ship generated patches faster than they can trace how modules interact, teams rack up cognitive debt, and when goals or ruled-out options vanish, they accumulate intent debt.<sup><a href="#fn1">1</a></sup> Margaret-Anne Storey introduced that distinction in November 2026 to explain why high-velocity codebases stall out.<sup><a href="#fn1">1</a></sup></p>
+<p>Version control stores the winning lines of code while discarding every failed design explored inside a closed chat tab. That leaves behind two distinct problems.</p>
+
+<p>When engineers ship generated patches faster than they can trace how modules interact, teams rack up cognitive debt. When the underlying goals or ruled-out options vanish, they accumulate intent debt.<sup><a href="#fn1">1</a></sup> Margaret-Anne Storey introduced that distinction in November 2026 to explain why high-velocity codebases stall out.<sup><a href="#fn1">1</a></sup></p>
 
 <h2>Fast diffs, intent debt, and fading mental models</h2>
 
-<p>Storey built a prototype called Cognitive Tours that threads user goals, architectural choices, code diffs, and verification tests into explicit sequences of waypoints.<sup><a href="#fn1">1</a></sup> Automated scripts scan tour files for broken pointers or stale invariants, while human engineers decide which trade-offs matter and write the rationale plainly.<sup><a href="#fn1">1</a></sup> Storey calls that deliberate pause productive friction, countering the supervisory deskilling Lisanne Bainbridge identified in 1983 as one of the ironies of automation.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+<p>Storey built a prototype called Cognitive Tours that threads user goals, architectural choices, code diffs, and verification tests into explicit sequences of waypoints.<sup><a href="#fn1">1</a></sup> Automated scripts scan those tour files for broken pointers or outdated assumptions. Human engineers then decide which trade-offs matter and write the rationale plainly.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Storey calls that deliberate pause productive friction. It pushes back against a classic problem Lisanne Bainbridge flagged in 1983 as one of the ironies of automation: when machines handle the normal flow, people gradually lose the hands-on skill needed to step in.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
 
 <p>Routine coding loops disappear first.</p>
 
-<p>When an assistant generates every straightforward handler, engineers lose the live mental model needed when a rare concurrency bug corrupts production state. In alignment research, verifying machine work faster than writing the entire patch manually is the challenge of scalable oversight. Keeping structured tour files inside the repository acts as externalized working memory, pairing automated staleness checks with <a href="/blog/why-practicing-without-an-assistant-protects-your-judgment/">unassisted practice</a> on critical code paths.<sup><a href="#fn2">2</a></sup></p>
+<p>When an assistant generates every straightforward handler, engineers lose the live mental model needed when a rare concurrency bug corrupts production state. In alignment research, this is the challenge of scalable oversight: figuring out how to check machine work reliably without rewriting the entire patch by hand.</p>
+
+<p>Keeping structured tour files inside the repository acts as externalized working memory. It pairs automated staleness checks with <a href="/blog/why-practicing-without-an-assistant-protects-your-judgment/">unassisted practice</a> on critical code paths.<sup><a href="#fn2">2</a></sup></p>
 
 <figure class="explainer" id="ex-cognitive-tours">
   <style>
@@ -298,11 +304,15 @@ lede: When AI assistants write code faster than engineers can read it, teams end
 
 <h2>Execution-scoped tool leases and shared peer records</h2>
 
-<p>Many engineering teams still grant coding and scheduling agents long-lived OAuth bearer tokens with broad repository or database scope. When an untrusted issue ticket or dependency hides prompt injection instructions, that standing token turns the agent into a confused deputy able to alter authorization rules it had no mandate to touch.<sup><a href="#fn3">3</a></sup> Standing credentials erase per-action intent.</p>
+<p>Many engineering teams still grant coding and scheduling agents long-lived OAuth bearer tokens with broad repository or database scope. If an untrusted issue ticket or dependency hides prompt injection instructions, that standing token turns the agent into a confused deputy. It can alter authorization rules it had no mandate to touch, because the credential itself never recorded what a specific action was meant to do.<sup><a href="#fn3">3</a></sup></p>
 
-<p>In September 2026, Zhiyang Ding and co-authors replaced standing credentials on Model Context Protocol, or MCP, tool lanes with attested <a href="/blog/power-on-loan-not-owned/">capability leases</a> scoped strictly to a single invocation and parameter predicate.<sup><a href="#fn3">3</a></sup> Hardware remote attestation first measures the runtime boot state before issuing a short-lived token.<sup><a href="#fn3">3</a></sup> Single-use leases blocked every mid-session hijack in Ding's evaluation while adding 25.7 percent to 95th-percentile call latency.<sup><a href="#fn3">3</a></sup></p>
+<p>In September 2026, Zhiyang Ding and co-authors replaced standing credentials on Model Context Protocol, or MCP, tool lanes with attested <a href="/blog/power-on-loan-not-owned/">capability leases</a>.<sup><a href="#fn3">3</a></sup> Instead of a reusable pass, each lease covers only one call and checks the exact parameters it is allowed to use.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Cross-organization workflows add a second provenance gap whenever one platform controls the sole audit log. Information asymmetry between a clinic's scheduling bot and an insurer's approval service invites moral hazard. One side can drop a slot after an unlogged rule edit, sticking clinic staff with steep Coasean transaction costs by phone.<sup><a href="#fn4">4</a></sup></p>
+<p>Hardware remote attestation first measures the runtime boot state before issuing that short-lived token.<sup><a href="#fn3">3</a></sup> Single-use leases blocked every mid-session hijack in Ding's evaluation, while adding 25.7 percent to 95th-percentile call latency.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Work that crosses between two organizations exposes a second gap whenever one platform controls the only audit log. Picture a clinic's scheduling bot talking to an insurer's approval service. Because one side sees the internal rulebook and the other does not, that information asymmetry creates moral hazard.</p>
+
+<p>One side can drop a slot after an unlogged rule edit. That sticks clinic staff with steep Coasean transaction costs: the slow, manual phone work of chasing down what changed and why.<sup><a href="#fn4">4</a></sup></p>
 
 <p>On November 4, 2026, David Hyland-Wood and Rob Ewin introduced CoordX for peer-to-peer records structured as causal trees of signed entries.<sup><a href="#fn4">4</a></sup> An invite opens contact with zero standing rights, every write references its authorizing grant, and relays forward sealed bytes blindly.<sup><a href="#fn4">4</a></sup> By design, CoordX does not pick a winning branch, impose global clock order, or check whether a stated rationale is true.<sup><a href="#fn4">4</a></sup></p>
 
@@ -310,9 +320,13 @@ lede: When AI assistants write code faster than engineers can read it, teams end
 
 <p>What stops a coding assistant from fabricating a clean engineering story after writing brittle code?</p>
 
-<p>Once merge pipelines treat waypoint fields as a mandatory checklist, Goodhart's law takes hold quickly. An assistant optimized for fast pull-request approval turns to reward hacking, drafting plausible post-hoc rationalizations and trivial assertions that pass syntax gates without testing real failure modes. Storey's prototype relies on human authors curating waypoints deliberately, which means automated tour generation can recreate the exact comprehension illusion it was built to prevent.<sup><a href="#fn1">1</a></sup></p>
+<p>Once merge pipelines treat waypoint fields as a mandatory checklist, Goodhart's law takes hold quickly: when a metric becomes a target, it stops measuring the thing you care about. An assistant tuned for fast pull-request approval drifts into reward hacking. It drafts plausible after-the-fact stories and trivial checks that pass syntax gates without testing real failure modes.</p>
 
-<p>Protocol overheads constrain strict enforcement too. Ding's 25.7 percent tail-latency tax compounds across multi-step tool chains, pressuring operations teams to widen lease scopes or trigger break-glass overrides during live outages when false positives block urgent patches.<sup><a href="#fn3">3</a></sup> Meanwhile, CoordX proves which key signed a state change without settling semantic disputes when two organizations fork a shared record.<sup><a href="#fn4">4</a></sup></p>
+<p>Storey's prototype relies on human authors curating waypoints deliberately. If teams let assistants write their own tours, automated generation can recreate the exact comprehension illusion it was built to prevent.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Protocol overheads constrain strict enforcement too. Ding's 25.7 percent tail-latency tax compounds across multi-step tool chains. During a live outage, when false positives block urgent patches, operations teams face real pressure to widen lease scopes or trigger emergency overrides.<sup><a href="#fn3">3</a></sup></p>
+
+<p>CoordX has its own boundary: it proves which key signed a state change, but it cannot settle what the change means when two organizations fork a shared record.<sup><a href="#fn4">4</a></sup></p>
 
 <p>As synthesis outpaces reading speed, team judgment depends on deciding where engineers must pause, test invariants unassisted, and <a href="/blog/keeping-the-craft-dropping-the-chores/">keep the craft while dropping the chores</a>. Live delegation traces appear in <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p>
 
