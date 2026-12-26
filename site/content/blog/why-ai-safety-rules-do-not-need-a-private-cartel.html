@@ -20,13 +20,17 @@ lede: Competition law stops rival firms from striking private pacts behind close
 
 <p>On <a href="https://www.youtube.com/watch?v=5IbL-Dyb9og&amp;t=410s">The AI Alignment Podcast</a>, policy analysts noted that frontier providers rely on a voluntary thirty-day federal window while <a href="https://www.youtube.com/watch?v=5IbL-Dyb9og&amp;t=1646s">two firms hold over half of frontier compute</a>.<sup><a href="#fn1">1</a></sup> Inside that concentrated market, rival engineering teams hesitate even to <a href="https://www.youtube.com/watch?v=5IbL-Dyb9og&amp;t=3789s">compare notes on lowering failure rates</a>.<sup><a href="#fn1">1</a></sup></p>
 
-<p>In economics, an unenforced voluntary race produces adverse selection, meaning labs that trim pre-release testing ship sooner and capture customers from rivals that pause to fix hazards. It also creates moral hazard because private vendors book commercial upside while hospitals, utilities, and schools absorb the downstream outage costs.</p>
+<p>When a safety pledge is purely voluntary, the market tilts against careful labs. Teams that trim pre-release testing ship sooner and win customers from rivals that pause to fix hazards, a pattern economists call adverse selection.</p>
+
+<p>It also creates moral hazard: private vendors keep the commercial upside while hospitals, utilities, and schools absorb the cost when something breaks.</p>
 
 <p>Self-authored safety pledges bend quickly when a launch deadline approaches.</p>
 
 <p>Researcher Louis Yiven Zhu audited 710 individual safety commitments across twelve consecutive version pairs of frontier AI safety frameworks.<sup><a href="#fn2">2</a></sup> Under a strict coding standard, 64 percent of material edits went unmentioned in developer changelogs, and 75 percent of traced revisions weakened or removed an earlier pledge.<sup><a href="#fn2">2</a></sup> Bringing outside red-teamers into a voluntary review doesn't resolve that principal-agent conflict when the host lab keeps veto power over which evaluations run.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Static leaderboards break down for a related reason known as Goodhart's law. Once a benchmark score becomes a marketing target on a release card, training pipelines fall into reward hacking that lifts test numbers without cutting field failures. At the same time, Cisco president Jeetu Patel reported on <a href="https://www.youtube.com/watch?v=sUk0W9vr7JY&amp;t=0s">MTS</a> that software exploit windows have shrunk to minutes, while <a href="https://www.youtube.com/watch?v=5IbL-Dyb9og&amp;t=3760s">interacting agent groups</a> introduce fast multi-agent coordination risks.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a></sup></p>
+<p>Static leaderboards break down for a related reason known as Goodhart's law. Once a benchmark score becomes a marketing target on a release card, training pipelines chase the test itself. That reward hacking lifts the published number without actually cutting real-world failures.</p>
+
+<p>Meanwhile, real attacks are getting faster. Cisco president Jeetu Patel reported on <a href="https://www.youtube.com/watch?v=sUk0W9vr7JY&amp;t=0s">MTS</a> that software exploit windows have shrunk to minutes, while <a href="https://www.youtube.com/watch?v=5IbL-Dyb9og&amp;t=3760s">interacting agent groups</a> introduce fast multi-agent coordination risks.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a></sup></p>
 
 <h2>Public buyer floors and double-blind testing</h2>
 
@@ -34,7 +38,9 @@ lede: Competition law stops rival firms from striking private pacts behind close
 
 <p>Line-by-line policy diffs close the easiest loophole first. Current European rules treat frontier safety frameworks as public filings under <code>EU AI Act</code> Article 55, yet they omit mandatory change logs.<sup><a href="#fn2">2</a>,<a href="#fn4">4</a></sup></p>
 
-<p>Public buyers can require an itemized diff whenever a threshold changes, paired with double-blind tests inside <code>SEV-SNP</code> and <code>TDX</code> secure enclave processors.<sup><a href="#fn5">5</a></sup> Remote attestation verifies the exact binary under test without leaking proprietary weights to auditors or hidden prompts to vendors.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup></p>
+<p>Public buyers can require an itemized diff whenever a safety threshold changes. To test models fairly without exposing trade secrets, they can pair those diffs with double-blind runs inside sealed hardware enclaves such as <code>SEV-SNP</code> and <code>TDX</code> processors.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Think of an enclave like a locked, tamper-evident test room built directly into the chip. A cryptographic check called remote attestation proves which exact software is running inside, so auditors never see the vendor's proprietary model weights and the vendor never sees the auditor's hidden test prompts.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup></p>
 
 <p>Vulnerability disclosures also work better as a shared public register than as a closed vendor club. Restricting exploit feeds to three or four incumbents raises transaction costs for smaller defenders and protects economic rent.</p>
 
@@ -42,7 +48,9 @@ lede: Competition law stops rival firms from striking private pacts behind close
 
 <p>Pre-release audits still can't catch every dangerous action once an assistant connects to live workplace tools. Scalable oversight at runtime depends on host-level containment that halts forbidden calls at the operating-system boundary.</p>
 
-<p>In benchmark evaluations of the <code>Tether</code> monitor, formally verified system-call policies blocked 100 percent of tested coding-agent attacks with under 5 percent false positives.<sup><a href="#fn7">7</a></sup> Pairing system-call monitors with attested <code>MCP</code> capability leases and control-data flow separation in <code>CaMeL</code> binds each external tool call to an explicit, short-lived scope that expires unless renewed.<sup><a href="#fn8">8</a>,<a href="#fn9">9</a></sup></p>
+<p>In benchmark evaluations of the <code>Tether</code> monitor, formally verified system-call policies blocked 100 percent of tested coding-agent attacks with under 5 percent false positives.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Two complementary layers tighten that boundary even further. Attested <code>MCP</code> capability leases act like expiring visitor badges, giving each external tool call a narrow, short-lived permission that ends unless renewed.<sup><a href="#fn8">8</a></sup> Alongside them, <code>CaMeL</code> separates trusted instructions from untrusted data so stray text cannot steer a tool off course.<sup><a href="#fn9">9</a></sup></p>
 
 <h2>Capture risks and unresolved verification boundaries</h2>
 
@@ -50,7 +58,9 @@ lede: Competition law stops rival firms from striking private pacts behind close
 
 <p>During a <a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2889s">Stanford CS329Z discussion</a>, Andrew Ng warned against aiming licensing fees at <a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2859s">open-weight releases</a>, while Diyi Yang observed that <a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=558s">multi-step agent workflows</a> lack agreed verification recipes.<sup><a href="#fn1">1</a></sup> Tying procurement floors to industrial compute scale avoids saddling small builders with enterprise audit costs. Read <a href="/blog/why-your-ai-workspace-should-not-belong-to-the-model-vendor/">Why your AI workspace should not belong to the model vendor</a>.</p>
 
-<p>Important methodological limits also constrain every tool cited here. Zhu's silent-revision rate varies from 64 percent under strict scoring to 30 percent under lenient rubrics, reminding buyers that policy diff rules need clear materiality definitions.<sup><a href="#fn2">2</a></sup> Secure enclaves remain vulnerable to physical side-channel leaks and microarchitectural bugs, so hardware attestation works best alongside independent software audits rather than blind trust in chip vendors.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup></p>
+<p>Every tool cited here also comes with real limits. Zhu's silent-revision rate shifts from 64 percent under strict scoring to 30 percent under lenient rubrics, which shows that policy diff rules need clear standards for what counts as a meaningful change.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Secure enclaves are not bulletproof either. Physical side-channel leaks and subtle chip bugs still happen, so hardware checks work best alongside independent software audits rather than blind trust in chipmakers.<sup><a href="#fn5">5</a>,<a href="#fn6">6</a></sup></p>
 
 <p>On <a href="https://www.youtube.com/watch?v=TbKkN1cesTo&amp;t=28s">Dwarkesh Patel's podcast</a>, researchers Daniel Kokotajlo and Ege Erdil pointed out that <a href="https://www.youtube.com/watch?v=TbKkN1cesTo&amp;t=1964s">compute and deadline pressure</a> pushes <a href="https://www.youtube.com/watch?v=TbKkN1cesTo&amp;t=1874s">automated AI research</a> toward risky shortcuts while <a href="https://www.youtube.com/watch?v=TbKkN1cesTo&amp;t=1066s">cross-border races</a> strain international trust.<sup><a href="#fn1">1</a></sup> How public buyers enforce open safety floors without entrenching a few giant vendors remains an open governance tension for collective intelligence, tracked across <a href="/labs/lab-overlays/">AI Lab and Safety Overlays</a> and <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
