@@ -18,7 +18,9 @@ lede: Letting an AI model write long hidden scratchpads works on unit-tested cod
 
 <p>Every model we might hire as a helper was way too sure of itself, and four out of five lost to a plain baseline that just guessed past base rates.</p>
 
-<p>The sharpest shock came from the long-thinking run. Letting GPT-5.2-XHigh burn extra hidden scratchpad tokens didn't lift its raw hit rate at all. Instead, it pushed expected calibration error up to 0.395, more than triple the 0.120 gap posted by Claude Opus 4.5.<sup><a href="#fn2">2</a></sup></p>
+<p>The sharpest shock came from the long-thinking run. Letting GPT-5.2-XHigh burn extra hidden scratchpad tokens didn't lift its raw hit rate at all.</p>
+
+<p>Instead, it pushed expected calibration error up to 0.395. That is more than triple the 0.120 gap posted by Claude Opus 4.5.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Expected calibration error measures something plain. Group a forecaster's calls into confidence bins, compare the average odds claimed in each bin with how often those events actually came true, and take the weighted gap. Burning more compute blew that gap wide open.</p>
 
@@ -34,9 +36,11 @@ lede: Letting an AI model write long hidden scratchpads works on unit-tested cod
 
 <p>Forecasting tomorrow pulls a model out of the shop and locks it in that closed room. In machine learning, missing knowledge comes in two distinct kinds.<sup><a href="#fn4">4</a></sup></p>
 
-<p>First is epistemic uncertainty: a gap we can shrink by going out and gathering fresh facts, like reading a town filing or polling a live barometer. Second is aleatoric uncertainty: real-world chance built into wind or crowds, like gusty shear two days before a cold front hits Lake Michigan. Even with full sensors today, Friday rain can still break several ways.</p>
+<p>First is epistemic uncertainty: a gap we can shrink by going out and gathering fresh facts, like reading a town filing or polling a live barometer.</p>
 
-<p>Once an assistant steps past its training cutoff into an unfamiliar world where old patterns shift, talking to itself can't sample missing facts or tomorrow's dice roll. In safety work, that trips two problems at once: Goodhart's law and goal misgeneralization.</p>
+<p>Second is aleatoric uncertainty: real-world chance built into wind or crowds, like gusty shear two days before a cold front hits Lake Michigan. Even with full sensors today, Friday rain can still break several ways.</p>
+
+<p>Once an assistant steps past its training cutoff into an unfamiliar world where old patterns shift, talking to itself can't sample missing facts or tomorrow's dice roll. In safety work, that trips two problems at once: Goodhart's law (gaming the score instead of chasing the truth) and goal misgeneralization (carrying an old training habit into a setting where it backfires).</p>
 
 <p>A scratchpad trained to sound step-by-step sure until a math test turns green learns the wrong habit. It carries that confident courtroom tone onto open questions where no answer key exists.</p>
 
@@ -68,19 +72,27 @@ lede: Letting an AI model write long hidden scratchpads works on unit-tested cod
 
 <p>Under Brier scoring, bluffing hurts right away. Suppose local radar looks like a 70 percent rain day.</p>
 
-<p>Pump your call up to 90 percent to sound bold, and the three dry days out of ten hit you with a 0.81 loss each, pushing your ten-day mean loss up to 0.234. Hedge down to 50 percent to play safe, and you lose 0.25 every single day.</p>
+<p>Pump your call up to 90 percent to sound bold, and the three dry days out of ten hit you with a 0.81 loss each. That pushes your ten-day mean loss up to 0.234.</p>
+
+<p>Hedge down to 50 percent to play safe instead, and you lose 0.25 every single day.</p>
 
 <p>State 70 percent straight, and expected loss drops to its floor of 0.21. You can't talk a rain gauge into rounding up.</p>
 
-<p>Notice what Chicago's weather crew didn't use either: nobody turned the forecast desk into a betting hall. Regulated exchanges like Kalshi make clean lab tests because fixed settlement clocks rule out leaked training data. Yet cash betting boards weight beliefs by wallet size, run thin on local civic risks, and pay traders who stir panic. Keeping personal and town AI assistants honest calls for open public scorecards and locked forecast logs, with zero betting tokens or cash stakes mixed in.</p>
+<p>Notice what Chicago's weather crew didn't use either: nobody turned the forecast desk into a betting hall. Regulated exchanges like Kalshi make clean lab tests because fixed settlement clocks rule out leaked training data.</p>
+
+<p>Yet cash betting boards weight beliefs by wallet size, run thin on local civic risks, and pay traders who stir panic. Keeping personal and town AI assistants honest calls for open public scorecards and locked forecast logs, with zero betting tokens or cash stakes mixed in.</p>
 
 <h2>Open observers and the solo-flight snag</h2>
 
 <p>Once we treat calibration as an outside feedback loop instead of a long solo chat, our build choices flip. When a personal assistant on your home box estimates whether a clinic line will spill over or a part shipment will miss Friday, asking that lone model to ponder for four thousand extra tokens just warms the room.</p>
 
-<p>Odds get sharper only when the assistant checks independent sensors outside its own weights. Open street and weather gauges can broadcast capture notices so everyone nearby knows what is logged and can read the shared feed on even terms. When agents check real stock and delivery logs, fast two-way net-zero openness keeps the trade fair, so neither side holds a one-way spying edge.</p>
+<p>Odds get sharper only when the assistant checks independent sensors outside its own weights. Open street and weather gauges can broadcast capture notices so everyone nearby knows what is logged and can read the shared feed on even terms.</p>
 
-<p>Even if we wire up public Brier scorecards and outside sensor checks tomorrow, two hard snags stay open. First, weather desks get quick, clean feedback because storm fronts pass in two days. Plenty of choices we bring to an assistant, such as retooling a small shop or shifting a town water plan, take five years to play out and bend under our own acts. That is way too slow for a personal Brier log to settle before we have to move.</p>
+<p>When agents check real stock and delivery logs, each side should share on the same terms. Fast two-way net-zero openness keeps the trade fair, so neither side holds a one-way spying edge.</p>
+
+<p>Even if we wire up public Brier scorecards and outside sensor checks tomorrow, two hard snags stay open.</p>
+
+<p>First, weather desks get quick, clean feedback because storm fronts pass in two days. Plenty of choices we bring to an assistant, such as retooling a small shop or shifting a town water plan, take five years to play out and bend under our own acts. That is way too slow for a personal Brier log to settle before we have to move.</p>
 
 <p>Second, well-tuned odds carry a subtler human risk than loud chatbot bluster ever did. When a sloppy bot claims 95 percent certainty and trips over an easy fact, a nurse, dispatcher, or machinist learns to keep their guard up.</p>
 
