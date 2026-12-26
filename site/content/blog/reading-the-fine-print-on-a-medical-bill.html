@@ -16,11 +16,15 @@ lede: Hospital bills arrive packed with five-digit codes picked by billing softw
 
 <p>We almost never see that software rule fire.</p>
 
-<p>Three weeks after a fifteen-minute clinic visit for a sprained wrist and an elastic wrap, an envelope lands in our mail with five-digit codes and steep facility fees. Call the billing desk and you'll wait forty minutes on hold. When someone picks up, they read the exact same numbers off a screen. A local software assistant holding public coding tables on your phone can check those lines against your doctor's note and draft a cited appeal while your chart stays home.</p>
+<p>Three weeks after a fifteen-minute clinic visit for a sprained wrist and an elastic wrap, an envelope lands in our mail with five-digit codes and steep facility fees. Call the billing desk and you'll wait forty minutes on hold. When someone picks up, they read the exact same numbers off a screen.</p>
+
+<p>A local software assistant on your phone can skip that loop. With public coding tables stored right on the device, it checks those lines against your doctor's note and drafts a cited appeal while your chart stays home.</p>
 
 <h2>Public rulebooks and a one-sided paperwork race</h2>
 
-<p>Every five-digit code on a hospital bill comes from standard medical tables governed by public Medicare rules that federal agencies update four times a year.<sup><a href="#fn2">2</a></sup> By law, that rulebook belongs to all of us. In daily life, thousands of pages of dense code pairs create sharp information asymmetry between hospital billing desks and families at home.</p>
+<p>Every five-digit code on a hospital bill comes from standard medical tables governed by public Medicare rules that federal agencies update four times a year.<sup><a href="#fn2">2</a></sup> By law, that rulebook belongs to all of us.</p>
+
+<p>In practice, it spans thousands of pages of dense code pairs. That gap hands hospital billing desks a sharp advantage over families at home—what economists call information asymmetry.</p>
 
 <p>Big hospital chains run billing software tuned to claim the highest plausible tier on every chart, while insurers run automated denial filters on the other side.<sup><a href="#fn1">1</a></sup> Caught in the middle, we spend hours on hold fighting basic mistakes.</p>
 
@@ -52,7 +56,9 @@ lede: Hospital bills arrive packed with five-digit codes picked by billing softw
 
 <p>In March 2026, Moiz Sadiq Awan and Maryam Raza tested GPT-4o, Claude Sonnet 4.5, and Gemini 2.5 Pro on 45 prior-approval cases.<sup><a href="#fn6">6</a></sup> The letters read fluently, yet the models still dropped required billing codes.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Then, in October 2026, Ziqing Wang, Lili Zhao, and Kaize Ding tested five models across 107 medical tasks in MedicalHarness, swapping out five different checking setups around the same models.<sup><a href="#fn6">6</a></sup> Those surrounding software loops accounted for about a quarter of the total score variance.<sup><a href="#fn6">6</a></sup> In other words, how a tool checks its own work matters almost as much as which model writes the text.</p>
+<p>Then, in October 2026, Ziqing Wang, Lili Zhao, and Kaize Ding tested five models across 107 medical tasks in MedicalHarness.<sup><a href="#fn6">6</a></sup> They kept the same models and swapped in five different checking setups around them.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Those surrounding software loops accounted for about a quarter of the difference in scores.<sup><a href="#fn6">6</a></sup> In other words, how a tool checks its own work matters almost as much as which model writes the text.</p>
 
 <h2>How a sandboxed local check reads the rules</h2>
 
@@ -60,13 +66,17 @@ lede: Hospital bills arrive packed with five-digit codes picked by billing softw
 
 <p>Network shutoff happens before a single page of your chart opens.</p>
 
-<p>Instead of holding open web access, a personal assistant bound by a strict duty of loyalty reads your files inside a closed sandbox.<sup><a href="#fn7">7</a></sup> It runs on a short, expiring permission (a capability lease) that lets it open only your two downloaded PDFs and the local SQLite rule file. Outbound internet access is cut off completely.</p>
+<p>Instead of holding open web access, a personal assistant bound by a strict duty of loyalty reads your files inside a closed sandbox.<sup><a href="#fn7">7</a></sup> Outbound internet access is cut off completely.</p>
+
+<p>The assistant runs on a short, expiring permission—a capability lease. It can open only your two downloaded PDFs and the local rule file, and nothing else.</p>
 
 <p>That closed box protects you even from hidden tricks inside a document. Sometimes a PDF contains rogue text meant to hijack an AI reader and steal private notes, an attack called prompt injection. Because the network socket is already shut, your chart has nowhere to go.</p>
 
 <p>Inside that offline box, the language model sticks to what it does best: reading plain English. It pulls concrete facts from the doctor's note, like a fifteen-minute exam, normal vital signs, no intravenous drugs, and an elastic wrap.</p>
 
-<p>From there, exact code lookup takes over. A local SQLite query checks every code pair on your bill against Medicare's Procedure-to-Procedure bundling edits.<sup><a href="#fn2">2</a></sup> It also checks unit counts against Medically Unlikely Edits, the public rules that cap how many units of a service can be billed for one patient in a day.<sup><a href="#fn2">2</a></sup></p>
+<p>From there, exact code lookup takes over. A simple offline search on your phone checks every code pair on your bill against Medicare's Procedure-to-Procedure bundling edits, which flag supplies already included in a procedure.<sup><a href="#fn2">2</a></sup></p>
+
+<p>It also checks unit counts against Medically Unlikely Edits. Those public rules cap how many units of a single service can be billed for one patient in a day.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Citing exact rules changes what happens at the billing desk. Tell a phone rep that a bill feels too high and their script steers you into a monthly payment plan. Mail a one-page letter quoting the doctor's note beside the exact Medicare bundling rule, and staff route the file to a certified coder.<sup><a href="#fn1">1</a>,<a href="#fn4">4</a></sup></p>
 
