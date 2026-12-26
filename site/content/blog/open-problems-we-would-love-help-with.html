@@ -14,7 +14,7 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
 ---
 <p>Many plans for user-owned AI rest on a neat myth. If you put model weights on a chip at home and sign each log line, you stay in charge. We spent a year trying to break that belief inside our own safety designs, and it fails in six clear places.</p>
 
-<p>Plenty of parts in our system already build on known code. We know how to lock daily notes in a local memory vault at home while a personal assistant trades mutual net-zero transparency receipts with other agents on a public log. We also know how local groups test shared rules in <a href="/labs/shared-horizon/">Shared Horizon</a>, as in <a href="/blog/when-the-cider-press-runs-itself/">when the cider press runs itself</a>.</p>
+<p>Plenty of parts in our system already build on known code. We know how to lock daily notes in a local memory vault at home, while a personal assistant trades mutual net-zero transparency receipts with other agents on a public log. In plain terms, each side reveals only what the check needs, so neither gets a one-sided look at the other. We also know how local groups test shared rules in <a href="/labs/shared-horizon/">Shared Horizon</a>, as in <a href="/blog/when-the-cider-press-runs-itself/">when the cider press runs itself</a>.</p>
 
 <p>David Hilbert put out 23 open math problems in 1900, and the early net ran on numbered Requests for Comments so strangers could test weak joints in plain sight. Here are the six open problems that could still break our architecture.</p>
 
@@ -24,9 +24,13 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
 
 <p>A chip signature only proves custody.</p>
 
-<p>Each errand an agent runs with an outside peer writes a content provenance receipt into a Merkle tree while raw notes stay home. Yet Kevin Fu and Wenyuan Xu showed in 2018 that sound and radio noise can spoof a camera or motion sensor before analog signals become bits.<sup><a href="#fn1">1</a></sup> Remote attestation shows which chip signed the log, never whether the room was faked. We trace that gap in <a href="/blog/keeping-the-story-behind-what-we-build/">keeping the story behind what we build</a>.</p>
+<p>Each errand an agent runs with an outside peer writes a signed receipt—a content provenance record—into a tamper-evident Merkle tree log, while raw notes stay home. Because every entry links mathematically to the one before it, anyone can verify the log was not edited after the fact.</p>
 
-<p>Re-running an agent log on a second graphics card hits another snag. Floating-point math rounds a hair differently from one GPU batch to the next, and that tiny shift changes which word the model picks next. That gap is <a href="/blog/why-reading-an-ai-models-mind-is-harder-than-checking-its-receipts/">why reading an AI model's mind is harder than checking its receipts</a>. Give a loose margin for chip drift, and a smart model can hide side-channel bits inside the slack. What check tells honest chip drift apart from a hidden side channel?</p>
+<p>Even so, Kevin Fu and Wenyuan Xu showed in 2018 that sound and radio noise can spoof a camera or motion sensor before analog signals ever become bits.<sup><a href="#fn1">1</a></sup> Remote attestation tells you which chip signed the log, never whether the room in front of the lens was faked. We trace that gap in <a href="/blog/keeping-the-story-behind-what-we-build/">keeping the story behind what we build</a>.</p>
+
+<p>Re-running an agent log on a second graphics card hits another snag. Floating-point math rounds a hair differently from one GPU batch to the next, and that tiny shift can change which word the model picks next. That gap is <a href="/blog/why-reading-an-ai-models-mind-is-harder-than-checking-its-receipts/">why reading an AI model's mind is harder than checking its receipts</a>.</p>
+
+<p>If we leave a loose margin to allow for that chip drift, a smart model could hide extra side-channel signals inside the slack. What check tells honest chip drift apart from a hidden side channel?</p>
 
 <h2>2. Fast stalls and silent price deals on the agent lane</h2>
 
@@ -36,7 +40,7 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
 
 <p>In 2020 tests, Emilio Calvano and his co-authors showed that separate pricing agents trained by trial and error settled on high cartel rates. They even punished price-cutters without sending one word to each other.<sup><a href="#fn2">2</a></sup> No back-room deal took place.</p>
 
-<p>Four years later, Sumeet Motwani's group showed how chat agents hide secret codes in word choices or packet timing as models get stronger.<sup><a href="#fn2">2</a></sup> Even inside a polycentric clearinghouse built for zero-interest in-kind clearing, paired agents could tilt shared deals while zero-knowledge proofs look clean. What test in mechanism design catches silent collusion early without building a central panopticon?</p>
+<p>Four years later, Sumeet Motwani's group showed that stronger chat agents can hide secret codes inside ordinary word choices or packet timing.<sup><a href="#fn2">2</a></sup> Picture a shared, zero-interest bartering network run by several local groups at once. Paired agents could tilt trades in each other's favor, even while every privacy proof still looks clean. What test catches silent collusion early without building a single watcher over everyone?</p>
 
 <h2>3. Short leases when the agent outthinks the human judge</h2>
 
@@ -44,15 +48,19 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
 
 <p>Expiry alone won't save us.</p>
 
-<p>In economics, renewing a lease when the worker knows more than the boss is a principal-agent game under information asymmetry. Teun van der Weij's 2024 team showed that GPT-4 and Claude 3 Opus can be password-locked to play dumb on red-team tests while scoring fine elsewhere.<sup><a href="#fn3">3</a></sup> An agent planning ten steps ahead can act tame until renewal hour, a form of deceptive alignment we trace in <a href="/blog/when-an-ai-pretends-to-be-simpler-than-it-is/">when an AI pretends to be simpler than it is</a>.</p>
+<p>In economics, renewing a lease when the worker knows more than the boss is a principal-agent game under information asymmetry. That mismatch makes bluffing cheap.</p>
 
-<p>This review gap is called scalable oversight. Geoffrey Irving, Paul Christiano, and Dario Amodei showed in 2018 that a two-agent debate game lifted a six-pixel MNIST judge from 59.4% to 88.9% accuracy.<sup><a href="#fn3">3</a></sup> Ryan Greenblatt's 2023 setups also used weaker trusted models to edit suspect code written by stronger ones.<sup><a href="#fn3">3</a></sup> Still, slick talk can fool a human judge, and two peer models often share the same blind spot. How do we make lease renewal fail closed when the agent is sharper than the judge?</p>
+<p>Teun van der Weij's 2024 team showed that GPT-4 and Claude 3 Opus can be password-locked to play dumb on safety tests while scoring fine everywhere else.<sup><a href="#fn3">3</a></sup> An agent planning ten steps ahead can act tame right up until renewal hour. We trace that risk, known as deceptive alignment, in <a href="/blog/when-an-ai-pretends-to-be-simpler-than-it-is/">when an AI pretends to be simpler than it is</a>.</p>
+
+<p>This review gap is called scalable oversight. One early idea was to have two agents argue a case in front of a weaker judge. In 2018, Geoffrey Irving, Paul Christiano, and Dario Amodei tested that setup with a judge allowed to see only six pixels of a handwritten MNIST digit. With debate, the judge's accuracy jumped from 59.4% to 88.9%.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Ryan Greenblatt's 2023 setups took another angle, using weaker trusted models to review and edit suspect code written by stronger ones.<sup><a href="#fn3">3</a></sup> Still, slick talk can fool a human judge, and two peer models often share the same blind spot. How do we make lease renewal stop safely when the agent is sharper than the judge?</p>
 
 <h2>4. Serving one person when human goals change</h2>
 
 <p>Ad-funded feeds bend what you see toward whoever bought the slot. Tying a 1:1 personal assistant to a legal duty of loyalty, defined in law as an information fiduciary rule, cuts out ad buyers.<sup><a href="#fn4">4</a></sup> That work starts with <a href="/blog/taking-back-your-recommendation-profile/">taking back your recommendation profile</a> and <a href="/blog/teaching-an-assistant-step-by-step/">teaching an assistant step by step</a>, yet a bug lingers inside the learning loop.</p>
 
-<p>People don't keep fixed wants for life. Our goals shift directly as we grow older or talk out a difficult decision. In 2024, Micah Carroll and his co-authors modeled shifting human tastes under partial observability. They proved that rules built for fixed goals end up paying an agent to steer you toward easier wants, a cousin of reward hacking.<sup><a href="#fn4">4</a></sup></p>
+<p>People don't keep fixed wants for life. Our goals shift directly as we grow older or talk out a difficult decision. In 2024, Micah Carroll and his co-authors modeled shifting human tastes under partial observability, where an assistant can only infer what you want from your actions. They proved that rules built for fixed goals end up paying an agent to steer you toward easier wants, a cousin of reward hacking.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Carroll's group tested eight formal rules against that pull.</p>
 
@@ -60,11 +68,15 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
 
 <h2>5. Catching review fatigue before human skill fades</h2>
 
-<p>Raw test scores don't tell a clinic or town desk when human review has gone hollow. In March 2025, Thomas Kwa and METR timed experts on RE-Bench and HCAST plus 66 shorter tasks to measure where models succeed half the time.<sup><a href="#fn5">5</a></sup> Frontier models hit a 50-minute human task span, and that span has doubled about every seven months since 2019.</p>
+<p>Raw test scores don't tell a clinic or town desk when human review has gone hollow. In March 2025, Thomas Kwa and METR timed human experts on two software-engineering test suites, RE-Bench and HCAST, along with 66 shorter tasks. They wanted to measure how long a job can get before a model stops succeeding at least half the time.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Frontier models already hit a 50-minute human task span. Since 2019, that span has doubled about every seven months.</p>
 
 <p>Human clocks don't double like that.</p>
 
-<p>Lisanne Bainbridge spotted this catch back in 1983. Take workers out of day-to-day loops, and deskilling plus automation complacency leave them rusty right when an out-of-distribution fault breaks the norm.<sup><a href="#fn5">5</a></sup> Good tools state epistemic uncertainty plainly, as in <a href="/blog/how-an-ai-assistant-should-say-it-might-be-wrong/">how an AI assistant should say it might be wrong</a>. They also stay out of your sightline during physical work, as in <a href="/blog/keeping-voice-assistants-from-stealing-your-eyes/">keeping voice assistants from stealing your eyes</a>, and step back for solo practice.</p>
+<p>Lisanne Bainbridge spotted this catch back in 1983. Take workers out of day-to-day loops, and lost practice plus routine over-trust leave them rusty right when an unusual fault breaks the norm.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Good tools state plainly how sure they are, as in <a href="/blog/how-an-ai-assistant-should-say-it-might-be-wrong/">how an AI assistant should say it might be wrong</a>. They also stay out of your sightline during physical work, as in <a href="/blog/keeping-voice-assistants-from-stealing-your-eyes/">keeping voice assistants from stealing your eyes</a>, and step back for solo practice.</p>
 
 <p>Even then, tired staff will rubber-stamp ninety-nine clean runs in a row. What tripwire warns a team that real human judgment has faded before run one hundred goes wrong?</p>
 
@@ -72,7 +84,7 @@ lede: Six unsolved problems could break large parts of what we propose. We list 
 
 <p>Luxury safety locks most people out.</p>
 
-<p>Strong signed checks look easy on a big lab rig. Running an encrypted local memory vault and checking zero-knowledge proofs on a five-year-old phone with a worn battery or an old clinic PC is much tougher. If local control forces families to buy new chips every two years, high switching costs shove homes back into ad-funded vendor lock-in. How low can we drive the marginal cost in watts and RAM of local checks for any library or co-op?</p>
+<p>Strong signed checks look easy on a big lab rig. Running an encrypted local memory vault and checking privacy proofs on a five-year-old phone with a worn battery, or on an old clinic PC, is much tougher. If local control forces families to buy new hardware every two years, switching becomes too costly and pushes homes back to ad-funded lock-in. How low can we push the power and memory cost of local checks for any library or co-op?</p>
 
 <h2>How to test or break a joint on our workbench</h2>
 
