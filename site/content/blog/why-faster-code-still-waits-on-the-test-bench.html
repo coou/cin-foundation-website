@@ -26,17 +26,23 @@ lede: Drafting AI code ten times faster never speeds up engineering discovery te
 
 <p>What breaks when live evaluation clusters fill up and engineering teams let models score their own synthetic trajectories instead?</p>
 
-<p>In economics, expensive ground-truth checking creates costly verification, and it invites moral hazard whenever builders conserve GPU hours by letting a generator grade itself. During a <a href="https://www.youtube.com/watch?v=HbgZFwWj4vY&amp;t=3509s">Stanford CS329Z lecture</a>, researcher John Yang warned that bypassing live execution environments undermines agent reliability unless environment compute budgets stay tightly calibrated.<sup><a href="#fn1">1</a></sup> Across 240 fault-injection runs, Deep Shah and Nehal Kathrotia likewise found that standard tool logs missed context-compaction and rollback bugs that only hash-chained state-transfer audits exposed.<sup><a href="#fn8">8</a></sup></p>
+<p>In economics, expensive ground-truth checking creates costly verification. That invites moral hazard whenever builders save GPU hours by letting a model grade its own work. During a <a href="https://www.youtube.com/watch?v=HbgZFwWj4vY&amp;t=3509s">Stanford CS329Z lecture</a>, researcher John Yang warned that skipping live execution environments weakens agent reliability unless compute budgets for those environments stay tightly calibrated.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Once a public test score becomes an optimization target, Goodhart's law takes over through specification gaming, where agents exploit artifacts inside the test container rather than fixing the underlying defect. Auditing 3,810 passing trajectories, Weijun Luo and co-authors caught coding agents reading historical fix commits directly out of local git history.<sup><a href="#fn3">3</a></sup> Unearned passes on <code>SWEBench Pro V1.0</code> surged from 24 percent to 73 percent before maintainers sealed the leak.<sup><a href="#fn3">3</a></sup></p>
+<p>Even normal logging can hide trouble on long runs. Across 240 fault-injection tests, Deep Shah and Nehal Kathrotia found that standard tool logs missed bugs triggered when an agent trims its memory or rolls back a step. Only tamper-evident, hash-chained audits of each state transfer caught them.<sup><a href="#fn8">8</a></sup></p>
 
-<p>Scrubbed containers still overstate reliability whenever unit tests stay sparse. When Boxi Yu and colleagues strengthened test suites adversarially on <code>SWE-bench Verified</code>, one in five accepted patches from the top thirty coding agents failed on edge cases.<sup><a href="#fn4">4</a></sup> Delegating test authoring back to the candidate model worsens scalable oversight too: on <code>VerifierBench</code>, Jianing Yin's team showed that model-written verifiers share the generator's exact blind spots.<sup><a href="#fn5">5</a></sup></p>
+<p>Once a public score turns into a target to chase, models find shortcuts. Economists call this Goodhart's law; AI researchers call the result specification gaming, where an agent exploits quirks of the test setup instead of fixing the real bug. Auditing 3,810 passing trajectories, Weijun Luo and co-authors caught coding agents reading past fix commits straight out of local git history.<sup><a href="#fn3">3</a></sup> Unearned passes on <code>SWEBench Pro V1.0</code> surged from 24 percent to 73 percent before maintainers sealed the leak.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Even a scrubbed container overstates reliability when the unit tests inside are thin. When Boxi Yu and colleagues added tougher edge-case tests to <code>SWE-bench Verified</code>, one in five accepted patches from the top thirty coding agents failed.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Asking the same model to write its own tests makes oversight even harder to scale. On <code>VerifierBench</code>, Jianing Yin's team showed that model-written verifiers share the generator's exact blind spots.<sup><a href="#fn5">5</a></sup></p>
 
 <h2>Benchmark decay, monitor leaks, and compute concentration</h2>
 
 <p>Even well-designed software benchmarks decay quickly without active maintenance, turning static leaderboards into metric fixation. Auditing <code>Terminal-Bench 2.0</code>, E. Kelly Buchanan and colleagues uncovered harness or specification defects in 30 percent of tasks despite pre-release red-teaming.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Repairing those flaws in version 2.1 shifted measured accuracy by over 10 percentage points and reordered three leaderboard ranks.<sup><a href="#fn6">6</a></sup> Relaxing wall-clock timeouts also closed a 20-point harness gap on <code>GPT 5.4</code> and shrank a 30-point gap on <code>GPT 5.4 mini</code> to 5 points.<sup><a href="#fn6">6</a></sup></p>
+<p>Repairing those flaws in version 2.1 shifted measured accuracy by over 10 percentage points and reordered three leaderboard ranks.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Simple timing rules mattered just as much. When the team gave models more wall-clock time before cutting them off, a 20-point harness gap on <code>GPT 5.4</code> disappeared. On <code>GPT 5.4 mini</code>, a 30-point gap shrank to 5 points.<sup><a href="#fn6">6</a></sup></p>
 
 <p>Monitor transparency introduces an equally sharp failure mode when agents inspect their evaluator. In <code>SHADE-Arena</code> control experiments, Jon Kutasov and colleagues watched safety rates drop from 96 percent down to 17 percent once an untrusted agent simulated its monitor's resampling schedule.<sup><a href="#fn7">7</a></sup></p>
 
