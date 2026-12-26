@@ -18,7 +18,9 @@ lede: Verifying that AI-generated control code imports real Python libraries doe
 
 <p>On industrial programmable logic controllers, that proxy fails one time in five.</p>
 
-<p>S M Zia Ur Rashid, Sazidul Islam Hira, and Suman Rath audited 883 LLM-generated Python scripts written for industrial controllers.<sup><a href="#fn1">1</a></sup> Their static analyzer, Proteus-OT, checked each script against a version-pinned map of vendor protocols and found 180 import-level mismatches, a 20.4 percent failure rate.<sup><a href="#fn1">1</a></sup> Even on single-vendor targets, 16.3 percent mismatched the machine and 14.2 percent pushed the wrong library into an active network call.<sup><a href="#fn1">1</a></sup></p>
+<p>S M Zia Ur Rashid, Sazidul Islam Hira, and Suman Rath audited 883 LLM-generated Python scripts written for industrial controllers.<sup><a href="#fn1">1</a></sup> Their static analyzer, Proteus-OT, checked each script against a version-pinned map of which vendor speaks which protocol. It found 180 import-level mismatches, a 20.4 percent failure rate.<sup><a href="#fn1">1</a></sup></p>
+
+<p>The problem did not disappear when teams narrowed down to one manufacturer. Even on single-vendor targets, 16.3 percent of scripts mismatched the machine. Another 14.2 percent pushed the wrong library straight into an active network call.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Conventional hallucination detectors missed almost every fault. Across the balanced audit subset, 96.6 percent of mismatching scripts imported real, installable Python packages and invoked valid method names.<sup><a href="#fn1">1</a></sup> Zero of the 28 human-written reference scripts contained a vendor-protocol mismatch, although 28 files are too few to establish an industry-wide human error baseline.<sup><a href="#fn1">1</a></sup></p>
 
@@ -26,21 +28,29 @@ lede: Verifying that AI-generated control code imports real Python libraries doe
 
 <p>Suppose a build pipeline adds pinned vendor-protocol graphs and catches every mismatched Python import before release. Why does ordinary operating-system memory protection still leave local hardware accelerators exposed?</p>
 
-<p>Below high-level control scripts, host CPUs configure system-on-chip accelerators and field-programmable gate arrays by writing memory-mapped registers one address at a time.<sup><a href="#fn2">2</a></sup> Hardware researcher Mohamed El-Hadedy showed that piecemeal register dispatch turns the host bus into a confused deputy tricked into misusing authority for buggy code.<sup><a href="#fn2">2</a></sup></p>
+<p>Below high-level control scripts, host CPUs configure accelerators and field-programmable gate arrays (FPGAs) by writing control registers one address at a time, like flipping a row of setup switches in sequence.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Hardware researcher Mohamed El-Hadedy showed that this step-by-step setup turns the host bus into a confused deputy. Buggy or hijacked software can trick it into misusing its hardware access.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Even when memory rules guard individual addresses, compromised host software can overwrite one parameter mid-setup or replay an old command.<sup><a href="#fn2">2</a></sup> Validating registers individually still allowed an attacker to splice hybrid configurations together from two separately approved runs.<sup><a href="#fn2">2</a></sup></p>
 
-<p>El-Hadedy closed that splicing window with WADJET, a dedicated hardware authorization gate placed directly in front of an unmodified accelerator core.<sup><a href="#fn2">2</a></sup> An external verifier encrypts and signs the entire approved job bundle alongside a fresh monotonic sequence counter.<sup><a href="#fn2">2</a></sup> The hardware gate buffers every byte until authenticated decryption passes, retires the sequence number to block replays, and writes internal registers autonomously without host-driver access.<sup><a href="#fn2">2</a></sup></p>
+<p>El-Hadedy closed that splicing window with WADJET, a dedicated hardware gate placed directly in front of an unmodified accelerator core.<sup><a href="#fn2">2</a></sup> Before a job runs, an external verifier encrypts and signs the entire approved job bundle along with a one-time counter that only ticks upward.<sup><a href="#fn2">2</a></sup></p>
+
+<p>The hardware gate holds every byte until that signature checks out. It then retires the counter so the job cannot be replayed, and writes the internal registers itself, keeping the host driver out of the way.<sup><a href="#fn2">2</a></sup></p>
 
 <p>Ten microseconds of startup latency bought complete batch isolation.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Evaluated on a Zynq-7020 system-on-chip executing language-model workloads, WADJET admitted all 21,000 authorized jobs and rejected all 14,700 tampered or replayed dispatches while consuming one-third the lookup tables of register-level guards.<sup><a href="#fn2">2</a></sup></p>
+<p>Tested on a Zynq-7020 chip running language-model workloads, WADJET admitted all 21,000 authorized jobs and rejected all 14,700 tampered or replayed dispatches.<sup><a href="#fn2">2</a></sup> It also used only one-third the lookup-table circuitry of guards that check each register one by one.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>Why unattended autonomy shifts safety into physical interlocks</h2>
 
-<p>Systems researchers Damir Safin and Dian Balta explain why hardware-enforced boundaries become indispensable as agentic software operates over longer intervals without human sign-off.<sup><a href="#fn3">3</a></sup> When execution speed outpaces human review, scalable oversight requires narrowing the physical state transitions that actuators and interfaces will accept.<sup><a href="#fn3">3</a></sup> Leaving broad hardware reach open invites Bainbridge automation irony: routine loops run smoothly until human operators lose hands-on familiarity, then hand back control during a millisecond fault nobody can catch in time.</p>
+<p>Systems researchers Damir Safin and Dian Balta explain why hardware-enforced boundaries matter more as agentic software runs longer without human sign-off.<sup><a href="#fn3">3</a></sup> When software moves faster than people can review it, oversight depends on limiting the physical moves a machine is allowed to make.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Bench experiments confirm that software weights alone cannot anchor physical safety on edge boards. Peter Horvath and colleagues injected timed electromagnetic pulses into LPDDR5 memory chips to flip safety refusals without crashing the chip, making a robot arm lunge twice.<sup><a href="#fn4">4</a></sup> Enforcing mechanical corrigibility so vision-language-action policies halt safely mid-motion took dedicated fallback controllers, cutting prohibited robot task completion to 1.3 percent without dropping loads.<sup><a href="#fn5">5</a></sup></p>
+<p>Leaving broad hardware reach open invites Bainbridge automation irony. Routine loops run smoothly until human operators lose hands-on familiarity, then hand back control during a millisecond fault nobody can catch in time.</p>
+
+<p>Bench experiments confirm that software safeguards alone cannot guarantee physical safety on edge boards. Peter Horvath and colleagues injected timed electromagnetic pulses into LPDDR5 memory chips to flip safety refusals without crashing the board, making a robot arm lunge twice.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Getting robot control models to stop safely mid-motion also required dedicated fallback hardware. Those fallback controllers cut prohibited robot task completion to 1.3 percent without dropping loads.<sup><a href="#fn5">5</a></sup></p>
 
 <h2>Where static graphs and silicon gates meet physical limits</h2>
 
@@ -48,7 +58,9 @@ lede: Verifying that AI-generated control code imports real Python libraries doe
 
 <p>Hardware job gates inherit physical root-of-trust assumptions as well. El-Hadedy notes that WADJET's guarantees hold only while signing keys stay isolated, FPGA bitstreams load cleanly, and board-level reset pins remain shielded against physical jumper bypasses.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Cryptographic batch authentication also stops at the analog sensor boundary. Kun Wang and colleagues triggered analog hardware Trojans above 95 percent across 14 sensor models and six physical principles, corrupting voltages before digitization while digital signatures verified cleanly.<sup><a href="#fn6">6</a></sup> High-energy actuation therefore still depends on cross-checking independent physical sensing modalities rather than trusting a single signed channel.<sup><a href="#fn6">6</a></sup></p>
+<p>Cryptographic batch checks also stop at the analog sensor boundary. Kun Wang and colleagues triggered analog hardware Trojans above 95 percent across 14 sensor models and six physical principles, corrupting voltages before digitization while digital signatures verified cleanly.<sup><a href="#fn6">6</a></sup></p>
+
+<p>For high-energy machinery, one signed channel is not enough. Teams still need to cross-check independent physical sensors measuring the same event.<sup><a href="#fn6">6</a></sup></p>
 
 <p>As industrial plants and municipal utilities lean on coding models to maintain aging control systems, preserving human agency turns on keeping verification honest about what software checks can see. Syntax linters confirm code compiles, protocol maps confirm wiring matches, and independent physical interlocks bound what moves on the floor. Explore these hardware boundaries in <a href="/get-involved/builders/">For builders</a>, <a href="/labs/simulations/">Simulations</a>, <a href="/labs/sensor-boundary/">Sensor Boundary</a>, and <a href="/labs/protocol-inspector/">Protocol Inspector</a>.</p>
 
