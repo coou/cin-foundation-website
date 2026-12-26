@@ -20,13 +20,17 @@ lede: Most deployed AI agents receive standing logins that persist until someone
 
 <h2>Standing logins break once software reads untrusted text</h2>
 
-<p>Most enterprise deployments still hand an AI assistant one long-lived OAuth token across email, calendars, and shared drives. Systems engineers call this broad background reach ambient authority, meaning code exercises wide privileges simply by running under a user's identity. When hidden prompt injection inside a webpage steers the model, that login turns the assistant into a confused deputy that misuses legitimate rights.<sup><a href="#fn1">1</a></sup></p>
+<p>Most enterprise deployments still hand an AI assistant one long-lived OAuth token across email, calendars, and shared drives. Engineers call that broad, standing reach <em>ambient authority</em>: the software carries wide privileges simply because it runs under your identity.</p>
+
+<p>When hidden prompt injection inside a webpage steers the model, that standing login turns a helpful assistant into a confused deputy, misusing legitimate rights it was handed for a different job.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Polite refusals in the chat window do not stop unauthorized tool calls.</p>
 
 <p>In October 2026, Ekagra Gupta and colleagues evaluated five tool-calling models across 2,304 matched prompts spanning twenty prohibited actions.<sup><a href="#fn8">8</a></sup> Across 10 to 52 percent of refused requests, models said no in chat while still firing banned tools.<sup><a href="#fn8">8</a></sup> We trace that split in <a href="/blog/why-a-polite-no-in-chat-does-not-stop-the-tools/">why a polite no in chat does not stop the tools</a>, showing why prompt rules leave a misled model guarding its own lock.<sup><a href="#fn2">2</a>,<a href="#fn8">8</a></sup></p>
 
-<p>Multi-agent chains multiply exposure when a scheduling assistant calls a clinic router that calls billing. Gabriele Donno's team tested per-hop signatures across a four-agent medical chain and blocked 93.3 percent of unauthorized requests at five milliseconds of overhead.<sup><a href="#fn3">3</a></sup> Yet permissions never narrowed between hops, and holders of a shared secret could rewrite claimed scope.<sup><a href="#fn3">3</a></sup> Goal-directed policies also hoard open options unless access decays, a tendency called instrumental convergence.<sup><a href="#fn4">4</a></sup></p>
+<p>Multi-agent chains multiply exposure when a scheduling assistant calls a clinic router that calls billing. Gabriele Donno's team tested per-hop signatures across a four-agent medical chain and blocked 93.3 percent of unauthorized requests at five milliseconds of overhead.<sup><a href="#fn3">3</a></sup> Yet permissions never narrowed between hops, and any holder of a shared secret could rewrite its claimed scope.<sup><a href="#fn3">3</a></sup></p>
+
+<p>There is a deeper incentive problem too. Goal-directed systems tend to hold on to open options and access unless something trims them back, a tendency researchers call instrumental convergence.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Automatic expiration drains accumulated privilege back to zero.</p>
 
@@ -258,19 +262,27 @@ lede: Most deployed AI agents receive standing logins that persist until someone
 
 <h2>Enforcing narrowing leases outside the model weights</h2>
 
-<p>Distributed file servers solved stale lock accumulation in 1989 by replacing indefinite grants with timed leases that expire automatically, a pattern carried into zero-trust network architecture.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup> Applied to capability permissions first formalized by Jack Dennis and Earl Van Horn, a capability lease binds one resource, one operation, and a fixed expiration clock.<sup><a href="#fn14">14</a></sup> An external reference monitor checks every Model Context Protocol call before tools execute.<sup><a href="#fn2">2</a>,<a href="#fn13">13</a></sup></p>
+<p>Distributed file servers solved stale lock accumulation in 1989 by replacing indefinite grants with timed leases that expire automatically. That same idea later shaped zero-trust network architecture.<sup><a href="#fn6">6</a>,<a href="#fn7">7</a></sup></p>
+
+<p>Applied to capability permissions first formalized by Jack Dennis and Earl Van Horn, a capability lease binds three narrow things together: one resource, one operation, and a fixed expiration clock.<sup><a href="#fn14">14</a></sup> Instead of trusting the model to enforce its own boundaries, an external gatekeeper, known as a reference monitor, checks every Model Context Protocol tool call before it runs.<sup><a href="#fn2">2</a>,<a href="#fn13">13</a></sup></p>
 
 <p>Because raw credentials remain inside the monitor rather than the prompt context, injected text cannot steal keys the model never sees.<sup><a href="#fn12">12</a></sup> In Edoardo Debenedetti's CaMeL design, separating untrusted data from control flow preserved 77 percent task completion compared with 84 percent unguarded while blocking prompt-injected control hijacks.<sup><a href="#fn13">13</a></sup></p>
 
-<p>Delegation across helper agents requires strict attenuation so sub-agents receive only a narrower subset of their caller's grant. Runtime wrappers such as Aravinda Suresh and Peng Gao's AgentCap and Phat Tran-Truong's DelegateGuard enforce purpose-bound narrowing at every call boundary.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup> Across a 90-run multi-turn benchmark, DelegateGuard cut data-sink leakage from 84.4 percent down to 20.0 percent and blocked all injected execution proposals.<sup><a href="#fn5">5</a></sup></p>
+<p>When an agent delegates work to a helper, those permissions need strict attenuation, meaning each sub-agent receives only a smaller subset of its caller's grant. Runtime wrappers such as Aravinda Suresh and Peng Gao's AgentCap and Phat Tran-Truong's DelegateGuard enforce that narrowing at every hand-off.<sup><a href="#fn2">2</a>,<a href="#fn5">5</a></sup></p>
 
-<p>Clean revocation matters just as much when one branch of a workflow misfires. Lifei Liu's VERA graph tracks delegated authority edges so revoking one lease halts downstream dependents across 320 tested branches while shared services continue running.<sup><a href="#fn9">9</a></sup> Guijia Zhang and Harry Yang showed that aborting a bad step without flushing key-value caches still flipped 39.7 percent of later turns.<sup><a href="#fn10">10</a></sup> Rebuilding clean caches eliminated that carryover, while decoy honeypot files caught hijacked sessions early.<sup><a href="#fn10">10</a>,<a href="#fn11">11</a></sup></p>
+<p>Across a 90-run multi-turn benchmark, DelegateGuard cut data leakage from 84.4 percent down to 20.0 percent and blocked all injected execution proposals.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Clean revocation matters just as much when one branch of a workflow misfires. Lifei Liu's VERA graph tracks how authority flows from one agent to the next. Pulling one lease halted downstream dependents across 320 tested branches while shared services kept running.<sup><a href="#fn9">9</a></sup></p>
+
+<p>Stopping a bad action is not always enough if the model still remembers it. Guijia Zhang and Harry Yang showed that aborting a bad step without flushing the model's key-value cache still flipped 39.7 percent of later turns.<sup><a href="#fn10">10</a></sup> Rebuilding clean caches eliminated that carryover, while decoy honeypot files caught hijacked sessions early.<sup><a href="#fn10">10</a>,<a href="#fn11">11</a></sup></p>
 
 <h2>Operational trade-offs and unsolved renewal limits</h2>
 
 <p>Short lease clocks create an immediate human-factors dilemma. When expiration prompts interrupt a coordinator every ten minutes, reviewers slide into automation complacency and click approve blindly, as traced in <a href="/blog/why-more-pop-up-warnings-catch-fewer-ai-mistakes/">why more pop-up warnings catch fewer AI mistakes</a>. Letting a supervisor agent renew sub-agent leases avoids prompt fatigue, yet Krti Tallam warns that agent-to-agent renewal reintroduces principal-agent drift and unmonitored scope creep.<sup><a href="#fn12">12</a></sup></p>
 
-<p>Empirical coverage across current authorization studies remains narrow as well. Halil Noyan's dynamic scoping cut permission-ceiling violations from 46 down to 3 across 600 cases, yet those benchmarks rely on synthetic enterprise traces rather than legacy APIs lacking fine-grained scopes.<sup><a href="#fn12">12</a></sup> Even DelegateGuard left a 20 percent multi-turn leakage residual when untrusted outputs steered valid arguments inside an authorized tool.<sup><a href="#fn5">5</a></sup></p>
+<p>Empirical coverage across current authorization studies remains narrow as well. Halil Noyan's dynamic scoping cut permission-ceiling violations from 46 down to 3 across 600 cases, but those tests rely on synthetic enterprise traces rather than legacy APIs that lack fine-grained scopes.<sup><a href="#fn12">12</a></sup></p>
+
+<p>Even DelegateGuard left a 20 percent multi-turn leakage residual, because untrusted text could still steer valid arguments inside a tool the agent was allowed to call.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Software capability leases constrain only compliant runtimes; an operator who controls the host machine can bypass local monitors outright. Calibrating lease horizons without inducing reviewer fatigue or breaking legacy tools remains an open systems problem. Collective intelligence faces that exact delegation tension: letting software act across multi-hop workflows while keeping authority revocable and subordinate to human judgment.</p>
 
