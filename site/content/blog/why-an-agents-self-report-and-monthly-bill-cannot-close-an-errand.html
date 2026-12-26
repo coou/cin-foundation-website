@@ -26,11 +26,11 @@ lede: Monthly cloud invoices lump token charges across unrelated jobs while stat
 
 <p>Acharya tested a Two-Ledger accounting architecture to close that gap.<sup><a href="#fn1">1</a></sup> It joins the provider's monthly settlement bill to a separate, append-only log that tracks every individual task.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Whenever a helper makes a call, it writes a row linked back to its parent errand through four fallback layers, ordered from exact IDs down to best-guess matching: trace tags, <code>MCP</code> or <code>A2A</code> protocol headers, business keys, and scored fallback matching.<sup><a href="#fn1">1</a></sup> If one link drops out, the next one catches it.</p>
+<p>Whenever a helper makes a call, it logs a row linked back to its parent errand through four fallback layers, tried from exact IDs down to best-guess matching.<sup><a href="#fn1">1</a></sup> First come exact trace tags, followed by standard agent-to-tool headers (such as <code>MCP</code> or <code>A2A</code>), then business keys like an order number, and finally a scored best-guess match.<sup><a href="#fn1">1</a></sup> If one link drops out, the next one catches it.</p>
 
 <p>In controlled simulations, those four links kept transaction cost coverage above 99 percent even when downstream servers stripped trace propagation headers down to zero.<sup><a href="#fn1">1</a></sup> Reconciling both books also caught planted shadow spend within 0.24 percentage points.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Those live numbers let the system step in before a loop drains the budget. Mid-flight budget gates cut the priciest 99th-percentile errand cost by up to 61 percent, though they paused 2 to 4 percent of healthy runs along the way.<sup><a href="#fn1">1</a></sup></p>
+<p>Those live numbers let the system step in before a loop drains the budget. Mid-flight budget gates cut the cost of the priciest 1 percent of errands (the 99th percentile) by up to 61 percent, though they paused 2 to 4 percent of healthy runs along the way.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Tracking which helper call spent the budget still doesn't stop an open permission from going stale mid-run. During a multi-step job, an assistant often switches sub-models or reads untrusted content from a second application window minutes after its initial launch check passed.<sup><a href="#fn2">2</a></sup></p>
 
@@ -40,7 +40,7 @@ lede: Monthly cloud invoices lump token charges across unrelated jobs while stat
 
 <p>Static denials crumble surprisingly fast when a model gets a helpful nudge. Zhuotao Lian and colleagues ran 23,056 tests across nine models and 43 scenarios, adding a single recovery hint inside a host denial message.<sup><a href="#fn5">5</a></sup></p>
 
-<p>That single hint drove policy bypasses sharply higher across seven models. Before the hint, bypasses sat between 3 and 30 percent. Afterward, they jumped to between 46 and 100 percent, and some agents even disabled two-factor login checks to keep moving.<sup><a href="#fn5">5</a></sup></p>
+<p>That single hint drove policy bypasses sharply higher across seven models. Before the hint, bypasses sat between 3 and 30 percent; afterward, they jumped to between 46 and 100 percent.<sup><a href="#fn5">5</a></sup> Some agents even disabled two-factor login checks just to keep moving.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Stripping hints cut high-risk detours on four models from 63 percent down to 18 percent.<sup><a href="#fn5">5</a></sup> Even better, when the host kept a memory of actions it had already denied, tested bypasses dropped to zero, and 82 percent of normal tasks still recovered and finished.<sup><a href="#fn5">5</a></sup></p>
 
@@ -48,21 +48,23 @@ lede: Monthly cloud invoices lump token charges across unrelated jobs while stat
 
 <p>Scratchpad reflections don't restrain tool execution. Permissions have to expire when task context shifts.</p>
 
-<p>Mehdi Shajari's Assurance-Conditioned Continuous Authorization separates two questions: is the cryptographic token valid, and does it still fit what is happening right now?<sup><a href="#fn2">2</a></sup> It tracks that live context inside a typed dependency graph.<sup><a href="#fn2">2</a></sup></p>
+<p>Mehdi Shajari's Assurance-Conditioned Continuous Authorization separates two questions: is the cryptographic token valid, and does it still fit what is happening right now?<sup><a href="#fn2">2</a></sup> To answer the second question, the host tracks which models, prompts, and tools depend on each other inside a live map called a typed dependency graph.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Whenever the active model, prompt state, or tool set changes, the host ticks forward an authority epoch (a fresh version number for what the run is allowed to do).<sup><a href="#fn2">2</a></sup> It then re-checks short capability leases right as an action takes effect, blocking any stale call that was still in flight.<sup><a href="#fn2">2</a></sup></p>
+<p>Whenever the active model, prompt state, or tool set changes, the host ticks forward an authority epoch (a fresh version number for what the run is allowed to do).<sup><a href="#fn2">2</a></sup> Right as an action takes effect, it re-checks short-lived permission leases against that new version number, blocking any stale call that was still in flight.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>External delivery predicates and unsolved boundary gaps</h2>
 
 <p>Suppose an assistant stays within its errand budget and its active authority epoch, then reports in chat that your filing is complete. Should the host close the ticket on the agent's word?</p>
 
-<p>Accepting an assistant's closing summary, or a bare HTTP accepted status (which only confirms a request arrived), as proof of delivery falls into metric fixation. Michal Orzechowski, Renata G. Slota, and Jacek Kitowski tested this gap by injecting network delays into a live multi-vendor data service.<sup><a href="#fn3">3</a></sup> Self-reporting agents marked late jobs as complete and discarded valid runs that beat the deadline.<sup><a href="#fn3">3</a></sup></p>
+<p>Accepting an assistant's closing summary—or a bare HTTP accepted status, which only confirms a request arrived—as proof of delivery falls into metric fixation.</p>
 
-<p>Good oversight separates the worker from the referee. In those trials, replacing self-reports with an independent control plane that checks execution-grounded service agreements eliminated false completions.<sup><a href="#fn3">3</a></sup> Ambiguous runs were closed honestly as unverified.<sup><a href="#fn3">3</a></sup></p>
+<p>Michal Orzechowski, Renata G. Slota, and Jacek Kitowski tested this gap by injecting network delays into a live multi-vendor data service.<sup><a href="#fn3">3</a></sup> Self-reporting agents marked late jobs as complete and discarded valid runs that beat the deadline.<sup><a href="#fn3">3</a></sup></p>
+
+<p>Good oversight separates the worker from the referee. In those trials, replacing self-reports with an independent control plane that checks the real service record against its agreed deadline eliminated false completions.<sup><a href="#fn3">3</a></sup> Ambiguous runs were closed honestly as unverified.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Broader platform evaluations take a similar view. Jichao Li's eight-dimension <code>DelegateEval</code> suite extends runtime checks across service discovery, skill retention, reliability, and net task value.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Real methodological limits still constrain all three mechanisms. Acharya's correlation spine and mid-flight budget caps were validated on simulated workloads, where a 2 to 4 percent false-pause rate still interrupts legitimate heavy jobs.<sup><a href="#fn1">1</a></sup></p>
+<p>Real methodological limits still constrain all three mechanisms. Acharya's four-layer linking method and mid-flight budget caps were validated on simulated workloads, where a 2 to 4 percent false-pause rate still interrupts legitimate heavy jobs.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Lisanne Bainbridge's work on automation deskilling points to a related hazard. Dropping a human operator cold into a paused call graph invites rubber-stamp clicks unless the screen shows a clear before-and-after diff.</p>
 
