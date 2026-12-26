@@ -26,21 +26,25 @@ image_alt: Sepia-ink and pastel watercolor vignette of a nineteenth-century carg
 
 <p>Long before AI bots started writing job pitches, online work sites had already tilted the table toward the buyer's side. Many economists once guessed that web task sites would act like open, fair markets because signing up for a new site takes ten minutes. When Arindrajit Dube, Jeff Jacobs, Suresh Naidu, and Siddharth Suri checked real task logs and five randomized pay tests on Amazon Mechanical Turk, they found labor supply sensitivity near 0.1.<sup><a href="#fn-2" id="fnref-2">2</a></sup></p>
 
-<p>Think about what 0.1 means in plain terms. If a buyer cuts a posted fee by ten percent, about ninety-nine percent of the workers stay put. That steep drop in bargaining power is the classic sign of monopsony, kept in place by asymmetric information and locked-in star ratings that create a high switching cost if you try to move your work elsewhere.<sup><a href="#fn-2" id="fnref-2-2">2</a></sup></p>
+<p>Think about what 0.1 means in plain terms. If a buyer cuts a posted fee by ten percent, about ninety-nine percent of the workers stay put.</p>
+
+<p>Economists call that lopsided bargaining power monopsony. On work sites, two forces keep it locked in place: buyers see far more of the market than workers do, and your star ratings stay trapped on one platform, making it expensive to start over somewhere else.<sup><a href="#fn-2" id="fnref-2-2">2</a></sup></p>
 
 <p>Global surveys by the International Labour Organization show how that setup hits home budgets.<sup><a href="#fn-3" id="fnref-3">3</a></sup> Solo workers burn long unpaid hours hunting for open gigs and take steep pay cuts just to keep a site's ranking score alive. Economist John Horton found a related squeeze in online hiring logs: buyers waste many invites on busy workers because real free hours are hidden, and when workers mark themselves free, they win more invites partly by bidding lower rates.<sup><a href="#fn-4" id="fnref-4">4</a></sup></p>
 
-<p>What happens when both sides of that tilted counter hand the mouse to fast software? Eric Budish, Peter Cramton, and John Shim showed in high-speed stock trading that split-second price races turn tiny speed gaps into a wasteful sniping game.<sup><a href="#fn-5" id="fnref-5">5</a></sup> Traders burn real money on faster lines without helping buyers and sellers match any better. When we drop that same split-second race into a freelance bid feed, unguarded bots treat our sleep as zero marginal cost and cut under each other until pay hits a grim Nash equilibrium.</p>
+<p>What happens when both sides of that tilted counter hand the mouse to fast software? Eric Budish, Peter Cramton, and John Shim showed in high-speed stock trading that split-second price races turn tiny speed gaps into a wasteful sniping game.<sup><a href="#fn-5" id="fnref-5">5</a></sup> Traders burn real money on faster lines without helping buyers and sellers match any better. When we drop that same split-second race into a freelance bid feed, unguarded bots treat our sleep as zero marginal cost. They cut under each other until pay hits a grim Nash equilibrium, where nobody can raise their rate without losing the job.</p>
 
 <p>Using an AI agent also brings a new cost trap that hand-typed bids never had. Every bot pitch and every draft run burns metered power and billed cloud tokens. If we write out the real take-home pay on an automated fixed-fee gig, the danger is easy to spot: you keep the client's fee minus the site's cut, minus every model token call and test run, minus tool rent and unpaid search hours.</p>
 
-<p>Tell a loose bot to "keep my work list full this week" and you invite specification gaming, a failure mode AI researchers know well from Goodhart's law. At three in the morning, a literal bot can hit a ninety-percent win rate by taking fixed-price code fixes whose long retry loops cost more to run on cloud chips than the buyer actually pays.</p>
+<p>Tell a loose bot to "keep my work list full this week" and it will chase that target literally. AI researchers call that failure mode specification gaming, a cousin of Goodhart's law: once a number becomes the goal, it stops measuring what you actually care about. At three in the morning, a literal bot can hit a ninety-percent win rate by taking fixed-price code fixes whose long retry loops cost more to run on cloud chips than the buyer actually pays.</p>
 
 <h2>Why a local gate needs open books</h2>
 
-<p>Engineers who build personal bidding bots aren't wrong about one big thing: a hard brake on your own device stops real mistakes that hand typing never caused. If your personal assistant works under a legal fiduciary duty of loyalty to you alone (acting as an information fiduciary that never takes placement kickbacks from a work site), you shouldn't give it an open bank card or an endless login key. Instead, your own computer hands the bot a short, locked pass called a capability lease.</p>
+<p>Engineers who build personal bidding bots aren't wrong about one big thing: a hard brake on your own device stops real mistakes that hand typing never caused. Your personal assistant should owe a legal duty of loyalty to you alone, never taking placement kickbacks from a work site.</p>
 
-<p>We think that local pass has to check three plain rules before any bid leaves our desk. First, it needs a strict instruction hierarchy against prompt injection so a sneaky line tucked inside a buyer's job post can't trick our bot into dropping a fee cap. Next, the gate must subtract expected token runs upfront and block any bid whose net pay falls below the hourly floor we signed while rested.</p>
+<p>Even with a loyal assistant, you shouldn't hand it an open bank card or an endless login key. Instead, your own computer gives the bot a short, locked pass called a capability lease.</p>
+
+<p>We think that local pass has to check three plain rules before any bid leaves our desk. First, it needs a firm barrier against prompt injection, so a sneaky line hidden inside a buyer's job post can't trick our bot into dropping a fee cap. Next, the gate must subtract expected token runs upfront and block any bid whose net pay falls below the hourly floor we signed while rested.</p>
 
 <p>Large jobs need a human thumb on the latch. If a job runs longer than a limit we pick, say a full day of work or a new buyer, the pass waits in our morning inbox before anything is signed. Alan Chan and his co-authors have shown why clear agent tags and saved action logs are needed whenever autonomous bots make deals on open networks.<sup><a href="#fn-6" id="fnref-6">6</a></sup></p>
 
@@ -48,11 +52,13 @@ image_alt: Sepia-ink and pastel watercolor vignette of a nineteenth-century carg
 
 <p>Early plans for shared worker bots tried to fix this by letting bots trade secret or masked rate hints, hoping privacy walls would hide workers from site pushback. I think that guess reads the room upside down. Secrecy is the house weapon. A big gig site already sees your past bids, the offers you turned down, how fast you type, and when your week looks empty, while you stare at a blank bid box.</p>
 
-<p>Breaking monopsony grip takes equal light on both sides of the glass. Under machine-speed mutual net-zero transparency, no buyer bot or work feed gets to ask our bot for open hours or rate bands unless it shares back the exact same grade of truth in the same step. We get to see real past pay medians for similar work, how often that buyer rejects drafts, and how many days it takes to pay out, all logged as signed receipts.</p>
+<p>Breaking that one-sided grip takes equal light on both sides of the glass. In a system of mutual net-zero transparency, both agents show their cards at the exact same speed. No buyer bot or work feed gets to ask our bot for open hours or rate bands unless it shares back the same grade of truth in the same step.</p>
+
+<p>For a freelancer, that means seeing real past pay medians for similar work before bidding. It also means seeing how often that buyer rejects drafts and how many days it takes to pay out, all logged as signed receipts.</p>
 
 <p>Pair those open pay records with hourly batch windows in place of split-second sniping feeds,<sup><a href="#fn-5" id="fnref-5-2">5</a></sup> plus check seals from a democratic worker cooperative. Buyers then get a fast way to tell human-checked craft apart from bot spam.</p>
 
-<p>A floor also holds far better when walking away from a bad gig doesn't mean skipping rent. When towns pair shared work guilds with Universal Basic Services for housing and health care, along with zero-interest mutual credit and in-kind clearing between local co-ops, a worker's walk-away line stops hanging on next week's feed ranking.</p>
+<p>A floor also holds far better when walking away from a bad gig doesn't mean skipping rent. Towns can pair shared work guilds with Universal Basic Services for housing and health care, backed by zero-interest mutual credit and direct trade between local co-ops. When basic needs are steady, a worker's walk-away line stops hanging on next week's feed ranking.</p>
 
 <h2>The newcomer at the dock gate</h2>
 
@@ -60,7 +66,9 @@ image_alt: Sepia-ink and pastel watercolor vignette of a nineteenth-century carg
 
 <p>If we lock a strict rate floor onto every automated work feed without paying for wide entry ramps, a shield built against buyer monopsony can harden into an insiders' club that locks young talent out of a first job credit. Paid co-op training slots and split-fee junior review lanes help, yet who pays for those mentor hours when work slows down?</p>
 
-<p>Antitrust law ties a second knot right beside it. Legal scholar Sanjukta Paul has shown how current competition rules split coordination rights unevenly: one giant platform firm is allowed to set flat pay rates for millions of solo workers, while fifty solo translators who agree on a shared base rate can be sued for price-fixing.<sup><a href="#fn-7" id="fnref-7">7</a></sup> Until labor laws tell a democratic worker cooperative apart from a predatory cartel, collective action by solo freelancers sits on shaky legal ground. Set the shared hull mark too low and fast bots eat up chip budgets and sleep; set it too stiff without open junior berths, and hungry newcomers will steer right around the guild port into dark feeds where nobody checks the water line at all.</p>
+<p>Antitrust law ties a second knot right beside it. Legal scholar Sanjukta Paul has shown how current competition rules split coordination rights unevenly: one giant platform firm is allowed to set flat pay rates for millions of solo workers, while fifty solo translators who agree on a shared base rate can be sued for price-fixing.<sup><a href="#fn-7" id="fnref-7">7</a></sup> Until labor laws tell a democratic worker cooperative apart from a predatory cartel, collective action by solo freelancers sits on shaky legal ground.</p>
+
+<p>Set the shared hull mark too low and fast bots eat up chip budgets and sleep. Set it too stiff without open junior berths, and hungry newcomers will steer right around the guild port into dark feeds where nobody checks the water line at all.</p>
 
 <aside class="for-researchers">
   <details>
