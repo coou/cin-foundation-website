@@ -14,7 +14,9 @@ lede: Commercial AI teams now predict human brain responses straight from video 
 ---
 <p>Ad buyers and wearable makers use the phrase emotion recognition for two very different jobs. One job forecasts how ten million viewers will rate a thirty-second ad before a network buys airtime. The other job promises to read what one person feels right now from sensors on a head or wrist. When we lump both tasks together on one road, we miss why one works without scanning a living skull while the other stalls on lab gear.</p>
 
-<p>Start with the crowd job. In December 2026, Jigyasa Chand with colleagues Peeyoosh Keshava and Shivam Shivam took 646 Super Bowl ads from 2016 to 2026 and ran them into TRIBE v2, Meta's open brain model.<sup><a href="#fn1">1</a></sup> Nobody was put inside a scanner. From the video file alone, the model predicted activity at 20,484 points on a fake cortex and ranked national <em>USA Today</em> Ad Meter polls in all 11 held-out years.<sup><a href="#fn1">1</a></sup></p>
+<p>Start with the crowd job. In December 2026, Jigyasa Chand with colleagues Peeyoosh Keshava and Shivam Shivam tested 646 Super Bowl ads from 2016 to 2026 using TRIBE v2, Meta's open brain model.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Nobody was put inside a scanner. From the video file alone, the model predicted activity at 20,484 points on a fake cortex. Using those predictions, it ranked national <em>USA Today</em> Ad Meter polls in all 11 held-out years.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Adding those fake brain scores to ad length and product type lifted rank score from 0.506 to 0.589. It also placed 74.2 percent of ads in the right half of their year.<sup><a href="#fn1">1</a></sup> If we stopped reading there, we might think software can read human feelings straight off a video file.</p>
 
@@ -50,7 +52,9 @@ lede: Commercial AI teams now predict human brain responses straight from video 
 
 <p>The real split sits in how wide a person's feelings swing. One viewer keeps every score tucked between 110 and 150, while the neighbor beside them swings from 20 to 240 on the very same scenes. Knowing that personal swing size is worth 3.02 points when you have the true answer in hand.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Because a swing number multiplies the whole crowd curve, guessing it wrong from noisy scalp waves doesn't miss by a little. In Yuan's leave-one-person-out runs, cross-person swing guesses blew error out to between 79 and 138 points.<sup><a href="#fn2">2</a></sup> Growing the pool from 8 to 23 people sharpened the crowd curve from 30.4 down to 29.2, while personal gain stayed stuck at zero.<sup><a href="#fn2">2</a></sup></p>
+<p>Because a swing number multiplies the whole crowd curve, guessing it wrong from noisy scalp waves doesn't miss by a little. In Yuan's leave-one-person-out runs, cross-person swing guesses blew error out to between 79 and 138 points.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Adding more people didn't fix that. Growing the pool from 8 to 23 people sharpened the crowd curve from 30.4 down to 29.2, while personal gain stayed stuck at zero.<sup><a href="#fn2">2</a></sup></p>
 
 <p>We shouldn't push a 24-person cohort past what its size can bear. Small brain pools carry wide error bars, a trap Gaël Varoquaux mapped out in 2018.<sup><a href="#fn8">8</a></sup> Still, when brain tuning helped only 6 of 24 held-out viewers while a two-number personal oracle helped 18, we can see how fast room correlation passes for reading a mind.<sup><a href="#fn2">2</a></sup></p>
 
@@ -60,7 +64,9 @@ lede: Commercial AI teams now predict human brain responses straight from video 
 
 <p>Information theory says no, and a fair baseline check shows why.</p>
 
-<p>At test time, TRIBE v2 builds its 20,484-point fake cortex straight from three frozen media models. Llama-3.2-3B reads the words and produces 6,144 numbers. Sound goes through w2v-BERT 2.0 for 2,048 numbers, and video frames go through V-JEPA 2 for 2,816 numbers.<sup><a href="#fn1">1</a></sup> That makes 11,008 media numbers in total, with no human brain in the loop when a new ad is scored.</p>
+<p>At test time, TRIBE v2 builds its 20,484-point fake cortex straight from three frozen media models. Llama-3.2-3B reads the words for 6,144 numbers. Sound goes through w2v-BERT 2.0 for 2,048 numbers, and video frames go through V-JEPA 2 for 2,816 numbers.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Together, those models hand over 11,008 plain media numbers. No human brain enters the loop when a new ad is scored.</p>
 
 <p>Under the data-processing rule, passing those 11,008 numbers through a fixed fMRI head can only rearrange and re-weight them. It cannot create new mutual information with viewer polls beyond what already sat in the words, sound, and video.</p>
 
@@ -68,11 +74,15 @@ lede: Commercial AI teams now predict human brain responses straight from video 
 
 <p>Raw media got a much worse deal. All 11,008 media numbers were dumped into one flat, ungrouped 69-column fit. That setup overfit and dropped to 0.518, giving the brain model an artificial edge.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Once the team gave those 11,008 media numbers the same 22-group treatment, plain media jumped to 0.586. That wiped out the brain model's lead, leaving a +0.004 gap (<em>p</em> = 0.90), and 90 percent bounds ruled out a difference bigger than about 0.06 either way.<sup><a href="#fn1">1</a></sup></p>
+<p>Once the team gave those 11,008 media numbers the same 22-group treatment, plain media jumped to 0.586. That wiped out the brain model's lead, leaving a tiny +0.004 gap (<em>p</em> = 0.90).</p>
+
+<p>It wasn't a noisy tie, either. The team's 90 percent bounds ruled out a gap bigger than about 0.06 in either direction.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Combining brain and media scores didn't beat the brain block alone either (+0.023, <em>p</em> = 0.15). That wasn't a blind test: 6,600 runs confirmed 80 percent power to catch a real planted brain signal of 0.30, with zero false alarms.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Brain-zone checks stripped off the last bit of gloss. Chopping the 20,484 points into 22 random buckets ranked ad polls just as well as the real Glasser human brain map (0.584 versus 0.589, <em>p</em> = 0.32).<sup><a href="#fn1">1</a></sup> Pre-picked reward zones came in 383rd out of 970 triplets, and fake nucleus accumbens came in dead last out of seven deep zones.<sup><a href="#fn1">1</a></sup></p>
+<p>Brain-zone checks stripped off the last bit of gloss. Chopping the 20,484 points into 22 random buckets ranked ad polls just as well as the real Glasser human brain map, scoring 0.584 versus 0.589 (<em>p</em> = 0.32).<sup><a href="#fn1">1</a></sup></p>
+
+<p>Famous reward regions fared no better. Pre-picked reward zones came in 383rd out of 970 triplets, and the fake nucleus accumbens finished dead last out of seven deep zones.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Stretching time into fixed bins even leaked an ad-length bug near 0.80.<sup><a href="#fn1">1</a></sup> Anatomy did none of the work. The fake brain map acts here as an off-the-shelf bundle of jokes, cuts, and music cues that make an ad likable in a poll, not a secret lever over human minds.</p>
 
@@ -90,7 +100,9 @@ lede: Commercial AI teams now predict human brain responses straight from video 
 
 <p>I think this split matters directly if we want a personal AI assistant bound by law as an information fiduciary with a strict duty of loyalty to one person. Picture that assistant running over open personal sensors and a local memory vault at home. We don't want an assistant just to tell us that a puppy ad makes most people smile.</p>
 
-<p>We want a loyal tool for the 7 to 9 percent margin where our own body breaks from peers. Think of the brisk review meeting that leaves nine coworkers wired and leaves us wiped out, or the smooth sales pitch that tightens our jaw while everyone else nods. When a headset is sold as instant empathy without tuning, it falls back on crowd averages or motion noise and misreads grieving, neurodivergent, or lone-holdout owners right when they diverge.</p>
+<p>We want a loyal tool for the 7 to 9 percent margin where our own body breaks from peers. Think of the brisk review meeting that leaves nine coworkers wired and leaves us wiped out, or the smooth sales pitch that tightens our jaw while everyone else nods.</p>
+
+<p>When a headset is sold as instant empathy without tuning, it falls back on crowd averages or motion noise. That misreads grieving, neurodivergent, or lone-holdout owners right when they diverge.</p>
 
 <p>Getting past zero personal skill takes weeks of local tuning inside our own home vault. That tuning cannot be rushed. We have to match sensor traces with brief check-ins and passive habits already on our own hardware, like voice pace or calendar blocks, until our personal swing number separates from background body noise.<sup><a href="#fn2">2</a></sup> Doing that responsibly calls for two hard rules.</p>
 
