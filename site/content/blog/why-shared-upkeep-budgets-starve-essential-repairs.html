@@ -24,7 +24,9 @@ lede: Majority votes and cluster-blind matching pools routinely starve civic and
 
 <p>Start with grants awarded after work ships. In Optimism's four retroactive rounds, human badgeholders scored past projects once their public impact could be inspected.<sup><a href="#fn3">3</a></sup> Suppose a grant board averages raw budget sheets, and one reviewer believes a core build tool deserves thirty percent of the pool. She faces an obvious temptation: assign one hundred percent to that single line so the group mean moves upward.</p>
 
-<p>Roger Myerson formalized the cure for that bluff in 1979 through incentive compatibility, which social choice theorists call strategyproofness.<sup><a href="#fn7">7</a></sup> Under a strategyproof rule, exaggerating a score never improves a voter's outcome. Auditing Optimism in 2025, Eyal Briman and Nimrod Talmon's group recommended Rupert Freeman's moving-phantom median rule, which lines voter sheets against phantom marks and picks each row's median.<sup><a href="#fn3">3</a>,<a href="#fn7">7</a></sup></p>
+<p>Roger Myerson formalized the cure for that bluff in 1979 through incentive compatibility, which social choice theorists call strategyproofness.<sup><a href="#fn7">7</a></sup> Under a strategyproof rule, exaggerating a score never improves a voter's outcome.</p>
+
+<p>Auditing Optimism in 2025, Eyal Briman and Nimrod Talmon's group recommended Rupert Freeman's moving-phantom median rule.<sup><a href="#fn3">3</a>,<a href="#fn7">7</a></sup> Instead of averaging raw scores, the rule lines everyone's ballots up alongside a set of adjustable "phantom" placeholders and takes the middle value on each row. Because outliers cannot drag a median the way they drag an average, pushing a favorite project to the ceiling loses its punch.</p>
 
 <p>Exaggerating past that middle mark buys zero extra budget.</p>
 
@@ -50,27 +52,35 @@ lede: Majority votes and cluster-blind matching pools routinely starve civic and
 
 <p>Generative coding tools made drafting pull requests cheap while human verification stayed slow. In October 2026, Md Shamimur Rahman and Chanchal K. Roy's team surveyed 239 code reviewers across 31 countries to measure how maintainers triage AI-authored pull requests.<sup><a href="#fn4">4</a></sup> Maintainers rarely rejected code merely because a model generated it.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Triage broke down when automated submissions arrived without narrow scope, clear architectural rationale, validation beyond basic continuous integration, prompt author replies, or a named human owner after merge.<sup><a href="#fn4">4</a></sup> Rahman's team terms that missing context reviewability debt.<sup><a href="#fn4">4</a></sup> Under Goodhart's law, rewarding raw merged patch counts creates moral hazard: casual submitters offload verification labor onto core maintainers, who absorb post-merge outage risk unpaid.</p>
+<p>Triage broke down when automated submissions arrived missing the basic context reviewers need: narrow scope, a clear reason for the design, checks beyond basic continuous integration, prompt replies from the author, or a named human owner after merge.<sup><a href="#fn4">4</a></sup> Rahman's team calls that missing context reviewability debt.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Rewarding raw counts of merged patches makes the debt worse. When a metric turns into a target (Goodhart's law), casual submitters have every reason to ship unverified code and leave the cleanup to core maintainers, who carry the unpaid risk if something breaks after merge.</p>
 
 <p>Roster churn compounds the penalty. When short-term contributors leave mid-year, aggregate output drops even if remaining maintainers work harder. Amit Thakur and Mukesh Singhal showed in October 2026 that standard multi-agent value critics conflate an individual member's effort with external headcount drops inside a single team score.<sup><a href="#fn5">5</a></sup></p>
 
 <p>People who stay get penalized when teammates quit.</p>
 
-<p>Building on Lloyd Shapley's 1953 counterfactual credit axioms,<sup><a href="#fn9">9</a></sup> Thakur and Singhal introduced Turnover-Orthogonal Credit Assignment (TOCA).<sup><a href="#fn5">5</a></sup> Their baseline subtracts exogenous roster shocks while preserving positive credit for documentation and test suites that soften future handoffs.<sup><a href="#fn5">5</a></sup> On high-churn Dynamic Spread benchmarks, their TOCA-beta variant outperformed standard critics and stopped docking steady members for departures.<sup><a href="#fn5">5</a></sup></p>
+<p>Thakur and Singhal proposed a way to untangle the two, building on Lloyd Shapley's 1953 method for asking what a group would have produced with or without a given member.<sup><a href="#fn9">9</a></sup> They call their fix Turnover-Orthogonal Credit Assignment (TOCA).<sup><a href="#fn5">5</a></sup></p>
+
+<p>In plain terms, the baseline sets aside departures that were outside the team's control, while still giving credit for documentation and tests that make future handoffs easier.<sup><a href="#fn5">5</a></sup> On high-churn Dynamic Spread benchmarks, their TOCA-beta variant beat standard scoring systems and stopped docking steady members when teammates left.<sup><a href="#fn5">5</a></sup></p>
 
 <h2>Why voting fixes and labor accounting have to move together</h2>
 
 <p>Grant platforms and software communities usually treat budget voting and repository triage as separate worlds. Yet empirical failures in one layer quickly undo reforms in the other. If a foundation adopts moving-phantom medians and proportional shares for quarterly grants while still ranking applicants by raw commit volume, unowned AI patch floods capture the metrics that reviewers read.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
 
-<p>Connecting those findings changes what a grant board asks before tallying votes. Requiring post-merge human ownership and beyond-CI validation keeps reviewability debt out of the maintainer queue, while turnover-aware baselines separate onboarding mentorship from raw velocity drops during contributor exits.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup> That pairing echoes earlier questions we explored in <a href="/blog/who-gets-credit-for-upkeep/">who gets credit for upkeep</a> and <a href="/blog/hearing-care-not-just-volume/">hearing how much people care</a>.</p>
+<p>Connecting those findings changes what a grant board asks before tallying votes. Requiring a named human owner after merge and checks beyond automated build tests keeps unverified patch piles out of the maintainer queue. Pair that with turnover-aware baselines, and teams stop confusing mentoring new contributors with a dip in raw output when someone leaves.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+
+<p>That pairing echoes earlier questions we explored in <a href="/blog/who-gets-credit-for-upkeep/">who gets credit for upkeep</a> and <a href="/blog/hearing-care-not-just-volume/">hearing how much people care</a>.</p>
 
 <h2>Where proportional tallies and churn baselines meet real limits</h2>
 
 <p>Each of these four mechanisms carries native methodological limits under field conditions. Deliberative proportional rounds like Winterthur's Komitee Equal Shares take weeks of panel scoring, which cannot dispatch a plumber when a main pipe bursts in January or patch a midnight security flaw.<sup><a href="#fn1">1</a></sup> Practical cooperatives ring-fence a fast emergency reserve and save proportional rounds for scheduled capital work.</p>
 
-<p>Cluster-discounted matching faces social-graph blind spots of its own. Connection-Oriented Quadratic Funding detects collusion only when donors share prior funding trails.<sup><a href="#fn2">2</a></sup> Patient rings can cultivate separate histories across unrelated campaigns before converging on one high-value pool, while newly formed neighborhood groups face cold-start false positives when genuine neighbors share thin funding graphs.<sup><a href="#fn2">2</a></sup></p>
+<p>Cluster-discounted matching faces blind spots of its own. Connection-Oriented Quadratic Funding detects collusion only when donors share prior funding trails.<sup><a href="#fn2">2</a></sup> Patient rings can build separate histories across unrelated campaigns before converging on one big pool. Meanwhile, brand-new neighborhood groups can get flagged by mistake simply because genuine neighbors have not funded many projects together yet.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Credit assignment under churn remains entangled too. TOCA models departures as exogenous shocks in simulations. In real repositories, heavy reviewability debt actively drives maintainer burnout and exits, confounding labor credit with churn.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup> As Elinor Ostrom documented across long-lived commons, mathematical allocation rules never run themselves; collective agency still turns on how local stewards define and verify legible maintenance work before any tally begins.<sup><a href="#fn10">10</a></sup></p>
+<p>Credit assignment under churn stays tangled for a different reason. In simulations, TOCA treats departures as sudden outside shocks. In real repositories, heavy reviewability debt actively burns maintainers out and pushes them to leave, which blurs individual effort and team turnover together.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+
+<p>As Elinor Ostrom documented across long-lived commons, voting formulas never run themselves. Communities still have to agree in advance on what real maintenance work looks like and how neighbors verify it before any tally begins.<sup><a href="#fn10">10</a></sup></p>
 
 <p>You can explore participatory budget rules in <a href="/labs/simulations/">Simulations</a> and <a href="/labs/protocol-inspector/">Protocol Inspector</a>, or walk through cooperative governance cases in <a href="/labs/shared-horizon/">Shared Horizon</a>. For related inquiries, see <a href="/blog/why-code-still-needs-a-mentor/">why code still needs a mentor</a> and <a href="/blog/how-groups-govern-a-shared-resource/">how groups govern a shared resource</a>.</p>
 
