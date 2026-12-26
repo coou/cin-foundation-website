@@ -15,6 +15,14 @@
   var IMBALANCE_FRAC = 0.15;
   var SIG_DC_BIO_V = 80.0e-6;
 
+  // Shared cross-panel bridge state (Panel B wearable state -> Panel A seed contamination)
+  var bridge = {
+    estimatedEps: 6,
+    summaryText: "Tier-3 6-Zone, f=3/6, 37.5 dB gel",
+    onWearableChange: null,
+    activateFromPanelB: null
+  };
+
   function clamp(val, lo, hi) {
     return Math.min(hi, Math.max(lo, val));
   }
@@ -104,6 +112,7 @@
     var batchInput = document.getElementById("sps-a-batch");
     var oracleBtn = document.getElementById("sps-a-oracle-btn");
     var activeBtn = document.getElementById("sps-a-active-btn");
+    var coupleBtn = document.getElementById("sps-a-couple-btn");
 
     if (!genInput || !alphaInput || !epsInput || !batchInput || !oracleBtn || !activeBtn) return;
 
@@ -113,6 +122,9 @@
     var batchOut = document.getElementById("sps-a-batch-out");
     var oracleStateEl = document.getElementById("sps-a-oracle-state");
     var activeStateEl = document.getElementById("sps-a-active-state");
+    var coupleStateEl = document.getElementById("sps-a-couple-state");
+    var coupleHintEl = document.getElementById("sps-a-couple-hint");
+    var modeTagEl = document.getElementById("sps-a-mode-tag");
 
     var gpuBtns = Array.prototype.slice.call(panel.querySelectorAll(".sps-gpu-btn"));
     var presetBtns = Array.prototype.slice.call(panel.querySelectorAll(".sim-preset-btn"));
@@ -183,7 +195,8 @@
       active: true,
       eps: 0,
       batch: 1000,
-      gpu: "a100"
+      gpu: "a100",
+      coupled: false
     };
 
     var presets = {
@@ -192,6 +205,18 @@
       full_loop: { gen: 15, alpha: 15, oracle: true, active: true, eps: 0, batch: 1000, gpu: "a100" },
       poison_cliff: { gen: 15, alpha: 15, oracle: true, active: true, eps: 20, batch: 5000, gpu: "a100" }
     };
+
+    function isMeasuredKnot() {
+      var genKnot = state.gen === 1 || state.gen === 5 || state.gen === 10 || state.gen === 15;
+      var epsKnot = state.eps === 0 || state.eps === 5 || state.eps === 10 || state.eps === 20 || state.eps === 25;
+      var alphaKnot = state.alpha === 0 || state.alpha === 2 || state.alpha === 5 || state.alpha === 10 || state.alpha === 15 || state.alpha === 20 || state.alpha === 25;
+      if (state.coupled) return false;
+      if (!genKnot || !epsKnot) return false;
+      if (state.active && state.oracle && alphaKnot && state.eps === 0) return true;
+      if (!state.active && state.alpha === 0 && state.eps === 0) return true;
+      if (!state.active && state.oracle && state.alpha === 15 && state.eps === 0) return true;
+      return false;
+    }
 
     function evalCorpusAtGen(g, alphaPct, oracleOn, activeOn, epsPct) {
       var kl;
@@ -288,6 +313,7 @@
     }
 
     function matchPreset() {
+      if (state.coupled) return "";
       var keys = Object.keys(presets);
       for (var i = 0; i < keys.length; i++) {
         var p = presets[keys[i]];
@@ -307,9 +333,14 @@
     }
 
     function renderPanelA() {
+      if (state.coupled) {
+        state.eps = clamp(bridge.estimatedEps, 0, 25);
+        epsInput.value = String(state.eps);
+      }
+
       if (genOut) genOut.textContent = "G = " + state.gen;
       if (alphaOut) alphaOut.textContent = state.alpha + "%";
-      if (epsOut) epsOut.textContent = state.eps + "%";
+      if (epsOut) epsOut.textContent = state.eps + (state.coupled ? "% (Panel B)" : "%");
       if (batchOut) batchOut.textContent = fmtInt(state.batch) + " ep";
 
       genInput.setAttribute("aria-valuetext", "Generation " + state.gen + " of 15");
@@ -324,6 +355,17 @@
       activeBtn.setAttribute("aria-pressed", state.active ? "true" : "false");
       activeBtn.classList.toggle("is-on", state.active);
       if (activeStateEl) activeStateEl.textContent = state.active ? "ON" : "OFF";
+
+      if (coupleBtn) {
+        coupleBtn.setAttribute("aria-pressed", state.coupled ? "true" : "false");
+        coupleBtn.classList.toggle("is-on", state.coupled);
+      }
+      if (coupleStateEl) coupleStateEl.textContent = state.coupled ? "ON" : "OFF";
+      if (coupleHintEl) {
+        coupleHintEl.textContent = state.coupled
+          ? "Linked to Panel B (" + bridge.summaryText + " -> " + state.eps + "% heuristic seed corruption). Drag the slider to switch back to manual."
+          : "Manual slider mode. Measured guard knots sit at 0%, 5%, 10%, 20%, and 25%; turn on linking to drive this slider from Panel B.";
+      }
 
       setGroupPressed(gpuBtns, "data-gpu", state.gpu);
       setGroupPressed(presetBtns, "data-preset", matchPreset());
@@ -450,7 +492,7 @@
         gpuBarLblD.textContent = gpuStats.gpu.label + " ephemeral (B=" + fmtInt(state.batch) + ")";
       }
       if (gpuBadgeD) {
-        gpuBadgeD.textContent = fmt1(gpuStats.savings) + "x saved";
+        gpuBadgeD.textContent = fmt1(gpuStats.savings) + "x ratio";
       }
       if (gpuSubD) {
         gpuSubD.textContent = fmt3(gpuStats.cuPer1kEph) + " CU/1k · " + fmt1(gpuStats.dutyPct) + "% duty";
@@ -459,7 +501,7 @@
         gpuBarEphM.setAttribute("width", fmt1(Math.max(6.0, 210.0 * ephFrac)));
       }
       if (gpuBadgeM) {
-        gpuBadgeM.textContent = fmt1(gpuStats.savings) + "x saved (" + fmt3(gpuStats.cuPer1kEph) + " CU/1k)";
+        gpuBadgeM.textContent = fmt1(gpuStats.savings) + "x ratio (" + fmt3(gpuStats.cuPer1kEph) + " CU/1k)";
       }
 
       // Reference values at current G
@@ -486,36 +528,59 @@
         kpiCost.textContent = fmt3(gpuStats.cuPer1kEph) + " CU / 1k ep";
       }
 
-      // Dynamic plain-English status readout
+      if (modeTagEl) {
+        if (state.coupled) {
+          modeTagEl.textContent = "Coupled from Panel B (JS heuristic)";
+        } else if (isMeasuredKnot()) {
+          modeTagEl.textContent = "Measured m128 knot";
+        } else {
+          modeTagEl.textContent = "JS interpolation / heuristic";
+        }
+      }
+
+      // Concise dynamic status readout (avoids parroting all 6 KPI tiles)
       if (readoutBox) {
         readoutBox.classList.toggle("is-warn", isWarn);
       }
       if (statusText) {
         if (state.eps >= 20) {
           statusText.textContent =
-            "Inversion cliff reached at " + state.eps + "% contaminated hardware seeds: poisoning detection flips to " +
-            fmt3(guardAuroc) + " AUROC (" + fmt1(guardTpr) + "% catch) because clean batches now look farther from the poisoned anchor than attacked batches. Keep physical sensor corroboration active so real-seed contamination stays at or below 10%.";
+            "Inversion cliff crossed at " + state.eps + "% contaminated seeds: clean batches now look farther from the poisoned anchor than tampered ones, flipping the detector below chance.";
+        } else if (state.coupled) {
+          statusText.textContent =
+            "Panel B hardware (" + bridge.summaryText + ") feeds an estimated " + state.eps +
+            "% seed corruption into the loop; switch Panel B to a spoofed GSR strap or dried aqueous gel to push past the 20% cliff.";
         } else if (!state.active && state.alpha === 0) {
           statusText.textContent = state.oracle
-            ? "Oracle-only filtering at G=" + state.gen + " keeps syntactic validity at 100%, yet rejection sampling squeezes probability onto easy head cases (" + fmt2(curMetrics.kl) + " nats KL, " + fmt1(curMetrics.tailRecall) + "% tail recall, " + fmt1(curMetrics.oodAcc) + "% OOD tail accuracy)."
-            : "Pure-synthetic replacement at G=" + state.gen + " drops rare-tail recall to " + fmt1(curMetrics.tailRecall) + "% and pushes drift to " + fmt2(curMetrics.kl) + " nats KL (" + fmt1(curMetrics.oodAcc) + "% OOD tail accuracy). Add real hardware seeds and active failure targeting to recover rare modes.";
+            ? "Oracle-only rejection keeps syntax valid yet squeezes training mass onto common head cases, erasing rare tails."
+            : "Pure-synthetic replacement erases rare modes by round five; restore real hardware seeds and active failure targeting to anchor the loop.";
         } else if (!state.active) {
           statusText.textContent =
-            "With " + state.alpha + "% real hardware seeds but no active failure curriculum at G=" + state.gen + ", KL stays bounded at " +
-            fmt2(curMetrics.kl) + " nats, yet fixed-budget training dilutes rare tails to " + fmt1(curMetrics.oodAcc) + "% OOD accuracy (near data accumulation at " + fmt1(refAccumOod) + "%).";
+            "Real hardware seeds keep overall drift bounded, yet fixed-budget training still dilutes rare threats without active failure targeting.";
         } else if (!state.oracle) {
           statusText.textContent =
-            "Active failure targeting holds rare modes open, but turning off deterministic physics and hash checks lets invalid synthetic events corrupt the pool (" +
-            fmt2(curMetrics.kl) + " nats KL, " + fmt1(curMetrics.oodAcc) + "% OOD accuracy).";
+            "Active targeting keeps rare bins visible, but disabling physics and hash checks lets invalid synthetic events corrupt the pool.";
         } else {
           statusText.textContent =
-            "At G=" + state.gen + " with " + state.alpha + "% real hardware seeds, deterministic verification, and active failure targeting, KL stays at " +
-            fmt2(curMetrics.kl) + " nats with " + fmt1(curMetrics.tailRecall) + "% tail recall and " + fmt1(curMetrics.oodAcc) +
-            "% OOD tail accuracy. Batching " + fmtInt(state.batch) + " episodes on an ephemeral " + gpuStats.gpu.label +
-            " cuts compute-unit burn by " + fmt1(gpuStats.savings) + "x (" + fmt3(gpuStats.cuPer1kEph) + " CU per 1,000 episodes).";
+            "Active loop stays anchored with deterministic checks and " + state.alpha +
+            "% real hardware seeds; push contamination to 20% or disable active targeting to watch rare-tail coverage collapse.";
         }
       }
     }
+
+    bridge.onWearableChange = function () {
+      if (state.coupled) {
+        renderPanelA();
+      }
+    };
+
+    bridge.activateFromPanelB = function () {
+      state.coupled = true;
+      renderPanelA();
+      if (panel && typeof panel.scrollIntoView === "function") {
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
 
     genInput.addEventListener("input", function () {
       state.gen = clamp(parseInt(genInput.value, 10) || 15, 1, 15);
@@ -526,6 +591,7 @@
       renderPanelA();
     });
     epsInput.addEventListener("input", function () {
+      state.coupled = false;
       state.eps = clamp(parseInt(epsInput.value, 10) || 0, 0, 25);
       renderPanelA();
     });
@@ -541,6 +607,12 @@
       state.active = !state.active;
       renderPanelA();
     });
+    if (coupleBtn) {
+      coupleBtn.addEventListener("click", function () {
+        state.coupled = !state.coupled;
+        renderPanelA();
+      });
+    }
     gpuBtns.forEach(function (btn) {
       btn.addEventListener("click", function () {
         var gKey = btn.getAttribute("data-gpu");
@@ -555,6 +627,7 @@
         var pKey = btn.getAttribute("data-preset");
         if (!pKey || !presets[pKey]) return;
         var p = presets[pKey];
+        state.coupled = false;
         state.gen = p.gen;
         state.alpha = p.alpha;
         state.oracle = p.oracle;
@@ -588,6 +661,8 @@
 
     var spooferOut = document.getElementById("sps-b-spoofers-out");
     var ageOut = document.getElementById("sps-b-age-out");
+    var bridgeSummary = document.getElementById("sps-b-bridge-summary");
+    var sendBtn = document.getElementById("sps-b-send-btn");
 
     var tierBtns = Array.prototype.slice.call(panel.querySelectorAll(".sps-tier-btn"));
     var scenarioBtns = Array.prototype.slice.call(panel.querySelectorAll(".sps-scen-btn"));
@@ -624,7 +699,7 @@
     var readoutBox = document.getElementById("sps-b-readout");
     var statusText = document.getElementById("sps-b-status-text");
 
-    // Exact m127 Suite 2 out-of-sample metrics (6,400 episodes across 8 seeds)
+    // Exact m127 Suite 2 out-of-sample metrics (6,400 synthetic episodes across 8 seeds)
     var TIERS = {
       gsr: {
         idx: 0,
@@ -671,14 +746,14 @@
       exercise: {
         label: "Benign Exercise",
         isCoercion: false,
-        chartTitle: "Benign exercise false-lock rate (lower = better)",
-        kpiLabel: "Exercise false-lock rate"
+        chartTitle: "Benign exercise false trigger rate (lower = better)",
+        kpiLabel: "Exercise false trigger"
       },
       cognitive: {
         label: "Cognitive Exam Stress",
         isCoercion: false,
-        chartTitle: "Exam stress false-lock rate (lower = better)",
-        kpiLabel: "Cognitive false-lock rate"
+        chartTitle: "Exam stress false trigger rate (lower = better)",
+        kpiLabel: "Cognitive false trigger"
       },
       stationary: {
         label: "Stationary Coercion",
@@ -757,6 +832,22 @@
       };
     }
 
+    function computeCoupledSeedEps(tierKey, spoofers, gelStats) {
+      var spoofLeak = 0;
+      if (tierKey === "gsr") {
+        spoofLeak = spoofers * 7;
+      } else if (tierKey === "tier2") {
+        spoofLeak = spoofers * 4;
+      } else {
+        spoofLeak = spoofers >= 3 ? 6 : spoofers;
+      }
+      var gelLeak = 0;
+      if (gelStats.snrDc < 15.0) {
+        gelLeak = Math.round(clamp((15.0 - gelStats.snrDc) * 1.4, 3, 14));
+      }
+      return Math.round(clamp(spoofLeak + gelLeak, 0, 25));
+    }
+
     var state = {
       tier: "tier3",
       scenario: "exercise",
@@ -766,7 +857,7 @@
     };
 
     var presets = {
-      gsr_jog: { tier: "gsr", scenario: "exercise", spoofers: 1, chem: "aqueous", age: 12 },
+      gsr_jog: { tier: "gsr", scenario: "exercise", spoofers: 2, chem: "aqueous", age: 16 },
       t2_field: { tier: "tier2", scenario: "exercise", spoofers: 2, chem: "aqueous", age: 8 },
       t3_default: { tier: "tier3", scenario: "exercise", spoofers: 3, chem: "glycerol", age: 12 },
       moving_stress: { tier: "tier3", scenario: "moving", spoofers: 3, chem: "glycerol", age: 24 }
@@ -932,60 +1023,44 @@
         kpiHorizon.textContent = fmt1(gelStats.horizonH) + " h (>=15 dB)";
       }
 
-      // Dynamic status readout
+      // Concise dynamic status readout
       var scenWarn = scenObj.isCoercion ? activeRate < 70.0 : activeRate > 15.0;
       var anyWarn = scenWarn || gelFailed;
       if (readoutBox) readoutBox.classList.toggle("is-warn", anyWarn);
 
       if (statusText) {
         var parts = [];
-        if (state.scenario === "exercise") {
-          parts.push(
-            tierObj.label + " records a " + fmt1(activeRate) + "% false-lock rate during benign exercise (ROC-AUC " +
-            fmt3(tierObj.auc) + ", " + fmt2(tierObj.falsePer12) + " false locks per 12 approvals)."
-          );
+        if (state.scenario === "moving") {
+          parts.push("Walking motion overlaps coercion signatures, so biometric flags must pair with explicit tactile or silent cancel codes.");
+        } else if (state.scenario === "exercise" && state.tier === "gsr") {
+          parts.push("A lone skin-conductance strap mistakes most workouts for duress; under uncertainty inversion, noisy triggers should pause irreversible transfers in escrow instead of locking out local work.");
         } else if (state.scenario === "cognitive") {
-          parts.push(
-            tierObj.label + " triggers " + fmt1(activeRate) + "% false alarms during cognitive exam stress (ROC-AUC " +
-            fmt3(tierObj.auc) + ")."
-          );
+          parts.push("Mental stress still trips simpler rigs, showing why multi-zone context reduces nuisance safety-cushion pauses.");
         } else if (state.scenario === "stationary") {
-          parts.push(
-            tierObj.label + " catches " + fmt1(activeRate) + "% of stationary coercion episodes (ROC-AUC " +
-            fmt3(tierObj.auc) + ")."
-          );
+          parts.push("Stationary coercion separates cleanly across multi-zone sensors compared with moving attacks.");
         } else {
-          parts.push(
-            tierObj.label + " catches " + fmt1(activeRate) +
-            "% of moving coercion episodes because walking kinematics overlap exercise; physiological locks must back up explicit tactile or subvocal cancel codes."
-          );
+          parts.push(tierObj.label + " lowers benign exercise false triggers sharply, leaving rare ambiguous spikes to system-absorbed escrow pauses.");
         }
 
         if (state.spoofers === 3) {
-          parts.push(
-            "With f=3/6 spoofed channels, passive trimmed-median voting breaks down to 12.23% survival, while active physical nonce challenges hold 99.63%."
-          );
-        } else {
-          parts.push(
-            "At f=" + state.spoofers + "/6 spoofers, active physical challenges hold " + fmt2(byzObj.active) +
-            "% survival versus " + fmt2(byzObj.single) + "% for a single signed sensor."
-          );
+          parts.push("At f=3/6 spoofers, passive median voting breaks while active physical challenges rely on an uncompromised local hub.");
         }
-
         if (gelFailed) {
-          parts.push(
-            "At " + state.age + " h, " + CHEM[state.chem].label.toLowerCase() +
-            " has dried past its " + fmt1(gelStats.horizonH) + " h failure limit (" + fmt1(gelStats.snrDc) +
-            " dB, " + fmt1(gelStats.zKohm) + " kOhm)."
-          );
-        } else {
-          parts.push(
-            "At " + state.age + " h, " + CHEM[state.chem].label.toLowerCase() +
-            " holds " + fmt1(gelStats.snrDc) + " dB SNR at " + fmt1(gelStats.zKohm) +
-            " kOhm (usable horizon: " + fmt1(gelStats.horizonH) + " h)."
-          );
+          parts.push("Electrode gel has dried below the 15 dB floor at " + state.age + " h, injecting heavy noise into downstream seeds.");
         }
         statusText.textContent = parts.join(" ");
+      }
+
+      // Update cross-panel bridge
+      bridge.estimatedEps = computeCoupledSeedEps(state.tier, state.spoofers, gelStats);
+      bridge.summaryText = tierObj.label + ", f=" + state.spoofers + "/6, " + fmt1(gelStats.snrDc) + " dB gel";
+      if (bridgeSummary) {
+        bridgeSummary.textContent =
+          "Estimated analog-hole feed into Panel A under this hardware state: " +
+          bridge.estimatedEps + "% seed corruption (JS coupling heuristic).";
+      }
+      if (typeof bridge.onWearableChange === "function") {
+        bridge.onWearableChange();
       }
     }
 
@@ -1039,6 +1114,13 @@
         renderPanelB();
       });
     });
+    if (sendBtn) {
+      sendBtn.addEventListener("click", function () {
+        if (typeof bridge.activateFromPanelB === "function") {
+          bridge.activateFromPanelB();
+        }
+      });
+    }
 
     bindSegmentedKeyboardNav(tierBtns);
     bindSegmentedKeyboardNav(scenarioBtns);
