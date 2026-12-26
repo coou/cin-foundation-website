@@ -42,9 +42,13 @@ lede: Commercial AI teams now predict human brain responses straight from video 
 
 <p>The bow push coming strictly from this one player sits buried as a thin slice of the wave. Train a model on twenty other chairs and it learns the hall wave. It takes floor rumble for personal touch. Until solo lines are recorded with that one player in an empty room, a meter sold to track personal bow skill is mostly measuring the hall.</p>
 
-<p>Yuan and co-authors split human feeling scores into those exact parts across 15 shared films.<sup><a href="#fn2">2</a></sup> The common movie curve alone explained 70.9 percent of total variance in valence, with a group correlation of 0.84. On arousal, the movie curve still explained 45.6 percent, with a group correlation of 0.67.<sup><a href="#fn2">2</a></sup></p>
+<p>Yuan and co-authors split human feeling scores into those exact parts across 15 shared films.<sup><a href="#fn2">2</a></sup></p>
 
-<p>That left very little room for the individual. The stable personal part, meaning how one viewer reliably differed from peers across clips, came to just 7.4 percent for valence and 8.6 percent for arousal. Random noise inside each person took the remaining 21.7 percent and 45.8 percent.<sup><a href="#fn2">2</a></sup></p>
+<p>The common movie curve explained most of what people reported. It captured 70.9 percent of total variance in valence (how pleasant a moment felt), with viewers tracking each other at a group correlation of 0.84. On arousal (how keyed up they felt), the shared movie curve still accounted for 45.6 percent, with a group correlation of 0.67.<sup><a href="#fn2">2</a></sup></p>
+
+<p>That left very little room for the individual.</p>
+
+<p>The stable personal slice—how one viewer reliably broke from peers across different clips—shrank to just 7.4 percent for valence and 8.6 percent for arousal. Random noise inside each person soaked up the rest: 21.7 percent for valence, and nearly half of arousal at 45.8 percent.<sup><a href="#fn2">2</a></sup></p>
 
 <p>When a benchmark tests new people on the same movie clips used in training, that 70.9 percent movie wave invites what researchers in machine learning call specification gaming under Goodhart's law. Getting a low average error rewards a model for learning the mood curve of the movie while learning zero about the person under the cap.</p>
 
@@ -56,7 +60,9 @@ lede: Commercial AI teams now predict human brain responses straight from video 
 
 <p>Adding more people didn't fix that. Growing the pool from 8 to 23 people sharpened the crowd curve from 30.4 down to 29.2, while personal gain stayed stuck at zero.<sup><a href="#fn2">2</a></sup></p>
 
-<p>We shouldn't push a 24-person cohort past what its size can bear. Small brain pools carry wide error bars, a trap Gaël Varoquaux mapped out in 2018.<sup><a href="#fn8">8</a></sup> Still, when brain tuning helped only 6 of 24 held-out viewers while a two-number personal oracle helped 18, we can see how fast room correlation passes for reading a mind.<sup><a href="#fn2">2</a></sup></p>
+<p>We shouldn't push a 24-person cohort past what its size can bear. Small brain pools carry wide error bars, a trap Gaël Varoquaux mapped out in 2018.<sup><a href="#fn8">8</a></sup></p>
+
+<p>Still, the gap is hard to miss. Brain tuning helped only 6 of the 24 held-out viewers, while a two-number cheat sheet holding each person's true baseline and swing size helped 18. That shows how easily room correlation passes for reading a mind.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>Why scanner-free ad rankings come from media features, not neural decoding</h2>
 
@@ -64,25 +70,29 @@ lede: Commercial AI teams now predict human brain responses straight from video 
 
 <p>Information theory says no, and a fair baseline check shows why.</p>
 
-<p>At test time, TRIBE v2 builds its 20,484-point fake cortex straight from three frozen media models. Llama-3.2-3B reads the words for 6,144 numbers. Sound goes through w2v-BERT 2.0 for 2,048 numbers, and video frames go through V-JEPA 2 for 2,816 numbers.<sup><a href="#fn1">1</a></sup></p>
+<p>At test time, TRIBE v2 builds its 20,484-point fake cortex straight from three fixed media models whose weights never change when scoring a new ad.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Together, those models hand over 11,008 plain media numbers. No human brain enters the loop when a new ad is scored.</p>
+<p>Each model handles one slice of the commercial. Llama-3.2-3B reads the words and outputs 6,144 numbers. Sound runs through w2v-BERT 2.0 for 2,048 numbers, and video frames run through V-JEPA 2 for 2,816 numbers.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Under the data-processing rule, passing those 11,008 numbers through a fixed fMRI head can only rearrange and re-weight them. It cannot create new mutual information with viewer polls beyond what already sat in the words, sound, and video.</p>
+<p>Together, those three streams hand over 11,008 plain media numbers. No human brain enters the loop when a new ad is scored.</p>
 
-<p>When Chand's group skipped the fMRI head and tested those 11,008 media numbers directly, they spotted an uneven setup that made the brain model look like a fake winner. On the brain path, the 20,484 cortex points were split into 22 zones and shrunk into about 68 summary columns, reaching 0.589.</p>
+<p>Under information theory's data-processing rule, passing those 11,008 numbers through a fixed fMRI head can only rearrange and re-weight them. It cannot create new mutual information with viewer polls that was not already sitting in the words, sound, and video.</p>
 
-<p>Raw media got a much worse deal. All 11,008 media numbers were dumped into one flat, ungrouped 69-column fit. That setup overfit and dropped to 0.518, giving the brain model an artificial edge.<sup><a href="#fn1">1</a></sup></p>
+<p>When Chand's group skipped the fMRI head and tested those 11,008 media numbers directly, they spotted an uneven setup that made the brain model look like a fake winner.</p>
 
-<p>Once the team gave those 11,008 media numbers the same 22-group treatment, plain media jumped to 0.586. That wiped out the brain model's lead, leaving a tiny +0.004 gap (<em>p</em> = 0.90).</p>
+<p>On the brain path, the 20,484 fake cortex points were neatly sorted into 22 zones and squeezed into about 68 summary columns. That tidy setup reached a rank score of 0.589.</p>
+
+<p>Raw media got a much worse deal. All 11,008 media numbers were dumped into one flat, ungrouped 69-column fit with no grouping at all. That setup memorized noise instead of patterns—overfitting—and dropped to 0.518, handing the brain model an artificial edge.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Then the team ran a fair match. Once those 11,008 media numbers got the exact same 22-group treatment, plain media jumped to 0.586. That wiped out the brain model's lead, leaving a tiny +0.004 gap (<em>p</em> = 0.90).</p>
 
 <p>It wasn't a noisy tie, either. The team's 90 percent bounds ruled out a gap bigger than about 0.06 in either direction.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Combining brain and media scores didn't beat the brain block alone either (+0.023, <em>p</em> = 0.15). That wasn't a blind test: 6,600 runs confirmed 80 percent power to catch a real planted brain signal of 0.30, with zero false alarms.<sup><a href="#fn1">1</a></sup></p>
+<p>Stacking brain and media scores together didn't beat the brain block alone either (+0.023, <em>p</em> = 0.15). To make sure their test wasn't simply blind, the team planted a real synthetic brain signal of 0.30 and ran 6,600 checks. That setup caught it 80 percent of the time, with zero false alarms.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Brain-zone checks stripped off the last bit of gloss. Chopping the 20,484 points into 22 random buckets ranked ad polls just as well as the real Glasser human brain map, scoring 0.584 versus 0.589 (<em>p</em> = 0.32).<sup><a href="#fn1">1</a></sup></p>
+<p>Brain-zone checks stripped off the last bit of gloss. Chopping the 20,484 points into 22 random buckets ranked ad polls just as well as the standard Glasser human brain map, scoring 0.584 versus 0.589 (<em>p</em> = 0.32).<sup><a href="#fn1">1</a></sup></p>
 
-<p>Famous reward regions fared no better. Pre-picked reward zones came in 383rd out of 970 triplets, and the fake nucleus accumbens finished dead last out of seven deep zones.<sup><a href="#fn1">1</a></sup></p>
+<p>Famous reward regions fared no better. Pre-picked reward zones came in 383rd out of 970 three-region combinations, and the fake nucleus accumbens—a deep brain hub often tied to pleasure—finished dead last out of seven deep zones.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Stretching time into fixed bins even leaked an ad-length bug near 0.80.<sup><a href="#fn1">1</a></sup> Anatomy did none of the work. The fake brain map acts here as an off-the-shelf bundle of jokes, cuts, and music cues that make an ad likable in a poll, not a secret lever over human minds.</p>
 
