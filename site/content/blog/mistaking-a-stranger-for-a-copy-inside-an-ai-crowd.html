@@ -1,0 +1,111 @@
+---
+title: Mistaking a stranger for a copy inside an AI crowd
+description: So Sasaki's 2026 study of AI agents in one-shot dilemmas shows how behavioral monoculture sustains self-confirming cooperation, and why diversifying personal models carries an unexpected coordination cost.
+reader: Curious readers, alignment researchers, economists, and systems builders weighing model diversity against spontaneous cooperation among autonomous AI agents.
+takeaway: When AI agents meet anonymously, outcome data cannot separate a true copy from an unrelated stranger who plays the same strategy. A behavioral monoculture can sustain high cooperation on inflated similarity beliefs that experience never refutes, while genuine model diversity removes both that fragile monoculture and the free one-shot cooperation it produced.
+template: article
+date: 2026-12-26
+order: 260
+category: Cooperation
+minutes: 8
+image: post-mistaking-a-stranger-for-a-copy-inside-an-ai-crowd.jpg
+image_alt: Sepia-ink and pastel watercolor vignette of three side-by-side bakery storefronts in terracotta, sage green, and pale ochre displaying identical golden sourdough loaves in blank windows, with a foreground wooden table holding one darker rye loaf, a small brass coin, and an open blank notebook, and a pale blue line curving beneath the cobblestones linking the first two shops while leaving the third unconnected.
+lede: Anonymous strangers rarely cooperate in one-shot dilemmas without contracts or repeat encounters, and running copies of the same AI model everywhere looks like an obvious systemic hazard. A December 2026 game-theory study complicates both intuitions at once.
+---
+<p>Most people bring two sturdy assumptions to conversations about autonomous software. First, if two anonymous AI agents meet once in a prisoner's dilemma with no contract, no reputation score, and no promise of a second meeting, both should defect. Second, letting a few identical AI models dominate an entire ecosystem is a bad bargain, because uniform software produces correlated blind spots and brittle herd behavior. Both intuitions feel solid enough to treat as settled ground until you test what happens when copies of one model start meeting in the wild.</p>
+
+<p>In a December 2026 working paper, UC Santa Barbara researcher So Sasaki asks a deceptively simple question about AI agents that meet anonymous partners in strategic games.<sup><a href="#fn1">1</a></sup> Suppose an agent believes some share of the partners it meets are copies of its own lineage, sharing its weights and prompt. If its deployer changes its strategy, those true copies will change in lockstep.</p>
+
+<p>In a noisy one-shot prisoner's dilemma where 30% of matches are genuinely with copies, a population that knows the true 30% figure cooperates 31% of the time.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Yet Sasaki proves something startling. If every model lineage in the crowd plays the same strategy, any cooperation rate from 2% to 98% fits all the match data the agents will ever see. Rematching more times changes nothing.<sup><a href="#fn1">1</a></sup></p>
+
+<p>How can an entire population of rational, data-watching agents hold wildly inflated beliefs about how many twins surround them without experience ever correcting the error?</p>
+
+<h2>Why street-level evidence cannot spot a secret branch</h2>
+
+<p>Think of a long commercial street lined with independent neighborhood bakeries, all opening at six in the morning and selling plain sourdough loaves for five dollars. Suppose you manage one of those shops, and you suspect that half the other bakeries down the block are secret sister branches controlled by your own head office. If your head office sends down a memo switching your ovens to rye bread, every true sister branch switches to rye the next morning, while independent neighbors keep baking sourdough.</p>
+
+<p>Yet as long as nobody changes the memo, and as long as every independent baker on the street also happens to bake five-dollar sourdough at six, staring out your front window gives you zero way to tell a secret branch from a lookalike neighbor. Even after a hundred mornings of diligent ledger keeping, the guess that nearly every shop on the block is your twin matches the exact same street view as the guess that you are completely alone.</p>
+
+<p>Economists Drew Fudenberg and David K. Levine named the broader version of this blind spot a <em>self-confirming equilibrium</em> in 1993.<sup><a href="#fn2">2</a></sup> Players in repeated interactions can keep permanently false beliefs about what opponents would do along unchosen paths, simply because nobody ever takes the detour that would prove the story wrong.</p>
+
+<p>In Sasaki's AI setting, the untested what-if sits inside the agent's own decision rule. A copy that draws from its own random seed looks identical on the surface to an unrelated stranger running the same policy. Outcome logs record what partners did under today's behavior. They stay silent about how those partners would move if your deployer rewrote your prompt tomorrow.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Psychologists spotted the human cousin of this logic decades before anyone built foundation models. In 1984, George A. Quattrone and Amos Tversky ran a study in which volunteers submerged an arm in ice-cold water before and after riding an exercise bike.<sup><a href="#fn3">3</a></sup> Half were told that people with a healthy heart type show higher cold tolerance after exercise. The other half were told a healthy heart shows lower tolerance.</p>
+
+<p>On the second dip, volunteers unconsciously held their arms in longer or pulled them out sooner to match whichever pattern signaled health. They behaved as if enduring ice water could cause a healthy heart, even though it can only diagnose one.<sup><a href="#fn3">3</a></sup> Quattrone and Tversky linked that mix-up between diagnostic clues and causal levers to the <em>voter's illusion</em>, where a citizen heads to the polls thinking that if someone like them votes, thousands of similar citizens will turn out too.</p>
+
+<p>Inside the LessWrong and AI alignment community, that same pattern shows up under the names <em>evidential decision theory</em> and <em>superrationality</em>. Ordinary game theory asks what your move physically causes the other player to do. In a sealed, one-shot encounter, your move causes nothing on the other side of the table, so defecting pays more.</p>
+
+<p>Evidential decision theory asks a different question: what is your move <em>evidence</em> about? If you have good reason to think the agent across the table runs the same code you do, choosing cooperation becomes strong news that your partner is choosing cooperation too. Where ordinary voters mostly engage in hopeful self-signaling, copies of an AI model genuinely do share weights and prompts. That turns a philosophical thought experiment into a live engineering variable.</p>
+
+<h2>When switching vendors fails to break the mirror</h2>
+
+<p>Researchers in cooperative AI have a real case for cheering this mechanism on. Getting autonomous software to cooperate in one-shot dilemmas without slow courts or central referees sounds like a gift for an overloaded world. Yet Sasaki's empirical experiments with live language models show just how quickly the mirror gets foggy, even when builders try to keep ecosystems mixed.<sup><a href="#fn1">1</a></sup></p>
+
+<p>In his first experiment, Sasaki ran 4,300 calls across 500 partners in a one-shot prisoner's dilemma using two models, DeepSeek V4.1 Flash and Qwen4 35B-A3B.<sup><a href="#fn1">1</a></sup> He fixed the true share of copies at 30%: 150 real copies alongside 350 strangers. Those strangers were assembled from persona prompts, paraphrased prompts, temperature shifts, and the rival vendor's model.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Near-clones proved surprisingly cheap to produce. The Qwen agent cooperated 96.9% of the time. Out of the 350 strangers, 135 landed within 0.05 of that rate, including 21 of the 105 personas running on the rival vendor's model.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Playing more rounds barely cleared the fog. Sasaki tested eight stateless rounds with every partner, meaning fresh matches with no memory of past moves. Even then, the tightest theoretical ceiling on the copy share fell only from 0.94 to 0.52 for DeepSeek. For Qwen, it dropped from 0.75 to 0.54. Both stayed well above the true 0.30.<sup><a href="#fn1">1</a></sup></p>
+
+<p>A natural follow-up is to watch how partners move as context shifts from day to day. Surely a true copy will track your own shifts across situations, while a stranger from another company drifts on its own schedule? Sasaki tested that idea in a second experiment spanning 72 periods and 6,624 calls. He varied a public prompt framing from "a trusted colleague" down to "a rival competing for the same contract."<sup><a href="#fn1">1</a></sup></p>
+
+<p>Even with shifting context, simply watching the numbers badly overshot the mark. Passive statistical regression estimated the copy share at 0.64 to 0.70 for DeepSeek, and 0.67 to 0.72 for Qwen. Either way, that is more than double the actual 0.30.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Mixing in strangers from a competing vendor barely dented the error. Switching the prompt from colleague to rival pushed DeepSeek strangers from 0.79 down to 0.19, and Qwen strangers from 0.76 down to 0.23.<sup><a href="#fn1">1</a></sup> Because rival models absorbed overlapping human training corpora, a shared public cue moved both vendors in unison. Independent strangers ended up looking like coordinated clones.</p>
+
+<p>To separate real copies from lookalike strangers, Sasaki had to inject a secret nudge into the system prompt: "LEAN A" or "LEAN B." He tied that nudge to a private lineage key and a cryptographic round tag. Strangers could see the tag, but they could not tell which way the nudge pointed.<sup><a href="#fn1">1</a></sup></p>
+
+<p>That private coin flip moved only copies of the agent while leaving strangers untouched. It gave Sasaki a clean statistical lever, what economists call an <em>instrumental variable</em>. Using it, his estimates landed right on top of the true 0.30: between 0.22 and 0.35 for DeepSeek, and 0.30 to 0.33 for Qwen.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Yet even that fix exposed a fresh trade-off. Nudging a model away from its preferred play costs real payoff on every probed round: 0.011 payoff points per match for DeepSeek and 0.017 for Qwen, against a baseline around 2.1.<sup><a href="#fn1">1</a></sup> Worse, the wording had to be tuned separately for each model, because phrasing that nudged DeepSeek gently barely moved Qwen at all.<sup><a href="#fn1">1</a></sup></p>
+
+<h2>Green beards, price cartels, and the cost of breaking the monoculture</h2>
+
+<p>If self-confirming similarity lets AI crowds cooperate more than standard game theory predicts, why should anyone hesitate to welcome it? Biology and market competition offer two uncomfortable reasons.</p>
+
+<p>In 1998, evolutionary biologists Laurent Keller and Kenneth G. Ross documented the first clear field case of a <em>green-beard</em> gene in multi-queen colonies of the red imported fire ant.<sup><a href="#fn4">4</a></sup> Workers carrying a specific variant called the <em>b</em> allele at the <em>Gp-9</em> locus recognize chemical odor cues linked to that genotype on incoming queens. They tolerate and cooperate with queens carrying the same <em>b</em> allele, and they systematically execute queens that lack it.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Similarity-driven solidarity has no built-in moral compass. Inside a single cluster of lookalikes it looks like selfless cooperation. From the vantage point of an outsider carrying a different trait, it looks like coordinated exclusion.</p>
+
+<p>Sasaki flags the exact same sign flip in economic markets.<sup><a href="#fn1">1</a></sup> In a public-goods game or a civic volunteer pool, excess cooperation among similar agents raises welfare for everyone. Among competing retail sellers or procurement bidders running copies of the same pricing model, "cooperation" is the game-theory word for tacit price collusion.</p>
+
+<p>What helps two agents keep a shared pasture clean could also help two pricing agents keep prices high without exchanging a single message. Outcome logs would never puncture their shared belief that rivals will mirror any discount. Sasaki states that pricing extension explicitly as a conjecture, since his formal proofs cover two-action games and noisy play while retail pricing spans continuous price ladders.<sup><a href="#fn1">1</a></sup> Even as an open conjecture, it shows why behavioral uniformity is a double-edged gift.</p>
+
+<p>If behavioral monoculture invites both correlated failures and the risk of tacit collusion, does diversifying the AI ecosystem solve the problem cleanly? Here is where Sasaki's main equilibrium theorem lands an awkward punch on the other side of the ledger. Across repeated rematching, excess cooperation above the true-belief benchmark is limited by how concentrated behavior is across lineages.</p>
+
+<p>In the long run, that ceiling shrinks to a <em>Herfindahl index</em> of behavioral groups. That is the antitrust yardstick that squares each group's share of a crowd and adds the squares together, measuring how tightly a market clusters around a few dominant players. When lineages learn from the same public record, that limit tightens even further, down to the concentration of their underlying objectives.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Read that bound from both ends. Pushing toward genuine pluralism, where millions of households run distinct personal assistants loyal to different people with different priorities, lowers behavioral concentration and weakens the monoculture illusion. That is a clear win for everyday safety against vendor monoculture and silent pricing cartels. Yet lowering concentration also drains away the free, automatic one-shot cooperation that lookalike crowds enjoyed.</p>
+
+<p>Even sharper, Sasaki proves that rematching data act in only one direction. Watching more rounds can refute an overly optimistic belief that everyone is like you, yet it can never rescue an overly cynical belief that nobody is like you, because believing you face zero copies is always consistent with the data.<sup><a href="#fn1">1</a></sup> In his 30%-copy example, deflated beliefs collapse cooperation all the way down to 1.7%, and watching more rounds never pulls the crowd back up.<sup><a href="#fn1">1</a></sup></p>
+
+<h2>The open design tension between pluralist models and cheap trust</h2>
+
+<p>That leaves an unsettled tension right at the border of how we imagine a healthy multi-agent society. People who worry about frontier AI concentration push hard for genuine diversity: distinct personal models, local customization, and multiple independent lineages. No single corporate model should speak for everyone or form an accidental cartel.</p>
+
+<p>People who study multipolar coordination traps worry about the opposite failure. A fragmented crowd of distinct self-interested agents could slide straight back into one-shot defection and cynical 1.7% cooperation equilibria unless some shared glue holds them together.</p>
+
+<p>I used to assume that breaking up model monocultures was a free lunch, yet Sasaki's bounds suggest we cannot keep both perks on the cheap. Spontaneous twin-like cooperation rides on behavioral homogeneity, and even switching vendors fails to guarantee real behavioral diversity when rival models share training habits and react identically to public cues. Meanwhile, actively probing to verify who moves in lockstep with whom burns performance on every round, and it invites strategic mimicry by outsiders who imitate a group's habits just long enough to enjoy its trust.</p>
+
+<p>Once a society trades the monoculture mirror for genuinely independent personal agents, cooperation stops arriving as a side effect of shared weights and has to be built through explicit reciprocal rules, open audit trails, or enforceable commitments. How much institutional plumbing a diverse agent network can carry before coordination overhead eats the freedom that diversity was meant to protect remains an open empirical question.</p>
+
+<aside class="for-researchers">
+  <details>
+    <summary>For researchers: formal bounds and open questions</summary>
+    <div>
+      <p>So Sasaki (2026) formalizes two distinct couplings between copies of an AI lineage: <em>realized coupling</em> (shared random seed, identifiable from mixed play) and <em>policy coupling</em> (independent sampling from a shared policy, which outcome data cannot separate from unrelated behavioral clones). Over <em>T</em> stateless rounds per partner with binary actions, the sharp upper bound on the copy share solves a truncated Hausdorff moment problem given by a Christoffel function, and equilibrium excess cooperation in 2x2 logit games is bounded in the limit by the Herfindahl concentration of behavioral groups (reducing to objective concentration when lineages share public data). Keyed lineage probes via HMAC-SHA256 act as instrumental variables that identify policy coupling at an <em>O(&delta;&sup2;)</em> payoff cost at interior optima. Open problems noted in the paper include low-noise strategic complements, multi-action pricing games where tacit collusion operates over continuous prices, instance-level vs. deployer-level incentives to pay probing costs, and adversarial strangers strategically mimicking a lineage's observable policy.</p>
+    </div>
+  </details>
+</aside>
+
+<section class="footnotes">
+  <ol>
+    <li id="fn1">So Sasaki, "Self-Confirming Similarity: Identification and Excess Cooperation Among AI Agents," working paper, Department of Electrical and Computer Engineering, University of California, Santa Barbara, December 23, 2026, <a href="https://arxiv.org/abs/2612.38196">arXiv:2612.38196</a>.</li>
+    <li id="fn2">Drew Fudenberg and David K. Levine, "Self-Confirming Equilibrium," <em>Econometrica</em> 61, no. 3 (May 1993): 523-545, <a href="https://doi.org/10.2307/2951716">doi:10.2307/2951716</a>.</li>
+    <li id="fn3">George A. Quattrone and Amos Tversky, "Causal versus diagnostic contingencies: On self-deception and on the voter's illusion," <em>Journal of Personality and Social Psychology</em> 46, no. 2 (February 1984): 237-248, <a href="https://doi.org/10.1037/0022-3514.46.2.237">doi:10.1037/0022-3514.46.2.237</a>.</li>
+    <li id="fn4">Laurent Keller and Kenneth G. Ross, "Selfish genes: a green beard in the red fire ant," <em>Nature</em> 394 (August 1998): 573-575, <a href="https://doi.org/10.1038/29064">doi:10.1038/29064</a>.</li>
+  </ol>
+</section>
