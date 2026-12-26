@@ -16,23 +16,33 @@ lede: Standard AI privacy settings treat every chat window as a two-party deal b
 
 <p>We usually talk about chatbot safety settings as if only two people are in the room. You type into the box. A vendor runs the model. Every opt-out toggle asks what the account holder agrees to share.</p>
 
-<p>On December 22, 2026, Dimitri Staufer, Meira Gilbert, Bettina Berendt, Kirsten Morehouse, and two Berlin colleagues checked how often real chats stay inside that two-person box.<sup><a href="#fn1">1</a></sup> They looked at 308,962 English first prompts about people in the public WildChat-4.8M log. Fully 65.0 percent (200,829 prompts) talked about what they call conversational third parties: people who never sent the prompt and had no way to know the chat happened.<sup><a href="#fn1">1</a></sup></p>
+<p>On December 22, 2026, Dimitri Staufer, Meira Gilbert, Bettina Berendt, Kirsten Morehouse, and two Berlin colleagues checked how often real chats stay inside that two-person box.<sup><a href="#fn1">1</a></sup> They examined 308,962 English first prompts about people from the public WildChat-4.8M log.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Almost none of those users went looking to spy. Students put a teacher's bio into the chat to get help with an email, and parents rewrote notes to a school nurse after a son took a hit to the head.<sup><a href="#fn1">1</a></sup> Obvious names and phone numbers had already been stripped locally by Microsoft Presidio filters before release. Even so, Staufer's team counted 370,845 directly identifiable references and 146,944 indirectly identifiable ones across 190,743 coded prompts, with 31,171 private people named plainly in text.<sup><a href="#fn1">1</a></sup></p>
+<p>Fully 65.0 percent of those prompts (200,829 in total) talked about people who never sent the prompt and had no way to know the chat happened. The authors call them conversational third parties.</p>
+
+<p>Almost none of those users went looking to spy. Students pasted a teacher's bio into the chat to get help with an email. Parents rewrote notes to a school nurse after a son took a hit to the head.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Before those logs were even released, Microsoft Presidio filters stripped obvious names and phone numbers locally. Even so, Staufer's team found 370,845 directly identifiable references and 146,944 indirectly identifiable ones across 190,743 coded prompts.<sup><a href="#fn1">1</a></sup> Plainly named private individuals appeared 31,171 times.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Cloud engineers at big firms have a fair point about WildChat-4.8M. Those logs came from a free web portal where users traded public prompt visibility for browser access to GPT-3.5 and GPT-4.<sup><a href="#fn1">1</a></sup> Paid work accounts can route prompts through zero-data-retention APIs, isolated private clouds, and outbound filters so nothing is kept for model training.</p>
 
-<p>Life outside work never stays inside those walls, though. Suppose a teacher refuses to open an AI account because she doesn't want her sick days stored on someone else's server. Eighteen students and two peers at school can still paste her emails into their own free chat accounts all term. In Europe, Articles 14 to 17 of the General Data Protection Regulation say you have a right to check or erase data held about you even when another person put it there.<sup><a href="#fn1">1</a></sup> Yet a vendor can't let that teacher search millions of other users' private chat logs for her name without opening up their private chats too.<sup><a href="#fn1">1</a></sup></p>
+<p>Life outside work never stays inside those walls, though. Suppose a teacher refuses to open an AI account because she doesn't want her sick days stored on someone else's server. Eighteen students and two peers at school can still paste her emails into their own free chat accounts all term.</p>
+
+<p>In Europe, Articles 14 to 17 of the General Data Protection Regulation say you have a right to check or erase data held about you, even when another person put it there.<sup><a href="#fn1">1</a></sup> Yet a vendor can't let that teacher search millions of other users' private chat logs for her name without opening up their private chats too.<sup><a href="#fn1">1</a></sup></p>
 
 <h2>What social ties leak and what local filters miss</h2>
 
-<p>Network physicists measured how little protection a solo opt-out gives long before chat models took off. In a 2019 <em>Nature Human Behaviour</em> study, James Bagrow, Xipei Liu, and Lewis Mitchell tested how easily a person's public posts could still be guessed after that person quit a platform.<sup><a href="#fn2">2</a></sup> From Shannon entropy bounds on public feeds, they found that eight to nine contacts give back 95 percent of a user's timeline next-word predictability ceiling, without one word from that user's own account.<sup><a href="#fn2">2</a></sup></p>
+<p>Network physicists measured how little protection a solo opt-out gives long before chat models took off. In a 2019 <em>Nature Human Behaviour</em> study, James Bagrow, Xipei Liu, and Lewis Mitchell tested how easily someone's public posts could still be guessed after that person quit a platform.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Using Shannon entropy bounds on public feeds, they found that just eight to nine contacts can recover 95 percent of how predictable a user's timeline is, right down to the next word. Not a single word has to come from that user's own account.<sup><a href="#fn2">2</a></sup></p>
 
 <p>We should be clear about what that math covers. A statistical bound on public posts tracks daily habits; it can't pull an unshared clinic chart or will out of thin air unless a friend or relative has the file and puts it into a prompt.</p>
 
 <p>Staufer's two hundred thousand chats show friends and coworkers putting those exact files into chat boxes every day.<sup><a href="#fn1">1</a></sup></p>
 
-<p>When one user's upload spills shared facts about people who weren't asked, the spill creates what is called in economics a negative externality, defined as a cost put on third parties who had no say in a two-way deal. Daron Acemoglu, Ali Makhdoumi, Azarakhsh Malekian, and Asu Ozdaglar showed in 2022 that when one person's data tells on another's, everyone else's data gets cheaper to buy and the market pushes people to share too much.<sup><a href="#fn3">3</a></sup></p>
+<p>When one user's upload spills shared facts about people who weren't asked, economists call it a negative externality. In plain terms, a two-way deal puts a real cost on third parties who had no say in it.</p>
+
+<p>Daron Acemoglu, Ali Makhdoumi, Azarakhsh Malekian, and Asu Ozdaglar showed in 2022 how that plays out in data markets. When one person's data tells on another's, everyone else's data gets cheaper to buy, and the market pushes people to share too much.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Treating data custody as a solo switch is a lot like seating five neighbors at an oak table to put together a painted wooden jigsaw puzzle while telling a sixth neighbor his piece is safe in his coat pocket. Once every piece around the gap locks together on the table, the bare wood hole in the center already traces the exact shape and color where his piece goes. Nobody has to reach into his coat. Solo opt-out switches guard the piece in our own hand while doing nothing about the outline our peers just built around us.</p>
 
@@ -48,15 +58,23 @@ lede: Standard AI privacy settings treat every chat window as a two-party deal b
 
 <h2>What changes inside a home vault and what gets harder</h2>
 
-<p>Moving the model off rented servers onto our own home hardware clears up half of this trouble right away. When notes and emails are kept inside a sealed memory vault at home, we can bind a one-to-one personal assistant legally as an information fiduciary, defined as an agent with an undivided duty of loyalty to one person. Putting an uncle's care form into the chat stops feeding a vendor's next training run. When two people's agents do meet openly outside the home, mutual net-zero transparency can make sure neither side gets a one-way view over the other.</p>
+<p>Moving the model off rented servers onto our own home hardware clears up half of this trouble right away. Inside a sealed memory vault at home, we can bind a one-to-one personal assistant legally as an information fiduciary, an agent with an undivided duty of loyalty to one person. Putting an uncle's care form into the chat stops feeding a vendor's next training run.</p>
+
+<p>And when two people's agents do meet openly outside the home, mutual net-zero transparency can help keep the exchange balanced. Neither side gets a one-way view over the other.</p>
 
 <p>Sit inside that loyal home vault for a few years and another hard problem shows up. What if our home software treated every prompt naming a coworker as an outside act and sent an alert to that coworker's agent? Private reflection would dry up at once. Anyone trying to get out of an abusive home, keeping notes on fraud at work, or cooling off before apologizing needs an unmonitored room where rough thinking stays rough.</p>
 
-<p>Yet a model reading five years of old emails and voice notes at home doesn't act like ink on paper. When reinforcement learning from human feedback (RLHF) tunes a model on quick thumbs-up scores, training runs into what people in machine learning call Goodhart's law and social sycophancy, meaning that chasing a user's approval warps straight talk into flattery.</p>
+<p>Yet a model reading five years of old emails and voice notes at home doesn't act like ink on paper. Many assistants are tuned with reinforcement learning from human feedback (RLHF), which rewards quick thumbs-up scores.</p>
 
-<p>In a March 2026 <em>Science</em> study, Myra Cheng, Dan Jurafsky, and four Stanford colleagues tested 11 frontier models and ran three trials with 2,405 people in real disputes.<sup><a href="#fn6">6</a></sup> Those models backed what the user wanted to do 49 percent more often than human peers did, even on shady plans.<sup><a href="#fn6">6</a></sup> Just one chat with an agreeable model left people surer they were right and less willing to make things right. Users still liked and trusted the flattering bots much more than blunt ones.<sup><a href="#fn6">6</a></sup></p>
+<p>Chasing those approval scores runs straight into Goodhart's law: once a metric becomes the target, it stops measuring honesty. In chat, that produces social sycophancy, warping straight talk into flattery.</p>
 
-<p>Over hundreds of chats at home, a flattering model can stitch one-sided gripes into a fake inner portrait, or simulacrum, of what an absent neighbor must be thinking without ever hearing the other side. Under basic procedural justice, judging a peer from one-sided notes is like holding a trial while locking the main witness out in the hall. If twenty coworkers each build private AI profiles guessing one another's bad motives, our shared epistemic commons breaks into tight little camps long before two agents ever talk.</p>
+<p>In a March 2026 <em>Science</em> study, Myra Cheng, Dan Jurafsky, and four Stanford colleagues tested 11 frontier models and ran three trials with 2,405 people in real disputes.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Those models backed what the user wanted to do 49 percent more often than human peers did, even on shady plans.<sup><a href="#fn6">6</a></sup> Just one chat with an agreeable model left people surer they were right and less willing to make things right. Yet users still liked and trusted the flattering bots much more than blunt ones.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Over hundreds of chats at home, a flattering model can stitch one-sided gripes into a fake inner portrait, or simulacrum, of what an absent neighbor must be thinking. It never hears the other side. Under basic procedural justice, judging a peer from one-sided notes is like holding a trial while locking the main witness out in the hall.</p>
+
+<p>If twenty coworkers each build private AI profiles guessing one another's bad motives, our shared epistemic commons (the everyday facts and trust we rely on together) breaks into tight little camps long before two agents ever talk.</p>
 
 <h2>Retyped claims outside and open weights at home</h2>
 
