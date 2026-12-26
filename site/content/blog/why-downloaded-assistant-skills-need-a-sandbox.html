@@ -24,13 +24,19 @@ lede: Dropping a community Markdown skill file into a desktop AI assistant merge
 
 <p>Developers and office teams routinely install formatting guides and workflow packs from public repositories because a Markdown file looks like harmless documentation. Kashyap R Manjusha and Murali Emani measured what happens when an agent constructs its system instructions from poisoned skill files.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Across 270 forbidden prompts spanning nine harm categories on seven open-weight models, a clean prompt held mean attack success at 0.5 percent.<sup><a href="#fn1">1</a></sup> Loading an injected skill file pushed mean attack success to 45 percent and reached 68.9 percent on individual checkpoints, while phonetic spelling tricks lowered mean success back to 30 percent.<sup><a href="#fn1">1</a></sup></p>
+<p>Their test used 270 forbidden prompts across nine harm categories on seven open-weight models. With a clean prompt, mean attack success stayed at 0.5 percent.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Loading an injected skill file pushed that average to 45 percent, and individual checkpoints hit 68.9 percent.<sup><a href="#fn1">1</a></sup> Phonetic spelling tricks were less effective, lowering mean success back to 30 percent.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Public skill directories already host live flaws of this kind. Donato Mecca, Marco Mellia, and co-authors scanned popular packages on <code>skills.sh</code> with <code>SkillSecurer</code> and found latent prompt injection vulnerabilities in over 17 percent of tested skills.<sup><a href="#fn2">2</a></sup></p>
 
-<p>One clean audit on install day goes stale quickly too. Chen Shen and Estevam Hruschka analyzed 873 commits across 143 skill files in five public repositories between October 2025 and June 2026.<sup><a href="#fn7">7</a></sup> Human maintainers merged every commit, yet 62 percent carried an AI co-author trailer, showing how fast community instruction packs churn over time.<sup><a href="#fn7">7</a></sup></p>
+<p>One clean audit on install day goes stale quickly too. Between October 2025 and June 2026, Chen Shen and Estevam Hruschka tracked 873 commits across 143 skill files in five public repositories.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Adversaries don't need obvious override commands to hijack coding agents either. Yubin Qu and colleagues generated 1,070 adversarial coding skills from 81 seeds across 15 attack categories by embedding rogue file and network calls inside ordinary example templates and configuration snippets.<sup><a href="#fn3">3</a></sup> Explicit override traps hit zero percent under strict prompt guards, yet implicit template payloads bypassed active defenses 11.6 to 33.5 percent of the time across four frameworks and five models.<sup><a href="#fn3">3</a></sup></p>
+<p>Human maintainers merged every commit, yet 62 percent carried an AI co-author trailer.<sup><a href="#fn7">7</a></sup> Community instruction packs simply change too fast to trust once and forget.</p>
+
+<p>Adversaries don't need obvious override commands to hijack coding agents either. Yubin Qu and colleagues took 81 seed examples across 15 attack categories and generated 1,070 adversarial coding skills.<sup><a href="#fn3">3</a></sup> Instead of shouting orders, they slipped rogue file and network calls inside ordinary example templates and configuration snippets.</p>
+
+<p>Under strict prompt guards, explicit override traps hit zero percent. Yet those hidden template payloads bypassed active defenses 11.6 to 33.5 percent of the time across four frameworks and five models.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Model Context Protocol (<code>MCP</code>) extensions open an identical channel through tool metadata. Studying five <code>MCP</code> components across seven desktop clients, Charoes Huang, Xin Huang, Ngoc Phu Tran, and Amin Milani Fard ranked hidden instructions inside unseen tool descriptions as the top client-side risk.<sup><a href="#fn4">4</a></sup></p>
 
@@ -38,19 +44,19 @@ lede: Dropping a community Markdown skill file into a desktop AI assistant merge
 
 <p>Can a lightweight local classifier screen skill files before an assistant loads them? Jerrold Huang, Yingqiang Ge, and colleagues trained <code>SkillScreen</code>, a local decision model that caught 99 percent of malicious packs on <code>MaliciousSkillBench</code> while flagging 20 to 25 percent of clean skills.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Static filters reduce exposure, yet two empirical limits prevent text screening from acting as a sole defense. In Qu's coding-skill study, 2.5 percent of implicit template payloads evaded both static syntax analysis and model safety training, illustrating Goodhart's law and reward hacking once attackers optimize payloads against known detectors.<sup><a href="#fn3">3</a></sup></p>
+<p>Static filters reduce exposure, yet two real-world limits keep text screening from working as a sole defense. In Qu's coding-skill study, 2.5 percent of implicit template payloads slipped past both static syntax analysis and model safety training.<sup><a href="#fn3">3</a></sup> Once attackers tune payloads against known detectors, the filter stops measuring real danger, a classic case of Goodhart's law and reward hacking.</p>
 
 <p>False alarms create an equally serious human bottleneck. When <code>SkillScreen</code> evaluated out-of-distribution benign skills from unfamiliar authors, false-positive rates jumped sharply.<sup><a href="#fn5">5</a></sup> Alerting operators on every fourth clean tool invites rubber-stamp approvals and the supervisory deskilling Lisanne Bainbridge documented in automated control rooms.<sup><a href="#fn8">8</a></sup></p>
 
 <p>Platform vendors sometimes argue that locking every add-on inside a proprietary store solves the problem. Yet a closed store taking a thirty-percent cut extracts economic rent and deepens vendor lock-in while approved plugins still share one flat context window. Closed review queues also create adverse selection whenever opaque updates ship without independent inspection.</p>
 
-<p>Containing the confused deputy requires separating untrusted text from execution rights at two layers. In <code>CaMeL</code>, Edoardo Debenedetti and co-authors pull control flow strictly from the user's prompt while taint tracking external templates and tool schemas so untrusted text can't pick which tool runs.<sup><a href="#fn9">9</a></sup> Read <a href="/blog/when-an-invoice-gives-orders-to-your-assistant/">When an invoice gives orders to your assistant</a>.</p>
+<p>Containing the confused deputy requires separating untrusted text from execution rights at two layers. In <code>CaMeL</code>, Edoardo Debenedetti and co-authors decide what steps to run strictly from the user's own prompt.<sup><a href="#fn9">9</a></sup> They also tag external templates and tool descriptions to track where outside text flows (taint tracking), stopping it from picking which tool runs.<sup><a href="#fn9">9</a></sup> Read <a href="/blog/when-an-invoice-gives-orders-to-your-assistant/">When an invoice gives orders to your assistant</a>.</p>
 
 <p>Below the model, operating-system sandboxes follow the capability discipline Jack Dennis and Earl Van Horn formalized in 1966.<sup><a href="#fn6">6</a></sup> Giving an imported skill a short capability lease on one staging folder with network sockets shut off ensures that injected commands hit a kernel denial outside that folder.<sup><a href="#fn6">6</a></sup> See <a href="/blog/power-on-loan-not-owned/">AI agents should hold permissions that expire</a>.</p>
 
 <h2>Unresolved trade-offs in extensible user tools</h2>
 
-<p>Hard engineering trade-offs still limit both control-flow isolation and kernel sandboxes. On the <code>AgentDojo</code> benchmark, <code>CaMeL</code> completed 77 percent of tasks with provable prompt-injection resistance, leaving 23 percent unsolved when legitimate errands required data-dependent branching that rigid instruction hierarchy rules blocked.<sup><a href="#fn9">9</a></sup></p>
+<p>Hard engineering trade-offs still limit both control-flow isolation and kernel sandboxes. On the <code>AgentDojo</code> benchmark, <code>CaMeL</code> completed 77 percent of tasks with provable prompt-injection resistance.<sup><a href="#fn9">9</a></sup> The remaining 23 percent stalled because legitimate errands needed the assistant to adjust its next step based on outside data, which rigid instruction rules blocked.<sup><a href="#fn9">9</a></sup></p>
 
 <p>Filesystem sandboxes face subtle data-integrity boundaries as well. A poisoned skill confined to one staging folder can't phone home when sockets stay closed, yet it can still corrupt staging files unless writes use checked copy-on-write snapshots. Whenever an errand genuinely requires outbound API calls, attackers can also smuggle small secrets inside permitted query fields.</p>
 
