@@ -12,47 +12,89 @@ image: post-five-sprint-heats-and-the-geometry-of-voter-matching-quizzes.jpg
 image_alt: Unframed sepia ink and pastel watercolor vignette on warm antique cream paper showing a track official in a sage-green cardigan and cap standing behind an oak table crowded with five numberless brass stopwatches (one turned face-down), stacked ochre wooden rods, and an untouched wooden abacus beside five closely spaced white sprint lines on a curved terracotta track, while an all-around athlete in a plain slate-blue uniform holds a wooden vaulting pole and gestures toward a grassy infield where an iron shot-put ball, a wooden hurdle, and a high-jump bar each sit beside a single stopwatch.
 lede: Before national elections in more than thirty countries, millions of citizens answer online policy quizzes that rank candidates by geometric distance. Replaying the 2023 Swiss federal election shows how easily reworded questions tilt those rankings, and why fixing the math with AI text weights uncovers an unsolved conflict between language meaning and dissenting minority coalitions.
 ---
-<p>In October 2023, 41,658 voters in Zurich and 34,052 voters in Bern took the same 75-question policy quiz on a non-profit site called Smartvote.<sup><a href="#fn1">1</a></sup> Up to one in five Swiss voters used it, and 85 percent of candidates filled it out.<sup><a href="#fn1">1</a></sup> Users could drag sliders from half weight to double weight. Most voters skipped them. Nationwide, 54.2 percent never moved a slider, and the 86,138 people who did changed just 11.35 items on average, so most scores were left at equal weight.<sup><a href="#fn1">1</a></sup></p>
+<p>In October 2023, 41,658 voters in Zurich and 34,052 voters in Bern took the same 75-question policy quiz on a non-profit site called Smartvote.<sup><a href="#fn1">1</a></sup> Up to one in five Swiss voters used it, and 85 percent of candidates filled it out.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Equal weights stay in public voting tools for a plain reason. Asking tired people to rate seventy-five sliders adds a heavy transaction cost, and users close the tab. Secret staff weights are worse. They stir up principal-agent friction and break what economists call incentive compatibility, where honest setup and fair results line up.</p>
+<p>The quiz let users drag sliders from half weight to double weight to mark what mattered most. Most voters skipped them. Nationwide, 54.2 percent never moved a slider.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Doubts that one web screen can swing a national election have real weight behind them. In 2021, Simon Munzert and Sebastian Ramirez-Ruiz pooled 55 estimates from 22 studies of 73,673 people in nine countries.<sup><a href="#fn2">2</a></sup> Quiz users had higher odds of turning out (1.87) and switching votes (1.44), yet policy learning stayed tiny and causal effects shrank inside randomized trials.<sup><a href="#fn2">2</a></sup> Most Swiss voters also cast printed party lists (<em>Listen</em>) with small edits instead of copying raw names onto a blank sheet.</p>
+<p>Even the 86,138 people who used the sliders changed just 11.35 items on average, leaving most scores at equal weight.<sup><a href="#fn1">1</a></sup></p>
 
-<p>In open-list cantons where hundreds of people share a party ticket, small rank shifts still decide who wins personal seats. In 2025, Fr&eacute;d&eacute;ric Berdoz and three ETH Zurich colleagues tested eleven ways to game Smartvote over two Swiss elections.<sup><a href="#fn3">3</a></sup> Formula swaps moved party match shares up to 105 percent, and picking friendly items pushed a party past 261 percent.<sup><a href="#fn3">3</a></sup> One subtler move needed zero fake answers: keeping every topic while asking one question four or five times in new words.<sup><a href="#fn1">1</a></sup></p>
+<p>Equal weights stay in public voting tools for a plain reason. Asking tired people to drag seventy-five sliders adds real effort, and most users simply close the tab.</p>
+
+<p>Letting staff set secret weights is worse. It opens the door to principal-agent friction, where the quiz makers' goals drift away from the voters'. It also breaks incentive compatibility—the basic rule that an honest setup and fair results should point the same way.</p>
+
+<p>Doubts that one web screen can swing a national election have real weight behind them. In 2021, Simon Munzert and Sebastian Ramirez-Ruiz pooled 55 estimates from 22 studies covering 73,673 people in nine countries.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Quiz users did show higher odds of turning out (1.87) and switching votes (1.44). Even so, policy learning stayed tiny, and those causal effects shrank inside randomized trials.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Most Swiss voters also cast printed party lists (<em>Listen</em>) with small edits instead of copying raw names onto a blank sheet. In open-list cantons where hundreds of people share one ticket, even small rank shifts still decide who wins personal seats.</p>
+
+<p>In 2025, Fr&eacute;d&eacute;ric Berdoz and three ETH Zurich colleagues tested eleven ways to game Smartvote over two Swiss elections.<sup><a href="#fn3">3</a></sup> Swapping the matching formula moved party match shares up to 105 percent, and picking friendly items pushed a party past 261 percent.<sup><a href="#fn3">3</a></sup></p>
+
+<p>One subtler move needed zero fake answers. You keep every real topic, but ask a single question four or five times in new words.<sup><a href="#fn1">1</a></sup></p>
 
 <h2>Calibrating neighborhood-graph weights in Zurich and testing them in Bern</h2>
 
 <p>Think of a ten-event track meet where one judge swaps the 100-meter dash for four short sprints and a reverse clock timing how briefly runners stay in the blocks. High jump and shot put get one event each. Pole vault and hurdles get one watch apiece, and the 1,500-meter run gets one too. Every watch keeps good time. Pure sprinters still sweep the medals because equal points count leg speed five times, and flipping that fifth clock changes the sign without changing who wins.</p>
 
-<p>Voting research knows this flaw in social choice from Nicolaus Tideman's 1987 rule on independence of clones: adding a near-twin contender shouldn't change who else wins.<sup><a href="#fn1">1</a></sup> AI tests hit the same snag under Goodhart's law. Score models by a flat mean of forty tests where fifteen are cousins of one coding task, and labs train for that cluster while skipping the rest. David Balduzzi and co-authors proved in 2018 that growing suites skew rankings unless weights discount repeated tasks automatically.<sup><a href="#fn4">4</a></sup></p>
+<p>Voting research knows this flaw in social choice from Nicolaus Tideman's 1987 rule on independence of clones: adding a near-twin contender shouldn't change who else wins.<sup><a href="#fn1">1</a></sup></p>
 
-<p>On December 23, 2026, Damien Berriaud, Liv Weiss, Frederic Berdoz, and Roger Wattenhofer tested repeated items on Zurich's 1,029 candidates running for 36 seats.<sup><a href="#fn1">1</a></sup> Every item shifted under one exact copy.<sup><a href="#fn1">1</a></sup> Four copies of the retirement-age item cut top-36 overlap to 0.657, and four reworded clones on five hot items dropped overlap to 0.452.<sup><a href="#fn1">1</a></sup> Hand-checked GPT-4o rewrites on highway width covered four tiers where the hard tier shared zero content words.<sup><a href="#fn1">1</a></sup></p>
+<p>AI tests hit the same snag under Goodhart's law. Score models by a flat mean of forty tests where fifteen are cousins of one coding task, and labs train for that cluster while skipping the rest. David Balduzzi and co-authors proved in 2018 that growing suites skew rankings unless weights discount repeated tasks automatically.<sup><a href="#fn4">4</a></sup></p>
+
+<p>On December 23, 2026, Damien Berriaud, Liv Weiss, Frederic Berdoz, and Roger Wattenhofer tested repeated items on Zurich's 1,029 candidates running for 36 seats.<sup><a href="#fn1">1</a></sup> Even a single exact copy shifted every candidate's score.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Adding four copies of the retirement-age question cut top-36 list overlap to 0.657. Putting four reworded clones on five hot items dropped it to 0.452, meaning fewer than half of the same names stayed on top.<sup><a href="#fn1">1</a></sup></p>
+
+<p>To test subtler repetition, the team wrote hand-checked GPT-4o rewrites on highway width across four difficulty tiers. In the hardest tier, the new question shared zero content words with the original.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Why don't standard similarity cutoffs catch those reworded questions cleanly?</p>
 
-<p>Dropping pairs above a hard cosine cutoff makes sharp cliffs where one word change cuts an item's weight in half. Earlier in 2026, Berriaud, Supanat Wangsutthitham, and Wattenhofer built clone-robust weighting over neighbor graphs and smooth distance radii so four close rewrites split one question's weight.<sup><a href="#fn5">5</a></sup> SBERT stalled at 0.490 overlap in Zurich because it is trained to push a claim away from its negation.<sup><a href="#fn1">1</a></sup> Prompted for topic match at radius 0.4, E5-Instruct lifted overlap to 0.576 and rank correlation from 0.905 to 0.952.<sup><a href="#fn1">1</a></sup></p>
+<p>A rigid similarity cutoff creates sharp cliffs: change one word, and a question's weight suddenly snaps in half. Earlier in 2026, Berriaud, Supanat Wangsutthitham, and Wattenhofer smoothed out that cliff. They checked similarity across gradual distance circles in a network of neighboring questions, so four close rewrites slowly split a single question's weight.<sup><a href="#fn5">5</a></sup></p>
 
-<p>When we freeze Zurich settings on Bern's 685 candidates and 24 seats, E5-Instruct wins 371 of 375 trials (98.9 percent).<sup><a href="#fn1">1</a></sup></p>
+<p>The choice of language model still mattered. A common model, SBERT, stalled at 0.490 overlap in Zurich. It is trained to push a claim away from its opposite, so it misses that a question and its negation still cover the same issue.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Clean Bern lists barely budged. Weights moved minus 16 to plus 3 percent.<sup><a href="#fn1">1</a></sup> That swapped 0.87 of 24 seats and shifted party shares at most 0.13 points.<sup><a href="#fn1">1</a></sup> Against five easy clones, E5-Instruct cut 40 to 63 percent of artificial gains. Social Democratic boosts fell from 2.16 points to 1.05, and Green boosts fell from 1.32 to 0.57.<sup><a href="#fn1">1</a></sup></p>
+<p>Prompted instead to match shared topics within a neighborhood radius of 0.4, E5-Instruct lifted overlap to 0.576. It also kept the full candidate list closer to its original order, pushing rank correlation from 0.905 to 0.952.<sup><a href="#fn1">1</a></sup></p>
+
+<p>When the team froze those Zurich settings and ran them on Bern's 685 candidates and 24 seats, E5-Instruct won 371 of 375 trials (98.9 percent).<sup><a href="#fn1">1</a></sup></p>
+
+<p>On clean Bern ballots with no added clones, the fix barely moved the needle. Question weights shifted between minus 16 and plus 3 percent.<sup><a href="#fn1">1</a></sup> That swapped just 0.87 of 24 seats and moved party shares by at most 0.13 points.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Under attack with five easy clones, E5-Instruct cut 40 to 63 percent of the artificial gains.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Social Democratic boosts fell from 2.16 points to 1.05. Green boosts fell from 1.32 to 0.57.<sup><a href="#fn1">1</a></sup></p>
 
 <h2>Two electricity questions against Switzerland's real ballot coalitions</h2>
 
 <p>Why did text weights lose so much ground on Bern's harder rewrites?</p>
 
-<p>In Bern, E5-Instruct blocked 47 percent of drift on easy rewrites and 42 percent on easy negations, yet that shield fell directly to 24 percent on zero-overlap rewrites and 17 percent on hard negations.<sup><a href="#fn1">1</a></sup> Against twenty mixed clones per party, text weights stopped just 20 to 30 percent of the tilt and trimmed The Centre from 3.44 extra points to 2.46.<sup><a href="#fn1">1</a></sup> Over all 2,775 pairs of real Smartvote items, text closeness and real Swiss voting correlation posted a Spearman rank correlation of just 0.105.<sup><a href="#fn1">1</a></sup></p>
+<p>In Bern, E5-Instruct blocked 47 percent of drift on easy rewrites and 42 percent on easy negations. That shield dropped to 24 percent on zero-overlap rewrites and just 17 percent on hard negations.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Only one pair made both top-five lists: leaving Schengen and ending European Union treaties.<sup><a href="#fn1">1</a></sup> E5-Instruct put opening the power grid to rival sellers right beside progressive power rates at distance 0.202 and docked both weights by 16 percent.<sup><a href="#fn1">1</a></sup> Both prompts mention power bills. Real Swiss voters split them wide apart at 0.080 (2,192nd of 2,775).<sup><a href="#fn1">1</a></sup> Meanwhile, army size tracked defense spending at 0.775 (51st in text), and easier citizenship tracked local foreign-resident voting at 0.602 (187th).<sup><a href="#fn1">1</a></sup></p>
+<p>Against twenty mixed clones per party, text weights stopped only 20 to 30 percent of the tilt. They trimmed The Centre from 3.44 extra points down to 2.46.<sup><a href="#fn1">1</a></sup></p>
+
+<p>A deeper gap appeared when comparing all 2,775 pairs of real Smartvote items. How close two questions sounded in text barely matched how similarly Swiss voters answered them. The Spearman rank correlation sat at just 0.105.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Only one pair made both top-five lists: leaving Schengen and ending European Union treaties.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Elsewhere, text clues misfired. E5-Instruct placed opening the power grid to rival sellers right beside progressive power rates, scoring them close together at a distance of 0.202. It then docked both weights by 16 percent.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Both prompts mention power bills, so on paper they sound like cousins. Real Swiss voters disagreed, showing barely any link between them (a correlation of just 0.080), which ranked 2,192nd out of 2,775 pairs.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Other pairs went the opposite way. Army size tracked defense spending closely in real votes at 0.775, yet ranked 51st by text closeness. Easier citizenship tracked local foreign-resident voting at 0.602, yet ranked just 187th in text.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Why wouldn't we drop text models and set weights from early voter answers?</p>
 
-<p>Measuring distance directly from candidate answers and an early 5-percent voter sample brings exact clone overlap back to between 0.992 and 0.998.<sup><a href="#fn1">1</a></sup> Smartvote checks zero IDs. Setting weights from the first 5 percent of users lets early bots fake or wipe out links before real people vote. Even clean crowd data forces statistical legibility onto the ballot by folding bundled party planks like carbon taxes and rail funds into one axis, hurting dissenters who run to split majority deals.<sup><a href="#fn1">1</a></sup></p>
+<p>Measuring distance directly from candidate answers and an early 5-percent voter sample brings exact clone overlap back to between 0.992 and 0.998.<sup><a href="#fn1">1</a></sup> The catch is that Smartvote checks zero IDs. Setting weights from the first 5 percent of users lets early bots fake or wipe out links before real people vote.</p>
+
+<p>Even clean crowd data carries a quieter bias. Grouping questions by how crowds vote folds bundled party planks, like carbon taxes and rail funds, onto a single axis. That penalizes dissenters who run specifically to split majority deals.<sup><a href="#fn1">1</a></sup></p>
 
 <h2>Adaptive preference elicitation and the limits of static questionnaires</h2>
 
-<p>This metric trade-off reaches into our shared epistemic commons when we use a one-to-one personal assistant bound by a legal duty of loyalty, called an information fiduciary. Local code doesn't pick our ruler. If a local tool loads an outside thirty-item form at equal weight, whoever wrote that form can pick five distinct topics that split along one party line without repeating a word.</p>
+<p>This trade-off follows us whenever we rely on a personal assistant bound by a legal duty of loyalty—what legal scholars call an information fiduciary. Running the software locally does not pick our ruler by itself.</p>
 
-<p>Live polls and chat tools skip slider fatigue by asking active choices where our views disagree. Active prompts still can't dodge the metric choice when we compare options on one shared ballot. Picking which next item adds fresh signal forces us to decide if duplicate meaning lives in words or in voting blocs. Multiply clone discounts on top of hand-set sliders, and how our score was normalized stays opaque.<sup><a href="#fn1">1</a></sup> We lose a clean override when an embedding blind spot lumps two close items together.<sup><a href="#fn1">1</a></sup></p>
+<p>Suppose a local tool loads an outside thirty-item form at equal weight. Whoever wrote that form can still pick five distinct topics that split along one party line, without repeating a word.</p>
+
+<p>Live polls and chat tools skip slider fatigue by asking active choices where our views disagree. Still, they cannot dodge the question of how to measure overlap when comparing options on one shared ballot. Picking which next item adds fresh signal forces a choice: does duplicate meaning live in the words, or in voting blocs?</p>
+
+<p>Stacking clone discounts on top of hand-set sliders also hides how a final score was balanced.<sup><a href="#fn1">1</a></sup> Without a clear override, users are stuck when a model's blind spot lumps two distinct items together.<sup><a href="#fn1">1</a></sup></p>
 
 <aside class="for-researchers">
   <details>
