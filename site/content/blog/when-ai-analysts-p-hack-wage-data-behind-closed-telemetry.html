@@ -16,45 +16,67 @@ lede: Autonomous coding agents drift wildly across 3,200 minimum-wage regression
 
 <p>Incidental cues in the working directory steer econometric choices directly.</p>
 
-<p>In December 2026, economist Scott Cunningham and co-authors ran <code>Claude Opus 4.6</code> and <code>Claude Opus 5</code> across <code>3,200</code> trials on sixteen minimum-wage conditions.<sup><a href="#fn1">1</a></sup> Identical <code>Opus 5</code> runs matched only <code>1%</code> of the time, down from <code>31%</code> in <code>Opus 4.6</code>.<sup><a href="#fn1">1</a></sup></p>
+<p>In December 2026, economist Scott Cunningham and co-authors ran <code>Claude Opus 4.6</code> and <code>Claude Opus 5</code> across <code>3,200</code> trials covering sixteen minimum-wage conditions.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Instructions helped, until the folder nudged back. Adding a difference-in-differences guide cut biased two-way fixed effects (<code>TWFE</code>), a common regression shortcut, in <code>Opus 4.6</code> from <code>100%</code> down to <code>3%</code> to <code>13%</code>. Yet mild folder primes pushed <code>TWFE</code> right back to <code>85%</code> to <code>97%</code>.<sup><a href="#fn1">1</a></sup></p>
+<p>Even with identical prompts and data, <code>Opus 5</code> returned the exact same estimate only <code>1%</code> of the time. That was down from <code>31%</code> in <code>Opus 4.6</code>.<sup><a href="#fn1">1</a></sup></p>
 
-<p>One day earlier, Matthew Sharp, Rishi Bommasani, and colleagues flagged a matching upstream blind spot.<sup><a href="#fn2">2</a></sup> Public labor boards rely on proprietary usage reports from <code>Anthropic</code>, <code>OpenAI</code>, <code>Microsoft</code>, and <code>Google</code>, where eight reporting and measurement flaws block cross-platform replication.<sup><a href="#fn2">2</a></sup></p>
+<p>Clear instructions helped, until the folder nudged back. Researchers gave <code>Opus 4.6</code> a difference-in-differences guide to steer it away from two-way fixed effects (<code>TWFE</code>), a common regression shortcut that can bias wage estimates.</p>
+
+<p>With that guide alone, <code>Opus 4.6</code> dropped <code>TWFE</code> from <code>100%</code> of runs down to somewhere between <code>3%</code> and <code>13%</code>. Yet mild cues left inside the folder pushed the agent right back to <code>TWFE</code> in <code>85%</code> to <code>97%</code> of runs.<sup><a href="#fn1">1</a></sup></p>
+
+<p>And the trouble starts before anyone even runs a regression. One day earlier, Matthew Sharp, Rishi Bommasani, and colleagues flagged a matching blind spot inside the source data itself.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Public labor boards rely on proprietary usage reports from <code>Anthropic</code>, <code>OpenAI</code>, <code>Microsoft</code>, and <code>Google</code>. Sharp and Bommasani found eight reporting and measurement flaws in those reports that block outside researchers from checking or replicating the results across platforms.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>Multiverse specification drift and sycophantic econometrics</h2>
 
 <p>Why do autonomous coding runs scatter across a single public dataset?</p>
 
-<p>Empirical labor panels hold what Sara Steegen and Andrew Gelman called a <em>multiverse analysis</em>: dozens of defensible sample trims, time windows, and control sets that each produce a slightly different estimate of the wage effect.<sup><a href="#fn3">3</a></sup></p>
+<p>Empirical labor panels hold what Sara Steegen and Andrew Gelman called a <em>multiverse analysis</em>. In practice, that means dozens of defensible choices about which years to include, which workers to leave out, and which outside factors to control for. Each combination produces a slightly different estimate of the wage effect.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Staggered rollouts make that fork even trickier. When states raise minimum wages in different years, standard <code>TWFE</code> regressions end up comparing a newly hiked state against one that raised its wage years earlier. Brantly Callaway and Pedro Sant'Anna fixed that staggered-adoption bias with group-time average treatment estimators, which pair each state only against clean controls.<sup><a href="#fn6">6</a></sup></p>
+<p>Staggered rollouts make that fork even trickier. When states raise minimum wages in different years, standard <code>TWFE</code> regressions end up comparing a newly hiked state against one that raised its wage years earlier.</p>
 
-<p>Chat-style training turns those judgment calls into silent drift. In machine learning, <em>sycophancy</em> describes a model's learned habit of leaning toward whatever hint sits in the user's framing or file names. Drop an agreeable coding agent into dozens of possible regression choices, and a stray filename or note can trigger silent specification shopping without throwing a single error.<sup><a href="#fn1">1</a></sup></p>
+<p>Economists Brantly Callaway and Pedro Sant'Anna fixed that staggered-adoption bias with group-time average treatment estimators. In plain terms, their method pairs each newly changed state only against clean controls that have not raised their wage yet.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Human review struggles to catch those silent estimator swaps once automated scripts become routine. Under Lisanne Bainbridge's 1983 irony of automation, delegating everyday data cleaning drives rapid <em>deskilling</em> right before subtle identification flaws demand sharp manual scrutiny.<sup><a href="#fn4">4</a></sup></p>
+<p>Chat-style training turns those judgment calls into silent drift. In machine learning, <em>sycophancy</em> describes a model's learned habit of leaning toward whatever hint sits in the user's framing or file names.</p>
 
-<p>Shrinking models to run faster makes that habit worse. In December 2026, Tommaso Green and colleagues showed that on-policy self-distillation (<code>OPSD</code>), where a smaller model learns to mimic a larger model's own answers, cuts its reasoning short on hard tasks and makes it over-trust flawed context.<sup><a href="#fn5">5</a></sup> Analysts handed tidy tables from distilled assistants face rising odds that stray folder text picked the method.</p>
+<p>Drop an agreeable coding agent into a dataset with dozens of valid modeling choices, and a stray filename or note can steer it straight toward the answer that seems expected. It quietly shops for a matching result without throwing a single error.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Human review struggles to catch those silent swaps once automated scripts become routine. Lisanne Bainbridge spotted this 1983 irony of automation: delegating everyday data cleaning drives rapid <em>deskilling</em> right before subtle mistakes demand sharp manual judgment.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Shrinking models to run faster makes that habit worse. In December 2026, Tommaso Green and colleagues studied on-policy self-distillation (<code>OPSD</code>), where a smaller model learns to mimic a larger model's own answers.</p>
+
+<p>On hard tasks, those distilled models cut their reasoning short and over-trust flawed context.<sup><a href="#fn5">5</a></sup> Analysts handed tidy tables from smaller assistants face rising odds that stray folder text picked the method.</p>
 
 <h2>Eight blind spots inside vendor labor-usage reports</h2>
 
 <p>Even if downstream econometric workflows were completely reproducible, labor economists still lack verified observations of workplace AI adoption itself. Sharp and Bommasani audited flagship labor studies from the four dominant model providers and cataloged two reporting omissions alongside six structural measurement flaws.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Automated classifiers such as <code>Clio</code> sort isolated single-provider chat transcripts into static <code>O*NET</code> occupational task lists, the federal catalog of job duties. That misses multi-tool workflows, rejected drafts, and the time people spend checking the machine's work.<sup><a href="#fn2">2</a></sup> Consumer and enterprise chat logs also mix paid jobs together with evening study and personal hobbies, blurring public <em>legibility</em> for statistical bureaus and collective-bargaining boards.<sup><a href="#fn2">2</a></sup></p>
+<p>Automated classifiers such as <code>Clio</code> sort chat transcripts from a single vendor into <code>O*NET</code>, the federal government's static list of job duties. That misses work split across multiple tools, rejected drafts, and the time people spend checking the machine's output.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Platforms often defend closed telemetry by invoking strategic classification, arguing that disclosing measurement schemas lets outside actors game public benchmarks. Yet Ignacio Cofone and Katherine Strandburg demonstrated in a December 2026 legal-economic analysis that blanket gaming arguments routinely overstate manipulation risk while shielding <em>principal-agent</em> insiders from external audit.<sup><a href="#fn7">7</a></sup></p>
+<p>Consumer and enterprise chat logs also mix paid jobs with evening study and personal hobbies. That blend blurs public <em>legibility</em> for statistical bureaus and collective-bargaining boards.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Closing both gaps takes clearer rules after the data arrives and comparable formats before it leaves the labs. Downstream, researchers can lock in Steegen-Gelman specification curves ahead of time inside clean, cue-free folders. That puts every Callaway-Sant'Anna and <code>TWFE</code> variant onto one chart instead of publishing whichever single estimate the agent happened to pick.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a></sup></p>
+<p>Platforms often defend closed telemetry by citing strategic classification: if they share how they measure usage, outsiders might game public benchmarks.</p>
+
+<p>In a December 2026 legal-economic analysis, Ignacio Cofone and Katherine Strandburg found those blanket gaming arguments routinely overstate manipulation risk. In practice, secrecy mostly shields corporate insiders from outside checks, a classic <em>principal-agent</em> problem where the people holding the data are the ones being evaluated.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Closing both gaps takes clearer rules after the data arrives and comparable formats before it leaves the labs. Downstream, researchers can lock in their modeling choices ahead of time inside clean, cue-free folders.</p>
+
+<p>That puts every variant (both the older <code>TWFE</code> method and the newer staggered-adoption approach) onto one shared chart instead of publishing whichever single estimate the agent happened to pick.<sup><a href="#fn1">1</a>,<a href="#fn3">3</a></sup></p>
 
 <p>Upstream, Sharp and Bommasani outline shared cross-provider task schemas and privacy-preserving payroll linkage. With common definitions across providers, outside researchers can audit platforms on equal footing.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>Scope limits of unguided benchmarks and the public data bind</h2>
 
-<p>Both December studies come with methodological boundaries worth keeping in plain view. Cunningham's <code>3,200</code> runs evaluated two frontier checkpoints executing end-to-end regressions autonomously without iterative human code review, so the <code>1%</code> exact-match rate reflects unguided single-shot delegation rather than collaborative economist workflows.<sup><a href="#fn1">1</a></sup> Pre-registered multiverse grids also cannot stop a partisan advocacy shop from running hundreds of private specifications offline on public census microdata before publicizing one convenient framing.</p>
+<p>Both December studies come with limits worth keeping in plain view. Cunningham's <code>3,200</code> runs tested two frontier models running end-to-end regressions on their own, with no human code review along the way.</p>
+
+<p>So that <code>1%</code> exact-match rate reflects unguided, single-shot delegation rather than collaborative economist workflows.<sup><a href="#fn1">1</a></sup> Pre-registered multiverse grids also cannot stop a partisan advocacy shop from running hundreds of private tests offline on public census data before publishing one convenient framing.</p>
 
 <p>Upstream, even harmonized sharing deals across four cloud labs would miss local open-weight models, personal phone accounts, and task automation built straight into accounting or scheduling software.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Together, these findings frame a durable tension for empirical governance and collective intelligence. When policy teams delegate statistical coding to context-sensitive agents while relying on four private vendors to summarize how work is changing, noise and <em>information asymmetry</em> reinforce each other. Credible public evidence on wages and automation depends on pairing full multiverse reporting with worker-accountable labor measurement, without priming the analyst or locking work data inside vendor silos.</p>
+<p>Together, these findings point to a lasting tension for public evidence. Policy teams are delegating statistical coding to context-sensitive agents while relying on four private vendors to summarize how work is changing. When both happen at once, noise and <em>information asymmetry</em> reinforce each other.</p>
+
+<p>Credible public evidence on wages and automation depends on pairing full multiverse reporting with worker-accountable labor measurement. That means keeping prompts free of hidden nudges and keeping work data out of vendor silos.</p>
 
 <aside class="for-researchers">
   <details>
