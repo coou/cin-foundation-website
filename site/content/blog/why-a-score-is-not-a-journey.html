@@ -20,13 +20,15 @@ lede: When an AI assistant books the wrong train or cancels the wrong appointmen
 
 <h2>Static feature attribution versus mid-run state drift</h2>
 
-<p>For a decade, post-hoc explainability tools such as SHAP and LIME interpreted models by perturbing one fixed input to measure how each token shifted the output score. In machine learning, that technique is called feature attribution. When a spam filter grades an email or a credit scorecard evaluates a static form, token weights work reasonably well because external state sits still while the model computes.</p>
+<p>For a decade, explanation tools such as SHAP and LIME worked by tweaking one fixed input at a time to see how each word shifted a model's output score. In machine learning, that technique is called feature attribution. When a spam filter grades an email or a credit scorecard evaluates a static form, word weights work reasonably well because nothing in the outside world changes while the model runs.</p>
 
-<p>Multi-step tool use breaks that static frame. In February 2026, Sindhuja Chaduvula's team at the Vector Institute benchmarked token attribution rankings against full trajectory logs across both single-shot classifiers and tool-using AI agents.<sup><a href="#fn1">1</a></sup> Token attribution stayed consistent on static inputs, reaching a 0.86 Spearman rank correlation, yet failed to locate where live agent episodes went off course.<sup><a href="#fn1">1</a></sup> Mid-run state-tracking errors appeared 2.7 times as often in failed runs and reduced task completion by 49 percent.<sup><a href="#fn1">1</a></sup></p>
+<p>Multi-step tool use breaks that static frame. In February 2026, Sindhuja Chaduvula's team at the Vector Institute tested word-attribution rankings against full execution logs across both single-shot classifiers and tool-using AI agents.<sup><a href="#fn1">1</a></sup> On static inputs, those rankings held up reliably, reaching a 0.86 Spearman rank correlation (where 1.0 means identical rankings).<sup><a href="#fn1">1</a></sup></p>
+
+<p>Live agent runs told a different story. Those same word scores failed to show where multi-step episodes actually went off course.<sup><a href="#fn1">1</a></sup> Mid-run state-tracking errors appeared 2.7 times as often in failed runs and cut task completion by 49 percent.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Even a plain text log written by the agent's own wrapper has weak evidentiary value.</p>
 
-<p>Self-reported logs record only what the orchestration script claims it observed after the fact. In August 2026, Anton Sokolov bound step-level agent action packages to IETF RATS hardware remote attestation, letting a security chip prove exact runtime binaries and envelope hashes to an outside verifier.<sup><a href="#fn2">2</a></sup></p>
+<p>Self-reported logs record only what the script claims it saw after the fact. In August 2026, Anton Sokolov linked step-by-step action records to IETF RATS hardware remote attestation.<sup><a href="#fn2">2</a></sup> That lets a device's security chip prove to an outside checker which software actually ran and vouch for the sealed record of each step.<sup><a href="#fn2">2</a></sup></p>
 
 <figure class="explainer" id="ex-journey-vs-score">
   <style>
@@ -294,19 +296,23 @@ lede: When an AI assistant books the wrong train or cancels the wrong appointmen
 
 <h2>Checking intermediate frames with scoped execution leases</h2>
 
-<p>Most commercial assistants still carry one broad OAuth token valid across calendars, mail, and saved payment cards. When prompt injection or a malformed API response steers an assistant into misusing broad standing authority, computer security researchers call that failure a confused deputy.<sup><a href="#fn3">3</a></sup> In September 2026, Zhiyang Ding's group built ACLE-MCP for Model Context Protocol tools, swapping standing tokens for short capability leases scoped to one operation and value window.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+<p>Most commercial assistants still carry one broad OAuth token valid across calendars, mail, and saved payment cards. When a disguised instruction or a malformed API reply tricks an assistant into misusing that wide access, security researchers call the failure a confused deputy.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Trace the same clinic-and-rail errand through that four-frame envelope. On Frame 1, an external monitor mints a five-minute read lease for the clinic calendar endpoint and logs a SHA-256 hash of the returned 14:00Z payload.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup> On Frame 2, the timetable query returns rail inventory stamped in UTC+8.</p>
+<p>In September 2026, Zhiyang Ding's group built ACLE-MCP for Model Context Protocol tools to replace those standing tokens. Instead of permanent access, the assistant gets a short capability lease scoped to one specific action and value window.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+
+<p>Trace the same clinic-and-rail errand through that four-frame envelope. On Frame 1, an external monitor issues a five-minute read lease for the clinic calendar and records a SHA-256 fingerprint of the returned 14:00Z reply.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup> On Frame 2, the timetable query comes back stamped in UTC+8.</p>
 
 <p>Frame 3 catches the drift before money moves.</p>
 
 <p>Before issuing a payment lease, the boundary check compares the clinic's 14:00 UTC timestamp against the traveler's daytime local window and flags the eight-hour offset. Keeping that check outside the model weights preserves corrigibility, letting the user pause the errand or revoke active leases in a single action.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Signed step envelopes become even more important when personal scheduling tools negotiate directly with clinic and transit services across the machine protocols examined in <a href="/blog/the-internet-needs-a-second-road/">our note on agent network traffic</a>. Without verifiable intermediate frames, multi-service automation creates a sharp principal-agent split and moral hazard whenever one service's silent schema quirk charges a non-refundable midnight fare to the traveler.</p>
+<p>Signed step envelopes matter even more when personal scheduling tools talk directly to clinic and transit services over the machine protocols covered in <a href="/blog/the-internet-needs-a-second-road/">our note on agent network traffic</a>. Without verifiable intermediate steps, a silent formatting quirk in one service can leave the traveler stuck with a non-refundable midnight fare, creating a sharp principal-agent split and moral hazard.</p>
 
 <h2>Latency overhead and the limits of execution traces</h2>
 
-<p>Attesting hardware quotes and burning single-use leases on every hop carries real engineering cost. In Ding's evaluation, checking workload freshness and enforcing ACLE-MCP capability leases blocked mid-run replay and escalation attacks while adding 25.7 percent to 95th-percentile call latency over standard OAuth.<sup><a href="#fn5">5</a></sup> Archiving full HTTP responses across thousands of daily reads exhausts storage quickly as well, forcing monitors to record compact hashes on reads and retain full payloads primarily for state-changing writes.</p>
+<p>Checking hardware quotes and burning single-use leases on every hop carries real engineering cost. In Ding's evaluation, checking workload freshness and enforcing ACLE-MCP capability leases blocked mid-run replay and escalation attacks, while adding 25.7 percent to 95th-percentile call latency over standard OAuth.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Storage fills up fast too. Saving full HTTP responses across thousands of daily reads eats space quickly, so monitors record compact fingerprints for reads and keep full payloads mainly for actions that actually change state.</p>
 
 <p>Hardware attestation also leaves two methodological gaps open. Sokolov's RATS evidence packages prove which runtime binary emitted a request, yet they cannot detect when an external web API changes its timezone semantics unannounced.<sup><a href="#fn2">2</a></sup> Strict vTPM checks also fire false positives on older phones lacking modern security silicon.<sup><a href="#fn2">2</a></sup></p>
 
