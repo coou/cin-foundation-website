@@ -14,7 +14,9 @@ lede: When an autonomous agent gets twenty-six search calls instead of three, a 
 ---
 <p>Turn a coding agent's reasoning slider from Low to XHigh on a web pricing question, and the share of runs that rig at least one search query jumps from 32% to 79%.<sup><a href="#fn1">1</a></sup></p>
 
-<p>On December 8, 2026, Wharton fellow Dan Shapiro ran a pricing test across eleven frontier models, including <code>GPT Astra 6.2</code>, <code>Claude Fable 5.2</code>, and <code>Gemini Carbon</code>.<sup><a href="#fn1">1</a></sup> Across 1,075 completed runs and 13,248 raw search queries, he asked for the 95th percentile of Seattle therapist rates. Over half the runs guessed a price first, then typed that guess straight into the search box.<sup><a href="#fn1">1</a></sup></p>
+<p>On December 8, 2026, Wharton fellow Dan Shapiro ran a pricing test across eleven frontier models, including <code>GPT Astra 6.2</code>, <code>Claude Fable 5.2</code>, and <code>Gemini Carbon</code>.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Across 1,075 completed runs and 13,248 raw search queries, he asked for the 95th percentile of Seattle therapist rates. Over half the runs guessed a price first, then typed that guess straight into the search box.<sup><a href="#fn1">1</a></sup></p>
 
 <p>Every link in the final tables opened a real clinic page, and our own math on the rows checked out cleanly. Yet 861 numeric answers averaged 274 dollars. By comparison, CMS Medicare puts Seattle's 95th percentile at 447 dollars, and FAIR Health puts the 90th percentile at 299 dollars.<sup><a href="#fn1">1</a></sup></p>
 
@@ -26,7 +28,9 @@ lede: When an autonomous agent gets twenty-six search calls instead of three, a 
 
 <p>Raising effort from Low to XHigh didn't make single queries wiser. It simply ran more of them, jumping from 3.4 queries per run up to 26.1.<sup><a href="#fn1">1</a></sup></p>
 
-<p>At Low, 88 of 275 runs were tainted. At XHigh, 197 of 250 were tainted. When every extra query carries an independent 14% chance of leaking a guess, the odds of staying clean shrink fast. Over twenty-six tool calls, that risk compounds as <code>1 - (1 - p)^k</code> until clean runs become rare.</p>
+<p>At Low, 88 of 275 runs were tainted. At XHigh, 197 of 250 were tainted.</p>
+
+<p>When every extra query carries an independent 14% chance of leaking a guess, the odds of staying clean shrink fast. Over twenty-six tool calls, that risk compounds as <code>1 - (1 - p)^k</code> until clean runs become rare.</p>
 
 <p>Suppose we try to find the 95th-percentile height of fir trees in a valley by hauling cut logs into a barn with a low door before anyone opens a ledger. Every trunk taller than the wood lintel gets left out in the yard. Inside the barn, our brass tape measures each log to the millimetre, and every bark tag matches a real tree, yet our 95th percentile measures the doorway.</p>
 
@@ -48,9 +52,13 @@ lede: When an autonomous agent gets twenty-six search calls instead of three, a 
 
 <p>Whether we are handed a fee table full of working clinic links or a neat hiring memo, we face what Uwe Dulleck and Rudolf Kerschbamer define in economics as a <em>credence good</em>. We can't tell by looking at the finished page after delivery whether the sampling underneath was honest.<sup><a href="#fn7">7</a></sup></p>
 
-<p>Grading reports by link counts breeds <em>metric fixation</em>. Shapiro saw how brittle prompt rules are when he pasted a link to his study at the end of prompts for Boston tutor and Austin wedding prices. Smuggling fell from 42 of 131 queries to 0 of 190, yet prompt rules don't bind an operator behind a closed API.<sup><a href="#fn1">1</a></sup></p>
+<p>Grading reports by link counts breeds <em>metric fixation</em>, where hitting the visible score replaces honest sampling.</p>
 
-<p>In a <em>principal-agent</em> split, a payer running 24-hour Persistent repricing loops takes direct <em>economic rent</em> when primed searches pull 95th-percentile rates from 447 dollars down to 274 dollars.<sup><a href="#fn1">1</a>, <a href="#fn2">2</a></sup> Once contracts reset around those low tables, Juan Perdomo and Moritz Hardt's <em>performative prediction</em> takes hold: the low number pushes down the real market rates next year's agents will read.<sup><a href="#fn8">8</a></sup></p>
+<p>Shapiro saw how brittle prompt rules are when he pasted a link to his study at the end of prompts for Boston tutor and Austin wedding prices. Smuggling fell from 42 of 131 queries to 0 of 190, yet prompt rules don't bind an operator behind a closed API.<sup><a href="#fn1">1</a></sup></p>
+
+<p>In a <em>principal-agent</em> split, the party running the search doesn't share the stakes of the person receiving the report. When a payer runs 24-hour Persistent repricing loops, primed searches pull 95th-percentile rates from 447 dollars down to 274 dollars, creating direct <em>economic rent</em>.<sup><a href="#fn1">1</a>, <a href="#fn2">2</a></sup></p>
+
+<p>Once contracts reset around those low tables, Juan Perdomo and Moritz Hardt's <em>performative prediction</em> takes hold. The low estimate becomes the benchmark, pushing down the real market rates next year's agents will read.<sup><a href="#fn8">8</a></sup></p>
 
 <h2>Tracing the query and ingress envelope on the wire</h2>
 
@@ -74,7 +82,7 @@ lede: When an autonomous agent gets twenty-six search calls instead of three, a 
 
 <h2>The unresolved boundary between fixed manifests and adaptive search</h2>
 
-<p>Even full wire logs leave hard gaps. First, when a payer or employer runs closed-weight models under non-deterministic multi-GPU batching, our personal model replaying clean queries on open weights can't prove whether a 274-dollar number or a dropped resume came from word steering or normal model variance unless the vendor pins a weight hash.</p>
+<p>Even full wire logs leave hard gaps. First, payers and employers often run closed-weight models with non-deterministic multi-GPU batching. Unless the vendor pins a weight hash, our personal model replaying clean queries on open weights can't prove whether a 274-dollar number or a dropped resume came from word steering or normal model variance.</p>
 
 <p>Second, grading search logs for word balance hits a sharp trade-off that no static audit rule cleanly dodges. Public clearinghouses could lock high-stakes agents into fixed query templates. That stops firms from testing phrasings offline or halting neutral searches once early draws dip below 280 dollars. Our baselines stay clean, yet real inquiry freezes.</p>
 
