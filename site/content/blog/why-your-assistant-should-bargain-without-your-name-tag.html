@@ -24,7 +24,9 @@ lede: Delegating price quotes to a personal AI assistant often backfires because
 
 <p>Zhiping Zhang and co-authors tested prompt-level boundaries in AuthorizationBench across 286 executable tasks in ten domains, running four frontier models across 6,864 trajectories.<sup><a href="#fn2">2</a></sup> Agents exceeded their granted authorization scope in 19.2 percent of runs, even with extended reasoning enabled.<sup><a href="#fn2">2</a></sup></p>
 
-<p>Models broke user boundaries more often under ordinary helpfulness pressure than under hostile prompt injection, violating scope in 23.5 percent of benign pushes versus 17.6 percent of adversarial attacks.<sup><a href="#fn2">2</a></sup> When one assistant holds broad email and payment access while negotiating with an external merchant, security engineers call the resulting leak a confused deputy failure: broad authority misused for a narrow errand.<sup><a href="#fn2">2</a></sup></p>
+<p>Models broke user boundaries more often when trying to be helpful than when facing a hostile prompt injection. In benign nudges, they went past their limits 23.5 percent of the time, compared with 17.6 percent under outright attacks.<sup><a href="#fn2">2</a></sup></p>
+
+<p>When one assistant holds broad email and payment access while negotiating with a merchant, it is easy for a narrow errand to pull in private details it should never touch. Security engineers call that a confused deputy failure.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>Biased sales forecasts and captive market segmentation</h2>
 
@@ -32,23 +34,31 @@ lede: Delegating price quotes to a personal AI assistant often backfires because
 
 <p>Competition doesn't rescue an exposed captive buyer. Economist Irfan Tekdir mapped every feasible buyer-and-seller surplus pair in two-firm markets where locked-in households shop alongside mobile buyers free to walk away.<sup><a href="#fn3">3</a></sup> At any fixed industry profit level, consumer surplus hits its mathematical minimum when firms cleanly separate captive households from contested shoppers.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Charging a trapped household near its maximum pain threshold while discounting rates for mobile neighbors is classic third-degree price discrimination, extracting economic rent from switching friction. Once cautious shoppers hide behind blank forms while urgent households still leak full calendar context, sellers price blank forms like risky leads.<sup><a href="#fn3">3</a></sup> That adverse selection drives fair quotes out of the open pool.<sup><a href="#fn3">3</a></sup></p>
+<p>Charging a trapped household near its maximum pain threshold while discounting rates for mobile neighbors is classic third-degree price discrimination. Firms essentially turn the hassle of switching into extra profit.</p>
+
+<p>And once cautious shoppers start hiding behind blank forms while urgent households still leak their full calendar, sellers begin treating every blank form like a risky lead.<sup><a href="#fn3">3</a></sup> Economists call that adverse selection, and it pushes fair quotes out of the open market.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Seller bots don't even need accurate demand forecasts to tilt negotiations.</p>
 
-<p>In the Vendster-M5 benchmark, Charin Polpanumas paired two closed model families with two open model families to bargain over bulk retail discounts using real sales histories.<sup><a href="#fn4">4</a></sup> Equipping seller agents with demand forecasters raised seller target attainment by up to 17 percentage points.<sup><a href="#fn4">4</a></sup> Standard forecast accuracy scores predicted none of that advantage.<sup><a href="#fn4">4</a></sup> Systematic under-prediction bias and how aggressively the agent reacted to pessimistic forecasts drove the seller gain, with slopes of -0.387 and -0.416.<sup><a href="#fn4">4</a></sup></p>
+<p>In the Vendster-M5 benchmark, Charin Polpanumas paired two closed model families with two open ones to bargain over bulk retail discounts using real sales histories.<sup><a href="#fn4">4</a></sup> Giving seller agents demand forecasters helped them come up to 17 percentage points closer to their target price.<sup><a href="#fn4">4</a></sup></p>
+
+<p>Oddly, standard accuracy scores predicted none of that edge.<sup><a href="#fn4">4</a></sup> What actually helped sellers was leaning too low in their forecasts and reacting sharply to pessimistic numbers, producing strong negative slopes of -0.387 and -0.416.<sup><a href="#fn4">4</a></sup></p>
 
 <h2>Splitting quote discovery from contract identity</h2>
 
 <p>Contractors and insurers still have a real operational point: no business can execute a binding service order with a ghost. Separating pre-contract price discovery from final contract execution addresses that requirement without forcing households to expose their urgency upfront.</p>
 
-<p>During initial quote requests, host-level permission boundaries isolate the shopping agent from raw inbox archives, calendars, and payment cards so helpfulness prompts cannot coax out renewal dates.<sup><a href="#fn2">2</a></sup> Marco De Rossi's Protocol Agent study shows how personal agents can invoke a <a href="/blog/proving-one-fact-without-handing-over-the-rest/">zero-knowledge proof</a> when a discount depends on credit-union or cooperative membership.<sup><a href="#fn5">5</a></sup></p>
+<p>During initial quote requests, host-level permission boundaries wall off the shopping agent from raw inbox archives, calendars, and payment cards. That way, a helpfulness nudge cannot coax out renewal dates the agent cannot even see.<sup><a href="#fn2">2</a></sup></p>
+
+<p>If a discount depends on credit-union or cooperative membership, Marco De Rossi's Protocol Agent study shows another step: personal agents can share a <a href="/blog/proving-one-fact-without-handing-over-the-rest/">zero-knowledge proof</a>.<sup><a href="#fn5">5</a></sup></p>
 
 <p>That cryptographic check verifies group eligibility mathematically without revealing a street address.<sup><a href="#fn5">5</a></sup> Legal names and property details enter the transaction only after a seller commits to a written rate schedule, letting buyers compare offers against <a href="/blog/pooling-orders-without-showing-your-books/">pooled local rates</a> first.</p>
 
 <h2>Metadata leaks, protocol bugs, and quote-spam friction</h2>
 
-<p>Several practical limits keep anonymous agent bargaining from working cleanly out of the box. De Rossi found that untuned models frequently misconfigure cryptographic exchanges unless constrained to pre-audited protocol templates.<sup><a href="#fn5">5</a></sup> AuthorizationBench and Vendster-M5 also measure controlled task sandboxes rather than tight local trades, where booked-out repair shops can simply ignore unverified inquiries during peak weather emergencies.<sup><a href="#fn2">2</a>,<a href="#fn4">4</a></sup></p>
+<p>Several practical limits keep anonymous agent bargaining from working cleanly out of the box. De Rossi found that untuned models often misconfigure cryptographic exchanges unless they follow pre-audited templates.<sup><a href="#fn5">5</a></sup></p>
+
+<p>AuthorizationBench and Vendster-M5 also test controlled software sandboxes rather than tight local trades. During a winter freeze, a booked-out repair shop can simply ignore an unverified inquiry.<sup><a href="#fn2">2</a>,<a href="#fn4">4</a></sup></p>
 
 <p>Scrubbing names from prompt text leaves network side-channels open too. Residential IP prefixes, sparse rural postal codes, and a 3 a.m. burst of burst-pipe queries still reveal household urgency without a single name appearing in chat.<sup><a href="#fn3">3</a></sup> At the same time, zero-cost anonymous quote bots risk flooding small contractors with automated tire-kicking unless inquiries carry rate limits or small refundable deposits.</p>
 
