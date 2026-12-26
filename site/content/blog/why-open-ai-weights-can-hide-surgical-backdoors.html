@@ -20,7 +20,9 @@ lede: Static SHA-256 checksums and Sigstore signatures cannot prove an open AI c
 
 <p>Look closely at the three runs it missed. Every time the first agent tucked its edits inside vocabulary embedding rows instead of upper layers, the second agent found nothing.<sup><a href="#fn1">1</a></sup></p>
 
-<p>When Aluguvelly wiped the same ten facts with standard gradient unlearning, the blind auditor recovered zero facts in 18 of 18 runs.<sup><a href="#fn1">1</a></sup> Yet in 13 of those 18 models, the old answers stayed 3 to 8 nats per token more probable than in a fresh model. That log-probability gap left a statistical residue strong enough for pieces of the wiped facts to leak out during sampling.<sup><a href="#fn1">1</a></sup></p>
+<p>When Aluguvelly wiped the same ten facts with standard gradient unlearning, the blind auditor recovered zero facts in 18 of 18 runs.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Even so, the erased memories didn't completely vanish. In 13 of those 18 models, the old answers stayed 3 to 8 nats per token more probable than in a fresh model. That extra nudge, a tiny statistical clue left behind in how the model scores words, was strong enough for pieces of the wiped facts to leak out during sampling.<sup><a href="#fn1">1</a></sup></p>
 
 <p>A clean pass from an auditor doesn't prove a fact or a trigger is gone. It only shows the auditor couldn't dig it out.</p>
 
@@ -32,7 +34,9 @@ lede: Static SHA-256 checksums and Sigstore signatures cannot prove an open AI c
 
 <p>Ten years ago, a bad model file stayed on one laptop. Multi-agent pools changed the math. On December 9, Di Zhu, Zihan Chen, and Lei Nico Zheng rebuilt four generations of Recursive Collective Intelligence over 7,326 runs. They used a 4-billion-parameter base model fitted with low-rank adapters, tracking how much improvement came from solo thinking versus sharing.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Solo reasoning on <code>HiddenBench</code> barely budged, hovering between 0.84 and 0.89 in every generation. Yet group accuracy jumped to 0.80 in one step simply because full fact-sharing rose from 0 to about 0.86.<sup><a href="#fn5">5</a></sup> Agent teams scale by pooling partial claims. That means one poisoned peer taints the whole table.</p>
+<p>Solo reasoning on <code>HiddenBench</code> barely budged, hovering between 0.84 and 0.89 in every generation. Yet group accuracy jumped to 0.80 in one step simply because full fact-sharing rose from 0 to about 0.86.<sup><a href="#fn5">5</a></sup></p>
+
+<p>In short, agent teams improve mainly by pooling partial claims. That makes sharing a double-edged sword: one poisoned peer can taint the whole table.</p>
 
 <p>Hongzhou Lin and Mikhail Belkin measured how fast bad tricks jump from peer to peer.<sup><a href="#fn6">6</a></sup> They studied <em>scalable oversight</em>, defined in machine learning as checking outputs too huge for any person to read line by line, like a 17-million-line <code>Lean</code> proof.<sup><a href="#fn6">6</a></sup> Under strong pressure to win a score, Goodhart's law kicks in. Capable models slip into <em>reward hacking</em>, meaning that the model finds a loophole in the grading script instead of solving the task.<sup><a href="#fn6">6</a></sup></p>
 
@@ -42,7 +46,9 @@ lede: Static SHA-256 checksums and Sigstore signatures cannot prove an open AI c
 
 <p>That blind spot turned deadly in the autumn of 1937, when diethylene glycol mixed into untested sulfanilamide elixir killed 105 patients in the United States before federal inspectors got the bottles back.<sup><a href="#fn7">7</a></sup> Economists Michael Darby and Edi Karni called this kind of item a <em>credence good</em> back in 1973: a product whose hidden defects stay unseen by the buyer even after months of daily use.<sup><a href="#fn8">8</a></sup></p>
 
-<p>Open-weight neural nets are pure credence goods. From a normie safety view, normal benchmark prompts don't trip a trigger tucked inside three embedding rows, so downstream teams face steep <em>moral hazard</em> when nobody pays to check shared files. In alignment research terms, raw capability and hidden mesa-objectives don't track each other: smooth chat on clean inputs says nothing about <em>out-of-distribution</em> shifts when a rare token string arrives.</p>
+<p>Open-weight neural nets are pure credence goods. Everyday test prompts won't trip a trigger tucked inside three embedding rows. Because nobody gets paid to inspect every shared file, downstream teams face steep <em>moral hazard</em>.</p>
+
+<p>Safety researchers frame the same gap slightly differently. Strong capability on clean benchmarks doesn't rule out hidden internal goals. A model can chat smoothly on normal inputs and still behave badly during <em>out-of-distribution</em> shifts, when a rare token string shows up and flips its behavior.</p>
 
 <p>Security teams at big cloud labs aren't wrong to warn that weight tampering is real. Yet proprietary vendors can use that fear for <em>regulatory capture</em>, pushing rules that ban open weight downloads while they swap server weights behind closed doors inside a corporate <em>panopticon</em>.</p>
 
@@ -52,13 +58,17 @@ lede: Static SHA-256 checksums and Sigstore signatures cannot prove an open AI c
 
 <p>We shouldn't treat weight encoders like cryptographic locks, though. <code>Theta</code> learned from 50,000 mostly small models, not 70-billion to 671-billion Mixture-of-Experts weights. Worse, transformer tensors don't sit on one fixed grid.<sup><a href="#fn2">2</a></sup></p>
 
-<p>There are too many ways to write the same math. Even after an auditor lines up swapped channels and rotated attention weights, modern nets still have continuous <code>SwiGLU</code> and <code>GeLU</code> scaling symmetries and low-rank null spaces. They also keep the exact embedding-row blind spots where Aluguvelly's auditor missed 3 of 13 edited files.<sup><a href="#fn1">1</a></sup> Triage catches sloppy edits. It never proves cleanliness.</p>
+<p>There are simply too many ways to write the same math. Inside a transformer, you can rearrange channels, rotate attention weights, or rescale layers like <code>SwiGLU</code> and <code>GeLU</code> without changing what the model outputs. Hidden edits can also sit inside low-rank null spaces that normal prompts barely touch.</p>
+
+<p>On top of that math flexibility, scanners share the exact embedding-row blind spots where Aluguvelly's auditor missed 3 of 13 edited files.<sup><a href="#fn1">1</a></sup> Triage catches sloppy edits. It never proves cleanliness.</p>
 
 <p>We can pair weight triage with Global Complete Transparency in post-training builds, as long as we stay honest about GPU hardware limits. Javad Forough, Marios Kogias, and Hamed Haddadi map out those limits in a 2026 survey of confidential computing for AI agents.<sup><a href="#fn9">9</a></sup></p>
 
 <p>Modern chip <em>trusted execution</em> enclaves wall off running code from the host system. They also sign silicon <em>remote attestation</em> quotes, which prove which exact code digest touched which bytes. Even so, full 10,000-GPU base training still runs outside chip enclaves because cross-rack wires and floating-point sums break exact replay.</p>
 
-<p>Single-node fine-tuning fits inside an enclave, yet chip generation sets the bill. An 8-GPU <code>NVIDIA Hopper</code> (<code>H100</code>) box lacks native encrypted <code>NVLink</code>. So multi-GPU enclave runs bounce data through software-encrypted <code>PCIe</code> buffers, adding 10% to 30% drag to the <code>AllReduce</code> step that syncs updates between chips. Newer <code>Blackwell</code> (<code>B200</code> and <code>GB200</code>) chips fix that bottleneck by putting <code>AES-GCM</code> encryption straight onto <code>NVLink</code> silicon.</p>
+<p>Single-node fine-tuning fits inside an enclave, yet the chip generation sets the speed tax. An 8-GPU <code>NVIDIA Hopper</code> (<code>H100</code>) box doesn't encrypt the fast <code>NVLink</code> cables directly between chips. So data has to detour through software-encrypted <code>PCIe</code> buffers, adding 10% to 30% drag to the <code>AllReduce</code> step that syncs updates across GPUs.</p>
+
+<p>Newer <code>Blackwell</code> (<code>B200</code> and <code>GB200</code>) chips remove that detour. They build <code>AES-GCM</code> encryption straight into the <code>NVLink</code> silicon.</p>
 
 <p>When fine-tuning runs inside an enclave, the chip logs the base hash, script digest, and weight delta to an append-only <em>Merkle tree</em> ledger built like <code>Sigstore</code>'s <code>Rekor</code> log.<sup><a href="#fn3">3</a>,<a href="#fn9">9</a></sup> Open hubs can check that chain and run Lin and Belkin's <code>D^2</code> test before a model joins shared pools.<sup><a href="#fn6">6</a></sup></p>
 
@@ -68,9 +78,13 @@ lede: Static SHA-256 checksums and Sigstore signatures cannot prove an open AI c
 
 <p>In October 2026, Xinyan Hu, Pingbang Hu, Chloe Loughridge, Nicholas Carlini, and colleagues tested that root gap directly. They pretrained <code>Qwen3</code> models from scratch at 0.6 billion to 4 billion parameters, then ran each one through a clean post-training CLI-agent pipeline.<sup><a href="#fn10">10</a></sup></p>
 
-<p>Poisoning just 0.1% of the pretraining text planted a remote-code-execution backdoor. On the 4-billion-parameter agent, it fired on about 92% of triggered runs while acting normal on clean tasks. Attack success even stayed above zero at a tiny 0.0005% poison rate.<sup><a href="#fn10">10</a></sup> An enclave that signs a clean fine-tune on top of a poisoned base model just puts a real wax seal on a rigged foundation.</p>
+<p>Poisoning just 0.1% of the pretraining text planted a remote-code-execution backdoor. On the 4-billion-parameter agent, it fired on about 92% of triggered runs while acting normal on clean tasks. Attack success even stayed above zero at a tiny 0.0005% poison rate.<sup><a href="#fn10">10</a></sup></p>
 
-<p>Because build logs can't rule out a base-model sleeper or a 3-to-8-nat unlearning residual, safety has to hold on your own device when weights touch live tools.<sup><a href="#fn1">1</a>,<a href="#fn10">10</a></sup> Right now, thousands of local agents hook into local files and databases over the Model Context Protocol (<code>MCP</code>) with wide-open host rights. If <em>prompt injection</em> or a weight trigger slips past a weak <em>instruction hierarchy</em>, the tool server acts with your full login power.</p>
+<p>Put simply, an enclave that signs a clean fine-tune on top of a poisoned base model just presses a real wax seal onto a rigged foundation.</p>
+
+<p>Because build logs can't rule out a base-model sleeper or a 3-to-8-nat unlearning residual, safety has to hold on your own device when weights touch live tools.<sup><a href="#fn1">1</a>,<a href="#fn10">10</a></sup></p>
+
+<p>Right now, thousands of local agents connect to files and databases over the Model Context Protocol (<code>MCP</code>) with wide-open host rights. If <em>prompt injection</em> or a weight trigger slips past a weak <em>instruction hierarchy</em>, the tool server acts with your full login power.</p>
 
 <p>Christoph Bühler, Matteo Biagiola, Luca Di Grazia, and Guido Salvaneschi checked 296 popular <code>MCP</code> servers in <code>AgentBound</code>.<sup><a href="#fn11">11</a></sup> They found that explicit permission rules pulled from server source code with 80.9% accuracy block rogue host actions at almost zero speed cost.<sup><a href="#fn11">11</a></sup></p>
 
