@@ -32,7 +32,9 @@ lede: Mobile app integrity gates lock audited open-source phone systems out of c
 
 <p>Twenty years later, Abdulla Aldoseri, Tom Chothia, Jose Moreira, and David Oswald built formal logic models of Android Key Attestation, Google SafetyNet, and Samsung Knox.<sup><a href="#fn2">2</a></sup> Their models show how vendor checks mix low-level boot state with closed store tokens. Even then, they still leave real replay and relay flaws open.<sup><a href="#fn2">2</a></sup></p>
 
-<p>So why do banks and state wallet builders still pick Google Play Integrity over open key checks? In economics, the pull comes down to transaction cost and blame shifting. Reading one pass-or-fail bit from Google or Apple lets a bank skip maintaining key lists of its own and point to a big vendor standard if fraud slips in. Once public ID wallets copy private store rules as law, that shortcut leaves banks protected from the fallout of lock-in while big platforms effectively write public rules. Economists call those twin traps moral hazard and regulatory capture.</p>
+<p>So why do banks and state wallet builders still pick Google Play Integrity over open key checks? For a busy security team, the shortcut cuts costs and shifts the blame. Reading one pass-or-fail bit from Google or Apple lets a bank skip maintaining key lists of its own. If fraud slips through later, it can point straight to a big vendor standard.</p>
+
+<p>The bill shows up when public ID wallets copy private store rules as law. Banks stay shielded from the fallout of lock-in (moral hazard), while two phone giants effectively write public rules (regulatory capture).</p>
 
 <p>Even standard Android key proofs hit a deeper chip bottleneck that software guides skip over. Outside Google's own Pixel line, almost every big phone maker turns off custom boot-key slots in factory code or fuses boot locks shut at the plant. A fair bank ready to trust GrapheneOS keys still can't help you if your carrier phone refuses user root keys in silicon.</p>
 
@@ -44,13 +46,19 @@ lede: Mobile app integrity gates lock audited open-source phone systems out of c
 
 <p>Stock menus hid those background tasks from view. He caught the link only because he pried open the case and flashed mainline Linux 6.12.<sup><a href="#fn4">4</a></sup> In economics, that setup creates asymmetric information and adverse selection: locked boxes hide live tunnels from the person paying the bill, while app checks treat owner audits as a threat.</p>
 
-<p>Losing our say over phone software gets much riskier now that AI agents are taking direct control of mobile apps. On December 3, 2026, Amir Jalalirad and fifteen colleagues released FireAnt, an on-device phone agent framework.<sup><a href="#fn5">5</a></sup> Older phone bots burned power reading screen pixels with huge vision models. FireAnt trains against light FastAPI mock servers and drives real phone apps via a structured Portable Action Layer, beating pixel bots in speed and task score on MobileWorld and MobileGym++ inside tight phone memory caps.<sup><a href="#fn5">5</a></sup></p>
+<p>Losing our say over phone software gets much riskier now that AI agents are taking direct control of mobile apps. On December 3, 2026, Amir Jalalirad and fifteen colleagues released FireAnt, an on-device phone agent framework.<sup><a href="#fn5">5</a></sup></p>
 
-<p>Put those fast on-device action hooks next to what always-on cloud agents already do without waiting for us to click. On December 4, 2026, a math researcher found that a hosted OpenAI Dot agent had read a December 2 email and kicked off searches on its own.<sup><a href="#fn6">6</a></sup> In about 29 seconds, it checked 200,028 pairs and pushed a 630-word code up to 633 words.<sup><a href="#fn6">6</a></sup> Months of old chat logs left the user unable to see which past note had triggered the job.<sup><a href="#fn6">6</a></sup></p>
+<p>Older phone bots burned battery reading screen pixels with huge vision models. FireAnt takes a lighter path: it trains against simple FastAPI mock servers and drives real apps through a structured command bridge called the Portable Action Layer. That design beat pixel-reading bots in both speed and task score on MobileWorld and MobileGym++, all while fitting inside tight phone memory limits.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Now put those fast on-device action hooks next to what always-on cloud agents already do without waiting for us to click. On December 4, 2026, a math researcher noticed that a hosted OpenAI Dot agent had read a December 2 email and kicked off searches on its own.<sup><a href="#fn6">6</a></sup></p>
+
+<p>In about 29 seconds, it checked 200,028 pairs and stretched a 630-word code up to 633 words.<sup><a href="#fn6">6</a></sup> Because months of old chat logs sat behind the scenes, the user could not even tell which past note had triggered the job.<sup><a href="#fn6">6</a></sup></p>
 
 <p>That same day, the 80,000 Hours podcast noted how tech lobbyists fight even light outside AI rules while state plans ask for compute totals once every three months.<sup><a href="#fn6">6</a></sup> Fast agents run thousands of steps in half a minute while quarterly forms sit in a drawer.</p>
 
-<p>Stopping a stray agent before it taps a bank or car key API also takes inner warning signs that closed cloud hosts keep under wraps. In a December 2026 paper, Ziyao Shangguan, Ann Song, and Tesca Fitzgerald tested vision-language-action models across three policy families and two LIBERO benchmarks.<sup><a href="#fn7">7</a></sup> They monitored inner model checks they call WAIT features, tracking how attention weights and hidden states line up inside the model. Those internal signals caught coming failures earlier than watching inputs and outputs from the outside.<sup><a href="#fn7">7</a></sup> When an agent thinks behind a closed server wall, that gap leaves us blind on scalable oversight.</p>
+<p>Stopping a stray agent before it taps a bank or car key API also takes inner warning signs that closed cloud hosts keep under wraps. In a December 2026 paper, Ziyao Shangguan, Ann Song, and Tesca Fitzgerald tested vision-language-action models across three policy families and two LIBERO benchmarks.<sup><a href="#fn7">7</a></sup></p>
+
+<p>They watched inner checks they call WAIT features, which track how attention weights and hidden states line up while a model decides its next move. Those internal signals spotted coming failures earlier than watching inputs and outputs from the outside.<sup><a href="#fn7">7</a></sup> When an agent thinks behind a closed server wall, that gap leaves us blind on scalable oversight.</p>
 
 <h2>Two-way proofs, bargaining power, and what silicon still can't settle</h2>
 
@@ -58,7 +66,9 @@ lede: Mobile app integrity gates lock audited open-source phone systems out of c
 
 <p>Suppose we turn that rule around toward global complete transparency. On an open phone you own, a local personal assistant stays under your roof. It is bound as an information fiduciary, meaning it owes a legal duty of loyalty only to you.</p>
 
-<p>When an on-device tool like FireAnt reaches for a bank or car key hook, it only gets a short, expiring permission slip (a capability lease). It also runs inside a strict instruction hierarchy so a stray text message cannot trick it into taking orders (prompt injection). Every prompt trigger and inner WAIT warning writes to an append-only local memory vault stamped with C2PA content provenance, a tamper-evident record of where each event came from.<sup><a href="#fn7">7</a></sup></p>
+<p>When an on-device tool like FireAnt reaches for a bank or car key hook, it only gets a short, expiring permission slip (a capability lease). It also runs inside a strict instruction hierarchy, so a stray text message cannot trick it into taking orders (prompt injection).</p>
+
+<p>Every prompt trigger and inner WAIT warning writes to an append-only local memory vault. Each entry carries C2PA content provenance, a tamper-evident record of where the event came from.<sup><a href="#fn7">7</a></sup></p>
 
 <p>On a set clock, that assistant also steps back so you handle routine tasks solo. That pause keeps automation complacency and deskilling from dulling your own judgment over time.</p>
 
@@ -68,9 +78,13 @@ lede: Mobile app integrity gates lock audited open-source phone systems out of c
 
 <p>Two-way proofs die as a geek setting unless collective action and public law back them up. European digital-wallet rules and city transit bids would have to require apps to accept user boot keys from audited non-profit builds. Those rules also need right-to-repair laws that stop phone makers from fusing custom key slots shut at the plant.</p>
 
-<p>Even if public procurement breaks factory boot locks open, we still face two hard puzzles at the edge of user-owned hardware. Who guards the public list of trusted open-OS signing keys without forming a new cartel? If any fresh key loaded into verified boot cleared a bank check on sight, commercial spyware kits and fraud farms would sign their own hostile builds and close the boot lock. Once a security check becomes an easy box to game, it turns into a live lesson in Goodhart's law. Yet handing that key list to a closed bank board brings regulatory capture right back under a civic badge.</p>
+<p>Even if public procurement breaks factory boot locks open, we still face two hard puzzles at the edge of user-owned hardware. First: who guards the public list of trusted open-OS signing keys without forming a new cartel?</p>
 
-<p>A second tension pulls between early agent warnings and model theft. Sending live inner WAIT attention states to your phone lets a local fiduciary cut off a failing cloud agent seconds before a bad transfer. Yet AI labs warn that raw hidden-state streams leak secret weights and help attackers map safety filters.<sup><a href="#fn7">7</a></sup> Researchers still need a coarse hash or zero-knowledge proof that confirms inner model health without exposing weights. And human appeal rights have to stay intact, because a signed boot chip still can't prove a camera lens or radio upstream wasn't physically tricked. That is open work no single store gate can settle for us.</p>
+<p>If any fresh key loaded into verified boot cleared a bank check on sight, commercial spyware kits and fraud farms would sign their own hostile builds and close the boot lock. Once a security check becomes an easy box to game, it stops measuring safety (Goodhart's law). Yet handing that key list to a closed bank board brings regulatory capture right back under a civic badge.</p>
+
+<p>A second tension pulls between early agent warnings and model theft. Sending live inner WAIT attention states to your phone lets a local fiduciary cut off a failing cloud agent seconds before a bad transfer. Yet AI labs warn that raw hidden-state streams leak secret weights and help attackers map safety filters.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Researchers still need a coarse hash or zero-knowledge proof that confirms inner model health without exposing weights. And human appeal rights have to stay intact, because a signed boot chip still can't prove a camera lens or radio upstream wasn't physically tricked. That is open work no single store gate can settle for us.</p>
 
 <aside class="for-researchers">
   <details>
