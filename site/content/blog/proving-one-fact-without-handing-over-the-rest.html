@@ -24,19 +24,25 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
 
 <p>A confused deputy carries broad standing power from us, so any outside web form can steer it into sending files the job never needed. Cutting each task down to a one-time capability lease stops the leak right at our wallet border. Instead of opening our raw bank PDF, the outbound agent gets one signed yes-or-no proof that our monthly pay clears the rent bar.</p>
 
-<p>Web portals almost never ask for narrow proofs. Why would they? Keeping a scanned passport copy adds near-zero marginal cost for a screening firm, while identity fraud from a later server hack lands on us. In economics, that split risk is textbook moral hazard: the firm choosing how many private files to hoard pays almost none of the breach bill. Adverse selection then punishes decent firms whenever scraped records can be resold to data brokers.</p>
+<p>Web portals almost never ask for narrow proofs. Why would they? Keeping a scanned passport copy adds near-zero marginal cost for a screening firm, while identity fraud from a later server hack lands on us.</p>
+
+<p>In economics, that split risk is textbook moral hazard. The firm deciding how many private files to hoard pays almost none of the breach bill. Worse, when scraped records can be resold to data brokers, careful firms that ask for less actually lose money to rivals who collect everything. That is classic adverse selection.</p>
 
 <h2>Two proof paths with very different tracking risks</h2>
 
 <p>Guides often lump every selective card into one box and claim none of them can track us. That pitch skips a big split. Under the hood, live formats use two distinct math designs with very different tracking risks.<sup><a href="#fn2">2</a>, <a href="#fn3">3</a></sup> Picking the wrong one turns a privacy pass into a fixed cross-site tag.</p>
 
-<p>The fast path, used in salted-hash web tokens and phone driving cards, pairs each line on your card with a secret random salt before hashing it.<sup><a href="#fn3">3</a>, <a href="#fn4">4</a></sup> The state registry signs that bundle of hashes once, and your phone wallet later shows only the one plain line and salt a shop asked to see. Every other line stays hidden behind hashes. Here is the catch. The registry's original signature bytes travel unchanged on every single tap.</p>
+<p>The fast path, used in salted-hash web tokens and phone driving cards, attaches a random secret tag (called a salt) to each line on your card before scrambling it into a fixed fingerprint, or hash.<sup><a href="#fn3">3</a>, <a href="#fn4">4</a></sup> The state registry signs that bundle of hashes once. Later, your phone wallet reveals only the plain line and salt a shop asked to see, while every other line stays hidden behind its scrambled hash.</p>
+
+<p>Here is the catch. The registry's original signature bytes travel unchanged on every single tap.</p>
 
 <p>If a pharmacy and a rail line compare server logs, that matching byte string ties both stops back to the same phone right away. Wallets can only dull that tracking if they fetch fresh batches of one-tap tokens that burn out after a single check.</p>
 
-<p>The second path, built on Jan Camenisch and Anna Lysyanskaya's 2001 anonymous card work and pairing-based multi-line signatures, never sends the raw signature bytes at all.<sup><a href="#fn2">2</a>, <a href="#fn5">5</a></sup> Instead, our phone builds a fresh random zero-knowledge proof showing we hold a real registry seal over fields that meet the rule, such as age nineteen or up. Each proof looks brand new. Even if the registry and every shop in town pool logs, the transcripts don't match.</p>
+<p>The second path never sends the raw signature bytes at all. Built on anonymous credential work by Jan Camenisch and Anna Lysyanskaya from 2001 and modern pairing-based signatures, it lets your phone build a fresh random zero-knowledge proof each time.<sup><a href="#fn2">2</a>, <a href="#fn5">5</a></sup> That proof confirms you hold a real registry seal over fields meeting the rule, such as age nineteen or up. Because every proof looks brand new, even if the registry and every shop in town pool their logs, the transcripts don't match.</p>
 
-<p>What does richer card formatting cost on real chips? In Fujie and Suzuki's cross-language runs, web-graph cards that re-sort data trees six times per check lagged up to forty-ninefold on nested school records.<sup><a href="#fn1">1</a></sup> Worse, in a follow-up attack study, a tiny poison graph froze recursive tree checks for 13.5 seconds.<sup><a href="#fn6">6</a></sup> Default setups that pulled live schema links over the web also opened server-side request forgery holes.<sup><a href="#fn6">6</a></sup></p>
+<p>What does richer card formatting cost on real chips? In Fujie and Suzuki's cross-language runs, web-graph cards that re-sort data trees six times per check lagged up to forty-ninefold on nested school records.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Worse, in a follow-up attack study, a tiny poison graph froze recursive tree checks for 13.5 seconds.<sup><a href="#fn6">6</a></sup> Default setups that fetched live schema links over the web also opened server-side request forgery holes, letting an untrusted card trick a checker into contacting outside addresses it was never meant to touch.<sup><a href="#fn6">6</a></sup></p>
 
 <p>Swapping tree sorting for flat JSON sorting cut the check gap down to five to twelve percent.<sup><a href="#fn1">1</a></sup> Self-contained cards shrugged off every parser test.<sup><a href="#fn6">6</a></sup></p>
 
@@ -275,7 +281,9 @@ lede: Software can prove a single fact about you, such as being over 19 or earni
 
 <p>Still, even true zero-knowledge passes hit three hard walls.</p>
 
-<p>Math checks signatures, never plain truth. If a fake guild signs a card claiming a fraud is a certified wire worker, the proof only confirms that the fake guild signed it. Canceling a lost or pulled card brings an ugly trade-off too: pinging the registry live on every check leaks where we walk, while offline bit lists trade fast cutoffs against stale state. And no cipher hides your face from a corner clerk you greet every morning at eight.</p>
+<p>First, math checks signatures, never plain truth. If a fake guild signs a card claiming a fraud is a certified wire worker, the proof only confirms that the fake guild signed it.</p>
+
+<p>Second, canceling a lost or pulled card brings an ugly trade-off. Pinging the registry live on every check leaks where we walk, while offline status lists trade fast cutoffs against slightly stale state. Third, no cipher hides your face from a corner clerk you greet every morning at eight.</p>
 
 <h2>From one-way checks to two-way proof</h2>
 
