@@ -11,7 +11,9 @@ image: post-why-parallel-agents-need-transaction-locks.jpg
 image_alt: Watercolour of two clerks at a wooden counter reviewing a shared ledger book.
 lede: Wrapping each automated assistant in stateless prompt rules and output filters does not stop race hazards when parallel agents share a municipal budget. Preventing stale approvals and double-spending requires moving enforcement into commit-time snapshot locks, monotonic fencing tokens, and Saga compensating workflows.
 ---
-<p>Most AI safety stacks still test one agent at a time. Teams wrap a language model in stateless prompt guards and output filters, run single-user benchmarks, and deploy once bad requests get rejected. Even when strict permission sandboxes stop prompt injection from turning one assistant into a confused deputy, isolated tests miss what happens when twenty honest agents touch the same agency ledger at once.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+<p>Most AI safety stacks still test one agent at a time. Teams wrap a language model in stateless prompt guards and output filters, run single-user benchmarks, and deploy once bad requests get rejected.</p>
+
+<p>Even strict permission sandboxes only solve half the problem. They can stop a prompt injection from tricking one assistant into misusing its own access (a classic "confused deputy" attack), yet isolated tests still miss what happens when twenty honest agents touch the same agency ledger at once.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
 
 <p>Clean prompts can still corrupt shared books.</p>
 
@@ -23,19 +25,27 @@ lede: Wrapping each automated assistant in stateless prompt rules and output fil
 
 <p>Putting an agent's entire multi-step task inside a traditional pessimistic SQL row lock creates the opposite failure. Classic database locks were designed to guard two milliseconds of compiled transaction code.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Language models operate on a completely different clock. A single reasoning turn can stall for twenty seconds while waiting on remote token generation and external web lookups. Holding row locks across multi-second inference imposes severe Coasean transaction costs, the coordination drag that limits how much activity can scale inside one organization.<sup><a href="#fn4">4</a></sup> Queues back up behind thinking models, and two agents acquiring budget and applicant rows in opposite orders deadlock cold.</p>
+<p>Language models operate on a completely different clock. A single reasoning turn can stall for twenty seconds while waiting on remote token generation and external web lookups. Holding row locks across multi-second inference imposes severe Coasean transaction costs, the coordination drag that limits how much activity can scale inside one organization.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Transactional agent gateways separate slow model planning from fast state commits. Each agent reasons freely over a read snapshot, following H. T. Kung and John Robinson's optimistic concurrency control model.<sup><a href="#fn5">5</a></sup> The tool proxy acquires locks only at the final commit millisecond under Serializable Snapshot Isolation and aborts the write if any inspected policy row changed in the interim.<sup><a href="#fn5">5</a></sup> In Peng and Wu's Postgres-backed MasuGate experiments, commit-time validation blocked concurrent budget overruns while keeping unrelated agent tasks moving.<sup><a href="#fn1">1</a></sup></p>
+<p>Queues quickly back up behind slow, thinking models. Worse, if two agents grab the budget row and the applicant row in opposite orders, they deadlock cold, each waiting forever for the other to let go.</p>
+
+<p>Transactional agent gateways solve this by separating slow model planning from fast state commits. Following H. T. Kung and John Robinson's optimistic concurrency control model, each agent reasons freely over a read snapshot without locking anything.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Locks appear only at the final commit millisecond under Serializable Snapshot Isolation, and the tool proxy aborts the write if any policy row it inspected changed in the meantime.<sup><a href="#fn5">5</a></sup> In Peng and Wu's Postgres-backed MasuGate experiments, that commit-time check blocked concurrent budget overruns while keeping unrelated agent tasks moving.<sup><a href="#fn1">1</a></sup></p>
 
 <h2>External payment rails have no database rollback</h2>
 
 <p>Database snapshot isolation hits a second boundary as soon as an agent calls an outside institution. Bank wires have no undo button.</p>
 
-<p>Inside one Postgres instance, an aborted commit cleanly discards uncommitted rows. Across municipal ACH clearing and state benefit APIs, two-phase atomic rollbacks rarely exist; once 8,000 dollars leaves on step two, no database abort can pull cash back. Network stalls add a second hazard. Agent A can freeze for forty seconds during a packet drop, lose its lease, and wake up after Agent B finishes the case.</p>
+<p>Inside one Postgres instance, an aborted commit cleanly discards uncommitted rows. Across municipal ACH clearing and state benefit APIs, two-phase atomic rollbacks rarely exist. Once 8,000 dollars leaves on step two, no database abort can pull cash back.</p>
 
-<p>Distributed systems research handles zombie workers and irreversible external calls through three mechanisms. Monotonic fencing tokens, described by Martin Kleppmann, attach a strictly climbing sequence number to every worker lease so the storage gateway rejects delayed writes from a stalled agent on sight.<sup><a href="#fn6">6</a></sup> Before releasing external funds, staging gateways place internal budget holds and attach unique idempotency keys so network crash retries never pay the same grant twice.</p>
+<p>Network stalls add a second hazard. Agent A can freeze for forty seconds during a packet drop, lose its lease, and wake up after Agent B finishes the case.</p>
 
-<p>What if a downstream step fails after earlier reservations succeed, such as a housing registry rejecting an address check on step three? The gateway then runs a deterministic compensating workflow, called a Saga by Hector Garcia-Molina and Kenneth Salem in 1987.<sup><a href="#fn7">7</a></sup> Explicit cancellation steps release internal holds and record an auditable trail of both the attempt and its reversal.<sup><a href="#fn7">7</a></sup></p>
+<p>Distributed systems research handles stalled "zombie" workers and irreversible external calls with three mechanisms. First, monotonic fencing tokens, described by Martin Kleppmann, stamp every worker lease with a strictly climbing sequence number so the storage gateway rejects delayed writes from a stalled agent on sight.<sup><a href="#fn6">6</a></sup></p>
+
+<p>Second, before releasing external funds, staging gateways place internal budget holds and attach unique idempotency keys (request IDs that let the receiving rail recognize duplicates) so network crash retries never pay the same grant twice.</p>
+
+<p>Third, what if a downstream step fails after earlier reservations succeed, such as a housing registry rejecting an address check on step three? The gateway then runs a deterministic compensating workflow, called a Saga by Hector Garcia-Molina and Kenneth Salem in 1987.<sup><a href="#fn7">7</a></sup> Explicit cancellation steps release internal holds and record an auditable trail of both the attempt and its reversal.<sup><a href="#fn7">7</a></sup></p>
 
 <h2>Contention storms, legacy mainframes, and public accountability</h2>
 
@@ -43,7 +53,9 @@ lede: Wrapping each automated assistant in stateless prompt rules and output fil
 
 <p>Even well-engineered transactional gateways face sharp operational limits documented in Peng and Wu's study and classic database literature. MasuGate guarantees policy-state serializability only when every agent reads and mutates shared state through the same mediating gateway; any side script or vendor integration touching an unguarded endpoint bypasses snapshot validation entirely.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Optimistic Serializable Snapshot Isolation also hits abort-and-retry storms on hot records like one citywide relief counter, burning fresh inference tokens whenever a stale plan restarts.<sup><a href="#fn1">1</a>,<a href="#fn5">5</a></sup> Beyond contention, many legacy state benefit mainframes still lack idempotency keys or pre-disbursement hold APIs, leaving Saga compensations exposed to manual reconciliation when a connection drops mid-call.<sup><a href="#fn7">7</a></sup></p>
+<p>Optimistic Serializable Snapshot Isolation also hits abort-and-retry storms on hot records like one citywide relief counter, burning fresh inference tokens whenever a stale plan restarts.<sup><a href="#fn1">1</a>,<a href="#fn5">5</a></sup></p>
+
+<p>Beyond contention, many legacy state benefit mainframes still lack idempotency keys or pre-disbursement hold APIs. That leaves Saga compensations exposed to manual reconciliation when a connection drops mid-call.<sup><a href="#fn7">7</a></sup></p>
 
 <p>As public agencies and cooperatives move from single chat assistants to parallel software fleets, behavioral alignment inside one model is no longer enough to keep shared institutions honest. Designing shared state gateways that prevent machine-speed race hazards while giving human clerks and residents time to contest consequential rulings remains an essential systems question for collective governance.</p>
 
