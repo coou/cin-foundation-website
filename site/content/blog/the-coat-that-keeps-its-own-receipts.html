@@ -10,12 +10,14 @@ steward_commissioned: true
 category: Protecting
 minutes: 8
 image: post-the-coat-that-keeps-its-own-receipts.jpg
-image_alt: Unframed sepia ink and pastel watercolor vignette on warm antique cream paper showing a slate-blue wool overcoat draped over a wooden workbench, with a small circuit board and brass toggle switch peeking from its terracotta-lined pocket beside a translucent hydrogel patch in a glass dish, a warm amber beacon pin and clipped stamped paper receipts on the lapel, and a sage-and-ochre coastal trail map partly overlaid by translucent onionskin tracing paper smoothing the jagged coves.
+image_alt: Unframed sepia ink and pastel watercolor vignette on warm antique cream paper showing a slate-blue wool overcoat draped over a wooden workbench, with a small circuit board and brass toggle switch peeking from its terracotta-lined pocket beside a translucent hydrogel patch in a glass dish, a warm amber beacon pin and clipped stamped blank paper receipts on the lapel, an open blank notebook beside a fading looping pulse-wave ribbon on the right, and soft sage-and-slate washes of wet subway stairs and an amber transit signal dissolving into the background.
 lede: Consumer smart glasses pipe street video to corporate servers, while unplugging every microphone leaves a personal assistant blind to the physical world. Testing whether separate lab sensors, volatile pocket memory, and open capture notices can fit inside one coat exposes a harder failure mode: once a chip erases raw body signals to protect the wearer, overnight self-play loses the stubborn outliers that keep a local model honest.
 ---
 <p>In October 2024, two Harvard students, AnhPhu Nguyen and Caine Ardayfio, rode Boston transit in off-the-shelf Meta Ray-Ban smart glasses.<sup><a href="#fn1">1</a></sup> They sent the live video feed through a reverse face-search tool and a language model, pulling strangers' full names and home addresses onto a phone in seconds.<sup><a href="#fn1">1</a></sup> A small white light glowed on the hinge. Few riders in the packed car ever spotted it.</p>
 
-<p>Now set that subway clip next to a 2026 study by Yigit Aydogan and Federico Villagra Povina in <em>Medical Engineering &amp; Physics</em>.<sup><a href="#fn2">2</a></sup> They trained an XGBoost stress model, a standard decision-tree classifier, on heart-rate and skin-conductance readings from seated rest and mental strain. In calm held-out tests, the model hit 70.3 percent balanced accuracy and cleared 80.1 percent of resting moments. Once people started moving, though, it misread 82.6 percent of exercise windows as mental stress.<sup><a href="#fn2">2</a></sup></p>
+<p>Now set that subway clip next to a 2026 study by Yigit Aydogan and Federico Villagra Povina in <em>Medical Engineering &amp; Physics</em>.<sup><a href="#fn2">2</a></sup> They trained an XGBoost stress model (a common decision-tree classifier) on heart-rate and skin-conductance readings from seated rest and mental strain.</p>
+
+<p>In calm held-out tests, the model hit 70.3 percent balanced accuracy and cleared 80.1 percent of resting moments. Once people started moving, though, it misread 82.6 percent of exercise windows as mental stress.<sup><a href="#fn2">2</a></sup></p>
 
 <p>I keep coming back to those two studies side by side. One shows how easily store-bought lenses turn a public train into one-way tracking. The other shows how badly a wrist sensor reads a body in motion.</p>
 
@@ -59,9 +61,11 @@ lede: Consumer smart glasses pipe street video to corporate servers, while unplu
 
 <p>Checking a C2PA version 2.1 receipt later also requires a stable trust chain and a real timestamp service. If my coat made pure throwaway keys with no attested chip root under them, no neighbor on the street could check the stamp five minutes later. A sound build splits the job in two: short-lived signing keys live only in volatile RAM, while a backed hardware root vouches for them. That way, outsiders can check the public stamp without touching raw body data.</p>
 
-<p>Even a clean hardware stamp proves only that a wire saw a voltage at noon. Across the gap between metal and the street, signed chips still miss staged scenes or bad labels, so public claims still require cross-checks from separate nearby sensors and observer types. Testing the toughest wearable pitch, a duress wrap built to sense sudden fear and lock signing keys if someone corners you at an ATM, shows how wide that gap stays.</p>
+<p>Even a clean hardware stamp proves only that a wire saw a voltage at noon. Across the gap between metal and the street, signed chips still miss staged scenes or bad labels. Public claims still need cross-checks from separate nearby sensors and observer types. One tough wearable pitch shows how wide that gap stays: a duress wrap built to sense sudden fear and lock signing keys if someone corners you at an ATM.</p>
 
-<p>Inside a calm lab room, stress waves look neat. Philip Schmidt and four co-authors built the WESAD dataset from chest and wrist gear by setting seated rest next to timed math and speech tests.<sup><a href="#fn7">7</a></sup> Out on real streets, normal life breaks that tidy split. When Varun Mishra and eight co-authors tested off-the-shelf Polar H7 heart-rate straps on 26 people, their detector reached an F-measure, a score balancing precision and recall, up to 0.87 in the lab, then fell to 0.66 in daily life.<sup><a href="#fn8">8</a></sup></p>
+<p>Inside a calm lab room, stress waves look neat. Philip Schmidt and four co-authors built the WESAD dataset from chest and wrist gear by setting seated rest next to timed math and speech tests.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Out on real streets, normal life breaks that tidy split. Varun Mishra and eight co-authors tested off-the-shelf Polar H7 heart-rate straps on 26 people. Their detector hit up to 0.87 on F-measure (a score balancing precision and recall) in the lab. In daily life, it fell to 0.66.<sup><a href="#fn8">8</a></sup></p>
 
 <p>Aydogan and Povina showed why in their 2026 study: hard movement fires the exact same nerve surge as panic.<sup><a href="#fn2">2</a></sup> At the person level, their model flagged 84.0 percent of exercise windows as stress and still raised a 22.1 percent false alarm rate at rest.<sup><a href="#fn2">2</a></sup></p>
 
@@ -73,7 +77,9 @@ lede: Consumer smart glasses pipe street video to corporate servers, while unplu
 
 <p>To fill that gap at home, builders use synthetic self-play. Overnight, the assistant runs mock talks and failure drills against itself, then updates its local habits from those practice runs.</p>
 
-<p>That loop brings up <em>model collapse</em>, a well-known decay that hits when generative models train over and over on their own past output. In July 2024, Ilia Shumailov and five co-authors showed this in <em>Nature</em> using Meta's 125-million-parameter OPT model on WikiText-2 pages.<sup><a href="#fn9">9</a></sup> They fed each round's synthetic text straight into the next training run nine times. Early on, average error looked calm while rare words slipped out of the margins. By round nine, a prompt on fourteenth-century English church masons broke into a loop about black-tailed, white-tailed, blue-tailed, red-tailed, and yellow-tailed jackrabbits.<sup><a href="#fn9">9</a></sup></p>
+<p>That loop brings up <em>model collapse</em>, a well-known decay that hits when generative models train over and over on their own past output. In July 2024, Ilia Shumailov and five co-authors showed this in <em>Nature</em> using Meta's 125-million-parameter OPT model on WikiText-2 pages.<sup><a href="#fn9">9</a></sup></p>
+
+<p>They fed each round's synthetic text straight into the next training run nine times. Early on, average error looked calm while rare words slipped out of the margins. By round nine, a prompt on fourteenth-century English church masons broke into a loop about black-tailed, white-tailed, blue-tailed, red-tailed, and yellow-tailed jackrabbits.<sup><a href="#fn9">9</a></sup></p>
 
 <p>Two follow-up studies pinned down the mechanics. In 2024, Matthias Gerstgrasser, Rylan Schaeffer, Sanmi Koyejo, and eleven co-authors showed that runaway decay hit when synthetic rounds wiped out real data.<sup><a href="#fn10">10</a></sup> When real records stacked up next to synthetic runs instead, test error stayed capped.<sup><a href="#fn10">10</a></sup></p>
 
@@ -95,7 +101,7 @@ lede: Consumer smart glasses pipe street video to corporate servers, while unplu
 
 <h2>The open seam between forgetting biology and keeping surprise</h2>
 
-<p>Putting these parts in one coat leaves a hard snag that neither chip security nor scaling math has solved yet. Look right at the thirty-second ring buffer inside the pocket board. To protect inner biological custody so a stolen jacket or a forced dump can never reveal a ten-year map of your nerves, the board has to crush rich body waves into tiny coarse tags and flush RAM. Shared street facts belong to mutual net-zero transparency; your raw heartbeat stays brief and local.</p>
+<p>Putting these parts in one coat leaves a hard snag that neither chip security nor scaling math has solved yet. Look right at the thirty-second ring buffer inside the pocket board. A stolen jacket or a forced dump should never reveal a ten-year map of your nerves. To protect that inner biological custody, the board has to crush rich body waves into tiny coarse tags and flush RAM. Shared street facts belong to mutual net-zero transparency; your raw heartbeat stays brief and local.</p>
 
 <p>Yet that exact wipe throws out the one clue a home model lacks.</p>
 
@@ -107,7 +113,7 @@ lede: Consumer smart glasses pipe street video to corporate servers, while unplu
 
 <p>We still do not have a clean number for that mix. In Shumailov's WikiText-2 tests, keeping ten percent real human text slowed decay sharply, and Gerstgrasser's math caps error as real records stack up.<sup><a href="#fn9">9</a>,<a href="#fn10">10</a></sup> Real days do not act like tidy text files. A hundred dull walks to the corner store add almost zero tail surprise, while one storm where a loose hydrogel patch misreads a dash for the bus teaches a local model more about sensor bias than a month of neat mock chat.</p>
 
-<p>Sceptics who distrust smart glasses and wrist stress apps stand on solid numbers, from Boston subway face-search clips to 82.6 percent exercise false alarms. Builders working on local self-play face real limits too, since compact home boxes cannot match giant clusters without overnight drills. Between them sits an unfinished craft: building open coat hardware that forgets raw human biology in seconds, announces its outward lens without letting strangers track the wearer, and still keeps just enough verifiable street surprise to stop a personal simulator from turning into a yes-man.</p>
+<p>Sceptics who distrust smart glasses and wrist stress apps stand on solid numbers, from Boston subway face-search clips to 82.6 percent exercise false alarms. Builders working on local self-play face real limits too, since compact home boxes cannot match giant clusters without overnight drills. Between them sits an unfinished craft. Open coat hardware needs to forget raw human biology in seconds and announce its outward lens without letting strangers track the wearer. At the same time, it still needs just enough verifiable street surprise to stop a personal simulator from turning into a yes-man.</p>
 
 <aside class="for-researchers">
   <details>
