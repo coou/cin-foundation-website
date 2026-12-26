@@ -12,7 +12,9 @@ lede: AI systems blend the work of thousands of people into one answer and drop 
 image: post-giving-credit-when-many-hands-build.jpg
 image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where distinct coloured threads trace back to individual spools.
 ---
-<p>In early 2024, John Meluso and his colleagues asked 142 open-source software workers how much of what they do goes unseen. People in that study said two in three tasks stay hidden from project stats, and half of all their work gets no pay at all.<sup><a href="#fn-1" id="fnref-1">1</a></sup> Even worse, people who were told to think of their project as "open" thought their work was much more visible than it really was. Large AI models turn that blind spot into a daily habit because they read millions of guides, clinical notes, and code tools, then hand us one smooth answer with no record of whose collaboration made it reliable.</p>
+<p>In early 2024, John Meluso and his colleagues asked 142 open-source software workers how much of what they do goes unseen. People in that study said two in three tasks stay hidden from project stats, and half of all their work gets no pay at all.<sup><a href="#fn-1" id="fnref-1">1</a></sup> Even worse, people who were told to think of their project as "open" assumed their work was much more visible than it really was.</p>
+
+<p>Large AI models turn that blind spot into a daily habit. They read millions of guides, clinical notes, and code tools, then hand us one smooth answer with no record of whose collaboration made it reliable.</p>
 
 <p>When that credit record drops out, we lose accountability right when we need it most.</p>
 
@@ -24,11 +26,15 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
 
 <h2>What happens inside a team of tools</h2>
 
-<p>Keeping an honest record gets much trickier when several tools and datasets work together on one job. Suppose we ask a personal assistant to check a home lease before we sign it. Behind the screen, one local tool looks up town rent rules, a second legal-aid tool built by volunteers spots illegal fee clauses, and a third tool checks every rule number against the town book so nothing is made up. Next to them sits a fourth tool that doesn't check facts at all; it just wraps the text in ten lines of polite filler.</p>
+<p>Keeping an honest record gets much trickier when several tools and datasets work together on one job. Suppose we ask a personal assistant to check a home lease before we sign it. Behind the screen, three tools do real checking: one looks up town rent rules, a legal-aid tool built by volunteers spots illegal fee clauses, and a third checks every rule number against the town book so nothing is made up.</p>
+
+<p>Next to them sits a fourth tool that doesn't check facts at all. It just wraps the text in ten lines of polite filler.</p>
 
 <p>Say the final answer catches an illegal late fee in that lease. Who should get the credit?</p>
 
-<p>If we give all the credit to the last tool that spoke, we're thanking the evening newsreader while forgetting the reporters who dug up the court files. Splitting credit evenly across every tool in the room fails in the other direction. Think about how a film crew works on set: the boom operator, the colorist, and the archivist all belong on the call sheet because cutting any one of them ruins the scene, yet a stranger who walked past the camera doesn't get equal billing with the sound crew. Under a blind even split, an idle text wrapper gets the exact same share as the volunteer rule check that actually caught the bad fee.</p>
+<p>If we give all the credit to the last tool that spoke, we're thanking the evening newsreader while forgetting the reporters who dug up the court files.</p>
+
+<p>Splitting credit evenly across every tool in the room fails in the other direction. Think about a film crew on set. The boom operator, the colorist, and the archivist all belong on the call sheet because cutting any one of them ruins the scene. Yet a stranger who walked past the camera doesn't get equal billing with the sound crew. Under a blind even split, an idle text wrapper gets the exact same share as the volunteer rule check that actually caught the bad fee.</p>
 
 <figure class="explainer" id="ex-counterfactual-credit">
   <style>
@@ -268,7 +274,9 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
   <figcaption>Subset payoff matrix for N = 5 components: topological filtering eliminates two zero-edge relays (cutting 32 subsets to 8) and blocks 40% uniform dilution.</figcaption>
 </figure>
 
-<p>In 1953, Lloyd Shapley worked out a clean mathematical answer to this credit assignment puzzle.<sup><a href="#fn-4" id="fnref-4">4</a></sup> His method, called the Shapley value, asks a simple counterfactual question: how much does the result change when one member steps into, or out of, different groups of teammates? Amirata Ghorbani and James Zou brought that test into machine learning in 2019 to score training data and tools.<sup><a href="#fn-5" id="fnref-5">5</a></sup> It gives zero credit to idle parts whose removal changes nothing, shares credit fairly between two tools that only shine together, and flags bad data that drags accuracy down whenever it joins a run.</p>
+<p>In 1953, Lloyd Shapley worked out a clean mathematical answer to this credit assignment puzzle.<sup><a href="#fn-4" id="fnref-4">4</a></sup> His method, called the Shapley value, asks a simple counterfactual question: how much does the result change when one member steps into, or out of, different groups of teammates?</p>
+
+<p>Amirata Ghorbani and James Zou brought that test into machine learning in 2019 to score training data and tools.<sup><a href="#fn-5" id="fnref-5">5</a></sup> It gives zero credit to idle parts whose removal changes nothing. It shares credit fairly between two tools that only shine together, and it flags bad data that drags accuracy down whenever it joins a run.</p>
 
 <h2>Cutting the graph before the math blows up</h2>
 
@@ -276,19 +284,29 @@ image_alt: Warm book-plate illustration of a woven cloth on a wooden loom where 
 
 <p>Two shortcuts keep that cost down, depending on whether the work happens across live tools or deep inside model training.</p>
 
-<p>When small specialist tools work in clear steps, they don't pour everything into one dark pot. Each tool can pass along a signed link showing which facts and checks it actually used, which builds a clean map of links like the W3C PROV graph standard.<sup><a href="#fn-3">3</a></sup> If an idle tool's output never connects to the final answer, we can cut it out in one quick pass before we run a single removal test. That same map helps an open network heal much faster than one giant model: when a town rule changes on Thursday, maintainers can swap out one old source without rebuilding the whole stack.</p>
+<p>When small specialist tools work in clear steps, they don't pour everything into one dark pot. Each tool can pass along a signed link showing which facts and checks it actually used. Together, those links build a clean map like the W3C PROV graph standard.<sup><a href="#fn-3">3</a></sup></p>
 
-<p>Model training is harder because millions of texts nudge the same weights at once. Researchers tried tracking each text's lift on the fly during training so they wouldn't have to start over, and ran straight into a trap in the math. In early 2026, Meng Ding and his team showed that standard gradient shortcuts break down under modern optimizers like Adam, falling to a near-random 0.11 correlation with each sample's real lift.<sup><a href="#fn-7" id="fnref-7">7</a></sup> Once they adjusted directly for how Adam scales variance, accuracy jumped back above 0.99 while keeping roughly 95 percent of normal training speed.</p>
+<p>If an idle tool's output never connects to the final answer, we can cut it out in one quick pass before running a single removal test. That same map also helps an open network heal faster than one giant model. When a town rule changes on Thursday, maintainers can swap out that one old source without rebuilding the whole stack.</p>
+
+<p>Model training is harder because millions of texts nudge the same internal weights at once. Researchers tried tracking each text's lift on the fly during training so they wouldn't have to start over, and they ran straight into a math trap.</p>
+
+<p>In early 2026, Meng Ding and his team showed that standard gradient shortcuts break down under modern optimizers like Adam, which tune each step's size as they go. Those shortcuts fell to a near-random 0.11 correlation with each sample's real lift.<sup><a href="#fn-7" id="fnref-7">7</a></sup> Once the team adjusted directly for how Adam scales variance, accuracy jumped back above 0.99 while keeping roughly 95 percent of normal training speed.</p>
 
 <h2>Gaming the receipt, and what numbers still miss</h2>
 
 <p>Any public score invites Goodhart's law the moment people care about the number.<sup><a href="#fn-8" id="fnref-8">8</a></sup> If tool makers learn that credit follows links in a graph, someone will try specification gaming by chopping one simple lookup into five tiny fake steps, or by wrapping a free volunteer tool inside a thin copycat shell.</p>
 
-<p>Links on their own won't stop that trick. A counterfactual removal test catches fake step-splitting because five wrappers around the same town rule add zero new lift once that first source sits in the run. And when a useful pattern comes from a local clinic or patient group, keeping raw notes locked at home while sharing signed public receipts at mutual net-zero transparency lets the group hold shared credit without opening anyone's private life to one-way corporate snooping.</p>
+<p>Links on their own won't stop that trick. A counterfactual removal test catches fake step-splitting because five wrappers around the same town rule add zero new lift once that first source sits in the run.</p>
 
-<p>We also think credit records should never be turned into tradable crypto tokens or boiled down into a single rank on a person. Turning every helpful forum post into a tiny toll booth pushes people toward rent-seeking, while Universal Basic Services and zero-interest mutual credit let communities cover daily needs and clear real work without putting a price tag on every question. Kept as a rich map of who built what, credit tells us which maintainers need support and where a bug entered the line, without ranking human beings on a scoreboard.</p>
+<p>What if a useful pattern comes from a local clinic or patient group? They can keep their raw notes locked at home while sharing signed public receipts at mutual net-zero transparency. That lets the group hold shared credit without opening anyone's private life to one-way corporate snooping.</p>
 
-<p>One hard question still sits wide open. Sceptics of numerical scoring point out that removal tests are great at measuring lift on tasks we already know how to grade today, much like a movie credit roll that names the camera crew on set while leaving out the glassmaker who figured out lens grinding fifty years earlier. An archivist saving failed lab notes or a volunteer tending a rare local word list may show zero lift on this year's tests, right up until a strange problem ten years from now hangs on the thread they kept alive. Pairing honest <a href="/blog/postmarks-for-the-real-world/">provenance receipts</a> for daily work with unmeasured breathing room for slow, odd ideas is part of deciding <a href="/blog/who-should-own-intelligence/">how we care for shared intelligence</a> together.</p>
+<p>We also think credit records should never be turned into tradable crypto tokens or boiled down into a single rank on a person. Turning every helpful forum post into a tiny toll booth pushes people toward rent-seeking. Instead, Universal Basic Services and zero-interest mutual credit let communities cover daily needs and clear real work without putting a price tag on every question.</p>
+
+<p>Kept as a rich map of who built what, credit tells us which maintainers need support and where a bug entered the line. It does that without ranking human beings on a scoreboard.</p>
+
+<p>One hard question still sits wide open. Sceptics of numerical scoring point out that removal tests are great at measuring lift on tasks we already know how to grade today. It works a bit like a movie credit roll: it names the camera crew on set, while leaving out the glassmaker who figured out lens grinding fifty years earlier.</p>
+
+<p>An archivist saving failed lab notes or a volunteer tending a rare local word list may show zero lift on this year's tests. That can flip overnight if a strange problem ten years from now hangs on the thread they kept alive. Pairing honest <a href="/blog/postmarks-for-the-real-world/">provenance receipts</a> for daily work with unmeasured breathing room for slow, odd ideas is part of deciding <a href="/blog/who-should-own-intelligence/">how we care for shared intelligence</a> together.</p>
 
 <aside class="for-researchers">
   <details>
