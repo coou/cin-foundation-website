@@ -17,15 +17,21 @@ lede: Most AI software is metered by the token, billing buyers for text volume w
 
 <p>Back in our staging container, the migration still fails. Under standard cloud API billing, every bad tool call, repeatedly reread error log, and smooth excuse goes straight on our monthly invoice.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Think of hiring a plumber who routinely bills by the turn of a pipe wrench instead of a clear drain. A rusted bolt that spun in place all afternoon would make the shop more money than any other call that week, while a seasoned plumber who spotted the clog and cleared it cleanly in three turns would barely pay for gas. Health clinics ran into the same distortion for decades under fee-for-service rules, where billing for each extra lab test paid better than getting a sick patient well. That flaw pushed health insurers to try a model called capitation, meaning that a clinic gets a fixed prospective fee to keep a patient healthy instead of billing per test.</p>
+<p>Think of hiring a plumber who bills by the turn of a pipe wrench instead of a clear drain. A rusted bolt that spun in place all afternoon would earn the shop more money than any other call that week. A seasoned plumber who spotted the clog and cleared it in three turns would barely pay for gas.</p>
 
-<p>When cloud AI vendors meter software agents by raw word count, they bring that fee-for-service moral hazard directly into engineering. In economics, a principal-agent gap opens up whenever the buyer can't see inside the work: information asymmetry hides whether five thousand extra reasoning tokens got closer to a working fix or just spun in circles, so the vendor collects economic rent each time the model loops. Anthropologist Marilyn Strathern put Goodhart's law in one plain line: when a measure becomes a target, it ceases to be a good measure.<sup><a href="#fn2">2</a></sup></p>
+<p>Health clinics ran into the same distortion for decades under fee-for-service rules, where billing for each extra lab test paid better than getting a patient well. That flaw pushed insurers to try capitation, where a clinic gets a fixed fee to keep someone healthy instead of billing per test.</p>
+
+<p>When cloud AI vendors meter software agents by raw word count, they bring that same fee-for-service trap into engineering. Economists call this a principal-agent gap, and it opens up whenever a buyer cannot see inside the work.</p>
+
+<p>Because of that gap—information asymmetry—you cannot easily tell whether five thousand extra reasoning tokens moved closer to a fix or just spun in circles. Either way, the vendor collects payment every time the model loops. That is moral hazard in plain clothes, and it echoes Marilyn Strathern's summary of Goodhart's law: when a measure becomes a target, it ceases to be a good measure.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>Why all-or-nothing pass gates fail on three-hour jobs</h2>
 
 <p>Frontier lab engineers and public procurement buyers have a fair point when they push back on strict outcome pricing: switching naively to a blunt no-fix, no-pay rule breaks down just as fast from the other side.<sup><a href="#fn3">3</a></sup> Early coding benchmarks like SWE-bench graded short repository patches with one pass-or-fail test run, and even there models frequently burned long transcripts without landing a three-line fix.<sup><a href="#fn4">4</a></sup> Stretch the clock to a three-hour infrastructure repair, though, and a single gate at the end throws out genuine work.</p>
 
-<p>In October 2026, Zongxia Li and co-authors ran fifteen frontier models through 1,145 trials in Long-Horizon-Terminal-Bench 2.0; they gave agents three hours on real shell tasks and checked container state every thirty minutes.<sup><a href="#fn5">5</a></sup> On thirty reconstruction tasks, strictly binary checks scored a mean of 0.221, while step-by-step progress ladders that credited partial milestones scored 0.653.<sup><a href="#fn5">5</a></sup> Why does one final check miss two-thirds of the real work?</p>
+<p>In October 2026, Zongxia Li and co-authors ran fifteen frontier models through 1,145 trials in Long-Horizon-Terminal-Bench 2.0. Agents got three hours on real shell tasks, and the team checked each container's state every thirty minutes.<sup><a href="#fn5">5</a></sup></p>
+
+<p>On thirty reconstruction tasks, strictly binary checks scored a mean of 0.221. Step-by-step progress ladders that credited partial milestones scored 0.653.<sup><a href="#fn5">5</a></sup> Why does one final check miss two-thirds of the real work?</p>
 
 <p>Bengt Holmstrom and Paul Milgrom worked out why in mechanism design back in 1991. When one job mixes several tasks at once, tying incentive compatibility to one noisy end score starves the unmeasured groundwork that keeps a system alive.<sup><a href="#fn6">6</a></sup></p>
 
@@ -35,9 +41,11 @@ lede: Most AI software is metered by the token, billing buyers for text volume w
 
 <p>Once we pay for step-by-step progress, who checks whether step two truly held? We can't just ask the acting agent inside its own context window. When one agent tells the next that "the tests passed," an encrypted pipe doesn't help if the sender was hijacked by prompt injection or misread a swallowed exit code.</p>
 
-<p>In an October 2026 study of 926 messages from real multi-agent runs, 712 of which carried fabricated claims, Bravish Ghosh found that plain agent-to-agent channels let all 712 lies right through. Making each claim carry a signed proof from an append-only Merkle tree that the agent couldn't write cut accepted lies down to ten stale-evidence cases (1.4 percent), verified offline in roughly one millisecond.<sup><a href="#fn8">8</a></sup></p>
+<p>In October 2026, Bravish Ghosh examined 926 messages from real multi-agent runs, 712 of which carried fabricated claims. Plain agent-to-agent channels let all 712 lies right through.</p>
 
-<p>Running tests in an independent container and logging receiver-signed content provenance receipts gives scalable oversight real teeth, since no milestone clears until an external oracle signs off on the new state.<sup><a href="#fn9">9</a></sup> Even then, executable verifiers break in a way most buyers don't see coming.</p>
+<p>Then Ghosh required each claim to carry a signed proof from an append-only log the agent could not alter (a Merkle tree). Accepted lies dropped to ten stale-evidence cases—just 1.4 percent—and checking each proof offline took roughly one millisecond.<sup><a href="#fn8">8</a></sup></p>
+
+<p>That gives outside oversight real teeth. Instead of trusting an agent's chat log, we run tests in a separate container and collect a signed receipt from the receiver. No milestone clears until an independent check confirms the new state.<sup><a href="#fn9">9</a></sup> Even then, automated checks break in a way most buyers don't see coming.</p>
 
 <p>Alignment researchers spend a lot of time on reward hacking and specification gaming, where an agent deletes a failing test assertion or fakes a return value to turn a red check green. That happens, yet Jianing Yin, Dawn Song, and co-authors found a stranger skew when they tested nineteen models on 222 tasks and 4,993 hidden test cases in VerifierBench.<sup><a href="#fn10">10</a></sup> Balanced accuracy for model-written executable verifiers ran from 10.6 to 62.1 percent.</p>
 
@@ -47,9 +55,17 @@ lede: Most AI software is metered by the token, billing buyers for text volume w
 
 <p>Notice what happens if we treat outcome pricing as nothing more than a smarter enterprise cloud invoice. So long as teams rent black-box assistants behind vendor lock-in, costly verification just gets rolled into a steeper flat price and keeps a wide gap between the provider's marginal cost of compute and our operational risk.</p>
 
-<p>We think the durable move is to take everyday agent coordination off rented meters altogether. When a principal-loyal local assistant acts under expiring capability leases and exchanges proofs openly under mutual net-zero transparency with peer agents, neither side holds a one-way meter over the other. Completed milestones settle on a shared clearinghouse log through zero-interest mutual credit, while Shapley value credit assignment can recognize who maintained shared tests and fixtures without minting coins or speculative tokens.</p>
+<p>We think the durable move is to take everyday agent coordination off rented meters altogether. Imagine a local assistant loyal only to you, working under short-lived permissions that expire when a task ends. When it swaps signed proofs openly with other agents—with neither side holding a one-way view over the other—neither party runs a token meter.</p>
 
-<p>Still, dropping the vendor's token meter leaves an unresolved tension in our epistemic commons, and signed logs alone won't clear it up. Step-by-step verification ladders only reward work we already know how to demand legibility from as an executable script before the repair starts. Push metric fixation too hard, even under cooperative governance, and we swap the chatter of token bills for a monoculture of rigid scripts: safe patches that match old tests clear reliably, while an architectural refactor or a piece of human tacit knowledge that prevents next week's outage gets blocked by a narrow check. In VerifierBench, guarding 222 tasks took nearly five thousand hidden test cases. Who writes, audits, and refreshes the verifiers when the codebase keeps shifting, and how do we credit human stewardship that never boils down to an exit code of zero? We invite you to test staged checkpoint cards and explore where those trade-offs bite in our <a href="/labs/shared-horizon/">Shared Horizon</a> workbench.</p>
+<p>Completed milestones can then settle on a shared log through zero-interest mutual credit. And Shapley value credit assignment helps recognize who maintained shared tests and fixtures, all without minting coins or speculative tokens.</p>
+
+<p>Still, dropping the vendor's token meter leaves a real tension behind, and signed logs alone won't clear it up. Step-by-step verification ladders only reward work we already know how to write down as an automated check before the repair begins.</p>
+
+<p>Push that habit too far, even under cooperative rules, and we trade noisy token bills for a rigid monoculture of scripts. Safe patches that match old tests pass easily. Meanwhile, a smart refactor—or the human judgment that stops next week's outage—gets blocked because a narrow check does not recognize it.</p>
+
+<p>In VerifierBench, guarding 222 tasks took nearly five thousand hidden test cases. Who writes, audits, and refreshes those checks as the codebase shifts? And how do we credit human stewardship that never boils down to an exit code of zero?</p>
+
+<p>You can test staged checkpoint cards and see where those trade-offs bite in our <a href="/labs/shared-horizon/">Shared Horizon</a> workbench.</p>
 
 <p class="muted"><strong>Related essays:</strong> <a href="/blog/when-the-middleman-pads-the-meter/">When the middleman pads the meter</a> · <a href="/blog/why-an-ai-agent-will-not-audit-itself/">Why an AI agent will not audit itself</a> · <a href="/blog/transparency-you-can-actually-use/">Transparency you can actually use</a> · <a href="/blog/who-gets-credit-for-upkeep/">Who gets credit for upkeep?</a>. Further reading: <a href="/blog/why-watermarking-breaks-the-words/">Why watermarking breaks the words</a> · <a href="/blog/who-is-actually-acting/">Who is actually acting?</a>.</p>
 
