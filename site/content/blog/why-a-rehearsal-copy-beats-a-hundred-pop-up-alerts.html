@@ -30,7 +30,7 @@ lede: Most software vendors try to make AI assistants safe by popping up an appr
 
 <p>Raw failure probability is still the wrong trigger when scarce human attention supervises fast machine runs.<sup><a href="#fn2">2</a></sup> Chubin Zhang and seven co-authors proved that two moments with the exact same chance of failure can differ sharply in whether stepping in actually helps. A person might rescue a doomed task in one case, or just interrupt a step the assistant was about to fix on its own.<sup><a href="#fn2">2</a></sup></p>
 
-<p>When they routed handoffs by that intervention value instead of raw error odds, the gains showed up on both sides. On the ALFWorld benchmark, regret fell from 0.51 to 0.09, while human interruptions dropped from 48 percent to 35 percent.<sup><a href="#fn2">2</a></sup></p>
+<p>When they routed handoffs by that intervention value instead of raw error odds, the gains showed up on both sides. On the ALFWorld benchmark, regret—how much worse a run went than it needed to—fell from 0.51 to 0.09. At the same time, human interruptions dropped from 48 percent to 35 percent.<sup><a href="#fn2">2</a></sup></p>
 
 <h2>Clean invoice screens hiding corrupted database tables</h2>
 
@@ -42,7 +42,7 @@ lede: Most software vendors try to make AI assistants safe by popping up an appr
 
 <p>When he upgraded from Odoo 17 to Odoo 18, a real shift in software layout, the visible screen score barely moved. Headline success only dipped from 78 percent to 76 percent.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Underneath that calm score, the damage climbed. Unflagged row corruption jumped from 15 percent to 21 percent, and Odoo 18 schema changes left paid bills unreconciled in 10 percent of runs, up from 6 percent.<sup><a href="#fn3">3</a></sup></p>
+<p>Underneath that calm score, the damage climbed. Unflagged row corruption jumped from 15 percent to 21 percent. Meanwhile, changes to Odoo 18's table layout left paid bills unreconciled in 10 percent of runs, up from 6 percent.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Across fifty accounting workflows of three steps or more, zero finished cleanly. Every single multi-step run left unintended database changes behind.<sup><a href="#fn3">3</a></sup></p>
 
@@ -50,11 +50,15 @@ lede: Most software vendors try to make AI assistants safe by popping up an appr
 
 <h2>Syscall rehearsal clones and stateful policy checks</h2>
 
-<p>Catching silent table damage means moving checks out of the pop-up box and into an isolated rehearsal copy. Meghana Aparna Sistla and four colleagues built Tether around that idea, using a disposable sandbox that watches operating-system calls rather than text. Text monitors miss rephrased prompts.<sup><a href="#fn4">4</a></sup> Static blocklists also miss indirect confused deputy chains, where a helper tool with broad access gets steered into misusing it three steps later.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
+<p>Catching silent table damage means moving checks out of the pop-up box and into an isolated rehearsal copy. Meghana Aparna Sistla and four colleagues built Tether around that idea, using a disposable sandbox that watches operating-system calls rather than text.</p>
+
+<p>That distinction matters because text monitors miss rephrased prompts.<sup><a href="#fn4">4</a></sup> Static blocklists also miss indirect confused deputy chains, where a helper tool with broad access gets steered into misusing it three steps later.<sup><a href="#fn4">4</a>,<a href="#fn5">5</a></sup></p>
 
 <p>Tether runs each proposed action inside a throwaway copy first.<sup><a href="#fn4">4</a></sup> By watching actual system calls to files and network connections, it can see what the action really does before anything touches live storage. It checks those concrete side effects against a security policy formally verified in Lean 4.<sup><a href="#fn4">4</a></sup> Across coding-agent benchmarks testing data leaks and unauthorized edits, Tether blocked 100 percent of in-scope attacks with false positives under 5 percent.<sup><a href="#fn4">4</a></sup></p>
 
-<p>Pairing Tether's rehearsal sandbox with Joshi's full database snapshot checks lets bad writes fail safely in the throwaway copy, without ringing your bell.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup> Network access during a dry run needs the same care. Xiaodong Wu and colleagues found that third-party LLM API relays can alter answers and flip on disabled tool permissions in transit. Stubbing out live network connections locally keeps a rehearsal from reaching outside the sandbox.<sup><a href="#fn4">4</a>,<a href="#fn6">6</a></sup></p>
+<p>Pairing Tether's rehearsal sandbox with Joshi's full database snapshot checks lets bad writes fail safely in the throwaway copy, without ringing your bell.<sup><a href="#fn3">3</a>,<a href="#fn4">4</a></sup></p>
+
+<p>Network access during a dry run needs the same care. Xiaodong Wu and colleagues found that third-party LLM API relays can alter answers and flip on disabled tool permissions in transit. Stubbing out live network connections locally keeps a rehearsal from reaching outside the sandbox.<sup><a href="#fn4">4</a>,<a href="#fn6">6</a></sup></p>
 
 <h2>Where disposable rehearsal hits live-world limits</h2>
 
