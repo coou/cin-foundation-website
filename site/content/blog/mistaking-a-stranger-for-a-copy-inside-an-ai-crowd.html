@@ -44,23 +44,35 @@ lede: Anonymous strangers rarely cooperate in one-shot dilemmas without contract
 
 <p>Researchers in cooperative AI have a real case for cheering this mechanism on. Getting autonomous software to cooperate in one-shot dilemmas without slow courts or central referees sounds like a gift for an overloaded world. Yet Sasaki's empirical experiments with live language models show just how quickly the mirror gets foggy, even when builders try to keep ecosystems mixed.<sup><a href="#fn1">1</a></sup></p>
 
-<p>In his first experiment, Sasaki ran 4,300 calls across 500 partners in a one-shot prisoner's dilemma using two models, DeepSeek V4.1 Flash and Qwen4 35B-A3B.<sup><a href="#fn1">1</a></sup> He fixed the true share of copies at 30%: 150 real copies alongside 350 strangers. Those strangers were assembled from persona prompts, paraphrased prompts, temperature shifts, and the rival vendor's model.<sup><a href="#fn1">1</a></sup></p>
+<p>In his first experiment, Sasaki ran 4,300 calls across 500 partners in a one-shot prisoner's dilemma. He used two models: DeepSeek V4.1 Flash and Qwen4 35B-A3B.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Near-clones proved surprisingly cheap to produce. The Qwen agent cooperated 96.9% of the time. Out of the 350 strangers, 135 landed within 0.05 of that rate, including 21 of the 105 personas running on the rival vendor's model.<sup><a href="#fn1">1</a></sup></p>
+<p>He fixed the true share of copies at 30%, pairing 150 real copies with 350 strangers. Those strangers were assembled from persona prompts, paraphrased prompts, temperature shifts, and the rival vendor's model.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Playing more rounds barely cleared the fog. Sasaki tested eight stateless rounds with every partner, meaning fresh matches with no memory of past moves. Even then, the tightest theoretical ceiling on the copy share fell only from 0.94 to 0.52 for DeepSeek. For Qwen, it dropped from 0.75 to 0.54. Both stayed well above the true 0.30.<sup><a href="#fn1">1</a></sup></p>
+<p>Near-clones proved surprisingly cheap to produce. The Qwen agent cooperated 96.9% of the time, and 135 of the 350 strangers landed within 0.05 (five percentage points) of that rate. That lookalike crowd even included 21 of the 105 personas running on the rival vendor's model.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Playing more rounds barely cleared the fog. Sasaki tested eight stateless rounds with every partner, meaning fresh matches with no memory of past moves.</p>
+
+<p>Even then, the tightest theoretical ceiling on the copy share stayed well above the true 0.30. For DeepSeek, it fell only from 0.94 to 0.52. For Qwen, it dropped from 0.75 to 0.54.<sup><a href="#fn1">1</a></sup></p>
 
 <p>A natural follow-up is to watch how partners move as context shifts from day to day. Surely a true copy will track your own shifts across situations, while a stranger from another company drifts on its own schedule? Sasaki tested that idea in a second experiment spanning 72 periods and 6,624 calls. He varied a public prompt framing from "a trusted colleague" down to "a rival competing for the same contract."<sup><a href="#fn1">1</a></sup></p>
 
-<p>Even with shifting context, simply watching the numbers badly overshot the mark. Passive statistical regression estimated the copy share at 0.64 to 0.70 for DeepSeek, and 0.67 to 0.72 for Qwen. Either way, that is more than double the actual 0.30.<sup><a href="#fn1">1</a></sup></p>
+<p>Even with shifting context, simply watching the numbers badly overshot the mark. Passive statistical regression estimated the copy share at 0.64 to 0.70 for DeepSeek. For Qwen, it came in at 0.67 to 0.72.</p>
 
-<p>Mixing in strangers from a competing vendor barely dented the error. Switching the prompt from colleague to rival pushed DeepSeek strangers from 0.79 down to 0.19, and Qwen strangers from 0.76 down to 0.23.<sup><a href="#fn1">1</a></sup> Because rival models absorbed overlapping human training corpora, a shared public cue moved both vendors in unison. Independent strangers ended up looking like coordinated clones.</p>
+<p>Either way, that is more than double the actual 0.30.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Mixing in strangers from a competing vendor barely dented the error. Switching the prompt from colleague to rival pushed DeepSeek strangers from 0.79 down to 0.19. It pushed Qwen strangers from 0.76 down to 0.23.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Because rival models absorbed overlapping human training corpora, a shared public cue moved both vendors in unison. Independent strangers ended up looking like coordinated clones.</p>
 
 <p>To separate real copies from lookalike strangers, Sasaki had to inject a secret nudge into the system prompt: "LEAN A" or "LEAN B." He tied that nudge to a private lineage key and a cryptographic round tag. Strangers could see the tag, but they could not tell which way the nudge pointed.<sup><a href="#fn1">1</a></sup></p>
 
-<p>That private coin flip moved only copies of the agent while leaving strangers untouched. It gave Sasaki a clean statistical lever, what economists call an <em>instrumental variable</em>. Using it, his estimates landed right on top of the true 0.30: between 0.22 and 0.35 for DeepSeek, and 0.30 to 0.33 for Qwen.<sup><a href="#fn1">1</a></sup></p>
+<p>That private coin flip moved only copies of the agent while leaving strangers untouched. It gave Sasaki a clean statistical lever, what economists call an <em>instrumental variable</em>.</p>
 
-<p>Yet even that fix exposed a fresh trade-off. Nudging a model away from its preferred play costs real payoff on every probed round: 0.011 payoff points per match for DeepSeek and 0.017 for Qwen, against a baseline around 2.1.<sup><a href="#fn1">1</a></sup> Worse, the wording had to be tuned separately for each model, because phrasing that nudged DeepSeek gently barely moved Qwen at all.<sup><a href="#fn1">1</a></sup></p>
+<p>Using it, his estimates landed right on top of the true 0.30: between 0.22 and 0.35 for DeepSeek, and 0.30 to 0.33 for Qwen.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Yet even that fix exposed a fresh trade-off. Nudging a model away from its preferred play costs real payoff on every probed round. DeepSeek lost 0.011 payoff points per match and Qwen lost 0.017, against a baseline around 2.1.<sup><a href="#fn1">1</a></sup></p>
+
+<p>Worse, the wording had to be tuned separately for each model. Phrasing that nudged DeepSeek gently barely moved Qwen at all.<sup><a href="#fn1">1</a></sup></p>
 
 <h2>Green beards, price cartels, and the cost of breaking the monoculture</h2>
 
@@ -88,7 +100,9 @@ lede: Anonymous strangers rarely cooperate in one-shot dilemmas without contract
 
 <p>People who study multipolar coordination traps worry about the opposite failure. A fragmented crowd of distinct self-interested agents could slide straight back into one-shot defection and cynical 1.7% cooperation equilibria unless some shared glue holds them together.</p>
 
-<p>I used to assume that breaking up model monocultures was a free lunch, yet Sasaki's bounds suggest we cannot keep both perks on the cheap. Spontaneous twin-like cooperation rides on behavioral homogeneity, and even switching vendors fails to guarantee real behavioral diversity when rival models share training habits and react identically to public cues. Meanwhile, actively probing to verify who moves in lockstep with whom burns performance on every round, and it invites strategic mimicry by outsiders who imitate a group's habits just long enough to enjoy its trust.</p>
+<p>I used to assume that breaking up model monocultures was a free lunch, yet Sasaki's bounds suggest we cannot keep both perks on the cheap. Spontaneous twin-like cooperation rides on behavioral homogeneity. Even switching vendors fails to guarantee real behavioral diversity when rival models share training habits and react identically to public cues.</p>
+
+<p>Actively probing to verify who moves in lockstep with whom solves part of that blindness, but it brings its own friction. It burns performance on every round, and it invites strategic mimicry by outsiders who imitate a group's habits just long enough to enjoy its trust.</p>
 
 <p>Once a society trades the monoculture mirror for genuinely independent personal agents, cooperation stops arriving as a side effect of shared weights and has to be built through explicit reciprocal rules, open audit trails, or enforceable commitments. How much institutional plumbing a diverse agent network can carry before coordination overhead eats the freedom that diversity was meant to protect remains an open empirical question.</p>
 
