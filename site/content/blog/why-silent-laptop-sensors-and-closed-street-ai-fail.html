@@ -12,25 +12,37 @@ image: post-why-silent-laptop-sensors-and-closed-street-ai-fail.jpg
 image_alt: Unframed sepia pen-and-ink and translucent pastel watercolor vignette on warm cream paper contrasting a shadowed aluminum laptop chassis leaking rippled waveform ink lines on the left with a sunlit street corner on the right where an unblinded brass glass capture beacon lantern broadcasts visible geometric seal rings to passersby holding latched cedar pocket ledgers.
 lede: Pop-up camera locks on personal laptops miss unprompted motion-sensor side channels that reconstruct typed text, while closed real-time anomaly scoring erodes public trust in municipal street cameras. Durable sensor rules separate strict internal hardware isolation from verifiable public capture notices.
 ---
-<p>Two empirical sensor studies from late 2026 expose how conventional permission models fail at opposite scales. On macOS 26 MacBooks, unprivileged apps can poll internal motion sensors <code>800</code> times per second with zero prompts and recover <code>87.9%</code> of typed characters.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup> In Charlotte, North Carolina, <code>85%</code> of <code>410</code> surveyed residents backed AI street cameras, yet consensus fell from near <code>100%</code> on capture notices to <code>10%</code> on closed anomaly scores.<sup><a href="#fn3">3</a></sup></p>
+<p>Two late-2026 sensor studies show how conventional permission models fail at opposite scales.</p>
+
+<p>On macOS 26 MacBooks, unprivileged apps can poll internal motion sensors <code>800</code> times per second with zero prompts. From those vibrations alone, they can recover <code>87.9%</code> of typed characters.<sup><a href="#fn1">1</a>,<a href="#fn2">2</a></sup></p>
+
+<p>Meanwhile, in Charlotte, North Carolina, <code>85%</code> of <code>410</code> surveyed residents backed AI street cameras. Yet agreement fell from near <code>100%</code> on visible recording notices to just <code>10%</code> on closed anomaly scores.<sup><a href="#fn3">3</a></sup></p>
 
 <p>One architecture leaked intimate keystrokes silently; the other hid automated suspicion scores from an entire city.</p>
 
-<p>Start inside the laptop aluminum unibody. macOS gates webcam and microphone streams behind explicit user pop-ups, yet leaves its <code>AppleSPUHIDDevice</code> inertial measurement unit (<code>IMU</code>) readable by any non-root user process through an <code>IOKit</code> driver.<sup><a href="#fn1">1</a></sup> Every keystroke flexes the rigid chassis by a few hundredths of a <code>g</code> across a <code>130 ms</code> impulse window whose waveform shifts with key coordinates across the deck.<sup><a href="#fn2">2</a></sup></p>
+<p>Start inside the laptop's aluminum body. macOS locks webcams and microphones behind explicit pop-ups, yet leaves its built-in motion sensor—the <code>AppleSPUHIDDevice</code> inertial measurement unit (<code>IMU</code>)—open to any regular user app through an <code>IOKit</code> driver.<sup><a href="#fn1">1</a></sup></p>
 
-<p>Jiaji He and colleagues demonstrated the reach of that leak in <code>BRUTUS</code>.<sup><a href="#fn1">1</a></sup> Fusing unprivileged <code>IMU</code> streams with content-free timing calls (<code>HIDIdleTime</code> and <code>CGEventSource</code>) recovered typed text at <code>89.1%</code> to <code>97.5%</code> character accuracy.<sup><a href="#fn1">1</a></sup> That same pipeline clustered desk materials and individual typists without labeled training samples.<sup><a href="#fn1">1</a></sup></p>
+<p>Every keystroke flexes the stiff metal deck by a few hundredths of a <code>g</code> over a <code>130 ms</code> burst. The exact vibration pattern shifts depending on where the key sits.<sup><a href="#fn2">2</a></sup></p>
 
-<p>An open-source replication called <code>keytremor</code> showed how little calibration an attacker needs on consumer hardware.<sup><a href="#fn2">2</a></sup> After fifteen minutes of typing, a small network classified single keys out of <code>31</code> at <code>68%</code> accuracy against <code>3%</code> random chance, and language decoding reached <code>87.9%</code>.<sup><a href="#fn2">2</a></sup> In OS security, that open <code>IOKit</code> driver acts as a confused deputy relaying physical telemetry to background software that never earned input rights.</p>
+<p>Jiaji He and colleagues tested how far that leak goes in a system called <code>BRUTUS</code>.<sup><a href="#fn1">1</a></sup> They paired raw <code>IMU</code> readings with basic system timing calls (<code>HIDIdleTime</code> and <code>CGEventSource</code>) that reveal when a user is active without recording any key names. That combination recovered typed text at <code>89.1%</code> to <code>97.5%</code> character accuracy.<sup><a href="#fn1">1</a></sup> It even grouped desk surfaces and individual typists without labeled training data.<sup><a href="#fn1">1</a></sup></p>
+
+<p>An open-source replication called <code>keytremor</code> showed how little setup an attacker needs on everyday hardware.<sup><a href="#fn2">2</a></sup> After just fifteen minutes of typing, a small model guessed single keys out of <code>31</code> at <code>68%</code> accuracy, compared to <code>3%</code> for random guessing. Once language decoding was added, accuracy climbed to <code>87.9%</code>.<sup><a href="#fn2">2</a></sup></p>
+
+<p>In security terms, that open <code>IOKit</code> driver behaves like a confused deputy. It is a trusted piece of system software relaying physical signals to background apps that never earned the right to read your keyboard.</p>
 
 <h2>What Charlotte residents actually backed and rejected on city streets</h2>
 
 <p>Move from a personal desk to a public intersection, and the empirical fault line flips. When Babak Rahimi Ardabili and colleagues studied municipal AI video analytics in Charlotte, residents did not ask the city to blind or rip out public cameras.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Ardabili's team ran three June 2025 focus groups (<code>n = 21</code> residents, business owners, guards, and police) alongside a <code>410</code>-person survey mapped onto an Alignment-Tension-Gap framework.<sup><a href="#fn3">3</a></sup> More than <code>63%</code> of focus-group participants expressed positive views toward active video feeds for emergency response and public safety.<sup><a href="#fn3">3</a></sup> Notification tools informing passersby when recording is active appeared in roughly <code>100%</code> of groups with near <code>100%</code> consensus.<sup><a href="#fn3">3</a></sup></p>
+<p>Ardabili's team ran three focus groups in June 2025 with <code>n = 21</code> residents, business owners, guards, and police. They paired those discussions with a <code>410</code>-person survey mapped onto an Alignment-Tension-Gap framework.<sup><a href="#fn3">3</a></sup></p>
+
+<p>More than <code>63%</code> of focus-group participants viewed active video feeds positively for emergency response and public safety.<sup><a href="#fn3">3</a></sup> Notices telling passersby when cameras were recording came up in roughly <code>100%</code> of groups, with near <code>100%</code> agreement.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Consensus collapsed the moment opaque scoring models entered the pipeline.</p>
 
-<p>Real-time automated anomaly detection appeared in <code>55%</code> of group discussions and reached just <code>10%</code> stakeholder agreement.<sup><a href="#fn3">3</a></sup> Participants drew a sharp boundary between shared situational awareness and unaccountable algorithmic blacklists. When a closed model scores pedestrian behavior behind trade-secret claims, asymmetric information turns the block into Jeremy Bentham's panopticon: operators classify everyone below while citizens cannot contest false flags.</p>
+<p>Real-time automated anomaly detection appeared in <code>55%</code> of group discussions and reached just <code>10%</code> stakeholder agreement.<sup><a href="#fn3">3</a></sup> Participants drew a clear line between shared situational awareness and unaccountable automated blacklists.</p>
+
+<p>When a closed model scores pedestrian behavior behind trade-secret claims, the power gap turns the block into Jeremy Bentham's panopticon. Operators classify everyone below, while citizens cannot see or challenge false flags.</p>
 
 <h2>Why single-sensor patches misread physical coupling and civic legibility</h2>
 
@@ -38,7 +50,9 @@ lede: Pop-up camera locks on personal laptops miss unprompted motion-sensor side
 
 <p>Piling extra pop-ups onto individual sensors breeds permission fatigue without sealing coupled side channels. Background processes have no business polling high-rate chassis vibration or idle-timing ticks concurrently while keyboard input is active. Enforcing task-scoped capability boundaries at the operating-system input layer treats correlated physical telemetry as sensitive by default whenever a user types or speaks.</p>
 
-<p>Public streets face the mirror-image design problem. Blurring municipal cameras rarely restores civic agency when private delivery fleets and commercial storefronts keep recording unannounced feeds across the same block. In 2003, Steve Mann contrasted one-way institutional surveillance with reciprocal sousveillance, giving residents symmetrical visibility into public recording.<sup><a href="#fn5">5</a></sup> Charlotte's strong backing for capture notices paired with rejection of closed anomaly scores points toward public capture logs and published accuracy benchmarks.<sup><a href="#fn3">3</a></sup></p>
+<p>Public streets face the mirror-image problem. Blurring municipal cameras does little to restore public agency when delivery fleets and storefronts keep recording unannounced feeds along the same block.</p>
+
+<p>In 2003, Steve Mann contrasted one-way institutional surveillance with reciprocal sousveillance—literally watching from below—so residents have symmetrical visibility into public recording.<sup><a href="#fn5">5</a></sup> Charlotte's strong backing for capture notices, paired with its rejection of closed anomaly scores, points toward public capture logs and published accuracy benchmarks.<sup><a href="#fn3">3</a></sup></p>
 
 <h2>Methodological boundaries and the open tension for sensor governance</h2>
 
