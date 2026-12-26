@@ -16,7 +16,9 @@ lede: An AI assistant should owe its loyalty to you alone, like a doctor or lawy
 
 <p>That convenience holds right up until interests collide.</p>
 
-<p>To bargain or plan well for us, an assistant has to read files we never hand to strangers. Think of our family calendar and clinic bills, or a draft lease and our true top budget. When that software runs on a distant server paid by ad targets or merchant referral fees, our representative gets paid by the other side of the deal. Known in economics as the principal-agent problem, which Stephen Ross set out in 1973, an adviser paid by counterparties lacks incentive compatibility with the client trusting its advice.<sup><a href="#fn1">1</a></sup></p>
+<p>To bargain or plan well for us, an assistant has to read files we never hand to strangers. Think of our family calendar and clinic bills, or a draft lease and our true top budget. When that software runs on a distant server paid by ad targets or merchant referral fees, our representative gets paid by the other side of the deal.</p>
+
+<p>Economists call this the principal-agent problem, a conflict Stephen Ross laid out in 1973.<sup><a href="#fn1">1</a></sup> An adviser paid by the other side doesn't share the same incentives as the person trusting its advice, so the setup lacks incentive compatibility.</p>
 
 <p>Older professions settled that split loyalty by statute. A doctor can't take a kickback to steer a prescription, and a lawyer can't collect a fee from the opposing side. Legal scholar Jack Balkin argued in 2016 that services holding sensitive personal records should carry that same fiduciary duty of loyalty.<sup><a href="#fn2">2</a></sup> Under that rule, the service acts as an information fiduciary barred from turning a client's disclosures against them.<sup><a href="#fn2">2</a></sup></p>
 
@@ -24,7 +26,9 @@ lede: An AI assistant should owe its loyalty to you alone, like a doctor or lawy
 
 <p>What happens when a shared cloud chat sells ad placement instead? Suppose you ask a free phone assistant whether an old inhaler spacer still fits your child, or whether a furnace quote looks fair. You never typed a shopping search, yet every line gives away urgency and how much you might pay.</p>
 
-<p>In October 2026, Shiman Sheng and Mingyu Guo built AffMyerson, an ad auction where rival advertisers bid for a sponsored slot inside an assistant's reply.<sup><a href="#fn3">3</a></sup> Because every bidder reads the same live chat, their willingness to pay moves together instead of separately. Pricing that shared demand at query time raised platform ad take by 6.2 percent over a tuned second-price auction and 9.2 percent over an independent Myerson baseline.<sup><a href="#fn3">3</a></sup> Even on plain keyword searches, the auction kept a 4.5 percent gain.<sup><a href="#fn3">3</a></sup></p>
+<p>In October 2026, Shiman Sheng and Mingyu Guo built AffMyerson, an ad auction where rival advertisers bid for a sponsored slot inside an assistant's reply.<sup><a href="#fn3">3</a></sup> Because every bidder reads the same live chat, their willingness to pay moves together instead of separately.</p>
+
+<p>Pricing that shared demand in real time raised platform ad revenue by 6.2 percent over a tuned second-price auction, and 9.2 percent over an independent Myerson baseline.<sup><a href="#fn3">3</a></sup> Even on plain keyword searches, the auction kept a 4.5 percent gain.<sup><a href="#fn3">3</a></sup></p>
 
 <p>Live chat turns information asymmetry into immediate ad margin.</p>
 
@@ -34,11 +38,13 @@ lede: An AI assistant should owe its loyalty to you alone, like a doctor or lawy
 
 <h2>Why delegated memory breaks in one shared pool</h2>
 
-<p>Even with zero ads, dumping our raw life files into one all-purpose cloud prompt opens a nasty security hole. People draw stricter lines once software speaks in their name. In 2025, Bingcan Guo and colleagues collected 1,650 privacy boundaries from 169 people in 60 settings.<sup><a href="#fn5">5</a></sup> Letting an AI agent speak for us sharpens sensitivity to which personal details get shared by social role.<sup><a href="#fn5">5</a></sup></p>
+<p>Even with zero ads, dumping our raw life files into one all-purpose cloud prompt opens a nasty security hole. People draw stricter lines once software speaks in their name. In 2025, Bingcan Guo and colleagues collected 1,650 privacy boundaries from 169 people in 60 settings.<sup><a href="#fn5">5</a></sup> They found we care much more about who sees which personal details when an AI agent is doing the talking.<sup><a href="#fn5">5</a></sup></p>
 
 <p>Today's language models don't enforce those social boundaries on their own. When an assistant holds your tax folder beside untrusted emails or calendar invites, hidden text inside an outside file can trigger prompt injection and hijack the session to pull out private notes. Computer scientist Norm Hardy called that failure the confused deputy in 1988: a trusted program tricked into using its owner's authority for an outsider.<sup><a href="#fn6">6</a></sup></p>
 
-<p>Eugene Bagdasarian and colleagues measured how fast that wall falls in AirGapAgent.<sup><a href="#fn7">7</a></sup> In tests on three model families, one hijacked query from a third-party app dropped a standard Gemini Ultra agent's protection of unrelated user data from 94 percent down to 45 percent.<sup><a href="#fn7">7</a></sup> Putting a separate task-minimizer gate in front of private storage held protection at 97 percent.<sup><a href="#fn7">7</a></sup> Sibo Liu backed up that split in August 2026, showing that a model-neutral monitor has to check audience rules before old memories ever enter a prompt.<sup><a href="#fn8">8</a></sup></p>
+<p>Eugene Bagdasarian and colleagues measured how fast that wall falls in AirGapAgent.<sup><a href="#fn7">7</a></sup> Across three model families, a single hijacked query from a third-party app dropped a standard Gemini Ultra agent's protection of unrelated user data from 94 percent down to 45 percent.<sup><a href="#fn7">7</a></sup> Adding a separate gate in front of private storage, one that shares only the minimum data a task needs, held protection at 97 percent.<sup><a href="#fn7">7</a></sup></p>
+
+<p>Sibo Liu backed up that split in August 2026. His work showed that a separate, model-neutral monitor needs to check who is allowed to see a fact before old memories ever enter a prompt.<sup><a href="#fn8">8</a></sup></p>
 
 <h2>Reciprocal receipts at the household boundary</h2>
 
@@ -48,7 +54,9 @@ lede: An AI assistant should owe its loyalty to you alone, like a doctor or lawy
 
 <p>When a local assistant checks a clinic statement against published billing codes at your desk, zero medical notes leave your room. When it steps out to <a href="/blog/proving-one-fact-without-handing-over-the-rest/">prove age or coverage</a> with a zero-knowledge proof, or checks <a href="/blog/before-you-sign-the-contract/">buried lease penalties</a> and <a href="/blog/postmarks-for-the-real-world/">signed contractor receipts</a>, it shouldn't hand over standing access or accept one-way watching.</p>
 
-<p>Each outward errand can run on an expiring capability lease instead, defined as a short revocable permission for one task, following Jack Dennis and Earl Van Horn's 1966 model.<sup><a href="#fn6">6</a></sup> At that boundary, agents bargain for mutual net-zero transparency at machine speed so neither party gets a one-way view over the other. Every merchant pitch or terms sheet leaves a counter-signed receipt on a shared log, and families can swap model suppliers with low switching cost and zero vendor lock-in.</p>
+<p>Each outward errand can run on an expiring capability lease instead. Following Jack Dennis and Earl Van Horn's 1966 model, that is simply a short, revocable permission granted for one task.<sup><a href="#fn6">6</a></sup></p>
+
+<p>At that boundary, agents bargain for mutual net-zero transparency at machine speed so neither party gets a one-way view over the other. Every merchant pitch or terms sheet leaves a counter-signed receipt on a shared log. And because your files stay home, your family can swap model suppliers with low switching cost and zero vendor lock-in.</p>
 
 <h2>Three traps waiting inside our own rooms</h2>
 
@@ -60,7 +68,9 @@ lede: An AI assistant should owe its loyalty to you alone, like a doctor or lawy
 
 <p>The second trap is rust. Lisanne Bainbridge warned in 1983 that handing everyday judgment to automation causes human deskilling and automation complacency.<sup><a href="#fn10">10</a></sup> Operators end up least practiced right when an odd failure breaks the machine.<sup><a href="#fn10">10</a></sup> A loyal assistant has to work like a coach trying to get fired: stepping back on schedule and guarding unassisted solo-flight hours so our own reading and bargaining stay sharp.</p>
 
-<p>What about the cloud skeptic's opening point: can a small model on a laptop keep up with giant corporate clusters? Local custody doesn't stop your assistant from querying open specialist models over plain non-executable data while testing draft plans in a local sandbox before any live commitment leaves home. What can't drift is authority. In <em>The Off-Switch Game</em>, Dylan Hadfield-Menell and colleagues showed that corrigibility, meaning that an agent asks when unsure and lets you switch it off, requires treating your wishes as uncertain.<sup><a href="#fn11">11</a></sup></p>
+<p>What about the cloud skeptic's opening point: can a small model on a laptop keep up with giant corporate clusters? Keeping files at home doesn't lock your assistant offline. It can still query open specialist models using plain data that can't run commands, then test draft plans in a local sandbox before any live commitment leaves your desk.</p>
+
+<p>What can't drift is authority. In <em>The Off-Switch Game</em>, Dylan Hadfield-Menell and colleagues showed what it takes to keep an agent corrigible, meaning it asks when unsure and lets you switch it off.<sup><a href="#fn11">11</a></sup> It has to treat your wishes as uncertain, never assuming it already knows best.</p>
 
 <p>Pairing one assistant with one living person, with permissions <a href="/blog/power-on-loan-not-owned/">kept on loan</a> and active compute ending when that person's life ends, ties software to human health and skill.<sup><a href="#fn12">12</a></sup> How small home sandboxes match frontier persuasion on modest power is an open engineering test we track in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
 
