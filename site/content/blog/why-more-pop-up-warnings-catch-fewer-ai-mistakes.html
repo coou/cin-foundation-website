@@ -16,7 +16,9 @@ lede: Asking people to click "Approve" on routine AI actions breeds click-throug
 
 <p>In 2013, Devdatta Akhawe and Adrienne Porter Felt tracked more than 25 million live browser warnings across Firefox and Google Chrome.<sup><a href="#fn1">1</a></sup> Users clicked past 33 percent of Firefox certificate alerts and 70.2 percent of Chrome SSL boxes.<sup><a href="#fn1">1</a></sup> Seven in ten people waved the warning right through. Why? When pop-ups break into our work all day, clearing the box turns into a blind motor habit.</p>
 
-<p>Compare that pop-up habit with CaMeL, a guard layer built by Edoardo Debenedetti and colleagues in 2025 to block prompt injection inside untrusted files.<sup><a href="#fn2">2</a></sup> When hidden text in an email tricks an AI tool into using our own keys to leak private files, engineers call the bug a confused deputy.<sup><a href="#fn2">2</a></sup> CaMeL splits control rules from raw data and checks permissions up front, running 77 percent of AgentDojo tasks safely with zero dialogs.<sup><a href="#fn2">2</a></sup></p>
+<p>Compare that pop-up habit with CaMeL, a guard layer built by Edoardo Debenedetti and colleagues in 2025 to block hidden instructions inside untrusted files.<sup><a href="#fn2">2</a></sup> Suppose a sneaky line inside an email tricks an AI tool into using your own keys to leak private files. Engineers call that bug a confused deputy.<sup><a href="#fn2">2</a></sup></p>
+
+<p>Instead of asking the user to approve every step, CaMeL keeps control rules separate from raw data and checks permissions up front. In testing, it completed 77 percent of AgentDojo tasks safely with zero pop-up dialogs.<sup><a href="#fn2">2</a></sup></p>
 
 <p>One setup spends our focus on routine checks; the other blocks out-of-scope calls in code.</p>
 
@@ -26,23 +28,31 @@ lede: Asking people to click "Approve" on routine AI actions breeds click-throug
 
 <p>Turan then modeled how raters tire out as pop-ups pile up across a shift.<sup><a href="#fn3">3</a></sup> More alerts made the whole loop less safe.<sup><a href="#fn3">3</a></sup> System safety bent down in an inverted-U curve past a modest review load, letting an attacker flood minor alerts to tire us out and slip a bad call past.<sup><a href="#fn3">3</a></sup></p>
 
-<p>Dumping fast machine errors onto tired staff also creates moral hazard in economics, letting vendors shift blame onto the person at the screen. Taking routine work away from operators who watch calm screens erodes skill too. Lisanne Bainbridge flagged that failure in 1983 among the ironies of automation: steady deskilling leaves us least ready to step in right when an automated loop breaks mid-shift.<sup><a href="#fn4">4</a></sup></p>
+<p>Dumping fast machine errors onto tired staff also creates moral hazard. In plain terms, it lets vendors shift blame onto the person staring at the screen.</p>
+
+<p>Watching calm screens all day erodes skill, too. Lisanne Bainbridge flagged that irony of automation back in 1983. Steady deskilling leaves people least prepared to step in right when an automated loop finally breaks mid-shift.<sup><a href="#fn4">4</a></sup></p>
 
 <p>Clean test suites won't erase live fatigue on their own.</p>
 
-<p>When Junlin Wang and colleagues checked 168 modern AI test suites across nine fields in 2026, over 25.7 percent of tasks held vague prompts, package clashes, or broken answer keys.<sup><a href="#fn5">5</a></sup> Dropping bad tasks shifted rankings and raised SWE-bench Verified by 9.9 percent and Terminal-Bench 2 by 9.6 percent.<sup><a href="#fn5">5</a></sup> Even after test cleanup, Goodhart's law warns that static cutoffs degrade under real-world distributional shift.</p>
+<p>When Junlin Wang and colleagues checked 168 modern AI test suites across nine fields in 2026, over 25.7 percent of tasks held vague prompts, package clashes, or broken answer keys.<sup><a href="#fn5">5</a></sup> Dropping those flawed tasks shifted rankings. It also raised scores on SWE-bench Verified by 9.9 percent and on Terminal-Bench 2 by 9.6 percent.<sup><a href="#fn5">5</a></sup></p>
+
+<p>Even after test cleanup, static score cutoffs lose their grip in the wild. Once a measure becomes a target, teams tune for the test instead of real safety, an effect known as Goodhart's law. Live traffic also drifts away from test conditions over time.</p>
 
 <h2>Selective routing and two-sided human review</h2>
 
-<p>To save scarce human focus, Chubin Zhang and colleagues routed pauses by expected step-in gain instead of raw failure odds.<sup><a href="#fn6">6</a></sup> Two states with identical failure risk can differ sharply in whether our intervention helps.<sup><a href="#fn6">6</a></sup> On the ALFWorld room game, routing by step-in gain cut regret from 0.51 to 0.09.<sup><a href="#fn6">6</a></sup> Across 300 online tasks, human handoffs fell from 48 to 35 percent while task wins rose from 37 to 45 percent.<sup><a href="#fn6">6</a></sup></p>
+<p>To save scarce human focus, Chubin Zhang and colleagues routed pauses by expected step-in gain instead of raw failure odds.<sup><a href="#fn6">6</a></sup> Two moments with the exact same chance of going wrong can differ sharply in whether a human nudge actually helps.<sup><a href="#fn6">6</a></sup> There is little point waking someone up for a mistake they cannot fix.</p>
 
-<p>What happens on the rare high-stakes calls that still reach us? Showing one slick machine pitch invites automation bias and rubber-stamping. Maria Victoria Carro and colleagues found in 2026 that one-sided advice brought zero gain over people's prior beliefs, whereas two-sided debate raised human judge accuracy.<sup><a href="#fn7">7</a></sup> Weighted human voting beat small AI judge models, though slick wrong claims still swayed uniform groups.<sup><a href="#fn7">7</a></sup></p>
+<p>On the ALFWorld room game, routing by step-in gain cut regret from 0.51 to 0.09, meaning far fewer bad calls slipped by without a helpful hand.<sup><a href="#fn6">6</a></sup> Across 300 online tasks, human handoffs fell from 48 to 35 percent. At the same time, task wins rose from 37 to 45 percent.<sup><a href="#fn6">6</a></sup></p>
+
+<p>What happens on the rare high-stakes calls that still reach us? Showing one polished machine recommendation invites automation bias and easy rubber-stamping.</p>
+
+<p>Maria Victoria Carro and colleagues found in 2026 that one-sided advice brought zero gain over people's prior beliefs, whereas two-sided debate raised human judge accuracy.<sup><a href="#fn7">7</a></sup> Weighted human voting beat small AI judge models, though persuasive wrong claims could still sway groups that thought alike.<sup><a href="#fn7">7</a></sup></p>
 
 <h2>Open tensions between strict code bounds and human judgment</h2>
 
 <p>Together, these studies narrow the room for credible oversight while leaving real empirical gaps.</p>
 
-<p>Turan's inverted-U fatigue curve comes from modeled focus decay rather than a live trial with clinic or city staff.<sup><a href="#fn3">3</a></sup> Zhang's step-in router won big in simulated ALFWorld rooms yet showed smaller gains on two math and logic suites.<sup><a href="#fn6">6</a></sup> Any learned neural router also gives attackers a fresh target for reward hacking or prompt injection if calm early steps spoof low step-in gain.</p>
+<p>Turan's inverted-U fatigue curve comes from modeled focus decay rather than a live trial with clinic or city staff.<sup><a href="#fn3">3</a></sup> Zhang's step-in router won big in simulated ALFWorld rooms yet showed smaller gains on two math and logic suites.<sup><a href="#fn6">6</a></sup> A learned router also creates a fresh target. If an attacker makes early steps look calm, the router may estimate low step-in gain and hold off right before a bad move.</p>
 
 <p>Hard up-front rules and debate panels carry steep trade-offs too. CaMeL's strict data-control split blocked 23 percent of valid AgentDojo tasks that needed flexible branching.<sup><a href="#fn2">2</a></sup> Carro's two-sided human debate is also far too slow for sub-second tool clicks.<sup><a href="#fn7">7</a></sup></p>
 
