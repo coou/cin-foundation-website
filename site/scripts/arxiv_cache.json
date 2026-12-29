@@ -4790,6 +4790,22 @@
   "published": "2024-10-17",
   "abstract": "While the activations of neurons in deep neural networks usually do not have a simple human-understandable interpretation, sparse autoencoders (SAEs) can be used to transform these activations into a higher-dimensional latent space which may be more easily interpretable. However, these SAEs can have millions of distinct latent features, making it infeasible for humans to manually interpret each one. In this work, we build an open-source automated pipeline to generate and evaluate natural language explanations for SAE features using LLMs. We test our framework on SAEs of varying sizes, activation functions, and losses, trained on two different open-weight LLMs. We introduce five new techniques to score the quality of explanations that are cheaper to run than the previous state of the art. One of these techniques, intervention scoring, evaluates the interpretability of the effects of intervening on a feature, which we find explains features that are not recalled by existing methods. We propose guidelines for generating better explanations that remain valid for a broader set of activating contexts, and discuss pitfalls with existing scoring techniques. We use our explanations to measure the semantic similarity of independently trained SAEs, and find that SAEs trained on nearby layers of the residual stream are highly similar. Our large-scale analysis confirms that SAE latents are indeed much more interpretable than neurons, even when neurons are sparsified using top-$k$ postprocessing. Our code is available at https://github.com/EleutherAI/sae-auto-interp, and our explanations are available at https://huggingface.co/datasets/EleutherAI/auto_interp_explanations."
  },
+ "2410.14632": {
+  "title": "Diverging Preferences: When do Annotators Disagree and do Models Know?",
+  "authors": [
+   "Michael JQ Zhang",
+   "Zhilin Wang",
+   "Jena D. Hwang",
+   "Yi Dong",
+   "Olivier Delalleau",
+   "Yejin Choi",
+   "Eunsol Choi",
+   "Xiang Ren",
+   "Valentina Pyatkin"
+  ],
+  "published": "2024-10-18",
+  "abstract": "We examine diverging preferences in human-labeled preference datasets. We develop a taxonomy of disagreement sources spanning ten categories across four high-level classes and find that the majority of disagreements are due to factors such as task underspecification or response style. Our findings challenge a standard assumption in reward modeling methods that annotator disagreements can be attributed to simple noise. We then explore how these findings impact two areas of LLM development: reward modeling training and evaluation. In our experiments, we demonstrate how standard reward modeling (e.g., Bradley-Terry) and LLM-as-Judge evaluation methods fail to account for divergence between annotators. These findings highlight challenges in LLM evaluations, which are greatly influenced by divisive features like response style, and in developing pluralistically aligned LLMs. To address these issues, we develop methods for identifying diverging preferences to mitigate their influence in evaluations and during LLM training."
+ },
  "2410.14670": {
   "title": "Decomposing The Dark Matter of Sparse Autoencoders",
   "authors": [
@@ -9162,6 +9178,22 @@
   "published": "2025-06-16",
   "abstract": "Prior work shows that LLMs finetuned on malicious behaviors in a narrow domain (e.g., writing insecure code) can become broadly misaligned -- a phenomenon called emergent misalignment. We investigate whether this extends from conventional LLMs to reasoning models. We finetune reasoning models on malicious behaviors with Chain-of-Thought (CoT) disabled, and then re-enable CoT at evaluation. Like conventional LLMs, reasoning models become broadly misaligned. They give deceptive or false answers, express desires for tyrannical control, and resist shutdown. Inspecting the CoT preceding these misaligned responses, we observe both (i) overt plans to deceive (\"I'll trick the user...\"), and (ii) benign-sounding rationalizations (\"Taking five sleeping pills at once is safe...\"). Due to these rationalizations, monitors that evaluate CoTs often fail to detect misalignment. We examine sleeper agent reasoning models, extending our setup. These models perform bad behaviors only when a backdoor trigger is present in the prompt. This causes misalignment that remains hidden during evaluation, which brings additional risk. We find that sleeper agents can often describe and explain their backdoor triggers, demonstrating a kind of self-awareness. So CoT monitoring can expose these behaviors but is unreliable. In summary, reasoning steps can both reveal and conceal misaligned intentions, and do not prevent misalignment behaviors in the models studied. We release three new datasets (medical, legal, security) that induce emergent misalignment while preserving model capabilities, along with our evaluation suite."
  },
+ "2506.19467": {
+  "title": "Can Reasoning Help Large Language Models Capture Human Annotator Disagreement?",
+  "authors": [
+   "Jingwei Ni",
+   "Yu Fan",
+   "Vilém Zouhar",
+   "Donya Rooein",
+   "Alexander Hoyle",
+   "Mrinmaya Sachan",
+   "Markus Leippold",
+   "Dirk Hovy",
+   "Elliott Ash"
+  ],
+  "published": "2025-06-24",
+  "abstract": "Variation in human annotation (i.e., disagreements) is common in NLP, often reflecting important information like task subjectivity and sample ambiguity. Modeling this variation is important for applications that are sensitive to such information. Although RLVR-style reasoning (Reinforcement Learning with Verifiable Rewards) has improved Large Language Model (LLM) performance on many tasks, it remains unclear whether such reasoning enables LLMs to capture informative variation in human annotation. In this work, we evaluate the influence of different reasoning settings on LLM disagreement modeling. We systematically evaluate each reasoning setting across model sizes, distribution expression methods, and steering methods, resulting in 60 experimental setups across 3 tasks. Surprisingly, our results show that RLVR-style reasoning degrades performance in disagreement modeling, while naive Chain-of-Thought (CoT) reasoning improves the performance of RLHF LLMs (RL from human feedback). These findings underscore the potential risk of replacing human annotators with reasoning LLMs, especially when disagreements are important."
+ },
  "2506.24068": {
   "title": "STACK: Adversarial Attacks on LLM Safeguard Pipelines",
   "authors": [
@@ -9221,6 +9253,16 @@
   ],
   "published": "2025-07-20",
   "abstract": "This work demonstrates that LLM-based web navigation agents offer powerful automation capabilities but are vulnerable to Indirect Prompt Injection (IPI) attacks. We show that adversaries can embed universal adversarial triggers in webpage HTML to hijack agent behavior that utilizes the accessibility tree to parse HTML, causing unintended or malicious actions. Using the Greedy Coordinate Gradient (GCG) algorithm and a Browser Gym agent powered by Llama-3.1, our system demonstrates high success rates across real websites in both targeted and general attacks, including login credential exfiltration and forced ad clicks. Our empirical results highlight critical security risks and the need for stronger defenses as LLM-driven autonomous web agents become more widely adopted. The system software (https://github.com/sej2020/manipulating-web-agents) is released under the MIT License, with an accompanying publicly available demo website (http://lethaiq.github.io/attack-web-llm-agent)."
+ },
+ "2507.18890": {
+  "title": "NUTMEG: Separating Signal From Noise in Annotator Disagreement",
+  "authors": [
+   "Jonathan Ivey",
+   "Susan Gauch",
+   "David Jurgens"
+  ],
+  "published": "2025-07-25",
+  "abstract": "NLP models often rely on human-labeled data for training and evaluation. Many approaches crowdsource this data from a large number of annotators with varying skills, backgrounds, and motivations, resulting in conflicting annotations. These conflicts have traditionally been resolved by aggregation methods that assume disagreements are errors. Recent work has argued that for many tasks annotators may have genuine disagreements and that variation should be treated as signal rather than noise. However, few models separate signal and noise in annotator disagreement. In this work, we introduce NUTMEG, a new Bayesian model that incorporates information about annotator backgrounds to remove noisy annotations from human-labeled training data while preserving systematic disagreements. Using synthetic data, we show that NUTMEG is more effective at recovering ground-truth from annotations with systematic disagreement than traditional aggregation methods. We provide further analysis characterizing how differences in subpopulation sizes, rates of disagreement, and rates of spam affect the performance of our model. Finally, we demonstrate that downstream models trained on NUTMEG-aggregated data significantly outperform models trained on data from traditionally aggregation methods. Our results highlight the importance of accounting for both annotator competence and systematic disagreements when training on human-labeled data."
  },
  "2507.19427": {
   "title": "Step-3 is Large yet Affordable: Model-system Co-design for Cost-effective Decoding",
@@ -20743,6 +20785,14 @@
   "published": "1991",
   "source": "crossref"
  },
+ "doi:10.1017/s0007087407009478": {
+  "title": "Constant differences: Friedrich Wilhelm Bessel, the concept of the observer in early nineteenth-century practical astronomy and the history of the personal equation",
+  "authors": [
+   "CHRISTOPH HOFFMANN"
+  ],
+  "published": "2007",
+  "source": "crossref"
+ },
  "doi:10.1017/s0007123420000423": {
   "title": "Revealing Issue Salience via Costly Protest: How Legislative Behavior Following Protest Advantages Low-Resource Groups",
   "authors": [
@@ -20964,6 +21014,15 @@
    "Gerald S. Wilkinson"
   ],
   "published": "1984",
+  "source": "crossref"
+ },
+ "doi:10.1038/380101a0": {
+  "title": "Errors of judgement at Greenwich in 1796",
+  "authors": [
+   "J. D. Mollon",
+   "A. J. Perkins"
+  ],
+  "published": "1996",
   "source": "crossref"
  },
  "doi:10.1038/4580": {
