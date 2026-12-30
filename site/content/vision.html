@@ -18,17 +18,25 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
 
 <p>Most agents today leave no record you can audit of what they did or who told them to do it. They answer to the firm running the server, keep open access until someone remembers to cut it off, and run on chips owned by a few companies. We propose five structural fixes, test them in open code, and publish every failure mode we find.</p>
 
+<h2>Before the five layers: the strongest counter-case</h2>
+
+<p>Before proposing new technical rails, we steel-man the conventional alternative. Established democracies already govern power grids, banks, and hospitals using tort liability, privacy statutes, regulatory audits, and out-of-band server logs. Why not simply apply stronger statutory oversight and cloud audit rules to AI firms?</p>
+
+<p>That conventional path handles routine corporate misconduct far better than volunteer protocols, and we do not dismiss it. Our core hypothesis is narrower: conventional oversight degrades once automated software executes decisions faster than courts can audit and once frontier training consolidates inside a handful of private or state clusters. Each layer below addresses one concrete failure mode in that regime, alongside the hard limits we have not solved.</p>
+
 <h2>What we propose</h2>
 
 <p>We built this roadmap around five connected layers. Each layer targets one gap in today's agent stack, and we state its hard limits right beside the design.</p>
 
 <h3>1. Open capture beacons, attested local memory, and action receipts</h3>
 
-<p>Corporate fleets of cameras and street sensors already map public life inside closed silos. Trying to protect people by hiding or blinding sensors leaves ordinary bystanders in the dark while big operators keep a full view. We pair unblinded capture with open capture beacons. Anyone walking into a filmed space knows capture is on and can use that shared view via a personal or group agent, even without hardware.</p>
+<p>Corporate fleets of cameras and street sensors already map public life inside closed silos. Relying solely on individual hiding or sensor blinding leaves ordinary bystanders with less situational knowledge than fleet operators who run dense infrastructure. We pair unblinded public capture with open capture beacons. Anyone entering a filmed space knows capture is active and can query that shared view via a personal or community agent, even without carrying hardware.</p>
 
-<p>Wearable and room devices sign readings in silicon via remote attestation, then store your daily log in an encrypted local vault. A civic watch mesh flags undeclared rogue sensors, and cooperative trade networks bar covert collectors. Signatures prove custody only after a chip digitizes a signal, so they can't stop analog-hole spoofing or passive zero-RF cameras. High-risk moves therefore require checks across separate sensor types, counter-signed public receipts, and physical cutoff relays before software moves money or machinery. We trace the design in <a href="/blog/who-is-actually-acting/">Who is actually acting</a>.</p>
+<p>Wearable and room devices sign readings in silicon via remote attestation, then store your daily log in an encrypted local vault. A public capture-beacon verification network flags undeclared sensors, and cooperative trade networks exclude covert collectors.</p>
 
-<h3>2. A personal helper bound as an information fiduciary</h3>
+<p>Two hard limits remain open here. First, silicon signatures prove custody only after a chip digitizes a signal, so they cannot stop analog-hole spoofing or passive zero-RF cameras. Second, shared data access alone does not neutralize an actor with ten thousand times more inference compute extracting deeper predictive leverage from the same stream. High-risk moves therefore require cross-modal checks, counter-signed public receipts, and physical cutoff relays before software moves money or machinery. We trace the design in <a href="/blog/who-is-actually-acting/">Who is actually acting</a>.</p>
+
+<h3>2. A principal-bound local agent acting as an information fiduciary</h3>
 
 <p>When a cloud firm runs your agent, you face what economists call a principal-agent problem. The firm has a direct reason to steer your choices toward sponsors or engagement traps instead of your own goals. We propose a one-to-one personal model that runs on hardware you control and carries the legal duty of an information fiduciary, meaning a duty of loyalty like the one binding doctors and lawyers.</p>
 
@@ -44,7 +52,7 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
 
 <p>Automated bots already make up 51 percent of web traffic.<sup><a href="#fn3">3</a></sup> Pouring high-speed agents into human forums and inboxes breaks spaces built for people. We propose dedicated agent lanes where software talks to services and other agents over cryptographically signed links bound to an accountable owner.</p>
 
-<p>Voluntary signing on its own triggers adverse selection: honest agents pay verification overhead while unsigned scrapers and bot swarms keep free-riding on open human pages. Moving traffic onto signed rails takes real gates set by site operators, such as attested rate tiers and clearinghouse reciprocity that make signed channels faster and cheaper than anonymous scraping. We examine how those gates work in <a href="/blog/the-internet-needs-a-second-road/">The internet needs a second road</a>.</p>
+<p>Voluntary signing on its own triggers adverse selection: honest agents pay verification overhead while unsigned scrapers and bot swarms keep free-riding on open human pages. Moving traffic onto authenticated machine-to-machine transport takes real gates set by site operators, such as attested rate tiers and clearinghouse reciprocity that make signed channels faster and cheaper than anonymous scraping. We examine how those gates work in <a href="/blog/the-internet-needs-a-second-road/">dedicated authenticated channels for agent traffic</a>.</p>
 
 <h3>5. Public compute, mutual credit, and shared equity</h3>
 
@@ -66,7 +74,7 @@ image_alt: Drawing of a town from above, with a footpath where people walk besid
 
 <ul>
 <li>We publish plain-language notes and draft specs for each proposal, backed by technical appendices on our <a href="/research/">Research</a> page.</li>
-<li>We run open simulations in <a href="/labs/">Labs</a> that test scalable oversight and sensor spoofing, and we publish the broken runs next to the ones that pass.</li>
+<li>We publish deterministic protocol checks, public registries, and offline Python study digests in <a href="/labs/">Labs</a>, keeping broken runs and explicit external-validity limits beside every test.</li>
 <li>We maintain <a href="/labs/shared-horizon/">Shared Horizon</a>, which maps concrete next steps for more than three hundred labs, hospitals, and municipal agencies.</li>
 <li>We run the <a href="/labs/observatory/">Observatory</a> to track compute concentration and autonomous task horizons, and we score our own forecasts with Brier calibration against real events.</li>
 <li>We bind every design to <a href="/about/principles/">nineteen floor principles</a> that no vote or optimizer may trade away.</li>

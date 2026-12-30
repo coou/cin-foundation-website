@@ -135,14 +135,15 @@ class SiteTests(unittest.TestCase):
         self.assertGreaterEqual(builder_data["institutions"], 50)
         self.assertGreaterEqual(len(builder_data["sample_institutions"]), 2)
 
-    def test_observatory_honest_status_across_cards(self):
-        """Ensure Observatory cards consistently reflect early in-development state, not premature Live · Scored."""
+    def test_homepage_and_labs_honest_maturity_framing(self):
+        """Ensure homepage and /labs/ never claim fake live simulations or unverified wind-tunnel hype."""
         index_body = (build.CONTENT / "index.html").read_text(encoding="utf-8")
         labs_index_body = (build.CONTENT / "labs" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("Run live simulations", index_body)
+        self.assertNotIn("wind tunnel", index_body.lower())
         self.assertNotIn('<span class="status">Live · Scored</span><h3>Observatory</h3>', index_body)
         self.assertNotIn('<span class="status">Live · Scored</span><h3>Observatory</h3>', labs_index_body)
-        self.assertIn('<span class="status">Early · In development</span><h3>Observatory</h3>', index_body)
-        self.assertIn('<span class="status">Early · In development</span><h3>Observatory</h3>', labs_index_body)
+        self.assertIn("Epistemic Maturity Contract", labs_index_body)
 
 
 if __name__ == "__main__":
