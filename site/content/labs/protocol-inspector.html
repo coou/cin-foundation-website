@@ -662,159 +662,9 @@ lede: Toggle simulated faults inside six real protocol envelopes below to watch 
 </style>
 
 <div class="prose wrap-narrow" style="margin-bottom:28px">
-  <p class="big">For thirty years, web software ran on a handy myth: once you sign in, a standing session cookie or bearer token speaks for your intent until someone revokes it. That shortcut worked fine while people clicked one button at a time. Does it still hold up when an autonomous assistant reads a hostile PDF, swaps cloud models mid-order, or drives a warehouse lift?</p>
-  <p>It doesn't. Once software loops run at machine speed on outside files, shared books, and heavy gear, broad login tokens turn a tiny bug into root takeover. I built this workbench so we can test a better design directly: six narrow wire envelopes you can try to break in the browser. Pick a tab below and flip any fault switch to watch canonical hashing, signed caps, and stop circuits pass or fail right in front of you.</p>
+  <p class="big">Web authentication was built for slow, single-click human sessions: once you sign in, a standing session cookie or API key carries broad ambient authority until revoked. When autonomous software agents process untrusted files, call external tools, or interact with physical hardware at machine speed, standing credentials turn a single parsing or routing fault into wide privilege escalation.</p>
+  <p>This deterministic verifier tests six bounded protocol envelopes directly in your browser. Select an envelope below and toggle any tampering fault to see which syntactic and cryptographic checks fail closed — and where wire protocols stop short of semantic judgment.</p>
 </div>
-
-<figure class="explainer" id="ex-protocol-stack">
-  <svg class="diagram-desktop" viewBox="0 0 880 372" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-proto-stack-title ex-proto-stack-desc">
-    <title id="ex-proto-stack-title">Wire-schema cutoff matrix for six protocol envelopes</title>
-    <desc id="ex-proto-stack-desc">Two-by-three telemetry grid listing exact JSON field limits and live PASS or BLOCKED badges for capability_lease, provenance_receipt, actuator_interlock, cooperative_clearing, sensor_vault_boundary, and checkout_mandate.</desc>
-    <defs>
-      <pattern id="pi-dot-grid" width="16" height="16" patternUnits="userSpaceOnUse">
-        <circle cx="2" cy="2" r="0.85" class="pi-dot" />
-      </pattern>
-    </defs>
-
-    <rect class="pi-svg-frame" x="4" y="4" width="872" height="364" rx="2" />
-    <line class="pi-rule" x1="4" y1="36" x2="876" y2="36" />
-    <line class="pi-rule" x1="4" y1="342" x2="876" y2="342" />
-    <text class="pi-mono pi-svg-meta" x="20" y="24" font-size="11" font-weight="700" fill="#5E564B">■ WIRE-SCHEMA CUTOFF MATRIX · 06 ENVELOPE TYPES</text>
-
-    <!-- Domain 01 Node -->
-    <g id="pi-svg-node-capability_lease">
-      <rect id="pi-svg-box-capability_lease" x="20" y="50" width="264" height="130" rx="2" fill="#D5E1DD" stroke="#0B3F30" stroke-width="2" />
-      <text class="pi-mono" x="34" y="70" font-size="10.5" font-weight="700" fill="#1F6B4E">01 · capability_lease</text>
-      <text class="pi-mono" x="34" y="92" font-size="10.5" font-weight="700" fill="#131014">ttl_s &lt;= 86,400 · cap &lt;= 250</text>
-      <text class="pi-mono" x="34" y="112" font-size="10" fill="#4D463D">tainted_control_tokens == []</text>
-      <text class="pi-mono" x="34" y="128" font-size="10" fill="#4D463D">mac: HMAC-SHA256 (demo)</text>
-      <rect id="pi-svg-pill-capability_lease" x="34" y="142" width="104" height="24" rx="2" fill="#0B3F30" />
-      <text class="pi-mono" id="pi-svg-status-capability_lease" x="86" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
-    </g>
-
-    <!-- Domain 02 Node -->
-    <g id="pi-svg-node-provenance_receipt">
-      <rect id="pi-svg-box-provenance_receipt" x="308" y="50" width="264" height="130" rx="2" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2" />
-      <text class="pi-mono" x="322" y="70" font-size="10.5" font-weight="700" fill="#1F6B4E">02 · provenance_receipt</text>
-      <text class="pi-mono" x="322" y="92" font-size="10.5" font-weight="700" fill="#131014">omitted_step_count == 0</text>
-      <text class="pi-mono" x="322" y="112" font-size="10" fill="#4D463D">parent_sha256 == expected</text>
-      <text class="pi-mono" x="322" y="128" font-size="10" fill="#4D463D">replay_proof == SHA-256(seed)</text>
-      <rect id="pi-svg-pill-provenance_receipt" x="322" y="142" width="104" height="24" rx="2" fill="#0B3F30" />
-      <text class="pi-mono" id="pi-svg-status-provenance_receipt" x="374" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
-    </g>
-
-    <!-- Domain 03 Node -->
-    <g id="pi-svg-node-actuator_interlock">
-      <rect id="pi-svg-box-actuator_interlock" x="596" y="50" width="264" height="130" rx="2" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2" />
-      <text class="pi-mono" x="610" y="70" font-size="10.5" font-weight="700" fill="#1F6B4E">03 · actuator_interlock</text>
-      <text class="pi-mono" x="610" y="92" font-size="10.5" font-weight="700" fill="#131014">heartbeat_gap_ms &lt;= 50</text>
-      <text class="pi-mono" x="610" y="112" font-size="10" fill="#4D463D">|load_a - load_b| &lt;= 1.5 kg</text>
-      <text class="pi-mono" x="610" y="128" font-size="10" fill="#4D463D">sw_reenergize == false</text>
-      <rect id="pi-svg-pill-actuator_interlock" x="610" y="142" width="104" height="24" rx="2" fill="#0B3F30" />
-      <text class="pi-mono" id="pi-svg-status-actuator_interlock" x="662" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
-    </g>
-
-    <!-- Domain 04 Node -->
-    <g id="pi-svg-node-cooperative_clearing">
-      <rect id="pi-svg-box-cooperative_clearing" x="20" y="204" width="264" height="130" rx="2" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2" />
-      <text class="pi-mono" x="34" y="224" font-size="10.5" font-weight="700" fill="#1F6B4E">04 · cooperative_clearing</text>
-      <text class="pi-mono" x="34" y="246" font-size="10.5" font-weight="700" fill="#131014">sum(deltas) == 0 · |bal| &lt;= 500</text>
-      <text class="pi-mono" x="34" y="266" font-size="10" fill="#4D463D">nullifier not in seen_epoch</text>
-      <text class="pi-mono" x="34" y="282" font-size="10" fill="#4D463D">pii_regex_hits == 0 (13 keys)</text>
-      <rect id="pi-svg-pill-cooperative_clearing" x="34" y="296" width="104" height="24" rx="2" fill="#0B3F30" />
-      <text class="pi-mono" id="pi-svg-status-cooperative_clearing" x="86" y="312" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
-    </g>
-
-    <!-- Domain 05 Node -->
-    <g id="pi-svg-node-sensor_vault_boundary">
-      <rect id="pi-svg-box-sensor_vault_boundary" x="308" y="204" width="264" height="130" rx="2" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2" />
-      <text class="pi-mono" x="322" y="224" font-size="10.5" font-weight="700" fill="#1F6B4E">05 · sensor_vault_boundary</text>
-      <text class="pi-mono" x="322" y="246" font-size="10.5" font-weight="700" fill="#131014">quote_age_s &lt;= 30 · k &gt;= 2</text>
-      <text class="pi-mono" x="322" y="266" font-size="10" fill="#4D463D">raw_diary_bytes_exposed == 0</text>
-      <text class="pi-mono" x="322" y="282" font-size="10" fill="#4D463D">remote_schema_fetch == false</text>
-      <rect id="pi-svg-pill-sensor_vault_boundary" x="322" y="296" width="104" height="24" rx="2" fill="#0B3F30" />
-      <text class="pi-mono" id="pi-svg-status-sensor_vault_boundary" x="374" y="312" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
-    </g>
-
-    <!-- Domain 06 Node -->
-    <g id="pi-svg-node-checkout_mandate">
-      <rect id="pi-svg-box-checkout_mandate" x="596" y="204" width="264" height="130" rx="2" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2" />
-      <text class="pi-mono" x="610" y="224" font-size="10.5" font-weight="700" fill="#1F6B4E">06 · checkout_mandate</text>
-      <text class="pi-mono" x="610" y="246" font-size="10.5" font-weight="700" fill="#131014">ttl_s &lt;= 900 · max_trip &lt;= 400</text>
-      <text class="pi-mono" x="610" y="266" font-size="10" fill="#4D463D">reg_id == 49_CFR_175.25</text>
-      <text class="pi-mono" x="610" y="282" font-size="10" fill="#4D463D">raw_credentials_exposed == 0</text>
-      <rect id="pi-svg-pill-checkout_mandate" x="610" y="296" width="104" height="24" rx="2" fill="#0B3F30" />
-      <text class="pi-mono" id="pi-svg-status-checkout_mandate" x="662" y="312" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
-    </g>
-
-    <text class="pi-mono pi-svg-meta" x="20" y="359" font-size="11" font-weight="700" fill="#5E564B">PROTOCOL: cin-protocol/v0.4 · NON-SERIAL · 4/4 CHECKS PER ENVELOPE</text>
-  </svg>
-  <svg class="diagram-mobile" viewBox="0 0 330 572" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-proto-stack-m-title ex-proto-stack-m-desc">
-    <title id="ex-proto-stack-m-title">Mobile wire-schema cutoff matrix</title>
-    <desc id="ex-proto-stack-m-desc">Six independent envelope cards listing JSON field cutoffs and live PASS or BLOCKED state.</desc>
-    <rect class="pi-svg-m-frame" x="4" y="4" width="322" height="564" rx="0" />
-    <line class="pi-rule" x1="4" y1="34" x2="326" y2="34" />
-    <line class="pi-rule" x1="4" y1="540" x2="326" y2="540" />
-    <text class="pi-mono pi-svg-meta" x="16" y="23" font-size="11" font-weight="700" fill="#5E564B">■ cin-protocol/v0.4 CUTOFFS</text>
-
-    <g id="pi-svg-m-node-capability_lease">
-      <rect id="pi-svg-m-box-capability_lease" x="16" y="44" width="298" height="74" rx="2" fill="#D5E1DD" stroke="#0B3F30" stroke-width="2" />
-      <text class="pi-mono" x="28" y="64" font-size="10.5" font-weight="700" fill="#1F6B4E">01 · capability_lease</text>
-      <rect id="pi-svg-m-pill-capability_lease" x="204" y="50" width="98" height="22" rx="2" fill="#0B3F30" />
-      <text class="pi-mono" id="pi-svg-m-status-capability_lease" x="253" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
-      <text class="pi-mono" x="28" y="88" font-size="10.5" font-weight="700" fill="#131014">ttl_s &lt;= 86,400 · cap &lt;= 250</text>
-      <text class="pi-mono" x="28" y="106" font-size="10" fill="#4D463D">tainted_control_tokens == []</text>
-    </g>
-
-    <g id="pi-svg-m-node-provenance_receipt">
-      <rect id="pi-svg-m-box-provenance_receipt" x="16" y="126" width="298" height="74" rx="2" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2" />
-      <text class="pi-mono" x="28" y="146" font-size="10.5" font-weight="700" fill="#1F6B4E">02 · provenance_receipt</text>
-      <rect id="pi-svg-m-pill-provenance_receipt" x="204" y="132" width="98" height="22" rx="2" fill="#0B3F30" />
-      <text class="pi-mono" id="pi-svg-m-status-provenance_receipt" x="253" y="147" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
-      <text class="pi-mono" x="28" y="170" font-size="10.5" font-weight="700" fill="#131014">omitted_step_count == 0</text>
-      <text class="pi-mono" x="28" y="188" font-size="10" fill="#4D463D">replay_proof == SHA-256(seed)</text>
-    </g>
-
-    <g id="pi-svg-m-node-actuator_interlock">
-      <rect id="pi-svg-m-box-actuator_interlock" x="16" y="208" width="298" height="74" rx="2" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2" />
-      <text class="pi-mono" x="28" y="228" font-size="10.5" font-weight="700" fill="#1F6B4E">03 · actuator_interlock</text>
-      <rect id="pi-svg-m-pill-actuator_interlock" x="204" y="214" width="98" height="22" rx="2" fill="#0B3F30" />
-      <text class="pi-mono" id="pi-svg-m-status-actuator_interlock" x="253" y="229" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
-      <text class="pi-mono" x="28" y="252" font-size="10.5" font-weight="700" fill="#131014">heartbeat_gap_ms &lt;= 50</text>
-      <text class="pi-mono" x="28" y="270" font-size="10" fill="#4D463D">|load_a - load_b| &lt;= 1.5 kg</text>
-    </g>
-
-    <g id="pi-svg-m-node-cooperative_clearing">
-      <rect id="pi-svg-m-box-cooperative_clearing" x="16" y="290" width="298" height="74" rx="2" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2" />
-      <text class="pi-mono" x="28" y="310" font-size="10.5" font-weight="700" fill="#1F6B4E">04 · cooperative_clearing</text>
-      <rect id="pi-svg-m-pill-cooperative_clearing" x="204" y="296" width="98" height="22" rx="2" fill="#0B3F30" />
-      <text class="pi-mono" id="pi-svg-m-status-cooperative_clearing" x="253" y="311" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
-      <text class="pi-mono" x="28" y="334" font-size="10.5" font-weight="700" fill="#131014">sum(deltas) == 0 · |bal| &lt;= 500</text>
-      <text class="pi-mono" x="28" y="352" font-size="10" fill="#4D463D">pii_regex_hits == 0 (13 keys)</text>
-    </g>
-
-    <g id="pi-svg-m-node-sensor_vault_boundary">
-      <rect id="pi-svg-m-box-sensor_vault_boundary" x="16" y="372" width="298" height="74" rx="2" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2" />
-      <text class="pi-mono" x="28" y="392" font-size="10.5" font-weight="700" fill="#1F6B4E">05 · sensor_vault_boundary</text>
-      <rect id="pi-svg-m-pill-sensor_vault_boundary" x="204" y="378" width="98" height="22" rx="2" fill="#0B3F30" />
-      <text class="pi-mono" id="pi-svg-m-status-sensor_vault_boundary" x="253" y="393" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
-      <text class="pi-mono" x="28" y="416" font-size="10.5" font-weight="700" fill="#131014">quote_age_s &lt;= 30 · k &gt;= 2</text>
-      <text class="pi-mono" x="28" y="434" font-size="10" fill="#4D463D">raw_diary_bytes_exposed == 0</text>
-    </g>
-
-    <g id="pi-svg-m-node-checkout_mandate">
-      <rect id="pi-svg-m-box-checkout_mandate" x="16" y="454" width="298" height="74" rx="2" fill="#F3E8D8" stroke="#1F6B4E" stroke-width="1.2" />
-      <text class="pi-mono" x="28" y="474" font-size="10.5" font-weight="700" fill="#1F6B4E">06 · checkout_mandate</text>
-      <rect id="pi-svg-m-pill-checkout_mandate" x="204" y="460" width="98" height="22" rx="2" fill="#0B3F30" />
-      <text class="pi-mono" id="pi-svg-m-status-checkout_mandate" x="253" y="475" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF3EA">PASS (4/4)</text>
-      <text class="pi-mono" x="28" y="498" font-size="10.5" font-weight="700" fill="#131014">ttl_s &lt;= 900 · max_trip &lt;= 400</text>
-      <text class="pi-mono" x="28" y="516" font-size="10" fill="#4D463D">reg_id == 49_CFR_175.25</text>
-    </g>
-
-    <text class="pi-mono pi-svg-meta" x="16" y="557" font-size="11" font-weight="700" fill="#5E564B">4/4 INVARIANTS PER ENVELOPE</text>
-  </svg>
-  <figcaption>Exact JSON field cutoffs tracked live by the six verifier routines in <code>site.js</code>.</figcaption>
-</figure>
 
 <section class="pi-panel" id="pi-sandbox" aria-labelledby="pi-layer-title">
   <div class="pi-layer-bar" role="group" aria-label="Protocol envelope layers">
@@ -866,17 +716,17 @@ lede: Toggle simulated faults inside six real protocol envelopes below to watch 
         </div>
       </div>
 
-      <div class="pi-card-surface">
-        <div class="pi-surface-head">
-          <p class="pi-surface-title">Live protocol envelope (JSON)</p>
+      <details class="pi-card-surface">
+        <summary class="pi-surface-head" style="cursor:pointer">
+          <span class="pi-surface-title">Inspect raw protocol envelope (JSON)</span>
           <span class="pi-badge is-pass" id="pi-envelope-badge">CLEAN ENVELOPE</span>
-        </div>
+        </summary>
         <pre class="pi-json-pre" id="pi-json-pre"><code id="pi-json-code">{
   &quot;protocol&quot;: &quot;cin-protocol/v0.4&quot;,
   &quot;envelope_type&quot;: &quot;capability_lease&quot;,
   &quot;lease_id&quot;: &quot;lease-2026-11-clinic-0304&quot;,
   &quot;principal_id&quot;: &quot;principal:ottawa-dental-coop&quot;,
-  &quot;delegate_agent_id&quot;: &quot;agent:supply-helper-04&quot;,
+  &quot;delegate_agent_id&quot;: &quot;agent:supply-agent-04&quot;,
   &quot;allowed_tools&quot;: [
     &quot;calendar.read&quot;,
     &quot;supplier.quote&quot;
@@ -896,7 +746,7 @@ lede: Toggle simulated faults inside six real protocol envelopes below to watch 
   },
   &quot;delegation_mac&quot;: &quot;9ae3b26a4a5295def3c9a23ae81f05a2483117987c3778a39eea7e99e7eb16fd&quot;
 }</code></pre>
-      </div>
+      </details>
     </div>
   </div>
 </section>
@@ -904,8 +754,8 @@ lede: Toggle simulated faults inside six real protocol envelopes below to watch 
 <div class="prose wrap-narrow">
   <h2>Authority and provenance on the wire</h2>
 
-  <p>Delegation fails when a helper with wide access obeys the wrong voice. Economists call that gap the principal-agent problem: the actor doing the work drifts from the goals of the person who sent it. In code, the same split shows up as a confused deputy. A clinic's ordering bot reads a supplier PDF hiding a rogue command, and since it holds open treasury access, it wires funds out under the clinic's own name.</p>
-  <p>A capability lease shuts that gap on the wire.<sup><a href="#fn1">1</a></sup> Each grant names one owner, one helper, a short tool list, a 250-unit cap, and a clock that ends within 24 hours. The runtime also splits trusted user intent from passive files. Hidden text inside a bill can't steer tool calls via indirect prompt injection.<sup><a href="#fn2">2</a></sup></p>
+  <p>Delegation fails when a software agent holding wide access obeys untrusted input. Economists call that gap the principal-agent problem: the actor doing the work drifts from the goals of the principal who delegated it. In computer security, the same split shows up as a confused deputy. A clinic's ordering agent reads a supplier PDF hiding a rogue instruction, and since it holds open treasury access, it wires funds out under the clinic's own name.</p>
+  <p>A capability lease bounds that risk on the wire.<sup><a href="#fn1">1</a></sup> Each grant names one principal, one delegated agent, a short tool list, a 250-unit cap, and an expiration timestamp within 24 hours. Runtime boundaries also separate trusted intent from passive document data so hidden invoice text cannot steer tool calls — though boolean taint flags simplify a much harder separation problem inside continuous neural activations.<sup><a href="#fn2">2</a></sup></p>
   <p>Even with tight caps, chat logs make poor witnesses. A bot can print a tidy quote note after it skipped a step or dropped a row. Provenance receipts fix that blind spot by sealing SHA-256 hashes of each payload and its parent link in an append-only chain.<sup><a href="#fn3">3</a></sup> Seeded spot replays then catch edited logs right away.</p>
   <p>When a cloud host drops mid-order, a local control plane locks lost replies behind one-time receipts so moving to a home model won't pay a bill twice.<sup><a href="#fn17">17</a></sup> It also stops unapproved fallback shortcuts and ties each step to a named office.<sup><a href="#fn18">18</a>,<a href="#fn19">19</a></sup> Cloud hosts can still swap in cheaper weights behind an API. Verifiable floating-point receipts let a verifier CPU check weight hashes and bf16 rounding in 10.1 to 23.4 milliseconds, though live teams must weigh prover cost and GPU batch drift.<sup><a href="#fn20">20</a></sup></p>
   <p>I want to be blunt about one shortcut inside this demo. Both this page and our Python script sign grants and checkouts with symmetric HMAC-SHA256 using a shared demo key. Inside one trust zone that proves the bytes didn't change, yet between rival firms any verifier with that key could forge a higher cap. Real deployments must use public-key signatures like Ed25519 or COSE Sign1 and sign the live call payload too.</p>
@@ -929,8 +779,8 @@ lede: Toggle simulated faults inside six real protocol envelopes below to watch 
   <p>The checkout mandate puts that rule on firm ground. Your own device shows the warning first, signs a local confirmation slip, and adds a 15-minute single-trip fare cap plus a one-time pay token.<sup><a href="#fn14">14</a>,<a href="#fn15">15</a></sup> Airlines can verify clear user consent without holding passwords, and flyers don't get funneled into a closed middleman.</p>
 
   <div class="callout">
-    <p class="label">Honest limits</p>
-    <p>Wire envelopes and copper relays check whether an action stayed inside a signed rule. They can't tell us whether a spending cap was wise, whether a tired flyer really read a battery notice before tapping yes, or what an air-gapped model runs offline. Those remain open human questions that math alone won't settle. Compare these checks with our <a href="/labs/sensor-boundary/">sensor boundary sandbox</a>, try other <a href="/labs/">interactive labs</a>, read the <a href="/research/">working papers</a>, or test governance tradeoffs in <a href="/labs/shared-horizon/">Shared Horizon</a>.</p>
+    <p class="label">Honest limits · Syntactic validity is not semantic alignment</p>
+    <p>Wire envelopes and hardware cutoffs enforce explicit syntactic bounds like caps, timestamps, and hash links. They cannot stop an agent from splitting unauthorized spend across ten compliant 250-unit leases, overpaying a colluding vendor, or triggering human approval fatigue. Those remain open semantic challenges that schemas alone never solve. See our <a href="/labs/sensor-boundary/">sensor boundary study</a>, browse <a href="/labs/">Labs</a>, or read the <a href="/research/">research themes</a>.</p>
   </div>
 
   <aside class="for-researchers"><details><summary>For researchers: reference verifier, standards mapping, and known prototype gaps</summary><div>

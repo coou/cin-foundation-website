@@ -1,14 +1,14 @@
 ---
-title: Sensor & Mutual Ledger Wind Tunnel
-heading: Cross-checking unblinded physical sensors under mutual net-zero transparency.
-eyebrow: Labs · Wind Tunnel
-description: Interactive workbench testing why hardware signatures fail against upstream physical spoofing, and how cross-modal sensor fusion and mutual net-zero ledger receipts stop both spoofing and one-way extraction.
-reader: Curious readers, builders, safety researchers, and policy staff testing how open sensor checks and mutual net-zero transparency hold up under fault stress.
-takeaway: A valid hardware signature proves chip custody after digitization, not physical truth; cross-checking separate sensors, random spot checks, and independent lineages cuts simulated faults from 81.9 percent to 0.05 percent.
+title: Sensor Transduction & Boundary Study
+heading: Where hardware signatures stop and physical corroboration begins.
+eyebrow: Labs · Early Methodological Study
+description: Empirical study of the analog-to-digital transduction seam — examining why single silicon signatures fail against upstream physical spoofing and calibration bias, and where multi-modal corroboration hits correlated-failure limits.
+reader: Engineers, safety researchers, policy staff, and curious readers studying the real-world boundary between physical sensing and digital provenance.
+takeaway: A hardware signature certifies chip custody after digitization, never upstream physical truth; cross-modal corroboration raises spoofing cost sharply while remaining bounded by correlated physical spoofing and supply-chain monoculture.
 template: page
 layout: wide
 section: labs
-lede: A hardware signature tells you which chip signed a number, not whether light, heat, or sound was tampered with beforehand. Move the controls below to test six sensor and boundary fault modes against response curves fitted to our 2,000-trial red-team suite.
+lede: A silicon signature proves which chip digitized a signal, never whether light, sound, or temperature was unaltered beforehand. This study compares single-sensor trust against multi-modal corroboration and states honestly where correlated physical attacks still break both.
 ---
 <section class="wrap">
 <style>
@@ -410,225 +410,35 @@ lede: A hardware signature tells you which chip signed a number, not whether lig
 <div class="prose wrap-narrow" style="margin-bottom:32px">
   <p class="big">In 2020, hospital doctors in Michigan found that finger-clip pulse oximeters missed low blood oxygen three times as often in Black patients as in white ones.<sup><a href="#fn4">4</a></sup></p>
   <p>Nobody hacked those clips. Every light diode fired on time, and a signing chip wired onto the board would have stamped each reading as real. Three years earlier, engineers pulling apart diesel car controllers found code that spotted lab steering drills and ran clean only when a test was scheduled.<sup><a href="#fn2">2</a></sup></p>
-  <p>Why do both bugs look so familiar to anyone who builds field gear? Because a chip signature starts only after light, heat, or sound is turned into bits. The key never sees the room. When code treats a signed log as real truth, we get what sociologists call legibility blindness, which means software trusts neat numbers while missing the physical world around the probe.</p>
-  <p>We built this wind tunnel so we could test that seam in the open. I want to be blunt about what runs in your browser. The sliders below plot smooth curves fitted to our offline 2,000-trial Python run, instead of drawing 2,000 live trials on each drag. Pull the controls down to one signed sensor and watch where blind trust fails.</p>
+  <p>Why do both bugs look so familiar to anyone who builds field gear? Because a chip signature starts only after light, heat, or sound is turned into bits. The key never sees the room. When software treats a neat signed log as physical truth, we hit what social theorists call reification — mistaking a lossy measurement artifact for objective reality.</p>
+  <p>Below is a plain-English summary of our offline 2,000-trial Python red-team benchmark. We replaced our earlier interactive slider curves so we never overstate synthetic 0.0% results where real correlated physical attacks remain possible.</p>
 </div>
 
 <section class="sim-panel" id="sim-panel-sensor" aria-labelledby="sim-sensor-heading">
   <div class="sim-panel-head prose">
-    <p class="eyebrow">Red-Team Workbench · Curves Fitted to 2,000 Offline Trials</p>
-    <h2 id="sim-sensor-heading">Testing unblinded sensor checks and mutual ledger boundaries</h2>
-    <p>Compare single-signature trust against independent physical channels<sup><a href="#fn1">1</a></sup> and random spot checks.<sup><a href="#fn2">2</a></sup> Add separate hardware lineages<sup><a href="#fn3">3</a></sup> while raw local logs are kept sealed at home, and use fair uncertainty routing<sup><a href="#fn4">4</a></sup> with compact sequence proofs<sup><a href="#fn5">5</a></sup> to check public claims without one-way extraction.</p>
+    <p class="eyebrow">Offline Python Benchmark · 2,000 Paired Trials</p>
+    <h2 id="sim-sensor-heading">Single-signature trust vs. multi-modal corroboration — and real-world residuals</h2>
+    <p>Each row compares a naive single signed sensor against cross-checking orthogonal physical modalities, randomized spot checks, and independent hardware lineages. The final column states the physical failure mode that stays unsolved outside a closed Python model.</p>
   </div>
-
-  <div class="sim-presets" role="group" aria-label="Preset sensor safeguard regimes">
-    <span class="sim-presets-label">Presets:</span>
-    <button type="button" class="sim-preset-btn" data-preset="naive" aria-pressed="false">Single-signature trust</button>
-    <button type="button" class="sim-preset-btn" data-preset="partial" aria-pressed="false">Partial vendor diversity</button>
-    <button type="button" class="sim-preset-btn is-active" data-preset="default" aria-pressed="true">Cross-modal defense-in-depth (default)</button>
-  </div>
-
-  <div class="sim-grid">
-    <form id="sim-sensor-form" class="sim-controls" action="#sim-panel-sensor" method="get">
-      <div class="sim-field">
-        <div class="sim-field-top">
-          <label for="sim-sensor-channels">Independent physical channels</label>
-          <output id="sim-sensor-channels-out" name="sim_sensor_channels_out" for="sim-sensor-channels" form="sim-sensor-form">3 channels</output>
-        </div>
-        <input type="range" id="sim-sensor-channels" name="sim_sensor_channels" min="1" max="4" step="1" value="3" aria-valuetext="3 independent physical channels">
-        <p class="sim-field-hint">Separate physical principles (light, inertial motion, barometric pressure, acoustic timing).<sup><a href="#fn1">1</a></sup></p>
-      </div>
-
-      <div class="sim-field">
-        <div class="sim-field-top">
-          <label for="sim-sensor-spot">Unscheduled spot-check rate</label>
-          <output id="sim-sensor-spot-out" name="sim_sensor_spot_out" for="sim-sensor-spot" form="sim-sensor-form">80%</output>
-        </div>
-        <input type="range" id="sim-sensor-spot" name="sim_sensor_spot" min="0" max="100" step="5" value="80" aria-valuetext="80 percent unscheduled spot-check rate">
-        <p class="sim-field-hint">Randomized check windows and transfer velocity freezes blocking predictable calendar gaming.<sup><a href="#fn2">2</a></sup></p>
-      </div>
-
-      <div class="sim-field">
-        <div class="sim-field-top">
-          <label for="sim-sensor-lineages">Separate hardware lineages</label>
-          <output id="sim-sensor-lineages-out" name="sim_sensor_lineages_out" for="sim-sensor-lineages" form="sim-sensor-form">4 lineages</output>
-        </div>
-        <input type="range" id="sim-sensor-lineages" name="sim_sensor_lineages" min="1" max="4" step="1" value="4" aria-valuetext="4 separate hardware and firmware lineages">
-        <p class="sim-field-hint">Distinct silicon and firmware families run by separate operators to stop correlated bugs.<sup><a href="#fn3">3</a></sup></p>
-      </div>
-
-      <div class="sim-field">
-        <div class="sim-field-top">
-          <label for="sim-sensor-window">Continuous sequence window</label>
-          <output id="sim-sensor-window-out" name="sim_sensor_window_out" for="sim-sensor-window" form="sim-sensor-form">100%</output>
-        </div>
-        <input type="range" id="sim-sensor-window" name="sim_sensor_window" min="0" max="100" step="10" value="100" aria-valuetext="100 percent continuous sequence proof coverage">
-        <p class="sim-field-hint">Session-fresh sequence receipts blocking selective omissions without exposing raw local logs.<sup><a href="#fn5">5</a></sup></p>
-      </div>
-    </form>
-
-    <div class="sim-viz-col">
-      <figure class="explainer" id="ex-sensor-wind-tunnel">
-        <svg class="diagram-desktop" viewBox="0 0 680 296" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-sensor-wt-title ex-sensor-wt-desc">
-          <title id="ex-sensor-wt-title">RT1-RT8 benchmark failure rates: naive baseline vs. slider curve</title>
-          <desc id="ex-sensor-wt-desc">Horizontal bars comparing naive rates (RT1 81.6%, RT2 83.2%, RT4/8 80.6%, RT5 82.4%, RT3/6 83.8%, RT7 79.2%) with active slider outputs; weighted mean drops 81.9% to 0.05%.</desc>
-
-          <defs>
-            <pattern id="sim-sensor-dot-grid" width="16" height="16" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="0.85" class="sim-dot" />
-            </pattern>
-          </defs>
-          <rect class="sim-svg-bg" x="0" y="0" width="680" height="296" rx="2"/>
-
-          <!-- Legend -->
-          <rect x="188" y="10" width="14" height="10" rx="1.5" fill="#9E4726" opacity="0.34" stroke="#9E4726" stroke-width="1"/>
-          <text x="208" y="19" font-size="11" font-weight="600" fill="#9E4726">Baseline mean (81.9%)</text>
-          <rect x="434" y="10" width="14" height="10" rx="1.5" fill="#0B3F30"/>
-          <text x="454" y="19" font-size="11" font-weight="600" fill="#0B3F30">Active slider curve</text>
-
-          <!-- Gridlines (x=188..612 => width 424) -->
-          <line x1="188" y1="30" x2="188" y2="256" stroke="#4D463D" stroke-width="1.5"/>
-          <line x1="294" y1="30" x2="294" y2="256" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
-          <line x1="400" y1="30" x2="400" y2="256" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
-          <line x1="506" y1="30" x2="506" y2="256" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
-          <line x1="612" y1="30" x2="612" y2="256" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
-          <line x1="188" y1="256" x2="612" y2="256" stroke="#4D463D" stroke-width="1.5"/>
-
-          <!-- Row 0: RT1 Transduction spoof (81.6% baseline) -->
-          <text x="178" y="55" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">RT1 Transduction spoof</text>
-          <rect x="188" y="40" width="346.0" height="8" rx="1.5" fill="#9E4726" opacity="0.30"/>
-          <rect id="sim-p3-bar-0" x="188" y="50" width="2.5" height="10" rx="1.5" fill="#0B3F30"/>
-          <text id="sim-p3-val-0" x="668" y="58" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
-
-          <!-- Row 1: RT2 Audit-calendar gaming (83.2% baseline) -->
-          <text x="178" y="91" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">RT2 Audit-calendar game</text>
-          <rect x="188" y="76" width="352.8" height="8" rx="1.5" fill="#9E4726" opacity="0.30"/>
-          <rect id="sim-p3-bar-1" x="188" y="86" width="2.5" height="10" rx="1.5" fill="#0B3F30"/>
-          <text id="sim-p3-val-1" x="668" y="94" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.4%</text>
-
-          <!-- Row 2: RT4/8 OEM fault + Sybil (80.6% baseline) -->
-          <text x="178" y="127" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">RT4/8 OEM fault + Sybil</text>
-          <rect x="188" y="112" width="341.7" height="8" rx="1.5" fill="#9E4726" opacity="0.30"/>
-          <rect id="sim-p3-bar-2" x="188" y="122" width="2.5" height="10" rx="1.5" fill="#0B3F30"/>
-          <text id="sim-p3-val-2" x="668" y="130" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
-
-          <!-- Row 3: RT5 Demographic bias (82.4% baseline) -->
-          <text x="178" y="163" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">RT5 Demographic bias</text>
-          <rect x="188" y="148" width="349.4" height="8" rx="1.5" fill="#9E4726" opacity="0.30"/>
-          <rect id="sim-p3-bar-3" x="188" y="158" width="2.5" height="10" rx="1.5" fill="#0B3F30"/>
-          <text id="sim-p3-val-3" x="668" y="166" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
-
-          <!-- Row 4: RT3/6 Replay / coercion (83.8% baseline) -->
-          <text x="178" y="199" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">RT3/6 Replay / coercion</text>
-          <rect x="188" y="184" width="355.3" height="8" rx="1.5" fill="#9E4726" opacity="0.30"/>
-          <rect id="sim-p3-bar-4" x="188" y="194" width="2.5" height="10" rx="1.5" fill="#0B3F30"/>
-          <text id="sim-p3-val-4" x="668" y="202" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
-
-          <!-- Row 5: RT7 Selective omission (79.2% baseline) -->
-          <text x="178" y="235" text-anchor="end" font-size="11.5" font-weight="600" fill="#131014">RT7 Selective omission</text>
-          <rect x="188" y="220" width="335.8" height="8" rx="1.5" fill="#9E4726" opacity="0.30"/>
-          <rect id="sim-p3-bar-5" x="188" y="230" width="2.5" height="10" rx="1.5" fill="#0B3F30"/>
-          <text id="sim-p3-val-5" x="668" y="238" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
-
-          <!-- X-axis ticks -->
-          <text x="188" y="275" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">0% fail</text>
-          <text x="294" y="275" text-anchor="middle" font-size="11" fill="#4D463D">25%</text>
-          <text x="400" y="275" text-anchor="middle" font-size="11" fill="#4D463D">50%</text>
-          <text x="506" y="275" text-anchor="middle" font-size="11" fill="#4D463D">75%</text>
-          <text x="612" y="275" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">100% fail</text>
-            <g aria-hidden="true">
-      <polygon points="616,256 610,252 610,260" fill="#4D463D"/>
-      <polygon points="294,30 290,36 298,36" fill="#0B3F30"/>
-      <polygon points="506,30 502,36 510,36" fill="#9E4726"/>
-    </g>
-  </svg>
-        <svg class="diagram-mobile" viewBox="0 0 330 436" width="100%" data-rich-viz="true" role="group" aria-labelledby="ex-sensor-wt-m-title ex-sensor-wt-m-desc">
-          <title id="ex-sensor-wt-m-title">Mobile chart of RT1 through RT8 failure rates</title>
-          <desc id="ex-sensor-wt-m-desc">Stacked bars comparing offline baseline rates (81.6%, 83.2%, 80.6%, 82.4%, 83.8%, 79.2%) against fitted slider response curves.</desc>
-          <rect class="sim-svg-bg" x="0" y="0" width="330" height="436" rx="0"/>
-
-          <!-- Mobile Legend -->
-          <rect x="16" y="10" width="12" height="9" rx="1" fill="#9E4726" opacity="0.34" stroke="#9E4726" stroke-width="1"/>
-          <text x="34" y="18" font-size="11" font-weight="600" fill="#9E4726">Baseline (81.9%)</text>
-          <rect x="166" y="10" width="12" height="9" rx="1" fill="#0B3F30"/>
-          <text x="184" y="18" font-size="11" font-weight="600" fill="#0B3F30">Active curve</text>
-
-          <!-- Vertical Gridlines (x=16..256 => width 240) -->
-          <line x1="16" y1="28" x2="16" y2="406" stroke="#4D463D" stroke-width="1.2"/>
-          <line x1="136" y1="28" x2="136" y2="406" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
-          <line x1="256" y1="28" x2="256" y2="406" stroke="#E1D3C0" stroke-width="1" stroke-dasharray="4 4"/>
-          <line x1="16" y1="406" x2="256" y2="406" stroke="#4D463D" stroke-width="1.2"/>
-          <polygon points="256,403 262,406 256,409" fill="#4D463D"/>
-          <polygon points="13,90 19,90 16,96" fill="#0B3F30"/>
-          <polygon points="13,152 19,152 16,158" fill="#0B3F30"/>
-
-          <!-- Row 0 -->
-          <text x="16" y="46" font-size="11.5" font-weight="600" fill="#131014">RT1 Transduction spoof (81.6%)</text>
-          <rect x="16" y="53" width="195.8" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
-          <rect id="sim-p3-m-bar-0" x="16" y="63" width="2.5" height="10" rx="1" fill="#0B3F30"/>
-          <text id="sim-p3-m-val-0" x="308" y="72" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
-
-          <!-- Row 1 -->
-          <text x="16" y="108" font-size="11.5" font-weight="600" fill="#131014">RT2 Audit-calendar game (83.2%)</text>
-          <rect x="16" y="115" width="199.7" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
-          <rect id="sim-p3-m-bar-1" x="16" y="125" width="2.5" height="10" rx="1" fill="#0B3F30"/>
-          <text id="sim-p3-m-val-1" x="308" y="134" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.4%</text>
-
-          <!-- Row 2 -->
-          <text x="16" y="170" font-size="11.5" font-weight="600" fill="#131014">RT4/8 OEM fault + Sybil (80.6%)</text>
-          <rect x="16" y="177" width="193.4" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
-          <rect id="sim-p3-m-bar-2" x="16" y="187" width="2.5" height="10" rx="1" fill="#0B3F30"/>
-          <text id="sim-p3-m-val-2" x="308" y="196" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
-
-          <!-- Row 3 -->
-          <text x="16" y="232" font-size="11.5" font-weight="600" fill="#131014">RT5 Demographic bias (82.4%)</text>
-          <rect x="16" y="239" width="197.8" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
-          <rect id="sim-p3-m-bar-3" x="16" y="249" width="2.5" height="10" rx="1" fill="#0B3F30"/>
-          <text id="sim-p3-m-val-3" x="308" y="258" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
-
-          <!-- Row 4 -->
-          <text x="16" y="294" font-size="11.5" font-weight="600" fill="#131014">RT3/6 Replay / coercion (83.8%)</text>
-          <rect x="16" y="301" width="201.1" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
-          <rect id="sim-p3-m-bar-4" x="16" y="311" width="2.5" height="10" rx="1" fill="#0B3F30"/>
-          <text id="sim-p3-m-val-4" x="308" y="320" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
-
-          <!-- Row 5 -->
-          <text x="16" y="356" font-size="11.5" font-weight="600" fill="#131014">RT7 Selective omission (79.2%)</text>
-          <rect x="16" y="363" width="190.1" height="8" rx="1" fill="#9E4726" opacity="0.30"/>
-          <rect id="sim-p3-m-bar-5" x="16" y="373" width="2.5" height="10" rx="1" fill="#0B3F30"/>
-          <text id="sim-p3-m-val-5" x="308" y="382" text-anchor="end" font-size="11" font-weight="700" fill="#0B3F30">0.0%</text>
-
-          <!-- Mobile X-axis ticks -->
-          <text x="16" y="424" text-anchor="start" font-size="11" font-weight="600" fill="#4D463D">0% fail</text>
-          <text x="136" y="424" text-anchor="middle" font-size="11" fill="#4D463D">50%</text>
-          <text x="256" y="424" text-anchor="end" font-size="11" font-weight="600" fill="#4D463D">100% fail</text>
-        </svg>
-        <figcaption>Terracotta bars: naive per-scenario baseline (RT1 81.6%, RT2 83.2%, RT4/8 80.6%, RT5 82.4%, RT3/6 83.8%, RT7 79.2%). Forest bars: active safeguard percentages.</figcaption>
-      </figure>
-
-      <div class="sim-kpis" aria-label="Sensor verification and boundary summary metrics">
-        <div class="sim-kpi">
-          <span class="sim-kpi-label">Overall failure rate</span>
-          <span class="sim-kpi-val" id="sim-p3-kpi-fail">0.05% vs 81.9%</span>
-        </div>
-        <div class="sim-kpi">
-          <span class="sim-kpi-label">Vaulted diary invariant</span>
-          <span class="sim-kpi-val" id="sim-p3-kpi-diary">0 B / 4.4 MB sealed</span>
-        </div>
-        <div class="sim-kpi">
-          <span class="sim-kpi-label">Calibration penalties</span>
-          <span class="sim-kpi-val" id="sim-p3-kpi-bias">0.0% (human review)</span>
-        </div>
-        <div class="sim-kpi">
-          <span class="sim-kpi-label">Offline escrow check</span>
-          <span class="sim-kpi-val" id="sim-p3-kpi-escrow">0-cent drift (exact)</span>
-        </div>
-      </div>
-
-      <div class="sim-readout" id="sim-p3-readout" role="status" aria-live="polite">
-        <strong>Outcome:</strong> <span id="sim-p3-status-text">Fitted to 2,000 offline checks, three physical channels and an 80% unscheduled spot-check rate cut weighted failure from 81.9% to 0.05%. Four hardware lineages and 100% sequence coverage pair with the offline 0-byte vaulted diary invariant.</span>
-      </div>
-    </div>
+  <div style="overflow-x:auto" tabindex="0">
+    <table aria-label="Single-signature sensor baseline versus multi-modal corroboration and real-world residual failures" style="width:100%;border-collapse:collapse;font-size:0.92rem">
+      <thead>
+        <tr style="border-bottom:2px solid var(--border);text-align:left">
+          <th scope="col" style="padding:10px 12px">Failure Mode</th>
+          <th scope="col" style="padding:10px 12px">Single Signed Sensor (Baseline)</th>
+          <th scope="col" style="padding:10px 12px">Multi-Modal + Spot Check (Python Suite)</th>
+          <th scope="col" style="padding:10px 12px">Unsolved Real-World Residual</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 12px"><strong>Upstream physical spoofing</strong></td><td style="padding:10px 12px">81.6% undetected</td><td style="padding:10px 12px">Blocked under independent channels</td><td style="padding:10px 12px">Coordinated multi-modality room spoofing or board-wire glitching</td></tr>
+        <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 12px"><strong>Scheduled audit-calendar gaming</strong></td><td style="padding:10px 12px">83.2% undetected</td><td style="padding:10px 12px">0.4% residual under 80% unscheduled spot checks</td><td style="padding:10px 12px">Operational friction and human compliance fatigue under frequent spot checks</td></tr>
+        <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 12px"><strong>Shared vendor bug or Sybil ring</strong></td><td style="padding:10px 12px">80.6% undetected</td><td style="padding:10px 12px">Blocked across 4 independent lineages</td><td style="padding:10px 12px">Upstream foundry, EDA, and microcode monocultures shared across OEMs</td></tr>
+        <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 12px"><strong>Demographic calibration bias</strong></td><td style="padding:10px 12px">82.4% misclassified</td><td style="padding:10px 12px">Routed to human review with zero auto-penalty</td><td style="padding:10px 12px">Review queues saturate if adversarial noise floods uncertain cases</td></tr>
+        <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 12px"><strong>Replay &amp; coerced sweeps</strong></td><td style="padding:10px 12px">83.8% undetected</td><td style="padding:10px 12px">Blocked via session nonces &amp; velocity holds</td><td style="padding:10px 12px">Physical duress against the device holder outside protocol boundaries</td></tr>
+        <tr><td style="padding:10px 12px"><strong>Selective omission of bad windows</strong></td><td style="padding:10px 12px">79.2% undetected</td><td style="padding:10px 12px">Blocked via continuous hash-chain windows</td><td style="padding:10px 12px">Passive zero-RF optical collectors that never announce or emit logs</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
